@@ -1,0 +1,1909 @@
+# block	x	y	rotation	config(json; rel=relative tile offset)
+power-node-large	447	169	0	{"rels": [[5, 1]]}
+impulse-pump	452	170	0	null
+liquid-container	453	172	0	null
+vault	379	174	0	null
+vault	382	174	0	null
+vault	385	174	0	null
+liquid-container	453	174	0	null
+container	378	176	0	null
+container	385	176	0	null
+liquid-container	453	176	0	null
+core-nucleus	382	178	0	null
+liquid-container	453	178	0	null
+vault	378	179	0	null
+vault	386	179	0	null
+liquid-container	453	180	0	null
+vault	379	182	0	null
+vault	382	182	0	null
+vault	385	182	0	null
+liquid-container	453	182	0	null
+liquid-container	453	184	0	null
+surge-tower	449	185	0	{"rels": [[-17, 23]]}
+power-node-large	451	185	0	{"rels": [[0, 7], [-3, 11], [-3, 15], [1, -15], [-3, 40]]}
+liquid-container	453	186	0	null
+blast-drill	450	188	0	null
+liquid-container	453	188	0	null
+plastanium-conveyor	445	190	1	null
+plastanium-conveyor	446	190	2	null
+plastanium-conveyor	447	190	2	null
+plastanium-conveyor	448	190	2	null
+liquid-container	454	190	0	null
+plastanium-conveyor	445	191	1	null
+plastanium-conveyor	445	192	1	null
+plastanium-conveyor	446	192	2	null
+plastanium-conveyor	447	192	2	null
+plastanium-conveyor	448	192	2	null
+plastanium-conveyor	449	192	2	null
+blast-drill	451	192	0	null
+liquid-container	454	192	0	null
+plastanium-conveyor	445	193	1	null
+plastanium-conveyor	445	194	1	null
+liquid-container	454	194	0	null
+plastanium-conveyor	445	195	1	null
+plastanium-conveyor	445	196	1	null
+blast-drill	448	196	0	null
+liquid-container	451	196	0	null
+liquid-container	454	196	0	null
+plastanium-conveyor	445	197	1	null
+liquid-junction	453	197	0	null
+plastanium-conveyor	445	198	1	null
+plastanium-conveyor	446	198	2	null
+liquid-container	451	198	0	null
+plastanium-conveyor	445	199	1	null
+plastanium-conveyor	446	199	2	null
+plastanium-conveyor	445	200	1	null
+blast-drill	448	200	0	null
+plastanium-conveyor	445	201	1	null
+plastanium-conveyor	445	202	1	null
+plastanium-conveyor	445	203	1	null
+plastanium-conveyor	445	204	1	null
+plastanium-conveyor	418	205	1	null
+plastanium-conveyor	419	205	2	null
+plastanium-conveyor	420	205	2	null
+plastanium-conveyor	421	205	2	null
+plastanium-conveyor	422	205	2	null
+plastanium-conveyor	423	205	2	null
+plastanium-conveyor	424	205	2	null
+plastanium-conveyor	425	205	2	null
+plastanium-conveyor	426	205	2	null
+plastanium-conveyor	427	205	2	null
+plastanium-conveyor	428	205	2	null
+plastanium-conveyor	429	205	2	null
+plastanium-conveyor	430	205	2	null
+plastanium-conveyor	431	205	2	null
+plastanium-conveyor	432	205	2	null
+plastanium-conveyor	433	205	2	null
+plastanium-conveyor	434	205	2	null
+plastanium-conveyor	435	205	2	null
+plastanium-conveyor	436	205	2	null
+plastanium-conveyor	437	205	2	null
+plastanium-conveyor	438	205	2	null
+plastanium-conveyor	439	205	2	null
+plastanium-conveyor	440	205	2	null
+plastanium-conveyor	441	205	2	null
+plastanium-conveyor	442	205	2	null
+plastanium-conveyor	443	205	2	null
+plastanium-conveyor	444	205	2	null
+plastanium-conveyor	445	205	2	null
+plastanium-conveyor	418	206	1	null
+surge-wall-large	396	207	0	null
+plastanium-conveyor	418	207	1	null
+plastanium-wall-large	394	208	0	null
+plastanium-conveyor	418	208	1	null
+bridge-conveyor	419	208	0	{"rel": [3, 0]}
+cryofluid-mixer	420	208	0	null
+bridge-conveyor	422	208	0	{"rel": [0, 3]}
+cryofluid-mixer	423	208	0	null
+bridge-conveyor	425	208	0	{"rel": [3, 0]}
+cryofluid-mixer	426	208	0	null
+bridge-conveyor	428	208	0	{"rel": [0, 3]}
+cryofluid-mixer	429	208	0	null
+power-node	431	208	0	{"rels": [[-2, 3], [1, 3], [0, 5]]}
+cryofluid-mixer	432	208	0	null
+liquid-container	434	208	0	null
+surge-wall-large	396	209	0	null
+plastanium-conveyor	418	209	1	null
+overflow-gate	419	209	0	null
+power-node	422	209	0	{"rels": [[0, 5]]}
+bridge-conveyor	425	209	0	{"rel": [-86, -195]}
+battery	428	209	0	null
+bridge-conveyor	431	209	0	{"rel": [-92, -195]}
+plastanium-wall-large	394	210	0	null
+liquid-container	416	210	0	null
+bridge-conveyor	418	210	0	{"rel": [0, 4]}
+bridge-conduit	419	210	0	{"rel": [2, 0]}
+bridge-conduit	420	210	0	{"rel": [3, 0]}
+bridge-conduit	421	210	0	{"rel": [-82, -196]}
+bridge-conduit	422	210	0	{"rel": [2, 0]}
+bridge-conduit	423	210	0	{"rel": [3, 0]}
+bridge-conduit	424	210	0	{"rel": [-85, -196]}
+bridge-conduit	425	210	0	{"rel": [2, 0]}
+bridge-conduit	426	210	0	{"rel": [3, 0]}
+bridge-conduit	427	210	0	{"rel": [-88, -196]}
+bridge-conduit	428	210	0	{"rel": [2, 0]}
+bridge-conduit	429	210	0	{"rel": [4, 0]}
+bridge-conduit	430	210	0	{"rel": [-91, -196]}
+bridge-conduit	431	210	0	{"rel": [1, 0]}
+bridge-conduit	432	210	0	{"rel": [-93, -196]}
+bridge-conduit	433	210	0	{"rel": [-94, -196]}
+liquid-container	434	210	0	null
+surge-wall-large	396	211	0	null
+repair-turret	403	211	0	null
+liquid-container	418	211	0	null
+cryofluid-mixer	420	211	0	null
+bridge-conveyor	422	211	0	{"rel": [-83, -197]}
+cryofluid-mixer	423	211	0	null
+battery	425	211	0	null
+cryofluid-mixer	426	211	0	null
+bridge-conveyor	428	211	0	{"rel": [-89, -197]}
+cryofluid-mixer	429	211	0	null
+bridge-conveyor	431	211	0	{"rel": [0, -2]}
+cryofluid-mixer	432	211	0	null
+plastanium-wall-large	394	212	0	null
+meltdown	399	212	3	null
+liquid-container	416	212	0	null
+bridge-conveyor	422	212	0	{"rel": [3, 0]}
+bridge-conveyor	425	212	0	{"rel": [0, -3]}
+bridge-conveyor	428	212	0	{"rel": [3, 0]}
+bridge-conveyor	431	212	0	{"rel": [-92, -198]}
+liquid-container	434	212	0	null
+surge-wall-large	396	213	0	null
+liquid-container	402	213	0	null
+bridge-conduit	418	213	0	{"rel": [0, 2]}
+bridge-conveyor	419	213	0	{"rel": [3, 0]}
+cryofluid-mixer	420	213	0	null
+bridge-conveyor	422	213	0	{"rel": [0, 3]}
+cryofluid-mixer	423	213	0	null
+bridge-conveyor	425	213	0	{"rel": [3, 0]}
+cryofluid-mixer	426	213	0	null
+bridge-conveyor	428	213	0	{"rel": [0, 3]}
+cryofluid-mixer	429	213	0	null
+power-node	431	213	0	{"rels": [[3, 5], [0, -5], [1, 3], [-2, 3]]}
+cryofluid-mixer	432	213	0	null
+plastanium-wall-large	394	214	0	null
+liquid-container	416	214	0	null
+bridge-conveyor	418	214	0	{"rel": [-400, -448]}
+overflow-gate	419	214	0	null
+power-node	422	214	0	{"rels": [[-8, 8], [0, -5], [3, 2], [1, -3], [-2, 2], [-2, -3], [4, 4]]}
+bridge-conveyor	425	214	0	{"rel": [-86, -195]}
+battery	428	214	0	null
+bridge-conveyor	431	214	0	{"rel": [-92, -195]}
+liquid-container	434	214	0	null
+surge-wall-large	396	215	0	null
+liquid-junction	403	215	0	null
+bridge-conduit	418	215	0	{"rel": [-400, -449]}
+bridge-conduit	419	215	0	{"rel": [2, 0]}
+bridge-conduit	420	215	0	{"rel": [3, 0]}
+bridge-conduit	421	215	0	{"rel": [-82, -196]}
+bridge-conduit	422	215	0	{"rel": [2, 0]}
+bridge-conduit	423	215	0	{"rel": [3, 0]}
+bridge-conduit	424	215	0	{"rel": [-85, -196]}
+bridge-conduit	425	215	0	{"rel": [2, 0]}
+bridge-conduit	426	215	0	{"rel": [3, 0]}
+bridge-conduit	427	215	0	{"rel": [-88, -196]}
+bridge-conduit	428	215	0	{"rel": [2, 0]}
+bridge-conduit	429	215	0	{"rel": [4, 0]}
+bridge-conduit	430	215	0	{"rel": [-91, -196]}
+bridge-conduit	431	215	0	{"rel": [1, 0]}
+bridge-conduit	432	215	0	{"rel": [-93, -196]}
+bridge-conduit	433	215	0	{"rel": [-94, -196]}
+plastanium-wall-large	394	216	0	null
+meltdown	399	216	0	null
+liquid-junction	403	216	0	null
+liquid-container	416	216	0	null
+micro-processor	418	216	0	{"b64": "eJx9z9EJwkAMBuBUROSmyAht1XeHcIFoI1auV7nkaJ3WPRSpPUqrPih5SeAjyZ8AwE3YSe3RswSreKidUunYZ7htSNmbc6guuEbLIrsTuRGu0tQIK4qSBsFscBsk29BVsMUjWeFPkpq43NcW2dHechGPFaHUbBKxfqn8v6rKNj79ZdgVpo84B/OOBdA9YDFomPX9cvwCku4+TXnvni94I2Ia"}
+battery	419	216	0	null
+cryofluid-mixer	420	216	0	null
+bridge-conveyor	422	216	0	{"rel": [-83, -197]}
+cryofluid-mixer	423	216	0	null
+battery	425	216	0	null
+cryofluid-mixer	426	216	0	null
+bridge-conveyor	428	216	0	{"rel": [-89, -197]}
+cryofluid-mixer	429	216	0	null
+bridge-conveyor	431	216	0	{"rel": [0, -2]}
+cryofluid-mixer	432	216	0	null
+liquid-container	434	216	0	null
+surge-wall-large	396	217	0	null
+liquid-junction	403	217	0	null
+battery	418	217	0	null
+battery	419	217	0	null
+bridge-conveyor	422	217	0	{"rel": [3, 0]}
+bridge-conveyor	425	217	0	{"rel": [0, -3]}
+bridge-conveyor	428	217	0	{"rel": [3, 0]}
+bridge-conveyor	431	217	0	{"rel": [-92, -198]}
+plastanium-wall-large	394	218	0	null
+liquid-container	406	218	0	null
+liquid-container	408	218	0	null
+liquid-container	414	218	0	null
+liquid-container	416	218	0	null
+overdrive-projector	426	218	0	null
+phase-conduit	434	218	0	{"rel": [0, 12]}
+surge-wall-large	396	219	0	null
+impulse-pump	403	219	0	null
+liquid-junction	405	219	0	null
+plastanium-wall-large	394	220	0	null
+meltdown	399	220	0	null
+liquid-container	407	220	0	null
+liquid-container	409	220	0	null
+liquid-container	411	220	0	null
+liquid-container	413	220	0	null
+liquid-container	416	220	0	null
+surge-wall-large	396	221	0	null
+impulse-pump	405	222	0	null
+liquid-container	407	222	0	null
+rotary-pump	409	222	0	null
+rotary-pump	411	222	0	null
+power-node-large	414	222	0	{"rels": [[-3, 3], [-6, 3], [-9, 0], [-5, 0], [-3, 0], [2, 2], [-11, -3], [-15, -2], [8, -8], [-11, -11], [-15, -6]]}
+liquid-container	416	222	0	null
+power-node-large	421	222	0	{"rels": [[8, 12], [8, -11], [11, -11], [-1, -9], [5, -9], [11, -9]]}
+rotary-pump	416	224	0	null
+impulse-pump	408	225	0	null
+impulse-pump	411	225	0	null
+surge-tower	448	225	0	{"rels": [[-19, 9], [3, -40]]}
+phase-conduit	434	230	0	{"rel": [0, 12]}
+titanium-wall-large	425	231	0	null
+titanium-wall-large	427	231	0	null
+titanium-wall-large	429	231	0	null
+titanium-wall-large	431	231	0	null
+repair-turret	431	233	0	null
+power-node-large	429	234	0	{"rels": [[3, 4], [19, -9], [-8, -12], [5, -4], [5, 8], [-3, 8]]}
+vault	212	238	0	null
+vault	215	238	0	null
+vault	218	238	0	null
+water-extractor	432	238	0	null
+blast-drill	435	238	0	null
+blast-drill	440	238	0	null
+water-extractor	443	238	0	null
+container	211	240	0	null
+container	218	240	0	null
+container	437	241	0	null
+titanium-conveyor	439	241	1	null
+core-nucleus	215	242	0	null
+phase-conduit	426	242	0	{"rel": [0, 12]}
+phase-conduit	434	242	0	{"rel": [-8, 0]}
+unloader	436	242	0	"thorium"
+titanium-conveyor	439	242	1	null
+vault	211	243	0	null
+vault	219	243	0	null
+titanium-conveyor	436	243	1	null
+overflow-gate	436	244	0	null
+mass-driver	438	244	0	{"rel": [12, 53]}
+titanium-conveyor	436	245	1	null
+vault	212	246	0	null
+vault	215	246	0	null
+vault	218	246	0	null
+titanium-conveyor	422	246	1	null
+titanium-conveyor	423	246	2	null
+titanium-conveyor	424	246	2	null
+titanium-conveyor	425	246	2	null
+titanium-conveyor	426	246	2	null
+titanium-conveyor	427	246	2	null
+titanium-conveyor	428	246	2	null
+titanium-conveyor	429	246	2	null
+titanium-conveyor	430	246	2	null
+titanium-conveyor	431	246	2	null
+titanium-conveyor	432	246	2	null
+titanium-conveyor	433	246	2	null
+titanium-conveyor	434	246	2	null
+titanium-conveyor	435	246	2	null
+titanium-conveyor	436	246	2	null
+titanium-conveyor	422	247	1	null
+titanium-conveyor	422	248	1	null
+surge-tower	447	248	0	{"rels": []}
+titanium-conveyor	422	249	1	null
+surge-wall-large	379	250	0	null
+titanium-conveyor	422	250	1	null
+power-node-large	428	250	0	{"rels": [[8, 5], [-2, 4]]}
+power-node-large	434	250	0	{"rels": [[6, -12], [1, -12], [4, -6], [9, -12], [13, 0], [-4, 4], [-3, 7], [-2, 9], [-1, 7], [0, 5], [4, 3], [4, 5], [-4, 2], [-2, -12]]}
+power-node-large	447	250	0	{"rels": [[0, 12], [-13, 0], [-7, 2], [-6, 5], [-2, 2], [-2, 4]]}
+titanium-conveyor	422	251	1	null
+surge-wall-large	379	252	0	null
+titanium-conveyor	422	252	1	null
+water-extractor	430	252	0	null
+water-extractor	435	252	0	null
+water-extractor	440	252	0	null
+water-extractor	445	252	0	null
+spectre	385	253	1	null
+titanium-conveyor	422	253	1	null
+oil-extractor	433	253	0	null
+laser-drill	438	253	0	null
+oil-extractor	443	253	0	null
+surge-wall-large	379	254	0	null
+titanium-conveyor	388	254	2	null
+titanium-conveyor	422	254	1	null
+phase-conduit	426	254	0	{"rel": [0, 12]}
+water-extractor	430	254	0	null
+inverted-sorter	435	254	0	null
+inverted-sorter	436	254	0	null
+inverted-sorter	440	254	0	null
+inverted-sorter	441	254	0	null
+water-extractor	445	254	0	null
+titanium-conveyor	388	255	3	null
+titanium-conveyor	422	255	1	null
+unloader	432	255	0	"sand"
+bridge-conduit	433	255	0	{"rel": [4, 0]}
+plastanium-compressor	434	255	0	null
+power-node	436	255	0	{"rels": [[-1, -3], [-3, -2], [-5, 2], [-6, -1], [-4, 4], [-6, 4], [2, -2], [-8, -5]]}
+bridge-conduit	437	255	0	{"rel": [-353, -127]}
+plastanium-compressor	438	255	0	null
+bridge-conduit	440	255	0	{"rel": [-356, -127]}
+plastanium-compressor	441	255	0	null
+bridge-conduit	443	255	0	{"rel": [-3, 0]}
+unloader	444	255	0	"sand"
+surge-wall-large	379	256	0	null
+router	388	256	0	null
+titanium-conveyor	422	256	1	null
+unloader	433	256	0	"titanium"
+bridge-conveyor	436	256	0	{"rel": [4, 0]}
+bridge-conveyor	437	256	0	{"rel": [-353, -128]}
+bridge-conveyor	440	256	0	{"rel": [0, 1]}
+unloader	443	256	0	"titanium"
+spectre	385	257	1	null
+titanium-conveyor	388	257	3	null
+titanium-conveyor	389	257	2	null
+titanium-conveyor	390	257	2	null
+titanium-conveyor	391	257	2	null
+titanium-conveyor	392	257	2	null
+titanium-conveyor	393	257	2	null
+titanium-conveyor	394	257	2	null
+titanium-conveyor	395	257	2	null
+titanium-conveyor	396	257	2	null
+titanium-conveyor	397	257	2	null
+underflow-gate	398	257	0	null
+titanium-conveyor	399	257	2	null
+titanium-conveyor	400	257	2	null
+titanium-conveyor	401	257	2	null
+titanium-conveyor	402	257	2	null
+titanium-conveyor	403	257	2	null
+titanium-conveyor	404	257	2	null
+titanium-conveyor	405	257	2	null
+titanium-conveyor	406	257	2	null
+titanium-conveyor	407	257	2	null
+titanium-conveyor	408	257	2	null
+titanium-conveyor	409	257	2	null
+titanium-conveyor	410	257	2	null
+titanium-conveyor	411	257	2	null
+titanium-conveyor	412	257	2	null
+titanium-conveyor	413	257	2	null
+titanium-conveyor	414	257	2	null
+titanium-conveyor	415	257	2	null
+titanium-conveyor	416	257	2	null
+titanium-conveyor	417	257	2	null
+titanium-conveyor	418	257	2	null
+titanium-conveyor	419	257	2	null
+titanium-conveyor	420	257	2	null
+titanium-conveyor	421	257	2	null
+titanium-conveyor	422	257	2	null
+oil-extractor	431	257	0	null
+plastanium-compressor	433	257	0	null
+battery	435	257	0	null
+battery	436	257	0	null
+bridge-conveyor	437	257	0	{"rel": [0, -1]}
+micro-processor	438	257	0	{"b64": "eJxjZGBg2JGcn1dSlJ+jAKTTMtMVivOLSlKLDBXySnNyFAxAkKugKDOvREHJNzElVSGpUsGnNDm7UsE5J78stUiJC4d2h4KcxOKSxLzM0lxUU561zH+xYZFvpWdeSmlxSVGl0bP+CU/bdz2fsuLZ9AXPpvY8n9XydEnL8wltT2eueNa3/GnHtqf9vU872p7sXvqycf/T1t6nC7Y+XThPiQvodkYGdqh9DCwMTAD51lem"}
+battery	439	257	0	null
+bridge-conveyor	440	257	0	{"rel": [-356, -129]}
+power-node	441	257	0	{"rels": [[4, 0], [-1, -5], [2, -4], [2, 2]]}
+plastanium-compressor	442	257	0	null
+oil-extractor	445	257	0	null
+titanium-conveyor	398	258	1	null
+message	438	258	0	"[violet] Lucky Clover [white]的完美黑沙塑钢蓝图\n[acid] 12-Plastanium Compressor\n[orange]\nParameter\nPower used: 8k\nOutput Efficiency: 18/s"
+water-extractor	430	259	0	null
+plastanium-compressor	432	259	0	null
+bridge-conveyor	434	259	0	{"rel": [4, 0]}
+mass-driver	436	259	0	{"rel": [-352, -131]}
+bridge-conveyor	438	259	0	{"rel": [-354, -131]}
+mass-driver	440	259	0	{"rel": [4, 31]}
+inverted-sorter	442	259	0	"plastanium"
+plastanium-compressor	443	259	0	null
+water-extractor	445	259	0	null
+surge-wall-large	379	260	0	null
+spectre	398	260	2	null
+ripple	412	260	2	null
+sorter	434	260	0	"titanium"
+bridge-conveyor	438	260	0	{"rel": [4, 0]}
+bridge-conveyor	442	260	0	{"rel": [-358, -132]}
+power-node	422	261	0	{"rels": [[2, 1], [5, 13], [7, 7]]}
+plastanium-compressor	433	261	0	null
+sorter	435	261	0	null
+bridge-conveyor	436	261	0	{"rel": [0, 2]}
+overdrive-projector	437	261	0	null
+bridge-conveyor	439	261	0	{"rel": [-355, -133]}
+battery	440	261	0	null
+battery	441	261	0	null
+plastanium-compressor	442	261	0	null
+water-extractor	493	261	0	null
+water-extractor	498	261	0	null
+surge-wall-large	379	262	0	null
+battery	386	262	0	null
+power-node	387	262	0	{"rels": [[3, 4], [6, 1]]}
+battery	388	262	0	null
+battery	389	262	0	null
+battery	390	262	0	null
+battery	391	262	0	null
+router	412	262	0	null
+titanium-conveyor	413	262	2	null
+titanium-conveyor	414	262	2	null
+titanium-conveyor	415	262	2	null
+titanium-conveyor	416	262	2	null
+titanium-conveyor	417	262	2	null
+titanium-conveyor	418	262	2	null
+titanium-conveyor	419	262	2	null
+titanium-conveyor	420	262	2	null
+titanium-conveyor	421	262	2	null
+titanium-conveyor	422	262	2	null
+mender	424	262	0	null
+oil-extractor	431	262	0	null
+bridge-conveyor	435	262	0	{"rel": [4, 0]}
+power-node	436	262	0	{"rels": [[-2, 1], [1, 1], [-1, 4], [-5, 0], [-3, 4], [-6, 2], [-6, 4], [-3, -1], [-4, -3], [-7, 6]]}
+bridge-conveyor	439	262	0	{"rel": [0, -1]}
+battery	440	262	0	null
+bridge-conveyor	441	262	0	{"rel": [-2, 0]}
+oil-extractor	445	262	0	null
+power-node-large	447	262	0	{"rels": [[-10, 6], [2, 6], [0, -12], [-10, -1], [-7, 4], [-5, -5], [-2, -5], [-2, 2], [-2, 4], [-2, -3]]}
+power-node-large	393	263	0	{"rels": [[-6, -1], [4, 4]]}
+titanium-conveyor	401	263	2	null
+titanium-conveyor	402	263	2	null
+titanium-conveyor	403	263	2	null
+titanium-conveyor	404	263	2	null
+titanium-conveyor	405	263	2	null
+titanium-conveyor	406	263	2	null
+titanium-conveyor	407	263	2	null
+titanium-conveyor	408	263	2	null
+titanium-conveyor	409	263	2	null
+titanium-conveyor	410	263	2	null
+titanium-conveyor	411	263	2	null
+armored-conveyor	412	263	2	null
+titanium-conveyor	413	263	2	null
+titanium-conveyor	414	263	2	null
+titanium-conveyor	415	263	2	null
+titanium-conveyor	422	263	3	null
+unloader	433	263	0	"titanium"
+plastanium-compressor	434	263	0	null
+bridge-conveyor	436	263	0	{"rel": [-352, -135]}
+plastanium-compressor	437	263	0	null
+bridge-conveyor	439	263	0	{"rel": [0, -2]}
+battery	440	263	0	null
+plastanium-compressor	441	263	0	null
+unloader	443	263	0	"titanium"
+surge-wall-large	379	264	0	null
+multiplicative-reconstructor	383	264	3	null
+additive-reconstructor	387	264	2	null
+air-factory	390	264	2	1
+cyclone	399	264	2	null
+titanium-conveyor	415	264	3	null
+titanium-conveyor	422	264	3	null
+water-extractor	430	264	0	null
+unloader	432	264	0	"sand"
+bridge-conduit	433	264	0	{"rel": [3, 0]}
+bridge-conduit	436	264	0	{"rel": [-352, -136]}
+bridge-conduit	439	264	0	{"rel": [-355, -136]}
+power-node	440	264	0	{"rels": [[0, 2], [-2, 2], [-3, -1], [3, 2]]}
+bridge-conduit	443	264	0	{"rel": [-4, 0]}
+unloader	444	264	0	"sand"
+water-extractor	445	264	0	null
+blast-drill	495	264	0	null
+blast-drill	499	264	0	null
+tsunami	411	265	2	null
+rotary-pump	413	265	0	null
+titanium-conveyor	415	265	3	null
+cyclone	417	265	2	null
+ripple	420	265	2	null
+router	422	265	0	null
+ripple	424	265	2	null
+inverted-sorter	435	265	0	null
+inverted-sorter	436	265	0	null
+inverted-sorter	440	265	0	null
+inverted-sorter	441	265	0	null
+surge-wall-large	379	266	0	null
+unloader	386	266	0	null
+container	387	266	0	null
+unloader	389	266	0	null
+overdrive-projector	390	266	0	null
+titanium-conveyor	415	266	3	null
+titanium-conveyor	422	266	3	null
+phase-conduit	426	266	0	{"rel": [0, 12]}
+water-extractor	430	266	0	null
+oil-extractor	433	266	0	null
+water-extractor	435	266	0	null
+laser-drill	438	266	0	null
+water-extractor	440	266	0	null
+oil-extractor	443	266	0	null
+water-extractor	445	266	0	null
+blast-drill	466	266	0	null
+blast-drill	470	266	0	null
+titanium-conveyor	488	266	1	null
+titanium-conveyor	489	266	2	null
+titanium-conveyor	490	266	2	null
+titanium-conveyor	491	266	2	null
+titanium-conveyor	492	266	2	null
+titanium-conveyor	493	266	2	null
+unloader	386	267	0	null
+inverted-sorter	389	267	0	null
+battery	397	267	0	null
+steam-generator	398	267	0	null
+cultivator	400	267	0	null
+cultivator	402	267	0	null
+cultivator	404	267	0	null
+steam-generator	406	267	0	null
+steam-generator	408	267	0	null
+cultivator	410	267	0	null
+cultivator	412	267	0	null
+battery	414	267	0	null
+titanium-conveyor	415	267	3	null
+titanium-conveyor	422	267	3	null
+liquid-container	450	267	0	null
+water-extractor	463	267	0	null
+water-extractor	473	267	0	null
+titanium-conveyor	488	267	1	null
+titanium-conveyor	489	267	1	null
+titanium-conveyor	490	267	2	null
+titanium-conveyor	491	267	2	null
+titanium-conveyor	492	267	2	null
+titanium-conveyor	493	267	2	null
+titanium-conveyor	494	267	2	null
+titanium-conveyor	495	267	2	null
+titanium-conveyor	496	267	2	null
+titanium-conveyor	497	267	2	null
+titanium-conveyor	498	267	2	null
+titanium-conveyor	499	267	2	null
+titanium-conveyor	500	267	2	null
+titanium-conveyor	501	267	2	null
+surge-wall-large	379	268	0	null
+battery	397	268	0	null
+battery	414	268	0	null
+titanium-conveyor	415	268	3	null
+titanium-conveyor	422	268	3	null
+power-node-large	429	268	0	{"rels": [[-2, 6], [-7, -7], [8, 0], [8, 4], [1, -9], [2, -6], [1, -4], [4, -2], [4, -7], [5, -5], [6, -2], [8, -5], [9, -2], [7, -6], [-3, -2]]}
+phase-conduit	437	268	0	{"rel": [12, 0]}
+phase-conduit	449	268	0	{"rel": [-450, -269]}
+titanium-conveyor	488	268	1	null
+titanium-conveyor	489	268	1	null
+multiplicative-reconstructor	383	269	1	null
+additive-reconstructor	387	269	2	null
+air-factory	390	269	2	1
+steam-generator	397	269	0	null
+rotary-pump	399	269	0	null
+rotary-pump	401	269	0	null
+steam-generator	403	269	0	null
+rotary-pump	405	269	0	null
+steam-generator	407	269	0	null
+rotary-pump	409	269	0	null
+rotary-pump	411	269	0	null
+steam-generator	413	269	0	null
+titanium-conveyor	415	269	3	null
+titanium-conveyor	422	269	3	null
+phase-conduit	451	269	0	{"rel": [0, 6]}
+blast-drill	453	269	0	null
+titanium-conveyor	468	269	1	null
+titanium-conveyor	472	269	1	null
+titanium-conveyor	488	269	1	null
+titanium-conveyor	489	269	1	null
+surge-wall-large	379	270	0	null
+titanium-conveyor	415	270	3	null
+titanium-conveyor	422	270	3	null
+phase-conveyor	456	270	0	{"rel": [10, 0]}
+phase-conveyor	466	270	0	{"rel": [12, 0]}
+titanium-conveyor	468	270	1	null
+titanium-conveyor	472	270	0	null
+titanium-conveyor	473	270	0	null
+titanium-conveyor	474	270	0	null
+titanium-conveyor	475	270	0	null
+titanium-conveyor	476	270	0	null
+titanium-conveyor	477	270	1	null
+phase-conveyor	478	270	0	{"rel": [-479, -271]}
+titanium-conveyor	479	270	0	null
+titanium-conveyor	480	270	1	null
+titanium-conveyor	488	270	1	null
+titanium-conveyor	489	270	1	null
+battery	386	271	0	null
+power-node	387	271	0	{"rels": [[3, -5]]}
+battery	388	271	0	null
+battery	389	271	0	null
+micro-processor	390	271	0	{"b64": "eJy9V8ty2yAUdbZe9RP4gc7oadk7L5pFd13kB7BEbFL0CKDE7rd3moIAWU+DNU0nk0jhHs453HuR0MNq9QWVFchrAi5gz0+YiUsOq/e1Hn0m8PgGSY3UsMKc1y91XgEfME5xyh9fa0hAWhYc4gJRH+yLmpA1QwUr6XX83IOcR/FLL34RcQ4IgoyDPcMEi6CZUh16UAHKTIjhXshMVH49cKQIckSfTrB4fJU8DHd1Gia5clzIX5zXuWSsDob+SCDrCeSIQznItEQ8kGgmaKqu0nXeQM5cZdCo8v6iOOawwIJPSe4GkgI9IdhOmtHjuC1I0FM7UlidMEdKLQgHagI9odZOmlFLg1atJ5aWkGihZCjU6szFY69roaES8jDLAEW8pkVV4qIJ1IWYBhJjIRNVB3WBuTAg75XALgCoaewm7K/rAy40TCfeDwAk7/DCwBk8Q8JQI6+J5EXjAv8Grtkq99kM3GwGWj6M5uSDns0ovIFbYDN0sxlasxk6ZjNcZDNysxlZbUaONqNFNmM3m7HVZuxoM15kc+Nmc2O1uXG0uVlkM3GzmVhtJo42k0U2t242t1abW0ebW22zwcVDlFLc/0ICeeq+v2lJCMqUhlyPGdHGE228C005JT9omSImSDRuN8apR3qbIm+kSkeq1Lztg9H5xMyQhxjDJGfLU47hkfcmn5421GI87XQDilLztrH2qHTNcldf0XffH+LBPA0IbAyhDRDZALENsLEBEhtgu651zkE/P8BTP3IzsPpwrW53V4Qu9dkM6zOqgTdRKM9qzL3JgvEheKrJ7JtEMk10/60U+YZdHLTyNj2YMv5dDBja3TUDDU6snpSpODiBQ41JhoujUKRy7UKkqhBt/j03fy/gWehmzb1/zVpevqEeSmWtjUudJ/hTYXx9IIt7qb3Tcu8h0MnByNP4W2PS3TcqEts5eMaDyt+0F/ZKrqD6i2fGpb2Vw62tlaPgk1s5Cv9VKwumz2jl2J9L/H/paN0zsqPvaZd51/amnpNd2PV6T3Y+j2t6RF8hIeXljv0Zxbq8CtQhmV/SarV6WK2v2h9/Pn7/Bd6exDo="}
+battery	391	271	0	null
+battery	397	271	0	null
+cultivator	398	271	0	null
+cultivator	400	271	0	null
+steam-generator	402	271	0	null
+cultivator	404	271	0	null
+steam-generator	406	271	0	null
+cultivator	408	271	0	null
+cultivator	410	271	0	null
+steam-generator	412	271	0	null
+battery	414	271	0	null
+titanium-conveyor	415	271	3	null
+spectre	419	271	2	null
+titanium-conveyor	422	271	3	null
+mass-driver	462	271	0	{"rel": [2, 46]}
+scatter	466	271	0	null
+router	468	271	0	null
+titanium-conveyor	477	271	1	null
+titanium-conveyor	480	271	0	null
+titanium-conveyor	481	271	0	null
+titanium-conveyor	482	271	1	null
+titanium-conveyor	488	271	1	null
+titanium-conveyor	489	271	1	null
+surge-wall-large	379	272	0	null
+surge-wall-large	385	272	0	null
+surge-wall-large	387	272	0	null
+surge-wall-large	389	272	0	null
+surge-wall-large	391	272	0	null
+battery	397	272	0	null
+battery	414	272	0	null
+titanium-conveyor	415	272	3	null
+router	422	272	0	null
+ripple	424	272	3	null
+phase-conduit	437	272	0	{"rel": [0, -4]}
+titanium-conveyor	468	272	0	null
+titanium-conveyor	469	272	0	null
+titanium-conveyor	470	272	0	null
+titanium-conveyor	471	272	0	null
+titanium-conveyor	472	272	1	null
+titanium-conveyor	477	272	1	null
+titanium-conveyor	482	272	1	null
+titanium-conveyor	489	272	1	null
+mechanical-pump	397	273	0	null
+steam-generator	398	273	0	null
+cultivator	400	273	0	null
+cultivator	402	273	0	null
+steam-generator	404	273	0	null
+cultivator	406	273	0	null
+steam-generator	408	273	0	null
+steam-generator	410	273	0	null
+mechanical-pump	412	273	0	null
+steam-generator	413	273	0	null
+titanium-conveyor	415	273	3	null
+titanium-conveyor	422	273	3	null
+blast-drill	455	273	0	null
+titanium-conveyor	472	273	1	null
+titanium-conveyor	477	273	1	null
+titanium-conveyor	482	273	1	null
+mass-driver	487	273	0	{"rel": [-51, -14]}
+underflow-gate	489	273	0	null
+surge-wall-large	379	274	0	null
+mechanical-pump	397	274	0	null
+mechanical-pump	412	274	0	null
+titanium-conveyor	415	274	3	null
+titanium-conveyor	416	274	2	null
+titanium-conveyor	422	274	3	null
+power-node-large	427	274	0	{"rels": [[-11, 7], [-5, -13], [2, -6], [-1, 4]]}
+titanium-conveyor	458	274	0	null
+titanium-conveyor	459	274	0	null
+titanium-conveyor	460	274	0	null
+titanium-conveyor	461	274	0	null
+titanium-conveyor	462	274	0	null
+titanium-conveyor	463	274	0	null
+titanium-conveyor	464	274	0	null
+titanium-conveyor	465	274	0	null
+titanium-conveyor	466	274	0	null
+titanium-conveyor	467	274	0	null
+underflow-gate	468	274	0	null
+kiln	469	274	0	null
+inverted-sorter	471	274	0	"metaglass"
+underflow-gate	472	274	8	null
+underflow-gate	473	274	0	null
+kiln	474	274	0	null
+inverted-sorter	476	274	0	"metaglass"
+underflow-gate	477	274	0	null
+underflow-gate	478	274	0	null
+kiln	479	274	0	null
+inverted-sorter	481	274	0	"metaglass"
+underflow-gate	482	274	0	null
+titanium-conveyor	489	274	1	null
+power-node-large	491	274	0	{"rels": [[4, -10], [8, -10], [-1, 11], [2, -13], [7, -13], [-4, -1]]}
+cultivator	397	275	0	null
+rotary-pump	399	275	0	null
+cultivator	401	275	0	null
+rotary-pump	403	275	0	null
+overdrive-projector	405	275	0	null
+rotary-pump	407	275	0	null
+cultivator	409	275	0	null
+rotary-pump	411	275	0	null
+cultivator	413	275	0	null
+titanium-conveyor	416	275	3	null
+titanium-conveyor	422	275	3	null
+mender	424	275	0	null
+phase-conduit	451	275	0	{"rel": [-452, -276]}
+power-node-large	458	275	0	{"rels": [[4, -4], [-2, -5], [-7, 0], [-5, -6], [5, -8], [-7, -6], [8, -9], [12, -9], [8, -5], [-2, 6]]}
+bridge-conveyor	468	275	0	{"rel": [0, 3]}
+power-node	471	275	0	{"rels": [[-3, 1], [-3, 4], [0, 4], [2, 1], [2, 4], [3, -1], [5, 1], [5, 4]]}
+bridge-conveyor	472	275	0	{"rel": [0, 3]}
+bridge-conveyor	473	275	0	{"rel": [0, 3]}
+power-node	476	275	0	{"rels": [[-3, 1], [-3, 4], [0, 4], [2, 1], [2, 4], [3, -1], [5, 1], [5, 4], [2, -5], [-2, 11]]}
+bridge-conveyor	477	275	0	{"rel": [0, 3]}
+bridge-conveyor	478	275	0	{"rel": [0, 3]}
+power-node	481	275	0	{"rels": [[-3, 1], [-3, 4], [0, 4]]}
+bridge-conveyor	482	275	0	{"rel": [0, 3]}
+titanium-conveyor	489	275	1	null
+titanium-conveyor	416	276	3	null
+titanium-conveyor	417	276	2	null
+titanium-conveyor	418	276	2	null
+titanium-conveyor	419	276	2	null
+titanium-conveyor	420	276	2	null
+titanium-conveyor	421	276	2	null
+junction	422	276	0	null
+titanium-conveyor	423	276	2	null
+titanium-conveyor	424	276	2	null
+titanium-conveyor	425	276	2	null
+titanium-conveyor	426	276	2	null
+titanium-conveyor	427	276	2	null
+titanium-conveyor	428	276	2	null
+titanium-conveyor	429	276	2	null
+liquid-container	451	276	0	null
+bridge-conduit	453	276	0	{"rel": [2, 0]}
+bridge-conduit	455	276	0	{"rel": [-456, -277]}
+kiln	468	276	0	null
+bridge-conveyor	470	276	0	{"rel": [0, 4]}
+kiln	471	276	0	null
+kiln	473	276	0	null
+bridge-conveyor	475	276	0	{"rel": [0, 4]}
+kiln	476	276	0	null
+kiln	478	276	0	null
+bridge-conveyor	480	276	0	{"rel": [0, 4]}
+kiln	481	276	0	null
+titanium-conveyor	489	276	1	null
+steam-generator	397	277	0	null
+mechanical-pump	399	277	0	null
+steam-generator	400	277	0	null
+cultivator	402	277	0	null
+steam-generator	404	277	0	null
+cultivator	406	277	0	null
+steam-generator	408	277	0	null
+cultivator	410	277	0	null
+steam-generator	412	277	0	null
+mechanical-pump	414	277	0	null
+titanium-conveyor	422	277	3	null
+sorter	470	277	0	null
+sorter	475	277	0	null
+sorter	480	277	8	null
+titanium-conveyor	489	277	1	null
+mechanical-pump	399	278	0	null
+mechanical-pump	414	278	0	null
+spectre	419	278	2	null
+titanium-conveyor	422	278	3	null
+phase-conduit	426	278	0	{"rel": [0, 12]}
+mass-driver	430	278	0	{"rel": [-431, -279]}
+bridge-conveyor	468	278	0	{"rel": [1, 0]}
+bridge-conveyor	469	278	0	{"rel": [0, 0]}
+sorter	470	278	4	null
+bridge-conveyor	471	278	0	{"rel": [-319, -248]}
+bridge-conveyor	472	278	0	{"rel": [-1, 0]}
+bridge-conveyor	473	278	0	{"rel": [1, 0]}
+bridge-conveyor	474	278	0	{"rel": [0, 0]}
+sorter	475	278	0	null
+bridge-conveyor	476	278	0	{"rel": [-319, -248]}
+bridge-conveyor	477	278	0	{"rel": [-1, 0]}
+bridge-conveyor	478	278	0	{"rel": [1, 0]}
+bridge-conveyor	479	278	0	{"rel": [0, 0]}
+sorter	480	278	4	null
+bridge-conveyor	481	278	0	{"rel": [-319, -248]}
+bridge-conveyor	482	278	0	{"rel": [-1, 0]}
+titanium-conveyor	489	278	1	null
+battery	397	279	0	null
+steam-generator	398	279	0	null
+cultivator	400	279	0	null
+cultivator	402	279	0	null
+cultivator	404	279	0	null
+steam-generator	406	279	0	null
+steam-generator	408	279	0	null
+cultivator	410	279	0	null
+cultivator	412	279	0	null
+message	414	279	0	"[#7bacf3]发电量约11k\n(Generating capacity 11k)\n[lightgray]Designed by[#8da1e3] .ran"
+router	422	279	0	null
+ripple	424	279	3	null
+kiln	468	279	0	null
+sorter	470	279	2	"metaglass"
+kiln	471	279	0	null
+kiln	473	279	0	null
+sorter	475	279	0	"metaglass"
+kiln	476	279	0	null
+kiln	478	279	0	null
+sorter	480	279	0	"metaglass"
+kiln	481	279	0	null
+titanium-conveyor	489	279	1	null
+battery	397	280	0	null
+battery	414	280	0	null
+titanium-conveyor	422	280	3	null
+bridge-conveyor	470	280	0	{"rel": [0, 1]}
+bridge-conveyor	475	280	0	{"rel": [0, 1]}
+bridge-conveyor	480	280	0	{"rel": [0, 1]}
+titanium-conveyor	489	280	1	null
+steam-generator	397	281	0	null
+rotary-pump	399	281	0	null
+rotary-pump	401	281	0	null
+steam-generator	403	281	0	null
+rotary-pump	405	281	0	null
+steam-generator	407	281	0	null
+rotary-pump	409	281	0	null
+rotary-pump	411	281	0	null
+steam-generator	413	281	0	null
+power-node-large	416	281	0	{"rels": [[8, -6], [14, -3], [11, -7], [5, 3]]}
+titanium-conveyor	422	281	3	null
+power-node-large	456	281	0	{"rels": [[2, -6], [1, 6], [12, -2]]}
+bridge-conveyor	470	281	0	{"rel": [-318, -251]}
+plastanium-conveyor	471	281	1	null
+bridge-conveyor	475	281	0	{"rel": [-318, -251]}
+plastanium-conveyor	476	281	1	null
+plastanium-conveyor	479	281	1	null
+bridge-conveyor	480	281	0	{"rel": [-318, -251]}
+titanium-conveyor	489	281	1	null
+titanium-conveyor	422	282	3	null
+bridge-conduit	429	282	0	{"rel": [-430, -283]}
+pulse-conduit	430	282	0	null
+pulse-conduit	431	282	0	null
+pulse-conduit	432	282	0	null
+pulse-conduit	433	282	0	null
+pulse-conduit	434	282	0	null
+pulse-conduit	435	282	1	null
+plastanium-conveyor	470	282	1	null
+plastanium-conveyor	471	282	2	null
+plastanium-conveyor	472	282	2	null
+plastanium-conveyor	473	282	2	null
+plastanium-conveyor	474	282	2	null
+plastanium-conveyor	475	282	2	null
+plastanium-conveyor	476	282	2	null
+plastanium-conveyor	477	282	2	null
+plastanium-conveyor	478	282	2	null
+plastanium-conveyor	479	282	2	null
+plastanium-conveyor	480	282	2	null
+titanium-conveyor	489	282	1	null
+battery	397	283	0	null
+cultivator	398	283	0	null
+cultivator	400	283	0	null
+steam-generator	402	283	0	null
+cultivator	404	283	0	null
+steam-generator	406	283	0	null
+cultivator	408	283	0	null
+cultivator	410	283	0	null
+steam-generator	412	283	0	null
+battery	414	283	0	null
+titanium-conveyor	422	283	3	null
+titanium-conveyor	423	283	2	null
+titanium-conveyor	424	283	2	null
+titanium-conveyor	425	283	2	null
+titanium-conveyor	426	283	2	null
+titanium-conveyor	427	283	2	null
+titanium-conveyor	428	283	2	null
+titanium-conveyor	429	283	2	null
+titanium-conveyor	430	283	2	null
+liquid-container	435	283	0	null
+plastanium-conveyor	470	283	1	null
+titanium-conveyor	489	283	1	null
+battery	397	284	0	null
+battery	414	284	0	null
+power-node-large	421	284	0	{"rels": [[-5, -3], [2, 3], [-7, 0], [-10, 3], [-9, 7], [13, 12], [5, 11], [5, 17], [5, 6]]}
+bridge-conduit	429	284	0	{"rel": [0, -2]}
+titanium-conveyor	430	284	3	null
+phase-conduit	437	284	0	{"rel": [0, -12]}
+plastanium-conveyor	470	284	1	null
+titanium-conveyor	489	284	1	null
+pulse-conduit	426	285	0	null
+pulse-conduit	427	285	0	null
+pulse-conduit	428	285	0	null
+pulse-conduit	429	285	3	null
+titanium-conveyor	430	285	3	null
+pulse-conduit	437	285	3	null
+plastanium-conveyor	470	285	1	null
+titanium-conveyor	489	285	1	null
+power-node-large	490	285	0	{"rels": [[1, -11], [1, 15]]}
+pulse-conduit	426	286	3	null
+pulse-conduit	429	286	3	null
+titanium-conveyor	430	286	3	null
+titanium-conveyor	431	286	2	null
+titanium-conveyor	432	286	2	null
+titanium-conveyor	433	286	2	null
+titanium-conveyor	434	286	2	null
+titanium-conveyor	435	286	2	null
+titanium-conveyor	436	286	2	null
+titanium-conveyor	437	286	2	null
+titanium-conveyor	438	286	2	null
+titanium-conveyor	439	286	2	null
+titanium-conveyor	440	286	2	null
+titanium-conveyor	441	286	2	null
+titanium-conveyor	442	286	2	null
+plastanium-conveyor	470	286	1	null
+power-node-large	474	286	0	{"rels": [[2, -11]]}
+titanium-conveyor	489	286	1	null
+cyclone	402	287	1	null
+impulse-pump	411	287	0	null
+tsunami	416	287	3	null
+lancer	423	287	3	null
+pulse-conduit	425	287	0	null
+pulse-conduit	426	287	3	null
+titanium-conveyor	442	287	3	null
+water-extractor	457	287	0	null
+power-node	459	287	0	{"rels": [[-1, 2], [3, 1], [0, 4], [-5, 1], [-3, 5], [6, 1], [3, 5], [-6, 4], [6, 4], [-1, 6]]}
+coal-centrifuge	460	287	0	null
+unloader	462	287	0	null
+underflow-gate	463	287	0	null
+plastanium-conveyor	470	287	1	null
+titanium-conveyor	489	287	1	null
+liquid-container	413	288	0	null
+pulse-conduit	425	288	3	null
+titanium-conveyor	442	288	3	null
+blast-drill	454	288	0	null
+message	459	288	0	"白猫"
+pyratite-mixer	462	288	0	null
+silicon-crucible	465	288	0	null
+plastanium-conveyor	470	288	1	null
+titanium-conveyor	489	288	1	null
+pulse-conduit	415	289	0	null
+pulse-conduit	416	289	0	null
+pulse-conduit	417	289	0	null
+pulse-conduit	418	289	0	null
+pulse-conduit	419	289	0	null
+pulse-conduit	420	289	0	null
+pulse-conduit	421	289	0	null
+pulse-conduit	422	289	0	null
+pulse-conduit	423	289	0	null
+pulse-conduit	424	289	0	null
+pulse-conduit	425	289	3	null
+titanium-conveyor	442	289	3	null
+bridge-conveyor	457	289	0	{"rel": [4, 0]}
+coal-centrifuge	458	289	0	null
+liquid-router	460	289	0	null
+bridge-conveyor	461	289	0	{"rel": [274, -347]}
+plastanium-conveyor	467	289	0	null
+plastanium-conveyor	468	289	1	null
+plastanium-conveyor	470	289	1	null
+titanium-conveyor	489	289	1	null
+phase-conduit	426	290	0	{"rel": [-427, -291]}
+liquid-container	427	290	0	null
+liquid-container	429	290	0	null
+liquid-container	431	290	0	null
+titanium-conveyor	442	290	3	null
+mass-driver	444	290	0	{"rel": [0, 28]}
+bridge-conduit	457	290	0	{"rel": [3, 0]}
+bridge-conduit	460	290	0	{"rel": [275, -348]}
+titanium-conveyor	461	290	0	null
+underflow-gate	462	290	0	null
+inverted-sorter	463	290	0	"pyratite"
+plastanium-conveyor	467	290	0	null
+plastanium-conveyor	468	290	1	null
+plastanium-conveyor	470	290	1	null
+titanium-conveyor	489	290	1	null
+impulse-pump	412	291	0	null
+titanium-conveyor	442	291	3	null
+water-extractor	453	291	0	null
+underflow-gate	458	291	0	null
+coal-centrifuge	459	291	0	null
+titanium-conveyor	461	291	0	null
+underflow-gate	462	291	5	null
+unloader	463	291	0	null
+silicon-crucible	465	291	0	null
+plastanium-conveyor	468	291	1	null
+plastanium-conveyor	470	291	1	null
+titanium-conveyor	489	291	1	null
+titanium-conveyor	442	292	3	null
+oil-extractor	456	292	0	null
+bridge-conveyor	458	292	0	{"rel": [3, 0]}
+bridge-conveyor	461	292	0	{"rel": [184, -197]}
+pyratite-mixer	462	292	0	null
+plastanium-conveyor	468	292	1	null
+plastanium-conveyor	470	292	1	null
+titanium-conveyor	489	292	1	null
+titanium-conveyor	442	293	3	null
+water-extractor	453	293	0	null
+coal-centrifuge	458	293	0	null
+overdrive-projector	460	293	0	null
+sorter	464	293	0	null
+plastanium-conveyor	468	293	1	null
+plastanium-conveyor	470	293	1	null
+titanium-conveyor	489	293	1	null
+bridge-conveyor	442	294	0	{"rel": [-443, -295]}
+rtg-generator	445	294	0	null
+pyratite-mixer	462	294	0	null
+unloader	464	294	0	"lead"
+plastanium-conveyor	468	294	1	null
+plastanium-conveyor	470	294	1	null
+titanium-conveyor	489	294	1	null
+exponential-reconstructor	426	295	0	null
+power-node-large	442	295	0	{"rels": [[12, -7], [14, -3], [11, -4], [11, -2], [11, 0], [8, 2], [-5, -11], [2, -5], [-8, 1], [-7, 7], [-9, 7], [-12, 7], [-13, 5]]}
+titanium-conveyor	444	295	0	null
+water-extractor	453	295	0	null
+oil-extractor	456	295	0	null
+bridge-conveyor	458	295	0	{"rel": [3, 0]}
+coal-centrifuge	459	295	0	null
+bridge-conveyor	461	295	0	{"rel": [184, -200]}
+plastanium-conveyor	468	295	1	null
+plastanium-conveyor	470	295	1	null
+titanium-conveyor	489	295	1	null
+tetrative-reconstructor	434	296	3	null
+titanium-conveyor	444	296	3	null
+rtg-generator	445	296	0	null
+bridge-conduit	458	296	0	{"rel": [0, 2]}
+titanium-conveyor	461	296	0	null
+overflow-gate	462	296	0	null
+overflow-gate	463	296	0	null
+silicon-crucible	465	296	0	null
+plastanium-conveyor	468	296	1	null
+plastanium-conveyor	470	296	1	null
+titanium-conveyor	489	296	1	null
+blast-drill	497	296	0	null
+bridge-conveyor	442	297	0	{"rel": [0, -3]}
+unloader	444	297	0	"thorium"
+mass-driver	450	297	0	{"rel": [-451, -298]}
+inverted-sorter	457	297	0	null
+bridge-conveyor	458	297	0	{"rel": [4, 0]}
+liquid-junction	459	297	0	null
+coal-centrifuge	460	297	0	null
+bridge-conveyor	462	297	0	{"rel": [183, -202]}
+unloader	463	297	0	"lead"
+plastanium-conveyor	467	297	0	null
+plastanium-conveyor	468	297	1	null
+plastanium-conveyor	470	297	1	null
+titanium-conveyor	489	297	1	null
+titanium-conveyor	442	298	3	null
+rtg-generator	443	298	2	null
+battery	445	298	3	null
+rtg-generator	446	298	3	null
+blast-drill	454	298	0	null
+power-node	457	298	0	{"rels": [[-1, -3], [2, -3], [3, -1], [-4, -3], [1, -5], [5, 0], [3, -5], [-1, -6], [-4, -5], [2, 1]]}
+bridge-conduit	458	298	0	{"rel": [187, -203]}
+liquid-router	459	298	0	null
+pyratite-mixer	462	298	0	null
+plastanium-conveyor	467	298	0	null
+plastanium-conveyor	468	298	1	null
+plastanium-conveyor	470	298	1	null
+plastanium-conveyor	471	298	2	null
+plastanium-conveyor	472	298	2	null
+plastanium-conveyor	473	298	2	null
+plastanium-conveyor	474	298	2	null
+titanium-conveyor	489	298	1	null
+plastanium-conveyor	494	298	1	null
+plastanium-conveyor	495	298	2	null
+pulse-conduit	500	298	2	null
+power-node	423	299	0	{"rels": [[6, 1], [7, 3], [0, 3]]}
+inverted-sorter	429	299	0	"metaglass"
+titanium-conveyor	442	299	3	null
+unloader	445	299	0	"thorium"
+titanium-conveyor	450	299	1	null
+water-extractor	457	299	0	null
+coal-centrifuge	459	299	0	null
+inverted-sorter	461	299	0	null
+silicon-crucible	465	299	0	null
+plastanium-conveyor	468	299	1	null
+plastanium-conveyor	470	299	1	null
+plastanium-conveyor	474	299	3	null
+titanium-conveyor	489	299	1	null
+plastanium-conveyor	494	299	1	null
+plastanium-conveyor	495	299	2	null
+bridge-conduit	500	299	0	{"rel": [-501, -300]}
+phase-conveyor	423	300	0	{"rel": [6, 0]}
+phase-conveyor	429	300	0	{"rel": [-322, 65]}
+titanium-conveyor	442	300	3	null
+battery	443	300	0	null
+rtg-generator	444	300	3	null
+rtg-generator	446	300	3	null
+titanium-conveyor	450	300	1	null
+power-node	461	300	0	{"rels": [[4, -1], [1, -2], [4, -4], [1, -6], [2, 1]]}
+unloader	462	300	0	null
+inverted-sorter	463	300	0	null
+plastanium-conveyor	468	300	1	null
+plastanium-conveyor	470	300	1	null
+underflow-gate	474	300	0	null
+titanium-conveyor	475	300	1	null
+power-node-large	478	300	0	{"rels": [[-10, 8], [13, 0], [1, 8]]}
+titanium-conveyor	489	300	1	null
+power-node-large	491	300	0	{"rels": [[6, -4], [-1, -15], [1, 3], [9, 3], [-13, 0], [3, 15], [6, 0], [6, 4], [-5, 12]]}
+plastanium-conveyor	494	300	1	null
+blast-drill	497	300	0	null
+underflow-gate	423	301	0	null
+multiplicative-reconstructor	426	301	3	null
+power-node	435	301	0	{"rels": [[-5, 1], [0, 4]]}
+micro-processor	436	301	0	{"b64": "eJy1VM1u0zAc9zgw0QPP4BfYlDjJ2t164Q14Aa9x0yA3KbYD7Dwh7YDQmLhxQHsCDlwm8TwD8QI7gET4O1924jU5IBopVd3f1/8jOUDo8ZlkmcwF/vH5KxZslWdSiWKlcuHjZSLobpMqNntRbHc4wolgVDHxfEOzZy8rRujNgKJEzjF8r9MEFxnPacxsOvb0NQSCqXoIVnmdYspf03OJ3+A15ZLN2pQ3b4kTU6Y8hZOa6XvDmJoymrPhT8Tso2qvcF/M99+CfkyCl1umaMKplA3Z6acmjQbtFCaiDnGVX0D2hP15/Snshw3wUqWKZmmxbbge5kxKHbSGzyOvpd/dfHDpO3C3BcjcCFSEEyMAA3IF2pnmOxynr7QpwL5/+Vij/WM/sD4atS24VgagRlUegIqCRXjS3U/3VNPxurDWZCxvg/sPy2TmA26mjElD0+oJTwf4T7btgkyYDmBm5FF/5KEZudkrF2PtFcycxrGWAuTd9btaVLOawhaD56sS9Im39wkjD/SIZXEtF/rueyXCoDYm1x+z1mqLu71wa9tQyY7W9Eykqw53den2qRAJO6Kc5+fd4t9eVHMDVf84JIto7tv3poL5sCEN6+pyrCNWKquOkZpNvAaPEDpEh81KlCV6hJ50i4QO4Op+EvgPoaf9F3z5CyD9M1LeO7igvAdk/yws/5S//wIJtpI7"}
+unloader	438	301	0	"surge-alloy"
+unloader	442	301	0	"graphite"
+unloader	443	301	0	"thorium"
+titanium-conveyor	450	301	1	null
+phase-conveyor	463	301	0	{"rel": [-464, -302]}
+plastanium-conveyor	468	301	1	null
+plastanium-conveyor	470	301	1	null
+titanium-conveyor	475	301	1	null
+titanium-conveyor	489	301	1	null
+plastanium-conveyor	494	301	1	null
+phase-conveyor	423	302	0	{"rel": [-316, 63]}
+additive-reconstructor	430	302	2	null
+ground-factory	433	302	2	-1
+phase-conveyor	435	302	0	{"rel": [-12, 0]}
+inverted-sorter	436	302	0	null
+unloader	437	302	0	"titanium"
+unloader	447	302	1	"thorium"
+bridge-conveyor	450	302	0	{"rel": [0, 3]}
+plastanium-conveyor	468	302	1	null
+plastanium-conveyor	470	302	1	null
+mass-driver	473	302	0	{"rel": [-474, -303]}
+bridge-conveyor	475	302	0	{"rel": [0, 3]}
+titanium-conveyor	476	302	2	null
+titanium-conveyor	489	302	1	null
+plastanium-conveyor	494	302	1	null
+bridge-conduit	500	302	0	{"rel": [0, -3]}
+message	423	303	0	"迷你t5"
+inverted-sorter	435	303	4	"titanium"
+inverted-sorter	436	303	0	null
+unloader	437	303	0	null
+vault	439	303	0	null
+vault	442	303	0	null
+vault	445	303	0	null
+plastanium-conveyor	447	303	2	null
+plastanium-conveyor	448	303	2	null
+plastanium-conveyor	449	303	2	null
+plastanium-conveyor	450	303	2	null
+plastanium-conveyor	451	303	2	null
+plastanium-conveyor	452	303	2	null
+plastanium-conveyor	453	303	2	null
+plastanium-conveyor	454	303	2	null
+plastanium-conveyor	455	303	2	null
+plastanium-conveyor	456	303	2	null
+plastanium-conveyor	457	303	2	null
+plastanium-conveyor	458	303	2	null
+plastanium-conveyor	459	303	2	null
+plastanium-conveyor	460	303	2	null
+plastanium-conveyor	461	303	2	null
+plastanium-conveyor	462	303	2	null
+plastanium-conveyor	463	303	2	null
+plastanium-conveyor	464	303	2	null
+plastanium-conveyor	465	303	2	null
+plastanium-conveyor	466	303	2	null
+plastanium-conveyor	467	303	2	null
+plastanium-conveyor	468	303	2	null
+plastanium-conveyor	469	303	2	null
+plastanium-conveyor	470	303	1	null
+titanium-conveyor	476	303	3	null
+titanium-conveyor	489	303	1	null
+phase-conduit	492	303	0	{"rel": [8, 0]}
+plastanium-conveyor	494	303	1	null
+plastanium-conveyor	495	303	2	null
+phase-conduit	500	303	0	{"rel": [-501, -304]}
+plastanium-conveyor	447	304	2	null
+plastanium-conveyor	448	304	2	null
+plastanium-conveyor	449	304	2	null
+plastanium-conveyor	450	304	2	null
+plastanium-conveyor	451	304	2	null
+plastanium-conveyor	452	304	2	null
+plastanium-conveyor	453	304	2	null
+plastanium-conveyor	454	304	2	null
+plastanium-conveyor	455	304	2	null
+plastanium-conveyor	456	304	2	null
+plastanium-conveyor	457	304	2	null
+plastanium-conveyor	458	304	2	null
+plastanium-conveyor	459	304	2	null
+plastanium-conveyor	460	304	2	null
+plastanium-conveyor	461	304	2	null
+plastanium-conveyor	462	304	2	null
+plastanium-conveyor	463	304	2	null
+plastanium-conveyor	464	304	2	null
+plastanium-conveyor	465	304	2	null
+plastanium-conveyor	466	304	2	null
+plastanium-conveyor	467	304	2	null
+plastanium-conveyor	468	304	2	null
+plastanium-conveyor	469	304	2	null
+plastanium-conveyor	470	304	2	null
+plastanium-conveyor	471	304	2	null
+armored-conveyor	472	304	2	null
+armored-conveyor	473	304	2	null
+armored-conveyor	474	304	2	null
+titanium-conveyor	475	304	2	null
+underflow-gate	476	304	0	null
+titanium-conveyor	477	304	2	null
+titanium-conveyor	478	304	2	null
+titanium-conveyor	479	304	2	null
+titanium-conveyor	480	304	2	null
+titanium-conveyor	481	304	2	null
+titanium-conveyor	482	304	2	null
+titanium-conveyor	483	304	2	null
+titanium-conveyor	484	304	2	null
+titanium-conveyor	485	304	2	null
+titanium-conveyor	486	304	2	null
+titanium-conveyor	487	304	2	null
+titanium-conveyor	488	304	2	null
+titanium-conveyor	489	304	2	null
+plastanium-conveyor	494	304	1	null
+blast-drill	497	304	0	null
+liquid-router	500	304	0	null
+overdrive-dome	435	305	0	null
+container	438	305	0	null
+container	445	305	0	null
+bridge-conveyor	450	305	0	{"rel": [-451, -306]}
+bridge-conveyor	475	305	0	{"rel": [0, 2]}
+bridge-conveyor	489	305	0	{"rel": [-490, -306]}
+plastanium-conveyor	494	305	1	null
+unloader	437	306	0	null
+titanium-conveyor	447	306	2	null
+titanium-conveyor	448	306	2	null
+titanium-conveyor	449	306	2	null
+titanium-conveyor	450	306	2	null
+phase-conveyor	463	306	0	{"rel": [0, -5]}
+overflow-gate	464	306	0	null
+plastanium-conveyor	465	306	2	null
+plastanium-conveyor	466	306	2	null
+plastanium-conveyor	467	306	2	null
+plastanium-conveyor	468	306	2	null
+plastanium-conveyor	469	306	2	null
+plastanium-conveyor	470	306	2	null
+plastanium-conveyor	471	306	2	null
+plastanium-conveyor	472	306	2	null
+plastanium-conveyor	473	306	2	null
+plastanium-conveyor	474	306	2	null
+plastanium-conveyor	475	306	2	null
+plastanium-conveyor	476	306	2	null
+plastanium-conveyor	477	306	2	null
+plastanium-conveyor	478	306	2	null
+plastanium-conveyor	479	306	2	null
+plastanium-conveyor	480	306	2	null
+plastanium-conveyor	481	306	2	null
+plastanium-conveyor	482	306	2	null
+plastanium-conveyor	483	306	2	null
+plastanium-conveyor	484	306	2	null
+plastanium-conveyor	485	306	2	null
+plastanium-conveyor	486	306	2	null
+plastanium-conveyor	487	306	2	null
+plastanium-conveyor	488	306	2	null
+plastanium-conveyor	489	306	2	null
+plastanium-conveyor	490	306	2	null
+plastanium-conveyor	491	306	2	null
+plastanium-conveyor	492	306	2	null
+plastanium-conveyor	493	306	2	null
+plastanium-conveyor	494	306	2	null
+plastanium-conveyor	426	307	0	null
+plastanium-conveyor	427	307	0	null
+plastanium-conveyor	428	307	0	null
+plastanium-conveyor	429	307	0	null
+plastanium-conveyor	430	307	0	null
+plastanium-conveyor	431	307	0	null
+plastanium-conveyor	432	307	0	null
+plastanium-conveyor	433	307	0	null
+plastanium-conveyor	434	307	0	null
+plastanium-conveyor	435	307	0	null
+plastanium-conveyor	436	307	0	null
+core-nucleus	442	307	0	null
+titanium-conveyor	448	307	2	null
+titanium-conveyor	449	307	2	null
+titanium-conveyor	450	307	2	null
+titanium-conveyor	451	307	2	null
+titanium-conveyor	452	307	2	null
+titanium-conveyor	453	307	2	null
+titanium-conveyor	454	307	2	null
+titanium-conveyor	455	307	2	null
+titanium-conveyor	456	307	2	null
+titanium-conveyor	457	307	2	null
+junction	458	307	0	null
+titanium-conveyor	459	307	2	null
+titanium-conveyor	460	307	2	null
+titanium-conveyor	461	307	2	null
+titanium-conveyor	462	307	2	null
+titanium-conveyor	463	307	2	null
+titanium-conveyor	464	307	2	null
+bridge-conveyor	475	307	0	{"rel": [-476, -308]}
+unloader	482	307	0	"lead"
+scatter	486	307	0	null
+bridge-conveyor	489	307	0	{"rel": [0, -2]}
+bridge-conduit	423	308	0	{"rel": [4, 0]}
+plastanium-conveyor	426	308	3	null
+bridge-conduit	427	308	0	{"rel": [-428, -309]}
+vault	438	308	0	null
+vault	446	308	0	null
+bridge-conveyor	448	308	0	{"rel": [-449, -309]}
+bridge-conveyor	450	308	0	{"rel": [-2, 0]}
+bridge-conveyor	454	308	0	{"rel": [-4, 0]}
+power-node-large	456	308	0	{"rels": [[12, 0], [4, -15], [2, -15], [6, -14], [0, -13], [3, -13], [4, -11], [-2, -10], [6, -10], [3, -9], [1, -9], [-4, 5]]}
+bridge-conveyor	458	308	0	{"rel": [-4, 0]}
+phase-conveyor	467	308	0	{"rel": [12, 0]}
+power-node-large	468	308	0	{"rels": [[-12, 0], [-3, -12], [-3, -9], [5, -6], [2, 2], [2, 6], [3, 4], [5, 2], [5, 5], [-1, 13], [10, -8], [-2, 5], [-5, 5], [-5, -2]]}
+titanium-conveyor	472	308	1	null
+titanium-conveyor	473	308	2	null
+titanium-conveyor	474	308	2	null
+titanium-conveyor	475	308	2	null
+phase-conveyor	479	308	0	{"rel": [-480, -309]}
+titanium-conveyor	480	308	0	null
+titanium-conveyor	481	308	1	null
+titanium-conveyor	482	308	1	null
+titanium-conveyor	489	308	3	null
+landing-pad	429	309	0	"plastanium"
+unloader	448	309	0	"metaglass"
+titanium-conveyor	458	309	3	null
+titanium-conveyor	467	309	3	null
+titanium-conveyor	472	309	1	null
+titanium-conveyor	481	309	1	null
+titanium-conveyor	482	309	1	null
+armored-conveyor	483	309	1	null
+armored-conveyor	484	309	2	null
+titanium-conveyor	485	309	2	null
+titanium-conveyor	486	309	2	null
+titanium-conveyor	489	309	3	null
+impulse-pump	422	310	0	null
+landing-pad	425	310	0	"surge-alloy"
+titanium-conveyor	458	310	3	null
+titanium-conveyor	467	310	3	null
+water-extractor	470	310	0	null
+underflow-gate	472	310	0	null
+cryofluid-mixer	473	310	0	null
+message	479	310	0	"陆冲（[green]34k/s[]）KIIIX\n[orange]硫分类[][gray]反溢流[][orange]硫分类[]\n三格任意输入[#a998ccff]铅[][tan]沙[]煤\n[gray]反溢流[]输入[blue]钛[]\n[scarlet]冲反[][orange]逐个开启[]\n需约[gold]108k[]储能\n[green]44秒[]恢复，[green]195秒[]满效\n20帧大超可冲\n版本131"
+sorter	480	310	0	"pyratite"
+junction	481	310	0	null
+underflow-gate	482	310	0	null
+junction	483	310	0	null
+sorter	484	310	0	"pyratite"
+titanium-conveyor	486	310	3	null
+titanium-conveyor	489	310	3	null
+plastanium-conveyor	432	311	0	null
+plastanium-conveyor	433	311	0	null
+plastanium-conveyor	434	311	0	null
+plastanium-conveyor	435	311	0	null
+plastanium-conveyor	436	311	0	null
+plastanium-conveyor	437	311	0	null
+vault	439	311	0	null
+vault	442	311	0	null
+vault	445	311	0	null
+mass-driver	449	311	0	{"rel": [-19, -33]}
+titanium-conveyor	458	311	3	null
+titanium-conveyor	467	311	3	null
+bridge-conveyor	472	311	0	{"rel": [0, 3]}
+impact-reactor	476	311	0	null
+bridge-conveyor	479	311	0	{"rel": [0, 4]}
+pyratite-mixer	480	311	0	null
+sorter	482	311	8	"pyratite"
+pyratite-mixer	483	311	0	null
+titanium-conveyor	489	311	3	null
+titanium-conveyor	458	312	3	null
+bridge-conduit	470	312	0	{"rel": [4, 0]}
+water-extractor	471	312	0	null
+power-node	473	312	0	{"rels": [[-3, -2], [-3, 2], [-1, 3], [-3, 4]]}
+bridge-conduit	474	312	0	{"rel": [64, -50]}
+battery	479	312	0	null
+unloader	482	312	0	null
+mass-driver	486	312	0	{"rel": [-487, -313]}
+titanium-conveyor	489	312	3	null
+impulse-pump	422	313	0	null
+plastanium-conveyor	428	313	0	null
+plastanium-conveyor	429	313	0	null
+plastanium-conveyor	430	313	0	null
+plastanium-conveyor	431	313	0	null
+plastanium-conveyor	432	313	0	null
+plastanium-conveyor	433	313	0	null
+plastanium-conveyor	434	313	0	null
+plastanium-conveyor	435	313	0	null
+plastanium-conveyor	436	313	0	null
+plastanium-conveyor	437	313	0	null
+plastanium-conveyor	438	313	0	null
+unloader	444	313	0	"lead"
+armored-conveyor	445	313	3	null
+plastanium-conveyor	446	313	3	null
+power-node-large	452	313	0	{"rels": [[4, -5], [-11, 3], [-3, -2], [0, 14], [-2, 2], [3, 3], [1, 5], [-2, 5], [4, 1]]}
+titanium-conveyor	458	313	3	null
+water-extractor	463	313	0	null
+blast-drill	466	313	0	null
+liquid-junction	470	313	0	null
+cryofluid-mixer	473	313	0	null
+sorter	479	313	0	null
+pyratite-mixer	480	313	0	null
+sorter	482	313	0	"pyratite"
+pyratite-mixer	483	313	0	null
+titanium-conveyor	489	313	3	null
+landing-pad	425	314	0	"surge-alloy"
+phase-conveyor	444	314	0	{"rel": [12, 0]}
+armored-conveyor	445	314	3	null
+plastanium-conveyor	446	314	3	null
+plastanium-conveyor	447	314	2	null
+phase-conveyor	456	314	0	{"rel": [-457, -315]}
+titanium-conveyor	458	314	3	null
+water-extractor	470	314	0	null
+bridge-conveyor	472	314	0	{"rel": [66, -52]}
+unloader	479	314	0	"blast-compound"
+titanium-conveyor	482	314	1	null
+titanium-conveyor	489	314	3	null
+phase-conduit	492	314	0	{"rel": [0, -11]}
+armored-conveyor	445	315	3	null
+plastanium-conveyor	447	315	3	null
+kiln	450	315	0	null
+bridge-conveyor	452	315	0	{"rel": [0, 1]}
+kiln	453	315	0	null
+bridge-conveyor	455	315	0	{"rel": [-3, 0]}
+underflow-gate	456	315	0	null
+water-extractor	472	315	0	null
+unloader	474	315	0	"titanium"
+impact-reactor	476	315	0	null
+bridge-conveyor	479	315	0	{"rel": [59, -53]}
+blast-mixer	480	315	0	null
+inverted-sorter	482	315	0	null
+blast-mixer	483	315	0	null
+titanium-conveyor	489	315	3	null
+power-node-large	494	315	0	{"rels": [[11, 2], [14, 2], [15, 8], [-3, 8], [-8, 8], [-8, 4], [-2, -1], [-3, -15], [10, 12], [15, 5]]}
+impulse-pump	422	316	0	null
+liquid-container	431	316	0	null
+power-node-large	441	316	0	{"rels": [[-2, 8], [-6, 8], [-6, 13], [11, -3], [-8, 3], [3, -2], [0, 5], [3, 2]]}
+titanium-conveyor	445	316	3	null
+plastanium-conveyor	447	316	3	null
+bridge-conveyor	452	316	0	{"rel": [0, 0]}
+kiln	455	316	0	null
+water-extractor	470	316	0	null
+bridge-conveyor	474	316	0	{"rel": [0, 3]}
+battery	479	316	0	null
+inverted-sorter	482	316	0	"spore-pod"
+titanium-conveyor	489	316	3	null
+power-node-large	424	317	0	{"rels": [[0, 5], [-2, -4], [-2, -7]]}
+pulse-conduit	427	317	0	null
+pulse-conduit	428	317	0	null
+pulse-conduit	429	317	0	null
+pulse-conduit	430	317	0	null
+pulse-conduit	433	317	0	null
+pulse-conduit	434	317	0	null
+pulse-conduit	435	317	0	null
+pulse-conduit	436	317	0	null
+pulse-conduit	437	317	1	null
+plastanium-conveyor	447	317	3	null
+plastanium-conveyor	448	317	2	null
+bridge-conveyor	449	317	0	{"rel": [251, -318]}
+bridge-conveyor	450	317	0	{"rel": [-1, 0]}
+sorter	451	317	4	"metaglass"
+sorter	452	317	0	null
+sorter	453	317	1	null
+bridge-conveyor	454	317	0	{"rel": [-4, 0]}
+conduit	472	317	0	null
+cryofluid-mixer	473	317	0	null
+bridge-conveyor	479	317	0	{"rel": [59, -55]}
+battery	480	317	0	null
+bridge-conveyor	481	317	0	{"rel": [-2, 0]}
+junction	482	317	0	null
+bridge-conveyor	483	317	0	{"rel": [-2, 0]}
+power-node	484	317	0	{"rels": [[-1, -4], [-4, -2], [-3, 3], [-4, -4], [-1, -6], [2, -5]]}
+titanium-conveyor	489	317	3	null
+mass-driver	505	317	0	{"rel": [-32, -15]}
+blast-drill	508	317	0	null
+liquid-container	426	318	0	null
+pulse-conduit	437	318	1	null
+mass-driver	444	318	0	{"rel": [-445, -319]}
+plastanium-conveyor	447	318	3	null
+kiln	450	318	0	null
+bridge-conveyor	452	318	0	{"rel": [248, -319]}
+kiln	453	318	0	null
+power-node	455	318	0	{"rels": [[-2, -3], [-5, -3], [-5, 0], [3, 1], [-2, 3]]}
+inverted-sorter	456	318	0	"metaglass"
+battery	470	318	0	null
+water-extractor	471	318	0	null
+underflow-gate	479	318	0	null
+blast-mixer	480	318	0	null
+inverted-sorter	482	318	0	"pyratite"
+blast-mixer	483	318	0	null
+titanium-conveyor	489	318	3	null
+blast-drill	429	319	0	null
+blast-drill	433	319	0	null
+pulse-conduit	437	319	1	null
+plastanium-conveyor	447	319	3	null
+bridge-conveyor	452	319	0	{"rel": [0, -1]}
+bridge-conveyor	455	319	0	{"rel": [-3, 0]}
+underflow-gate	456	319	0	null
+blast-drill	458	319	0	null
+battery	470	319	0	null
+sorter	473	319	4	null
+bridge-conveyor	474	319	0	{"rel": [0, 0]}
+impact-reactor	476	319	0	null
+bridge-conveyor	479	319	0	{"rel": [0, 3]}
+bridge-conveyor	482	319	0	{"rel": [0, 0]}
+power-node-large	486	319	0	{"rels": [[8, -4], [-6, 6], [-5, 1], [-3, -4], [-3, -1], [6, 7], [-3, 1], [6, 8]]}
+titanium-conveyor	489	319	3	null
+titanium-conveyor	506	319	3	null
+liquid-container	426	320	0	null
+pulse-conduit	437	320	1	null
+plastanium-conveyor	447	320	3	null
+water-extractor	470	320	0	null
+conduit	472	320	0	null
+cryofluid-mixer	473	320	0	null
+water-extractor	479	320	0	null
+cultivator	481	320	0	null
+water-extractor	483	320	0	null
+titanium-conveyor	489	320	3	null
+titanium-conveyor	506	320	3	null
+titanium-conveyor	507	320	2	null
+phase-conduit	509	320	0	{"rel": [-510, -321]}
+plastanium-conveyor	436	321	1	null
+liquid-container	437	321	0	null
+liquid-container	439	321	0	null
+phase-conduit	441	321	0	{"rel": [12, 0]}
+plastanium-conveyor	447	321	3	null
+phase-conduit	453	321	0	{"rel": [-454, -322]}
+pulse-conduit	454	321	0	null
+pulse-conduit	455	321	0	null
+pulse-conduit	456	321	0	null
+power-node-large	467	321	0	{"rels": [[3, -11], [3, -5], [3, 1], [3, 5], [4, 3], [5, -6], [6, -4], [6, -1], [6, 1], [6, 4], [1, -13], [6, 13], [-4, -8]]}
+unloader	472	321	0	"titanium"
+titanium-conveyor	489	321	3	null
+titanium-conveyor	507	321	3	null
+titanium-conveyor	508	321	2	null
+impulse-pump	424	322	0	null
+pulse-conduit	426	322	3	null
+plastanium-conveyor	431	322	0	null
+plastanium-conveyor	432	322	0	null
+plastanium-conveyor	433	322	1	null
+plastanium-conveyor	434	322	2	null
+plastanium-conveyor	435	322	2	null
+plastanium-conveyor	436	322	2	null
+plastanium-conveyor	447	322	3	null
+water-extractor	470	322	0	null
+underflow-gate	472	322	0	null
+cryofluid-mixer	473	322	0	null
+bridge-conveyor	479	322	0	{"rel": [59, -60]}
+micro-processor	480	322	0	{"b64": "eJyd1c1OwkAQAOB68I+n6Ato2v0Dbl58A1+gYKMxpYUW7iZGI4lHbj4Dd2N8HIgXrx48EJylsLuz2yZNQ0jYzM5O+81kOfK805+H2Wjs9/x4MosSP4+j4TTLQz/oFHFaZLn//fqy+njUgatBEhXTi2E2Gmez9LaTjf07CE7j/OY+Sq8nMuGQRA+HrL/ME+I0GiTxLnUfk1/I6QyzdJpnib/foXPkhkB+OvvHNWoeqoX16YGZTEL8ssR42afl6vNNB67uoUqZFTJcs9wZXIYqXCsIW5GgPpQEfhIXhToRtgWXfZMePU1TekhiFfSkBT2x6UHPtodytfYE21OKmajFNNcBk0k49rBT2UPYaWhZjWDeXcM4QaNtVmw82vNKX9rCl9q+IOTM9rzel2JfxjEFQ77r93cdMHxpz/aVO5Uv7blNK6sxa3xlUyg3fHHFhr4yqcqXtfBlti8IWb6yXK0vw768iym4dXcsdMDw5YF7dyy0L4SdppUBgXzLppAuuh/Mio3vh0WlL2/hy21fEHLuh0W9L8e+oo8pBJ7f56UOGL6COPMLO5UvhJ2mlYGedT/IphBmzi+q2HR+IanKV7TwFbYvCNnzC+VqfYXyjeGJPc878c4O/0TbzfZXrQisNmpF4fe5WjGI/akVh9ixWglYHf0DNtoufQ=="}
+battery	481	322	0	null
+bridge-conveyor	482	322	0	{"rel": [0, -3]}
+water-extractor	483	322	0	null
+titanium-conveyor	489	322	3	null
+pulse-conduit	426	323	3	null
+plastanium-conveyor	433	323	1	null
+plastanium-conveyor	447	323	3	null
+bridge-conveyor	472	323	0	{"rel": [0, 3]}
+impact-reactor	476	323	0	null
+water-extractor	479	323	0	null
+water-extractor	481	323	0	null
+blast-drill	486	323	0	null
+titanium-conveyor	489	323	3	null
+blast-drill	491	323	0	null
+blast-drill	509	323	0	null
+liquid-container	425	324	0	null
+plastanium-conveyor	433	324	1	null
+blast-drill	435	324	0	null
+blast-drill	439	324	0	null
+plastanium-conveyor	447	324	3	null
+bridge-conduit	470	324	0	{"rel": [4, 0]}
+water-extractor	471	324	0	null
+power-node	473	324	0	{"rels": [[-3, -2], [-3, 2], [-3, -4], [-1, 3]]}
+bridge-conduit	474	324	0	{"rel": [64, -62]}
+cultivator	483	324	0	null
+titanium-conveyor	489	324	3	null
+impulse-pump	423	325	0	null
+plastanium-conveyor	433	325	1	null
+plastanium-conveyor	447	325	3	null
+liquid-junction	470	325	0	null
+cryofluid-mixer	473	325	0	null
+unloader	479	325	0	"blast-compound"
+cultivator	480	325	0	null
+bridge-conveyor	482	325	0	{"rel": [0, -3]}
+titanium-conveyor	489	325	3	null
+plastanium-conveyor	433	326	1	null
+plastanium-conveyor	447	326	3	null
+water-extractor	470	326	0	null
+bridge-conveyor	472	326	0	{"rel": [66, -64]}
+sorter	479	326	0	null
+power-node	482	326	0	{"rels": [[-3, 5], [-1, 6], [1, -2], [1, 2], [1, 4], [1, 6], [5, 2], [1, -4]]}
+water-extractor	483	326	0	null
+liquid-container	486	326	0	null
+liquid-container	490	326	0	null
+phase-conduit	492	326	0	{"rel": [0, -12]}
+liquid-junction	508	326	0	null
+phase-conduit	509	326	0	{"rel": [0, -6]}
+plastanium-conveyor	433	327	1	null
+plastanium-conveyor	434	327	2	null
+plastanium-conveyor	438	327	1	null
+battery	442	327	0	null
+plastanium-conveyor	446	327	0	null
+plastanium-conveyor	447	327	3	null
+plastanium-conveyor	448	327	2	null
+battery	452	327	0	null
+water-extractor	472	327	0	null
+unloader	474	327	0	"titanium"
+impact-reactor	476	327	0	null
+water-extractor	479	327	0	null
+battery	481	327	0	null
+bridge-conveyor	482	327	0	{"rel": [0, -2]}
+phase-conduit	492	327	0	{"rel": [12, 0]}
+phase-conduit	504	327	0	{"rel": [-505, -328]}
+pulse-conduit	505	327	0	null
+pulse-conduit	506	327	0	null
+pulse-conduit	507	327	0	null
+liquid-container	508	327	0	null
+plastanium-conveyor	433	328	1	null
+plastanium-conveyor	438	328	1	null
+bridge-conveyor	442	328	0	{"rel": [4, 0]}
+multi-press	444	328	0	null
+bridge-conveyor	446	328	0	{"rel": [198, -288]}
+plastanium-conveyor	447	328	3	null
+bridge-conveyor	448	328	0	{"rel": [196, -288]}
+multi-press	450	328	0	null
+bridge-conveyor	452	328	0	{"rel": [-4, 0]}
+water-extractor	470	328	0	null
+bridge-conveyor	474	328	0	{"rel": [0, 3]}
+cultivator	481	328	0	null
+water-extractor	483	328	0	null
+phase-conduit	487	328	0	{"rel": [-488, -329]}
+liquid-container	488	328	0	null
+liquid-container	490	328	0	null
+plastanium-conveyor	433	329	0	null
+plastanium-conveyor	434	329	1	null
+power-node-large	435	329	0	{"rels": [[6, -13], [-3, 12], [15, 4], [14, 7], [14, 1], [12, 3], [10, 7], [9, 4], [9, 1], [9, -1], [7, 6], [7, 1], [-6, -10], [-11, -7], [-12, -4]]}
+plastanium-conveyor	438	329	1	null
+bridge-conveyor	442	329	0	{"rel": [0, -1]}
+sorter	446	329	0	null
+inverted-sorter	447	329	0	null
+sorter	448	329	0	null
+bridge-conveyor	452	329	0	{"rel": [0, -1]}
+laser-drill	455	329	0	null
+conduit	472	329	0	null
+cryofluid-mixer	473	329	0	null
+unloader	479	329	0	"blast-compound"
+battery	480	329	0	null
+plastanium-conveyor	434	330	1	null
+plastanium-conveyor	438	330	1	null
+water-extractor	442	330	0	null
+water-extractor	444	330	0	null
+unloader	446	330	0	"coal"
+inverted-sorter	447	330	0	null
+unloader	448	330	0	"coal"
+water-extractor	449	330	0	null
+water-extractor	451	330	0	null
+liquid-router	457	330	0	null
+battery	470	330	0	null
+water-extractor	471	330	0	null
+sorter	479	330	0	null
+water-extractor	480	330	0	null
+conduit	482	330	3	null
+water-extractor	483	330	0	null
+plastanium-conveyor	434	331	0	null
+plastanium-conveyor	435	331	0	null
+plastanium-conveyor	436	331	0	null
+plastanium-conveyor	437	331	0	null
+plastanium-conveyor	438	331	0	null
+plastanium-conveyor	439	331	1	null
+titanium-conveyor	453	331	1	null
+bridge-conduit	457	331	0	{"rel": [-458, -332]}
+battery	470	331	0	null
+sorter	473	331	0	null
+bridge-conveyor	474	331	0	{"rel": [64, -69]}
+impact-reactor	476	331	0	null
+battery	479	331	0	null
+bridge-conveyor	482	331	0	{"rel": [0, -4]}
+plastanium-conveyor	439	332	1	null
+power-node	442	332	0	{"rels": [[0, -5], [5, 0], [2, -2]]}
+multi-press	447	332	0	null
+power-node	452	332	0	{"rels": [[0, -5], [-3, 4], [-1, 3], [-5, 0], [-3, -2], [3, -3], [4, 4], [3, 0]]}
+titanium-conveyor	453	332	1	null
+laser-drill	455	332	0	null
+water-extractor	470	332	0	null
+conduit	472	332	0	null
+cryofluid-mixer	473	332	0	null
+water-extractor	479	332	0	null
+cultivator	481	332	0	null
+water-extractor	483	332	0	null
+plastanium-conveyor	439	333	1	null
+bridge-conveyor	442	333	0	{"rel": [0, -4]}
+multi-press	444	333	0	null
+multi-press	450	333	0	null
+bridge-conveyor	452	333	0	{"rel": [0, -4]}
+titanium-conveyor	453	333	1	null
+bridge-conduit	457	333	0	{"rel": [0, -2]}
+battery	472	333	0	null
+plastanium-conveyor	439	334	1	null
+overflow-gate	446	334	0	null
+overflow-gate	447	334	0	null
+overflow-gate	448	334	0	null
+titanium-conveyor	453	334	1	null
+liquid-container	456	334	0	null
+power-node-large	473	334	0	{"rels": [[-5, 14], [-3, 10], [-1, 7], [2, 9], [-3, -14], [-3, -6], [7, -5], [-1, -1], [0, -5], [-6, -13], [-10, 2], [2, 2], [14, 2], [-11, 4]]}
+plastanium-conveyor	439	335	1	null
+water-extractor	442	335	0	null
+plastanium-conveyor	447	335	3	null
+water-extractor	451	335	0	null
+titanium-conveyor	453	335	1	null
+plastanium-conveyor	439	336	1	null
+multi-press	445	336	0	null
+plastanium-conveyor	447	336	3	null
+multi-press	449	336	0	null
+titanium-conveyor	453	336	1	null
+phase-conduit	456	336	0	{"rel": [-457, -337]}
+phase-conduit	463	336	0	{"rel": [12, 0]}
+phase-conduit	475	336	0	{"rel": [12, 0]}
+phase-conduit	487	336	0	{"rel": [0, -8]}
+plastanium-conveyor	439	337	1	null
+bridge-conveyor	442	337	0	{"rel": [0, -4]}
+inverted-sorter	443	337	0	null
+plastanium-conveyor	447	337	3	null
+inverted-sorter	451	337	0	null
+bridge-conveyor	452	337	0	{"rel": [0, -4]}
+titanium-conveyor	453	337	1	null
+laser-drill	458	337	0	null
+plastanium-conveyor	439	338	1	null
+plastanium-conveyor	447	338	3	null
+titanium-conveyor	453	338	1	null
+power-node-large	462	338	0	{"rels": [[11, -4], [-3, 2], [-4, -1], [-7, 11], [-6, 9]]}
+plastanium-conveyor	439	339	0	null
+plastanium-conveyor	440	339	0	null
+plastanium-conveyor	441	339	0	null
+plastanium-conveyor	442	339	0	null
+plastanium-conveyor	443	339	0	null
+plastanium-conveyor	444	339	0	null
+plastanium-conveyor	445	339	0	null
+plastanium-conveyor	446	339	0	null
+plastanium-conveyor	447	339	3	null
+titanium-conveyor	453	339	0	null
+titanium-conveyor	454	339	0	null
+titanium-conveyor	455	339	0	null
+titanium-conveyor	456	339	0	null
+titanium-conveyor	457	339	0	null
+pulse-conduit	468	339	0	null
+pulse-conduit	469	339	0	null
+pulse-conduit	470	339	0	null
+pulse-conduit	471	339	0	null
+pulse-conduit	472	339	0	null
+pulse-conduit	473	339	0	null
+pulse-conduit	474	339	1	null
+mass-driver	459	340	0	{"rel": [27, -28]}
+pulse-conduit	468	340	3	null
+pulse-conduit	474	340	1	null
+power-node-large	432	341	0	{"rels": [[3, -12], [-4, 4], [-8, 7], [2, 7], [-13, 9], [-12, 4]]}
+pulse-conduit	468	341	3	null
+mass-driver	472	341	0	{"rel": [-8, -24]}
+pulse-conduit	474	341	1	null
+container	427	342	0	null
+container	429	342	0	null
+bridge-conveyor	467	342	0	{"rel": [3, 0]}
+pulse-conduit	468	342	3	null
+bridge-conveyor	470	342	0	{"rel": [-471, -343]}
+unloader	426	343	0	"thorium"
+unloader	431	343	0	"thorium"
+pulse-conduit	468	343	3	null
+blast-drill	475	343	0	null
+liquid-container	467	344	0	null
+blast-drill	470	344	0	null
+power-node-large	420	345	0	{"rels": [[12, -4], [4, 11], [-3, 5], [-13, 5], [-9, 5], [-11, 5], [-8, 13], [-12, 7]]}
+spectre	424	345	1	null
+blast-drill	428	345	0	null
+spectre	432	345	1	null
+pulse-conduit	464	345	0	null
+pulse-conduit	465	345	0	null
+pulse-conduit	466	345	0	null
+pulse-conduit	464	346	3	null
+bridge-conveyor	467	346	0	{"rel": [0, -4]}
+wave	410	347	1	null
+mechanical-pump	412	347	0	null
+wave	417	347	1	null
+mechanical-pump	419	347	0	null
+phase-conduit	456	347	0	{"rel": [0, -11]}
+pulse-conduit	464	347	3	null
+mechanical-pump	412	348	0	null
+mechanical-pump	419	348	0	null
+rotary-pump	424	348	0	null
+liquid-container	426	348	0	null
+liquid-container	428	348	0	null
+liquid-container	430	348	0	null
+liquid-container	432	348	0	null
+rotary-pump	434	348	0	null
+phase-conduit	463	348	0	{"rel": [0, -12]}
+pulse-conduit	464	348	3	null
+blast-drill	468	348	0	null
+impulse-pump	455	349	0	null
+impulse-pump	460	349	0	null
+liquid-container	462	349	0	null
+pulse-conduit	464	349	3	null
+battery	404	350	0	null
+steam-generator	405	350	0	null
+cultivator	407	350	0	null
+cultivator	409	350	0	null
+cultivator	411	350	0	null
+steam-generator	413	350	0	null
+steam-generator	415	350	0	null
+cultivator	417	350	0	null
+cultivator	419	350	0	null
+battery	421	350	0	null
+battery	404	351	0	null
+battery	421	351	0	null
+tsunami	426	351	1	null
+tsunami	429	351	1	null
+liquid-container	462	351	0	null
+pulse-conduit	464	351	0	null
+pulse-conduit	465	351	0	null
+pulse-conduit	466	351	0	null
+pulse-conduit	467	351	0	null
+pulse-conduit	468	351	0	null
+pulse-conduit	469	351	3	null
+steam-generator	404	352	0	null
+rotary-pump	406	352	0	null
+rotary-pump	408	352	0	null
+steam-generator	410	352	0	null
+rotary-pump	412	352	0	null
+steam-generator	414	352	0	null
+rotary-pump	416	352	0	null
+rotary-pump	418	352	0	null
+steam-generator	420	352	0	null
+impulse-pump	460	352	0	null
+liquid-container	462	353	0	null
+power-node-large	468	353	0	{"rels": [[-3, 2], [0, -5], [-3, 5], [-6, 5], [-8, -1], [-8, 2], [-8, -4], [-5, -5]]}
+battery	404	354	0	null
+cultivator	405	354	0	null
+cultivator	407	354	0	null
+steam-generator	409	354	0	null
+cultivator	411	354	0	null
+steam-generator	413	354	0	null
+cultivator	415	354	0	null
+cultivator	417	354	0	null
+steam-generator	419	354	0	null
+battery	421	354	0	null
+wave	402	355	3	null
+battery	404	355	0	null
+battery	421	355	0	null
+impulse-pump	460	355	0	null
+liquid-container	462	355	0	null
+impulse-pump	465	355	0	null
+mechanical-pump	404	356	0	null
+steam-generator	405	356	0	null
+cultivator	407	356	0	null
+cultivator	409	356	0	null
+steam-generator	411	356	0	null
+cultivator	413	356	0	null
+steam-generator	415	356	0	null
+steam-generator	417	356	0	null
+bridge-conduit	419	356	0	{"rel": [-420, -357]}
+steam-generator	420	356	0	null
+bridge-conduit	422	356	0	{"rel": [-3, 0]}
+conduit	423	356	2	null
+rotary-pump	424	356	0	null
+mechanical-pump	402	357	0	null
+mechanical-pump	403	357	0	null
+mechanical-pump	404	357	0	null
+liquid-router	419	357	0	null
+conduit	422	357	2	null
+conduit	423	357	2	null
+cultivator	404	358	0	null
+rotary-pump	406	358	0	null
+cultivator	408	358	0	null
+rotary-pump	410	358	0	null
+overdrive-projector	412	358	0	null
+rotary-pump	414	358	0	null
+cultivator	416	358	0	null
+rotary-pump	418	358	0	null
+cultivator	420	358	0	null
+impulse-pump	462	358	0	null
+impulse-pump	465	358	0	null
+steam-generator	404	360	0	null
+mechanical-pump	406	360	0	null
+steam-generator	407	360	0	null
+cultivator	409	360	0	null
+steam-generator	411	360	0	null
+cultivator	413	360	0	null
+steam-generator	415	360	0	null
+cultivator	417	360	0	null
+steam-generator	419	360	0	null
+mechanical-pump	421	360	0	null
+wave	422	360	2	null
+mechanical-pump	424	360	0	null
+mechanical-pump	406	361	0	null
+mechanical-pump	421	361	0	null
+mechanical-pump	424	361	0	null
+wave	402	362	3	null
+battery	404	362	0	null
+steam-generator	405	362	0	null
+cultivator	407	362	0	null
+cultivator	409	362	0	null
+cultivator	411	362	0	null
+steam-generator	413	362	0	null
+steam-generator	415	362	0	null
+cultivator	417	362	0	null
+cultivator	419	362	0	null
+message	421	362	0	"[#7bacf3]发电量约11k\n(Generating capacity 11k)\n[lightgray]Designed by[#8da1e3] .ran"
+battery	404	363	0	null
+battery	421	363	0	null
+wave	422	363	2	null
+mechanical-pump	402	364	0	null
+mechanical-pump	403	364	0	null
+steam-generator	404	364	0	null
+rotary-pump	406	364	0	null
+rotary-pump	408	364	0	null
+steam-generator	410	364	0	null
+rotary-pump	412	364	0	null
+steam-generator	414	364	0	null
+rotary-pump	416	364	0	null
+rotary-pump	418	364	0	null
+steam-generator	420	364	0	null
+mechanical-pump	422	365	0	null
+mechanical-pump	423	365	0	null
+battery	404	366	0	null
+cultivator	405	366	0	null
+cultivator	407	366	0	null
+steam-generator	409	366	0	null
+cultivator	411	366	0	null
+steam-generator	413	366	0	null
+cultivator	415	366	0	null
+cultivator	417	366	0	null
+steam-generator	419	366	0	null
+battery	421	366	0	null
+battery	404	367	0	null
+battery	421	367	0	null

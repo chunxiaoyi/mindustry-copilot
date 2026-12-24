@@ -1,0 +1,46 @@
+=== batch
+load squad-base
+plant 塑钢12 oil=462,318 near=472,281
+until planted max=6m
+--- answer
+loaded squad-base
+map Littoral Shipyard 600x600 · survival · t120 (2s) paused
+wave 1, no waves · enemies 0 · CHEATS USED 7×
+core core-nucleus@442,307 hp 6000/6000 cap 14000
+  copper 14000 · lead 14000 · metaglass 14000 · graphite 14000 · sand 14000 · coal 14000 · titanium 14000 · thorium 14000 · scrap 14000 · silicon 14000 · plastanium 1000 · phase-fabric 14000 · surge-alloy 14000 · spore-pod 14000 · blast-compound 14000 · pyratite 14000
+enemy crux cores: core-foundation@234,135 hp3500 core-foundation@382,177 hp3500 core-nucleus@215,242 hp6000 core-nucleus@144,436 hp6000
+you: gamma@442,307 hp 220/220 · idle
+power grid near 462,297: makes 999999.9/s, needs 0/s, satisfied 0%
+more: status all
++ 塑钢12 at 456,278 turned 270°, 197 pieces
+   titanium 447,304 → 456,287: 27 tiles
+   titanium 446,304 → 455,280: 31 tiles, 1 bridges
+   plastanium 466,284 → 448,306: 41 tiles
+   · oil for 1 from your liquid-source@462,318, 6000 of 180/s
+   · power from the grid of power-source@462,297 (makes 999999/s), 999999/s to spare, 1 nodes; 1 × power-node-large
+   costs copper 256, lead 1755, metaglass 167, graphite 788, titanium 1112, silicon 1023
+   gives plastanium 600 a minute, 83 % of what it could: titanium 20 of 24/s over 2 belts
+it reports by itself when it runs, or: plant status
+▶ t120→5760 (94s) · wave 1, no waves · enemies 0
+   core 100% · copper 13744 (−256) · lead 12245 (−1755) · metaglass 13833 (−167) · graphite 13212 (−788) · titanium 11990 (−2010) · silicon 12977 (−1023) · plastanium 1169 (+169)
+   built titanium-conveyor×97 conduit×37 bridge-conveyor×18 bridge-conduit×16 plastanium-compressor×12 battery×7 sorter×2 unloader×2 overflow-gate×2 power-node×2 liquid-router×1 power-node-large×1
+   ✓ plant 塑钢12 at 456,278: 10 of 12 run
+      plastanium-compressor×2 @ 464,281 464,278 run 61% of the time: too little titanium: about 22/s arrives, all of them together use 24/s, one belt carries 10/s
+      that is as planned, 83 %: titanium 20 of 24/s over 2 belts
+   ■ reached: planted
+=== batch
+log 12
+step 30s
+mix
+plant status
+--- answer
+t4620 w1 plant 塑钢12 at 456,278: 197 of 197 pieces stand, waiting for the first goods to arrive, up to 47 s
+t5760 w1 ✓ plant 塑钢12 at 456,278: 10 of 12 run
+   plastanium-compressor×2 @ 464,281 464,278 run 61% of the time: too little titanium: about 22/s arrives, all of them together use 24/s, one belt carries 10/s
+   that is as planned, 83 %: titanium 20 of 24/s over 2 belts
+▶ t5769→7569 (30s) · wave 1, no waves · enemies 0
+   core 100% · titanium 11328 (−660) · plastanium 1502 (+332)
+every belt carries one kind of item
+✓ plant 塑钢12 at 456,278: 10 of 12 run
+   plastanium-compressor×2 @ 464,281 464,278 run 61% of the time: too little titanium: about 22/s arrives, all of them together use 24/s, one belt carries 10/s
+   that is as planned, 83 %: titanium 20 of 24/s over 2 belts

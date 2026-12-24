@@ -1,0 +1,138 @@
+--- mod/src/claudectl/Flow.java	2026-12-24 14:47:38.521621379 +0000
++++ mod-E/src/claudectl/Flow.java	2026-12-24 15:40:07.108636730 +0000
+@@ -68,14 +68,19 @@
+         }
+     }
+ 
+-    final int w = world.width(), h = world.height();
+-    final Node[] grid = new Node[w * h];
++    final int w, h;
++    final Node[] grid;
+     final Seq<Node> nodes = new Seq<>();
++    /** what drills bring up where the ground isn't known yet, for a blueprint that lies nowhere */
++    private @Nullable IntMap<Item> assumed;
+     private final ArrayDeque<Object[]> work = new ArrayDeque<>();
+     private static ObjectMap<Block, Long> filters = new ObjectMap<>();
+ 
+     /** @param plans what to assume built on top of everything that stands and is queued */
+     Flow(@Nullable Seq<BuildPlan> plans, @Nullable Seq<BuildPlan> without){
++        w = world.width();
++        h = world.height();
++        grid = new Node[w * h];
+         Seq<BuildPlan> queue = new Seq<>(Pilot.waiting);
+         for(var hold : Pilot.held) queue.add(hold);
+         if(!player.dead()) for(BuildPlan p : player.unit().plans) queue.add(p);
+@@ -93,7 +98,20 @@
+             put(new Node(p.block, p.x, p.y, p.rotation, p.config, null, false));
+         }
+         if(plans != null) for(BuildPlan p : plans) if(!p.breaking && p.block != null) put(new Node(p.block, p.x, p.y, p.rotation, p.config, null, true));
++        settle();
++    }
++
++    /** Only these, on an empty field of this size. @param drills what the drill at a place digs */
++    Flow(Seq<BuildPlan> only, int w, int h, @Nullable IntMap<Item> drills){
++        this.w = w;
++        this.h = h;
++        grid = new Node[w * h];
++        assumed = drills == null ? new IntMap<>() : drills;
++        for(BuildPlan p : only) if(!p.breaking && p.block != null) put(new Node(p.block, p.x, p.y, p.rotation, p.config, null, true));
++        settle();
++    }
+ 
++    private void settle(){
+         nodes.removeAll(n -> grid[n.x + n.y * w] != n);
+         for(Node n : nodes) link(n);
+         //a bridge placed without a target gets the last unlinked one in reach pointed at it, as the game does
+@@ -101,7 +119,7 @@
+         for(Node n : nodes) if(n.block instanceof ItemBridge ib && n.build != null && n.build == ib.lastBuild) last.put(n.block, n);
+         for(Node n : nodes) if(n.block instanceof ItemBridge ib && n.build == null){
+             Node l = last.get(n.block);
+-            if(l != null && l.link < 0 && n.link != Point2.pack(l.x, l.y) && ib.positionsValid(l.x, l.y, n.x, n.y) && Math.abs(l.x - n.x) + Math.abs(l.y - n.y) > 1) l.link = Point2.pack(n.x, n.y);
++            if(l != null && l.link < 0 && unaimed(l) && n.link != Point2.pack(l.x, l.y) && ib.positionsValid(l.x, l.y, n.x, n.y) && Math.abs(l.x - n.x) + Math.abs(l.y - n.y) > 1) l.link = Point2.pack(n.x, n.y);
+             last.put(n.block, n);
+         }
+         for(Node n : nodes) if(n.link >= 0){
+@@ -113,6 +131,11 @@
+         run();
+     }
+ 
++    /** Blueprints save bridge ends with a target far off the map. The game keeps that, so it never points such an end at the next bridge. */
++    private static boolean unaimed(Node n){
++        return n.build instanceof ItemBridgeBuild b ? b.link == -1 : !(n.config instanceof Point2) && !(n.config instanceof Integer i && i != -1);
++    }
++
+     static boolean same(BuildPlan a, BuildPlan b){
+         return a.breaking == b.breaking && a.x == b.x && a.y == b.y && a.block == b.block && a.rotation == b.rotation;
+     }
+@@ -291,7 +314,7 @@
+         return filter(n.block);
+     }
+ 
+-    private void hand(Node a, @Nullable Node b, long items){
++    void hand(Node a, @Nullable Node b, long items){
+         if(b == null || items == 0) return;
+         long m = accepts(a, b, items);
+         if(m == 0) return;
+@@ -312,7 +335,7 @@
+         Block k = n.block;
+         long out = 0;
+         if(k instanceof Drill d){
+-            Item i = n.build instanceof Drill.DrillBuild b ? b.dominantItem : digs(d, n.x, n.y);
++            Item i = n.build instanceof Drill.DrillBuild b ? b.dominantItem : assumed != null ? assumed.get(Point2.pack(n.x, n.y)) : digs(d, n.x, n.y);
+             if(i != null) out = bit(i);
+         }else if(k instanceof GenericCrafter g && g.outputItems != null) for(ItemStack s : g.outputItems) out |= bit(s.item);
+         else if(k instanceof Separator s) for(ItemStack r : s.results) out |= bit(r.item);
+@@ -323,7 +346,7 @@
+         long has = out;
+         if(n.build != null && n.build.items != null && !carrier(k)) for(Item i : content.items()) if(n.build.items.has(i)) has |= bit(i);
+         //a new machine will hold what it runs on, even when its supply isn't part of the plan
+-        if(n.build == null && !(k instanceof StorageBlock) && !(k instanceof Turret) && !carrier(k)) has |= filter(k);
++        if(n.build == null && assumed == null && !(k instanceof StorageBlock) && !(k instanceof Turret) && !carrier(k)) has |= filter(k);
+         if(has != 0) hold(n, has);
+         if(carrier(k) && n.build != null){
+             long now = present(n.build);
+@@ -375,7 +398,7 @@
+         return u.config instanceof Item i ? i : null;
+     }
+ 
+-    private void run(){
++    void run(){
+         while(!work.isEmpty()){
+             Object[] j = work.poll();
+             Node n = (Node)j[0], from = (Node)j[1];
+@@ -390,7 +413,7 @@
+     }
+ 
+     /** Where a carrier sends items on to. */
+-    private void pass(Node n, @Nullable Node from, long items){
++    void pass(Node n, @Nullable Node from, long items){
+         Block k = n.block;
+         if(k instanceof Conveyor || k instanceof Duct) hand(n, next(n, n.rot), items);
+         else if(k instanceof StackConveyor s){
+@@ -422,7 +445,7 @@
+     }
+ 
+     /** A bridge end gives to every side but the ones its bridges come from. */
+-    private boolean spills(Node n, Node to){
++    boolean spills(Node n, Node to){
+         if(!(n.block instanceof ItemBridge) || n.incoming == null) return true;
+         int d = dir(n, to);
+         for(Node i : n.incoming){
+@@ -533,7 +556,7 @@
+     }
+ 
+     /** Which of these items get past this neighbour, looking through sorters and gates. */
+-    private long through(Node from, @Nullable Node n, long items, int depth){
++    long through(Node from, @Nullable Node n, long items, int depth){
+         if(n == null || items == 0) return 0;
+         long in = accepts(from, n, items);
+         if(in == 0 || depth > 6 || !(n.block instanceof Sorter || n.block instanceof OverflowGate)) return in;
+@@ -658,7 +681,7 @@
+         for(Consume c : n.block.consumers){
+             if(c.optional || c.booster) continue;
+             if(c instanceof ConsumeItems i) for(ItemStack s : i.items) miss |= bit(s.item) & ~got;
+-            else if(c instanceof ConsumeItemFilter f){
++            else if(c instanceof ConsumeItemFilter f && !(c instanceof ConsumeItemExplode)){
+                 long any = 0;
+                 for(Item i : content.items()) if(f.filter.get(i)) any |= bit(i);
+                 if((any & got) == 0) miss |= any;

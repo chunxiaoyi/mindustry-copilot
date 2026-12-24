@@ -1,0 +1,51 @@
+raid=1 map=/tmp/pool/comm/Bipolar_Disorder.msav unit=zenith warm=60 live=1 seed=1 mode=again n=24 plan=12
+raid=1 map=/tmp/pool/comm/Bipolar_Disorder.msav unit=zenith warm=60 live=1 seed=1 mode=mixed n=24 plan=12 k=need lead=-8
+raid=1 map=/tmp/pool/comm/Bipolar_Disorder.msav unit=zenith warm=60 live=1 seed=1 mode=mixed n=24 plan=12 k=need lead=-12
+raid=1 map=/tmp/pool/comm/Freight_Train_Station.msav unit=zenith warm=60 live=1 seed=1 mode=again n=24 plan=12
+raid=1 map=/tmp/pool/comm/Freight_Train_Station.msav unit=zenith warm=60 live=1 seed=1 mode=mixed n=24 plan=12 k=need lead=-8
+raid=1 map=/tmp/pool/comm/Freight_Train_Station.msav unit=zenith warm=60 live=1 seed=1 mode=mixed n=24 plan=12 k=need lead=-12
+raid=1 map=/tmp/pool/comm/Shale_fortress.msav unit=zenith warm=60 live=1 seed=1 mode=again n=24 plan=12
+raid=1 map=/tmp/pool/comm/Shale_fortress.msav unit=zenith warm=60 live=1 seed=1 mode=mixed n=24 plan=12 k=need lead=-8
+raid=1 map=/tmp/pool/comm/Shale_fortress.msav unit=zenith warm=60 live=1 seed=1 mode=mixed n=24 plan=12 k=need lead=-12
+raid=1 map=/tmp/pool/comm/Spore_River.msav unit=zenith warm=60 live=1 seed=1 mode=again n=24 plan=12
+raid=1 map=/tmp/pool/comm/Spore_River.msav unit=zenith warm=60 live=1 seed=1 mode=mixed n=24 plan=12 k=need lead=-8
+raid=1 map=/tmp/pool/comm/Spore_River.msav unit=zenith warm=60 live=1 seed=1 mode=mixed n=24 plan=12 k=need lead=-12
+raid=1 map=/tmp/pool/comm/Spore_canyon.msav unit=zenith warm=60 live=1 seed=1 mode=again n=24 plan=12
+raid=1 map=/tmp/pool/comm/Spore_canyon.msav unit=zenith warm=60 live=1 seed=1 mode=mixed n=24 plan=12 k=need lead=-8
+raid=1 map=/tmp/pool/comm/Spore_canyon.msav unit=zenith warm=60 live=1 seed=1 mode=mixed n=24 plan=12 k=need lead=-12
+raid=1 map=/tmp/pool/comm/Unity_Coast_Outpost.msav unit=zenith warm=60 live=1 seed=1 mode=again n=24 plan=12
+raid=1 map=/tmp/pool/comm/Unity_Coast_Outpost.msav unit=zenith warm=60 live=1 seed=1 mode=mixed n=24 plan=12 k=need lead=-8
+raid=1 map=/tmp/pool/comm/Unity_Coast_Outpost.msav unit=zenith warm=60 live=1 seed=1 mode=mixed n=24 plan=12 k=need lead=-12
+raid=1 map=/tmp/pool/maps/serpulo/fungalPass.msav unit=zenith warm=60 live=1 seed=1 mode=again n=24 plan=12
+raid=1 map=/tmp/pool/maps/serpulo/fungalPass.msav unit=zenith warm=60 live=1 seed=1 mode=mixed n=24 plan=12 k=need lead=-8
+raid=1 map=/tmp/pool/maps/serpulo/fungalPass.msav unit=zenith warm=60 live=1 seed=1 mode=mixed n=24 plan=12 k=need lead=-12
+raid=1 map=/tmp/pool/maps/serpulo/hidden/185.msav unit=zenith warm=60 live=1 seed=1 mode=again n=24 plan=12
+raid=1 map=/tmp/pool/maps/serpulo/hidden/185.msav unit=zenith warm=60 live=1 seed=1 mode=mixed n=24 plan=12 k=need lead=-8
+raid=1 map=/tmp/pool/maps/serpulo/hidden/185.msav unit=zenith warm=60 live=1 seed=1 mode=mixed n=24 plan=12 k=need lead=-12
+raid=1 map=/tmp/pool/maps/serpulo/hidden/20.msav unit=zenith warm=60 live=1 seed=1 mode=again n=24 plan=12
+raid=1 map=/tmp/pool/maps/serpulo/hidden/20.msav unit=zenith warm=60 live=1 seed=1 mode=mixed n=24 plan=12 k=need lead=-8
+raid=1 map=/tmp/pool/maps/serpulo/hidden/20.msav unit=zenith warm=60 live=1 seed=1 mode=mixed n=24 plan=12 k=need lead=-12
+raid=1 map=/tmp/pool/maps/serpulo/hidden/200.msav unit=zenith warm=60 live=1 seed=1 mode=again n=24 plan=12
+raid=1 map=/tmp/pool/maps/serpulo/hidden/200.msav unit=zenith warm=60 live=1 seed=1 mode=mixed n=24 plan=12 k=need lead=-8
+raid=1 map=/tmp/pool/maps/serpulo/hidden/200.msav unit=zenith warm=60 live=1 seed=1 mode=mixed n=24 plan=12 k=need lead=-12
+raid=1 map=/tmp/pool/maps/serpulo/hidden/240.msav unit=zenith warm=60 live=1 seed=1 mode=again n=24 plan=12
+raid=1 map=/tmp/pool/maps/serpulo/hidden/240.msav unit=zenith warm=60 live=1 seed=1 mode=mixed n=24 plan=12 k=need lead=-8
+raid=1 map=/tmp/pool/maps/serpulo/hidden/240.msav unit=zenith warm=60 live=1 seed=1 mode=mixed n=24 plan=12 k=need lead=-12
+raid=1 map=/tmp/pool/maps/serpulo/hidden/246.msav unit=zenith warm=60 live=1 seed=1 mode=again n=24 plan=12
+raid=1 map=/tmp/pool/maps/serpulo/hidden/246.msav unit=zenith warm=60 live=1 seed=1 mode=mixed n=24 plan=12 k=need lead=-8
+raid=1 map=/tmp/pool/maps/serpulo/hidden/246.msav unit=zenith warm=60 live=1 seed=1 mode=mixed n=24 plan=12 k=need lead=-12
+raid=1 map=/tmp/pool/maps/serpulo/hidden/47.msav unit=zenith warm=60 live=1 seed=1 mode=again n=24 plan=12
+raid=1 map=/tmp/pool/maps/serpulo/hidden/47.msav unit=zenith warm=60 live=1 seed=1 mode=mixed n=24 plan=12 k=need lead=-8
+raid=1 map=/tmp/pool/maps/serpulo/hidden/47.msav unit=zenith warm=60 live=1 seed=1 mode=mixed n=24 plan=12 k=need lead=-12
+raid=1 map=/tmp/pool/maps/serpulo/hidden/69.msav unit=zenith warm=60 live=1 seed=1 mode=again n=24 plan=12
+raid=1 map=/tmp/pool/maps/serpulo/hidden/69.msav unit=zenith warm=60 live=1 seed=1 mode=mixed n=24 plan=12 k=need lead=-8
+raid=1 map=/tmp/pool/maps/serpulo/hidden/69.msav unit=zenith warm=60 live=1 seed=1 mode=mixed n=24 plan=12 k=need lead=-12
+raid=1 map=/tmp/pool/maps/serpulo/navalFortress.msav unit=zenith warm=60 live=1 seed=1 mode=again n=24 plan=12
+raid=1 map=/tmp/pool/maps/serpulo/navalFortress.msav unit=zenith warm=60 live=1 seed=1 mode=mixed n=24 plan=12 k=need lead=-8
+raid=1 map=/tmp/pool/maps/serpulo/navalFortress.msav unit=zenith warm=60 live=1 seed=1 mode=mixed n=24 plan=12 k=need lead=-12
+raid=1 map=/tmp/pool/maps/serpulo/overgrowth.msav unit=zenith warm=60 live=1 seed=1 mode=again n=24 plan=12
+raid=1 map=/tmp/pool/maps/serpulo/overgrowth.msav unit=zenith warm=60 live=1 seed=1 mode=mixed n=24 plan=12 k=need lead=-8
+raid=1 map=/tmp/pool/maps/serpulo/overgrowth.msav unit=zenith warm=60 live=1 seed=1 mode=mixed n=24 plan=12 k=need lead=-12
+raid=1 map=/tmp/pool/maps/serpulo/saltFlats.msav unit=zenith warm=60 live=1 seed=1 mode=again n=24 plan=12
+raid=1 map=/tmp/pool/maps/serpulo/saltFlats.msav unit=zenith warm=60 live=1 seed=1 mode=mixed n=24 plan=12 k=need lead=-8
+raid=1 map=/tmp/pool/maps/serpulo/saltFlats.msav unit=zenith warm=60 live=1 seed=1 mode=mixed n=24 plan=12 k=need lead=-12

@@ -1,0 +1,92 @@
+=== batch
+load squad-base
+?plant 塑钢12 oil=462,318 near=474,305
+plant 塑钢12 oil=462,318 near=474,305
+until planted max=5m
+status
+mix
+--- answer
+loaded squad-base
+map Littoral Shipyard 600x600 · survival · t120 (2s) paused
+wave 1, no waves · enemies 0 · CHEATS USED 7×
+core core-nucleus@442,307 hp 6000/6000 cap 14000
+  copper 14000 · lead 14000 · metaglass 14000 · graphite 14000 · sand 14000 · coal 14000 · titanium 14000 · thorium 14000 · scrap 14000 · silicon 14000 · plastanium 1000 · phase-fabric 14000 · surge-alloy 14000 · spore-pod 14000 · blast-compound 14000 · pyratite 14000
+enemy crux cores: core-foundation@234,135 hp3500 core-foundation@382,177 hp3500 core-nucleus@215,242 hp6000 core-nucleus@144,436 hp6000
+you: gamma@442,307 hp 220/220 · idle
+power grid near 462,297: makes 999999.9/s, needs 0/s, satisfied 0%
+more: status all
+塑钢12 11x13: 3 places, 827 ms
+1. 455,300 turned 90° to 465,310 · 3 lines, 57 tiles, 1 bridges · about 75 tiles of lines, power 8 tiles away
+2. 458,306 turned 90° to 468,316 · 3 lines, 58 tiles, 4 bridges · about 86 tiles of lines · but power 14 tiles away
+3. 462,299 turned 90° to 472,309 · 3 lines, 69 tiles, 4 bridges · about 97 tiles of lines, power 7 tiles away
+   titanium 449,306 → 465,301: 28 tiles
+   titanium 449,308 → 465,309: 24 tiles
+   plastanium 454,305 → 447,305: 5 tiles, 1 bridges
+   · oil for 1 from your liquid-source@462,318, 6000 of 180/s
+   · power from the grid of power-source@462,297 (makes 999999/s), 999999/s to spare, 0 nodes
+   costs copper 214, lead 1703, metaglass 140, graphite 788, titanium 1065, silicon 1020
+   gives plastanium 600 a minute, 83 % of what it could: titanium 20 of 24/s over 2 belts
++ 塑钢12 at 455,300 turned 90°, 127 pieces
+   titanium 449,306 → 465,301: 28 tiles
+   titanium 449,308 → 465,309: 24 tiles
+   plastanium 454,305 → 447,305: 5 tiles, 1 bridges
+   · oil for 1 from your liquid-source@462,318, 6000 of 180/s
+   · power from the grid of power-source@462,297 (makes 999999/s), 999999/s to spare, 0 nodes
+   costs copper 214, lead 1703, metaglass 140, graphite 788, titanium 1065, silicon 1020
+   gives plastanium 600 a minute, 83 % of what it could: titanium 20 of 24/s over 2 belts
+it reports by itself when it runs, or: plant status
+▶ t120→6270 (102.5s) · wave 1, no waves · enemies 0
+   core 100% · copper 13786 (−214) · lead 12297 (−1703) · metaglass 13860 (−140) · graphite 13212 (−788) · titanium 12242 (−1758) · silicon 12980 (−1020) · plastanium 1166 (+166)
+   built titanium-conveyor×55 bridge-conveyor×18 bridge-conduit×16 plastanium-compressor×12 conduit×10 battery×7 sorter×2 unloader×2 overflow-gate×2 power-node×2 liquid-router×1
+   ■ reached: planted
+map Littoral Shipyard 600x600 · survival · t6270 (1m44s) paused
+wave 1, no waves · enemies 0 · CHEATS USED 7×
+core core-nucleus@442,307 hp 6000/6000 cap 14000
+  copper 13786 · lead 12297 · metaglass 13860 · graphite 13212 · sand 14000 · coal 14000 · titanium 12242 · thorium 14000 · scrap 14000 · silicon 12980 · plastanium 1166 (+167/min) · phase-fabric 14000 · surge-alloy 14000 · spore-pod 14000 · blast-compound 14000 · pyratite 14000
+enemy crux cores: core-foundation@234,135 hp3500 core-foundation@382,177 hp3500 core-nucleus@215,242 hp6000 core-nucleus@144,436 hp6000
+you: gamma@442,307 hp 220/220 · idle
+power: makes 999999/s, needs 1440/s, batteries 28000/28000
+look at first:
+  1. 4 plastanium-compressor: needs oil, titanium @ 456,300 456,303 456,306 456,309
+more: status all
+every belt carries one kind of item
+=== batch
+plant status
+log 12
+step 30s
+status
+builds idle
+plant status
+at 456,300
+at 463,309
+--- answer
+✓ plant 塑钢12 at 455,300: 8 of 12 run
+   plastanium-compressor×4 @ 456,300 456,303 456,306 456,309 run 54% of the time: too little titanium: about 20/s arrives, all of them together use 24/s, one belt carries 10/s
+   that is as planned, 83 %: titanium 20 of 24/s over 2 belts
+t4410 w1 plant 塑钢12 at 455,300: 127 of 127 pieces stand, waiting for the first goods to arrive, up to 43 s
+t6270 w1 ✓ plant 塑钢12 at 455,300: 8 of 12 run
+   plastanium-compressor×4 @ 456,300 456,303 456,306 456,309 run 54% of the time: too little titanium: about 20/s arrives, all of them together use 24/s, one belt carries 10/s
+   that is as planned, 83 %: titanium 20 of 24/s over 2 belts
+▶ t6270→8070 (30s) · wave 1, no waves · enemies 0
+   core 100% · titanium 11582 (−660) · plastanium 1491 (+325)
+map Littoral Shipyard 600x600 · survival · t8070 (2m14s) RUNNING
+wave 1, no waves · enemies 0 · CHEATS USED 7×
+core core-nucleus@442,307 hp 6000/6000 cap 14000
+  copper 13786 · lead 12297 · metaglass 13860 · graphite 13212 · sand 14000 · coal 14000 · titanium 11582 · thorium 14000 · scrap 14000 · silicon 12980 · plastanium 1491 (+495/min) · phase-fabric 14000 · surge-alloy 14000 · spore-pod 14000 · blast-compound 14000 · pyratite 14000
+enemy crux cores: core-foundation@234,135 hp3500 core-foundation@382,177 hp3500 core-nucleus@215,242 hp6000 core-nucleus@144,436 hp6000
+you: gamma@442,307 hp 220/220 · idle
+power: makes 999999/s, needs 1800/s, batteries 28000/28000
+look at first:
+  1. titanium runs out in 8.7 min: 11582 left, −1319 +0 per minute
+more: status all
+  plastanium-compressor×12
+     2 needs oil, titanium most of the time @ 456,300 456,306
+✓ plant 塑钢12 at 455,300: 8 of 12 run
+   plastanium-compressor×4 @ 456,300 456,303 456,306 456,309 run 54% of the time: too little titanium: about 20/s arrives, all of them together use 24/s, one belt carries 10/s
+   that is as planned, 83 %: titanium 20 of 24/s over 2 belts
+456,300: floor darksand · digs sand
+sharded plastanium-compressor@456,300 2x2 hp 320/320
+  needs oil, titanium (stood still 42% of the last half minute) · holds titanium 1 · oil 52/60 · power 100%
+463,309: floor darksand · digs sand
+sharded plastanium-compressor@462,309 2x2 hp 320/320
+  working or ready (stood still 15% of the last half minute) · holds titanium 10 · oil 52/60 · power 100%

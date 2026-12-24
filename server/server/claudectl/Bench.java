@@ -1,0 +1,681 @@
+package claudectl;
+
+import arc.*;
+import arc.files.*;
+import arc.math.*;
+import arc.struct.*;
+import arc.util.*;
+import mindustry.game.*;
+import mindustry.game.EventType.*;
+import mindustry.gen.*;
+import mindustry.io.*;
+import mindustry.core.GameState.*;
+import mindustry.maps.Map;
+import mindustry.net.*;
+import mindustry.server.*;
+
+import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.*;
+import java.util.*;
+
+import static claudectl.Seat.player;
+import static mindustry.Vars.*;
+
+/**
+ * The arena: one match after the other on a dedicated server, nobody needed, a line in the book for each. Writes only into its
+ * own folder: `bench` (private: the list, what is running, the diaries) and `web` (for everybody: numbers, no names, no addresses).
+ */
+public class Bench{
+    /** One line of the list: map|save <name> [mode] <minutes> <algorithms> [win=waves] */
+    static class Entry{
+        boolean save;
+        String name, with, text;
+        Gamemode mode = Gamemode.survival;
+        int minutes = 40, win;
+
+        static Entry parse(String line){
+            String[] w = line.trim().split("\\s+");
+            Entry e = new Entry();
+            e.text = line.trim().replaceAll("\\s+", " ");
+            int i = 0;
+            e.save = w[i].equals("save");
+            if(!e.save && !w[i].equals("map")) throw new IllegalArgumentException("starts with map or save: " + line);
+            e.name = w[++i].replace('_', ' ');
+            if(!e.save) e.mode = Gamemode.valueOf(w[++i]);
+            e.minutes = Integer.parseInt(w[++i]);
+            e.with = w[++i];
+            for(i++; i < w.length; i++) if(w[i].startsWith("win=")) e.win = Integer.parseInt(w[i].substring(4));
+            return e;
+        }
+    }
+
+    static final int stopAfter = 5, keepRows = 500, keepLogs = 40, logBytes = 40_000;
+    static final long hour = 3600_000L;
+
+    static boolean on;
+    static @Nullable String halted;
+    static @Nullable Entry now;
+    private static final Properties book = new Properties();
+    private static Fi dir, web;
+    private static String version = "?";
+
+    // the match that is running
+    static int errors;
+    private static int id, seed, waveSeen, built, lost, razed, killed, died, fpsLow, fpsSum, fpsN, memory;
+    private static double tick0;
+    private static float coreLow;
+    private static long began, second, written, pauseUntil;
+    private static boolean touched, visited, over;
+    /** Names of people who came by: never written down. */
+    private static final Set<String> guests = new HashSet<>();
+    private static long spent;
+    private static int frameCount;
+    private static final int[] frames = new int[1001];
+    private static final Seq<String> trouble = new Seq<>(), events = new Seq<>();
+    private static final Seq<Object[]> waiting = new Seq<>();
+    private static volatile long beat = Time.millis();
+
+    // ---- set-up ----
+
+    static void init(){
+        dir = Vars().child("bench");
+        web = dataDirectory.sibling("web");
+        dir.child("logs").mkdirs();
+        web.mkdirs();
+        rights(web, "rwxr-xr-x");
+        version = version();
+        if(dir.child("state").exists()) try(Reader r = dir.child("state").reader()){
+            book.load(r);
+        }catch(Exception e){
+            Log.err("[bench] state", e);
+        }
+        page();
+
+        var said = Log.logger;
+        Log.logger = (level, text) -> {
+            said.log(level, text);
+            if(level == Log.LogLevel.err && now != null){
+                errors++;
+                if(trouble.size < 12) trouble.add(clean(text.length() > 900 ? text.substring(0, 900) : text));
+            }
+        };
+        var before = ServerControl.instance.gameOverListener;
+        ServerControl.instance.gameOverListener = e -> {
+            if(now == null) before.get(e);
+            else end(e.winner == player.team() ? "win" : "loss", "");
+        };
+        Events.on(BlockBuildEndEvent.class, e -> {
+            if(now != null && e.team == player.team() && !e.breaking) built++;
+        });
+        Events.on(BlockDestroyEvent.class, e -> {
+            if(now == null || e.tile.build == null) return;
+            if(e.tile.team() == player.team()) lost++;
+            else if(e.tile.team() != Team.derelict) razed++;
+        });
+        Events.on(UnitDestroyEvent.class, e -> {
+            if(now == null) return;
+            if(e.unit.team == player.team()) died++;
+            else killed++;
+        });
+        Events.on(BlockBuildBeginEvent.class, e -> hand(e.unit == null ? null : e.unit.getPlayer()));
+        Events.on(ConfigEvent.class, e -> hand(e.player));
+        Events.on(TapEvent.class, e -> hand(e.player));
+        Events.on(BuildRotateEvent.class, e -> hand(e.unit == null ? null : e.unit.getPlayer()));
+        Events.on(DepositEvent.class, e -> hand(e.player));
+        Events.on(WithdrawEvent.class, e -> hand(e.player));
+        Events.on(PickupEvent.class, e -> hand(e.carrier == null ? null : e.carrier.getPlayer()));
+        Events.on(UnitControlEvent.class, e -> hand(e.player));
+        Events.on(BuildingCommandEvent.class, e -> hand(e.player));
+        Events.on(PlayerConnect.class, e -> visitor(e.player));
+        Events.on(PlayerJoin.class, e -> visitor(e.player));
+        Core.app.addListener(new ApplicationListener(){
+            @Override
+            public void dispose(){
+                //the server is closed on purpose: that is nobody's fault
+                if(now != null) end("stop", "server closed");
+            }
+        });
+        Core.app.addListener(new ApplicationListener(){
+            @Override
+            public void update(){
+                beat = Time.millis();
+                for(int i = waiting.size - 1; i >= 0; i--) if(((Ctl.Batch)waiting.get(i)[0]).done.getCount() == 0) ((Runnable)waiting.remove(i)[1]).run();
+                frame();
+            }
+        });
+        watchdog();
+
+        on = "true".equals(book.getProperty("on"));
+        halted = book.getProperty("halted");
+        fell();
+        if(on) pauseUntil = Time.millis() + 3000;
+    }
+
+    private static Fi Vars(){
+        return dataDirectory.child("claude-control");
+    }
+
+    /** A match that was running when the server went away without a goodbye. */
+    private static void fell(){
+        String was = book.getProperty("running");
+        if(was == null || was.isEmpty()) return;
+        String[] r = was.split("\t");
+        String why = book.getProperty("stuck") != null ? "stood still for two minutes" : cause();
+        book.remove("stuck");
+        book.remove("running");
+        long t = Time.millis();
+        StringBuilder times = new StringBuilder(t + "");
+        int n = 1;
+        for(String s : book.getProperty("fell", "").split(",")) if(!s.isEmpty() && t - Long.parseLong(s) < hour){
+            times.append(',').append(s);
+            n++;
+        }
+        book.setProperty("fell", times.toString());
+        String key = "crash:" + r[1];
+        int same = Integer.parseInt(book.getProperty(key, "0")) + 1;
+        book.setProperty(key, same + "");
+        try{
+            Entry e = Entry.parse(r[1]);
+            row(Integer.parseInt(r[0]), e, Integer.parseInt(r[2]), "crash", Float.parseFloat(r[4]), Integer.parseInt(r[5]), why + (same >= 2 ? ", twice in a row: left out from now on" : ""));
+        }catch(Exception x){
+            Log.err("[bench] the match that broke off can't be read: " + was, x);
+        }
+        if(n >= stopAfter){
+            on = false;
+            halted = "the server fell over " + n + " times within an hour, last: " + why;
+            book.setProperty("on", "false");
+            book.setProperty("halted", halted);
+        }
+        store();
+    }
+
+    private static String cause(){
+        try{
+            Fi f = new Fi(OS.getAppDataDirectoryString(appName)).child("crashes");
+            Fi last = !f.exists() ? null : f.seq().max(Fi::lastModified);
+            if(last != null && Time.timeSinceMillis(last.lastModified()) < 120_000){
+                for(String l : last.readString().split("\n")) if(l.matches("^[a-z]+(\\.\\w+)+.*(Exception|Error).*")) return clean(l.length() > 160 ? l.substring(0, 160) : l);
+            }
+            if(f.exists()) prune(f, 5);
+        }catch(Throwable t){
+            Log.err("[bench] cause", t);
+        }
+        return "killed or out of memory";
+    }
+
+    /** Ends the process when the game stands still: a loop without an end can't be left in any other way. */
+    private static void watchdog(){
+        Thread game = Thread.currentThread();
+        Thread t = new Thread(() -> {
+            while(true){
+                Threads.sleep(5000);
+                if(Time.timeSinceMillis(beat) < 120_000) continue;
+                StringBuilder s = new StringBuilder("stood still for two minutes, here:\n");
+                for(StackTraceElement e : game.getStackTrace()) s.append("  ").append(e).append('\n');
+                System.out.println(s);
+                try{
+                    dir.child("logs").child("stuck.txt").writeString(s.toString());
+                    book.setProperty("stuck", "yes");
+                    store();
+                }catch(Throwable ignored){
+                }
+                Runtime.getRuntime().halt(3);
+            }
+        }, "bench watchdog");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    // ---- the list ----
+
+    static final String first = """
+        # One match a line, played from top to bottom and round again:
+        #   map <name, _ for a space> <survival|attack> <minutes at most> <what plays> [win=<wave>]
+        #   save <name> <minutes at most> <what plays>        (a file in saves/, without .msav)
+        # What plays: all · none · all-army-mine (all but these) · solo+fix (only these). haul stays off until it has passed the review.
+        map Labyrinth survival 40 all win=30
+        map Labyrinth survival 40 solo win=30
+        map Glacier attack 45 all
+        map Glacier attack 45 solo
+        map Islands survival 40 all win=30
+        map Islands survival 40 solo win=30
+        map Fork survival 40 all win=30
+        map Fork survival 40 solo win=30
+        map Maze survival 40 all win=30
+        map Maze survival 40 solo win=30
+        """;
+
+    private static Seq<Entry> list(){
+        Fi f = dir.child("list.txt");
+        if(!f.exists()) f.writeString(first);
+        Seq<Entry> l = new Seq<>();
+        for(String s : f.readString().split("\n")){
+            s = s.trim();
+            if(s.isEmpty() || s.startsWith("#")) continue;
+            try{
+                l.add(Entry.parse(s));
+            }catch(Exception e){
+                Log.err("[bench] this line of the list is left out: @ (@)", s, e.toString());
+            }
+        }
+        return l;
+    }
+
+    private static void next(){
+        Seq<Entry> l = list();
+        int at = Integer.parseInt(book.getProperty("next", "0")), round = Integer.parseInt(book.getProperty("round", "1"));
+        for(int tries = 0; tries < l.size; tries++, at++){
+            if(at >= l.size){
+                at = 0;
+                round++;
+            }
+            Entry e = l.get(at);
+            if(Integer.parseInt(book.getProperty("crash:" + e.text, "0")) >= 2) continue;
+            book.setProperty("next", (at + 1) + "");
+            book.setProperty("round", round + "");
+            begin(e, 1000 + round);
+            return;
+        }
+        halt("nothing in the list can be played");
+    }
+
+    private static void halt(String why){
+        on = false;
+        halted = why;
+        book.setProperty("on", "false");
+        book.setProperty("halted", why);
+        store();
+        now();
+        Log.err("[bench] stopped: @", why);
+    }
+
+    // ---- one match ----
+
+    private static void begin(Entry e, int s){
+        seed = s;
+        id = Integer.parseInt(book.getProperty("id", "0")) + 1;
+        book.setProperty("id", id + "");
+        book.setProperty("running", String.join("\t", id + "", e.text, seed + "", Time.millis() + "", "0", "0"));
+        store();
+        waveSeen = built = lost = razed = killed = died = errors = fpsSum = fpsN = memory = 0;
+        fpsLow = 999;
+        coreLow = 1f;
+        touched = visited = over = false;
+        for(Player p : mindustry.gen.Groups.player) visitor(p);
+        began = second = written = Time.millis();
+        Arrays.fill(frames, 0);
+        spent = frameCount = 0;
+        trouble.clear();
+        events.clear();
+        try{
+            boolean open = net.server();
+            Seat.leave();
+            WorldReloader r = new WorldReloader();
+            r.begin();
+            //the same seed lays out the same ore for everything that plays this map in this round
+            Mathf.rand.setSeed(seed);
+            if(e.save){
+                Fi f = saveDirectory.child(e.name + "." + saveExtension);
+                SaveIO.load(f);
+                state.rules.sector = null;
+                state.set(State.playing);
+            }else{
+                Map m = maps.all().find(x -> x.plainName().replace('_', ' ').equalsIgnoreCase(e.name));
+                if(m == null) throw new IllegalArgumentException("no map called " + e.name);
+                ServerControl.instance.lastMode = e.mode;
+                world.loadMap(m, m.applyRules(e.mode));
+                state.rules = m.applyRules(e.mode);
+                if(e.win > 0) state.rules.winWave = e.win;
+                Events.fire(new RulesLoadEvent(state.rules));
+                logic.play();
+            }
+            r.end();
+            if(!open) netServer.openServer();
+            Seat.wanted = true;
+            Seat.sit();
+            Mathf.rand.setSeed(seed);
+            now = e;
+            tick0 = state.tick;
+            play(e.with);
+            Log.info("[bench] match @: @, seed @", id, e.text, seed);
+            note("start " + e.text + " seed " + seed + " version " + version);
+            now();
+        }catch(Throwable t){
+            Log.err("[bench] " + e.text, t);
+            now = e;
+            trouble.add(clean(t.toString()));
+            end("error", "did not start: " + clean(t.toString()));
+            book.setProperty("crash:" + e.text, (Integer.parseInt(book.getProperty("crash:" + e.text, "0")) + 1) + "");
+        }
+    }
+
+    /** all · none · all-a-b · a+b */
+    private static void play(String with){
+        Seq<String> less = new Seq<>(), only = null;
+        if(with.startsWith("all")) less.addAll(with.substring(3).split("-"));
+        else only = with.equals("none") ? new Seq<>() : Seq.with(with.split("\\+"));
+        for(Algo a : Auto.algos){
+            a.on = only == null ? !less.contains(a.name) && !Unfit.names.contains(a.name) : only.contains(a.name) && !Unfit.names.contains(a.name);
+            a.errors = a.failures = 0;
+        }
+        Auto.on = only == null || only.any();
+        Role.handed = true;
+    }
+
+    static void tick(){
+        if(now == null || over) return;
+        spent += ServerSide.cost;
+        frameCount++;
+        frames[Math.min(1000, (int)(ServerSide.cost / 50_000))]++;
+    }
+
+    private static void frame(){
+        long t = Time.millis();
+        if(now == null){
+            if(on && t > pauseUntil) next();
+            else if(t - written > 60_000) now();
+            return;
+        }
+        if(t - second < 1000) return;
+        second = t;
+        int fps = Core.graphics.getFramesPerSecond();
+        if(t - began > 20_000){
+            fpsLow = Math.min(fpsLow, fps);
+            fpsSum += fps;
+            fpsN++;
+        }
+        var core = player.team().core();
+        if(core != null) coreLow = Math.min(coreLow, core.healthf());
+        if(state.wave != waveSeen){
+            waveSeen = state.wave;
+            var items = new StringBuilder();
+            if(core != null) core.items.each((i, n) -> items.append(' ').append(i.name).append(' ').append(n));
+            note("wave " + waveSeen + " · enemies " + state.enemies + " · units " + player.team().data().units.size + " · buildings " + player.team().data().buildings.size + " ·" + items);
+        }
+        if(t - written > 60_000){
+            written = t;
+            memory = Math.max(memory, rss());
+            book.setProperty("running", String.join("\t", id + "", now.text, seed + "", began + "", minutes() + "", state.wave + ""));
+            store();
+            now();
+        }
+        if(errors > 300) end("error", "too many errors");
+        else if(minutes() >= now.minutes) end("time", "");
+        else if(t - began > now.minutes * 60_000L * 3) end("time", "the machine is too slow for it");
+        else if(core == null && !over && t - began > 20_000) end("loss", "no core");
+    }
+
+    private static float minutes(){
+        return (float)((state.tick - tick0) / 3600.0);
+    }
+
+    static void visitor(@Nullable Player p){
+        if(p == null || p == player || p.name == null) return;
+        visited = true;
+        if(guests.size() > 200) guests.clear();
+        guests.add(p.name);
+        guests.add(Strings.stripColors(p.name).trim());
+    }
+
+    static void hand(@Nullable Player p){
+        if(now == null || touched || p == null || p == player) return;
+        touched = true;
+        note("somebody else had a hand in it");
+    }
+
+    static void note(String s){
+        if(events.size < 600) events.add(Strings.fixed(minutes(), 1) + " min  " + s);
+    }
+
+    private static void end(String how, String why){
+        if(over) return;
+        over = true;
+        memory = Math.max(memory, rss());
+        Entry e = now;
+        try{
+            row(id, e, seed, how, minutes(), state.wave, why);
+            if(!how.equals("stop")) book.remove("crash:" + e.text);
+            diary(how, why);
+        }catch(Throwable t){
+            Log.err("[bench] the book", t);
+        }
+        for(Algo a : Auto.algos) if(a.on) Auto.quit(a);
+        Auto.on = false;
+        now = null;
+        book.remove("running");
+        store();
+        pauseUntil = Time.millis() + 8000;
+        Log.info("[bench] match @ over: @ after @ min @", id, how, Strings.fixed(minutes(), 1), why);
+        now();
+    }
+
+    // ---- the book ----
+
+    private static float part(float share){
+        long n = 0, all = 0;
+        for(int f : frames) all += f;
+        for(int i = 0; i < frames.length; i++) if((n += frames[i]) >= all * share) return i / 20f;
+        return 0f;
+    }
+
+    private static void row(int id, Entry e, int seed, String how, float minutes, int wave, String why){
+        boolean lived = now != null;
+        var o = new StringBuilder("{");
+        put(o, "id", id);
+        put(o, "at", new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX").format(new Date()));
+        put(o, "version", version);
+        put(o, "map", e.name);
+        put(o, "mode", e.save ? "save" : e.mode.name());
+        put(o, "plays", e.with);
+        put(o, "seed", seed);
+        put(o, "result", how);
+        put(o, "minutes", Math.round(minutes * 10) / 10f);
+        put(o, "wave", wave);
+        if(lived){
+            put(o, "built", built);
+            put(o, "lost", lost);
+            put(o, "razed", razed);
+            put(o, "killed", killed);
+            put(o, "died", died);
+            put(o, "coreLow", Math.round(coreLow * 100));
+            put(o, "msMean", frameCount == 0 ? 0 : Math.round(spent / 10_000.0 / frameCount) / 100f);
+            put(o, "ms99", part(0.99f));
+            put(o, "msMax", part(1f));
+            put(o, "fpsMean", fpsN == 0 ? 0 : fpsSum / fpsN);
+            put(o, "fpsLow", fpsLow == 999 ? 0 : fpsLow);
+            put(o, "memMB", memory);
+            put(o, "errors", errors);
+            put(o, "touched", touched);
+        }
+        if(!why.isEmpty()) put(o, "note", clean(why));
+        o.setCharAt(o.length() - 1, '}');
+
+        Seq<String> l = rows();
+        l.add(o.toString());
+        if(l.size > keepRows) l.removeRange(0, l.size - keepRows - 1);
+        publish("results.jsonl", l.toString("\n") + "\n");
+    }
+
+    private static Seq<String> rows(){
+        Fi f = web.child("results.jsonl");
+        Seq<String> l = new Seq<>();
+        if(f.exists()) for(String s : f.readString().split("\n")) if(!s.isBlank()) l.add(s);
+        return l;
+    }
+
+    private static void put(StringBuilder o, String k, Object v){
+        o.append('"').append(k).append("\":");
+        if(v instanceof String s) o.append('"').append(s.replace("\\", "\\\\").replace("\"", "'").replaceAll("[\\x00-\\x1f]", " ")).append('"');
+        else o.append(v);
+        o.append(',');
+    }
+
+    /** What happened in this match. If somebody else was there it stays in the private folder; never an address, a name or a player's id. */
+    private static void diary(String how, String why){
+        var s = new StringBuilder();
+        for(String l : events) s.append(l).append('\n');
+        s.append("\n== end: ").append(how).append(' ').append(why).append("\n\n== the algorithms\n");
+        for(Algo a : Auto.algos) if(a.on || a.failures > 0) s.append(a.name).append(": ").append(a.rounds).append(" rounds, ").append(a.failures).append(" errors, worst ").append(Strings.fixed(a.worst / 1e6f, 1)).append(" ms").append(a.line() == null ? "" : " · " + a.line()).append('\n');
+        s.append("\n== the last of the match log\n");
+        for(int i = Math.max(0, Ctl.log.size - 120); i < Ctl.log.size; i++) s.append(Ctl.log.get(i)).append('\n');
+        s.append("\n== why they did it\n").append(Auto.diary(120));
+        if(trouble.any()) s.append("\n== errors\n").append(trouble.toString("\n"));
+        String all = clean(s.toString());
+        if(all.length() > logBytes) all = all.substring(0, logBytes / 2) + "\n…\n" + all.substring(all.length() - logBytes / 2);
+        dir.child("logs").child(id + ".txt").writeString(all);
+        prune(dir.child("logs"), keepLogs);
+        if(!touched && !visited) publish("log-" + id + ".txt", all);
+        for(Fi f : web.list()) if(f.name().matches("log-\\d+\\.txt") && Integer.parseInt(f.name().replaceAll("\\D", "")) <= id - keepLogs) f.delete();
+    }
+
+    private static void prune(Fi d, int keep){
+        Seq<Fi> l = d.seq().sort(f -> -f.lastModified());
+        for(int i = keep; i < l.size; i++) l.get(i).delete();
+    }
+
+    static String clean(String s){
+        for(String g : guests) if(g.length() > 1) s = s.replace(g, "<guest>");
+        return s.replaceAll("\\x1b\\[[0-9;]*[A-Za-z]", "").replaceAll("\\d{1,3}(\\.\\d{1,3}){3}", "<ip>").replaceAll("([0-9a-fA-F]{0,4}:){4,}[0-9a-fA-F]{0,4}", "<ip>").replaceAll("[A-Za-z0-9+/]{16,}={1,2}", "<id>");
+    }
+
+    /** What is going on right now, once a minute. */
+    private static void now(){
+        written = Time.millis();
+        var o = new StringBuilder("{");
+        put(o, "at", new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX").format(new Date()));
+        put(o, "version", version);
+        put(o, "on", on);
+        put(o, "round", Integer.parseInt(book.getProperty("round", "1")));
+        put(o, "memMB", rss());
+        if(halted != null) put(o, "halted", clean(halted));
+        if(now != null){
+            put(o, "id", id);
+            put(o, "match", now.text);
+            put(o, "minutes", Math.round(minutes() * 10) / 10f);
+            put(o, "wave", state.wave);
+            put(o, "enemies", state.enemies);
+            put(o, "units", player.team().data().units.size);
+            put(o, "buildings", player.team().data().buildings.size);
+            put(o, "core", player.team().core() == null ? 0 : Math.round(player.team().core().healthf() * 100));
+            put(o, "fps", Core.graphics.getFramesPerSecond());
+            put(o, "errors", errors);
+        }
+        o.setCharAt(o.length() - 1, '}');
+        publish("now.json", o + "\n");
+    }
+
+    private static void publish(String name, String text){
+        try{
+            Fi tmp = web.child("." + name + ".new");
+            tmp.writeString(text, false, "UTF-8");
+            rights(tmp, "rw-r--r--");
+            Files.move(tmp.file().toPath(), web.child(name).file().toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        }catch(Throwable t){
+            Log.err("[bench] can't write " + name, t);
+        }
+    }
+
+    private static void rights(Fi f, String r){
+        try{
+            Files.setPosixFilePermissions(f.file().toPath(), PosixFilePermissions.fromString(r));
+        }catch(Throwable ignored){
+        }
+    }
+
+    private static void page(){
+        try(InputStream in = Bench.class.getResourceAsStream("/bench.html")){
+            if(in != null) publish("index.html", new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+        }catch(IOException e){
+            Log.err("[bench] page", e);
+        }
+    }
+
+    private static void store(){
+        try{
+            Fi tmp = dir.child("state.new");
+            try(Writer w = tmp.writer(false)){
+                book.store(w, null);
+            }
+            Files.move(tmp.file().toPath(), dir.child("state").file().toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        }catch(Throwable t){
+            Log.err("[bench] state", t);
+        }
+    }
+
+    private static int rss(){
+        try(BufferedReader r = new BufferedReader(new FileReader("/proc/self/status"))){
+            for(String l; (l = r.readLine()) != null; ) if(l.startsWith("VmRSS:")) return Integer.parseInt(l.replaceAll("\\D", "")) / 1024;
+        }catch(Exception ignored){
+        }
+        return (int)(Core.app.getJavaHeap() / 1024 / 1024);
+    }
+
+    private static String version(){
+        try(InputStream in = Bench.class.getResourceAsStream("/build.txt")){
+            if(in != null) return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).trim();
+        }catch(IOException ignored){
+        }
+        return "dev";
+    }
+
+    // ---- from the console ----
+
+    static void whenDone(Ctl.Batch b, Runnable r){
+        waiting.add(new Object[]{b, r});
+    }
+
+    static String command(String w){
+        switch(w){
+            case "on" -> {
+                if(now == null && state.isGame()) SaveIO.save(saveDirectory.child("before-bench." + saveExtension));
+                on = true;
+                halted = null;
+                book.setProperty("on", "true");
+                book.remove("halted");
+                book.remove("fell");
+                for(String k : book.stringPropertyNames()) if(k.startsWith("crash:")) book.remove(k);
+                store();
+                pauseUntil = 0;
+                return "the arena is open: " + list().size + " matches in the list, round and round";
+            }
+            case "off" -> {
+                on = false;
+                book.setProperty("on", "false");
+                store();
+                if(now != null) end("stop", "arena closed");
+                now();
+                return "the arena is closed, the map stays as it is, algorithms off";
+            }
+            case "skip" -> {
+                if(now == null) return "no match is running";
+                end("stop", "skipped");
+                return "next one in a few seconds";
+            }
+            default -> {
+                return (on ? "arena open" : "arena closed" + (halted == null ? "" : ", stopped by itself: " + halted)) + " · version " + version
+                    + (now == null ? "" : "\nmatch " + id + ": " + now.text + " · " + Strings.fixed(minutes(), 1) + " min, wave " + state.wave + ", errors " + errors)
+                    + "\nlist: " + dir.child("list.txt").path() + " (" + list().size + " matches, next is " + (Integer.parseInt(book.getProperty("next", "0")) + 1) + ")";
+            }
+        }
+    }
+
+    static String health(){
+        return "health ok version " + version + " on " + on + " match " + (now == null ? 0 : id) + " errors " + errors;
+    }
+
+    static String table(int n){
+        Seq<String> l = rows();
+        var s = new StringBuilder("id  map mode plays seed | result min wave | built lost razed killed died core% | ms mean/99/max fps mean/low MB err | note\n");
+        for(int i = Math.max(0, l.size - n); i < l.size; i++){
+            var v = new arc.util.serialization.JsonReader().parse(l.get(i));
+            s.append(v.getInt("id")).append("  ").append(v.getString("map").replace(' ', '_')).append(' ').append(v.getString("mode")).append(' ').append(v.getString("plays")).append(' ').append(v.getInt("seed"))
+                .append(" | ").append(v.getString("result")).append(' ').append(v.getFloat("minutes")).append(' ').append(v.getInt("wave"));
+            if(v.has("built")) s.append(" | ").append(v.getInt("built")).append(' ').append(v.getInt("lost")).append(' ').append(v.getInt("razed")).append(' ').append(v.getInt("killed")).append(' ').append(v.getInt("died")).append(' ').append(v.getInt("coreLow"))
+                .append(" | ").append(v.getFloat("msMean", 0f)).append('/').append(v.getFloat("ms99")).append('/').append(v.getFloat("msMax")).append(' ').append(v.getInt("fpsMean")).append('/').append(v.getInt("fpsLow")).append(' ').append(v.getInt("memMB")).append(' ').append(v.getInt("errors")).append(v.getBoolean("touched", false) ? " touched" : "");
+            s.append(" | ").append(v.getString("note", "")).append('\n');
+        }
+        return s + "version " + version;
+    }
+}

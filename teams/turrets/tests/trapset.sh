@@ -1,0 +1,3 @@
+#!/bin/sh
+# 装监听：trap=1 时在处理器完工那一帧、trap=2 时在我们写程序那一帧，队友接手 108,104。装一次就行
+~/net/srv.sh "js trap=0;hook=()=>{trap=0;var t=Vars.world.tile(104,106);t.setNet(Blocks.microProcessor,Team.sharded,0);Call.tileConfig(null,t.build,LogicBlock.compress('radar enemy any any distance cyclone1 1 t\ncontrol shootp cyclone1 t 1 0 0\n',Seq.with(new LogicBlock.LogicLink(4,-2,'cyclone1',true))));Log.info('TRAP')};Events.on(BlockBuildEndEvent,e=>{try{if(trap==1&&!e.breaking&&e.tile.build instanceof LogicBlock.LogicBuild)hook()}catch(x){Log.info('ERR '+x)}});Events.on(ConfigEvent,e=>{try{if(trap==2&&e.tile instanceof LogicBlock.LogicBuild&&e.tile.code.indexOf('claude')>=0)hook()}catch(x){Log.info('ERR '+x)}});1"

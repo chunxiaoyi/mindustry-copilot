@@ -1,0 +1,3 @@
+#!/bin/sh
+# 从现在起每个 tick 数一遍：有几个 tick 有炮被两块处理器同时瞄。再跑一次就读数并清零
+~/net/srv.sh "js if(typeof two=='undefined'){two=0;ticks=0;Events.run(Trigger.update,run(()=>{try{ticks++;var c={},bad=false;var q=Team.sharded.data().buildings;for(var i=0;i<q.size;i++){var p=q.get(i);if(!(p instanceof LogicBlock.LogicBuild)||p.code.indexOf('control shoot')<0)continue;for(var j=0;j<p.links.size;j++){var k=p.links.get(j);var g=Vars.world.build(k.x,k.y);if(!(g instanceof Turret.TurretBuild))continue;c[g.pos()]=(c[g.pos()]||0)+1;if(c[g.pos()]>1)bad=true}}if(bad)two++}catch(x){Log.info('ERR '+x)}}))};var r='双重控制 '+two+' tick，共看了 '+ticks;two=0;ticks=0;r"

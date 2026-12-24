@@ -1,0 +1,54 @@
+=== batch
+load squad-base
+plant 塑钢12 oil=462,318 near=474,305
+step 15s
+--- answer
+loaded squad-base
+map Littoral Shipyard 600x600 · survival · t120 (2s) paused
+wave 1, no waves · enemies 0 · CHEATS USED 7×
+core core-nucleus@442,307 hp 6000/6000 cap 14000
+  copper 14000 · lead 14000 · metaglass 14000 · graphite 14000 · sand 14000 · coal 14000 · titanium 14000 · thorium 14000 · scrap 14000 · silicon 14000 · plastanium 1000 · phase-fabric 14000 · surge-alloy 14000 · spore-pod 14000 · blast-compound 14000 · pyratite 14000
+enemy crux cores: core-foundation@234,135 hp3500 core-foundation@382,177 hp3500 core-nucleus@215,242 hp6000 core-nucleus@144,436 hp6000
+you: gamma@442,307 hp 220/220 · idle
+power grid near 462,297: makes 999999.9/s, needs 0/s, satisfied 0%
+more: status all
++ 塑钢12 at 455,300 turned 90°, 127 pieces
+   titanium 449,306 → 465,301: 28 tiles
+   titanium 449,308 → 465,309: 24 tiles
+   plastanium 454,305 → 447,305: 5 tiles, 1 bridges
+   · oil for 1 from your liquid-source@462,318, 6000 of 180/s
+   · power from the grid of power-source@462,297 (makes 999999/s), 999999/s to spare, 0 nodes
+   costs copper 214, lead 1703, metaglass 140, graphite 788, titanium 1065, silicon 1020
+   gives plastanium 600 a minute, 83 % of what it could: titanium 20 of 24/s over 2 belts
+it reports by itself when it runs, or: plant status
+▶ t120→1020 (15s) · wave 1, no waves · enemies 0
+   core 100% · lead 13637 (−363) · graphite 13811 (−189) · titanium 13748 (−252) · silicon 13748 (−252)
+   built plastanium-compressor×3 · queue 124 left
+=== batch
+cheat spawn dagger 8 470,304
+until planted max=6m !
+cheat kill
+plant status
+step 60s !
+plant status
+--- answer
+[CHEAT] spawned 8 dagger for crux at 470,304
+▶ t1020→11370 (172.5s) · wave 1, no waves · enemies 0
+   core 100% · copper 13670 (−330) · lead 11557 (−2080) · metaglass 13762 (−238) · graphite 12890 (−921) · titanium 12142 (−1606) · silicon 12613 (−1135)
+   built titanium-conveyor×71 bridge-conveyor×27 bridge-conduit×26 conduit×18 plastanium-compressor×12 battery×11 overflow-gate×4 power-node×4 sorter×2 unloader×2 liquid-router×1 · LOST 73: plastanium-compressor(unfinished)@462,303 battery(unfinished)@461,303 plastanium-compressor(unfinished)@459,303 battery(unfinished)@458,303 plastanium-compressor(unfinished)@456,303 battery@463,305 pl… (by dagger×69 dagger+fire×4) · killed dagger×8
+   ⚠ plant 塑钢12 at 455,300: 0 of 12 run
+      52 pieces were lost (dagger+fire, dagger) and built again
+      plastanium-compressor×12 @ 462,300 459,300 456,300 462,303 … (12) don't run: no oil: the pipe is cut, nothing leads into conduit@463,318
+      planned for 83 %: titanium 20 of 24/s over 2 belts
+   ■ reached: planted
+[CHEAT] killed 0 enemy units
+⚠ plant 塑钢12 at 455,300: 0 of 12 run
+   52 pieces were lost (dagger+fire, dagger) and built again
+   plastanium-compressor×12 @ 462,300 459,300 456,300 462,303 … (12) don't run: no oil: the pipe is cut, nothing leads into conduit@463,318
+   planned for 83 %: titanium 20 of 24/s over 2 belts (71 pieces ordered again)
+▶ t11370→14970 (60s) · wave 1, no waves · enemies 0
+   core 100%
+⚠ plant 塑钢12 at 455,300: 0 of 12 run
+   52 pieces were lost (dagger+fire, dagger) and built again
+   plastanium-compressor×12 @ 462,300 459,300 456,300 462,303 … (12) don't run: no oil: the pipe is cut, nothing leads into conduit@463,318
+   planned for 83 %: titanium 20 of 24/s over 2 belts (71 pieces ordered again)

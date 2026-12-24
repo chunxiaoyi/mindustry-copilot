@@ -1,0 +1,231 @@
+--- a/src/claudectl/Auto.java
++++ b/src/claudectl/Auto.java
+@@ -34,6 +34,7 @@
+ 
+     static void reset(){
+         Slice.cancel();
++        Lane.cancel();
+         //whatever we knew about this world is void: another map, a loaded save or a new connection
+         Deed.reset();
+         Wire.reset();
+@@ -62,6 +63,7 @@
+         board.tidy();
+         Role.tick();
+         long end = System.nanoTime() + bite;
++        Lane.work();
+         if(Slice.busy()) think(end);
+         while(!Slice.busy() && System.nanoTime() < end){
+             Algo a = null;
+--- a/src/claudectl/Slice.java
++++ b/src/claudectl/Slice.java
+@@ -103,6 +103,10 @@
+     }
+ 
+     public static void breathe(){
++        if(Lane.inside()){
++            Lane.breathe();
++            return;
++        }
+         if(Thread.currentThread() != worker || System.nanoTime() < until && !drop) return;
+         back.release();
+         go.acquireUninterruptibly();
+--- a/src/claudectl/Plan.java
++++ b/src/claudectl/Plan.java
+@@ -83,9 +83,13 @@
+ 
+     /** Who is asking: what runs on the thinking thread is an algorithm, everything else a command. */
+     private static String asking(){
+-        return Slice.inside() ? Auto.who() : "cmd";
++        String s = as.get();
++        return s != null ? s : Slice.inside() ? Auto.who() : "cmd";
+     }
+ 
++    /** For a long search on a thread of its own, which must not pass for a command: on whose behalf it runs. */
++    static final ThreadLocal<String> as = new ThreadLocal<>();
++
+     /** Whether this may be replaced or built into: only what is known to be ours, unless the command says otherwise. Alone in a match everything is. */
+     static boolean ours(Building b, String by){
+         if(b.team != player.team()) return b.team == Team.derelict;
+@@ -364,6 +368,29 @@
+      * jumps with bridges when those are available. from/to may be a free tile or a building.
+      */
+     static Route route(Block belt, int fx, int fy, int tx, int ty, Seq<BuildPlan> blocked, @Nullable Item carry){
++        return route(belt, fx, fy, tx, ty, blocked, carry, Float.MAX_VALUE);
++    }
++
++    /** What a search for a way writes down, kept for the next one: clearing it anew costs more than most searches. */
++    private static class Marks{
++        float[] best = {};
++        int[] parent = {};
++        final IntSeq used = new IntSeq();
++
++        void need(int n){
++            if(best.length < n){
++                best = new float[n];
++                parent = new int[n];
++                Arrays.fill(best, Float.MAX_VALUE);
++            }else for(int i = 0; i < used.size; i++) best[used.items[i]] = Float.MAX_VALUE;
++            used.clear();
++        }
++    }
++
++    private static final ThreadLocal<Marks> marks = ThreadLocal.withInitial(Marks::new);
++
++    /** @param most give up beyond this cost, instead of looking all over the map */
++    static Route route(Block belt, int fx, int fy, int tx, int ty, Seq<BuildPlan> blocked, @Nullable Item carry, float most){
+         String av = available(belt);
+         if(av != null) throw new CmdError(av);
+         if(!isBelt(belt) || belt.size != 1) throw new CmdError(belt.name + " isn't a belt or pipe that can be routed");
+@@ -386,10 +413,10 @@
+         if(!player.dead()) for(BuildPlan p : player.unit().plans) if(!p.breaking && p.block != null)
+             for(int x = lo(p.block, p.x); x <= hi(p.block, p.x); x++) for(int y = lo(p.block, p.y); y <= hi(p.block, p.y); y++) blockedTiles.add(x + y * w);
+ 
+-        float[] best = new float[w * h * 4 * 3];
+-        Arrays.fill(best, Float.MAX_VALUE);
+-        int[] parent = new int[best.length];
+-        Arrays.fill(parent, -1);
++        Marks mk = marks.get();
++        mk.need(w * h * 4 * 3);
++        float[] best = mk.best;
++        int[] parent = mk.parent;
+         PriorityQueue<long[]> open = new PriorityQueue<>((a, b) -> Long.compare(a[0], b[0]));
+ 
+         Seq<int[]> starts = new Seq<>();
+@@ -404,6 +431,7 @@
+         final Block fb = bridge, fj = junction;
+         final String me = asking();
+         final Building fdst = dst, fsrc = src;
++        final int near = dst == null ? 0 : Math.abs(dst.tile.x - tx) + Math.abs(dst.tile.y - ty) + dst.block.size + 1;
+         class S{
+             boolean free(int x, int y){
+                 if(x < 0 || y < 0 || x >= w || y >= h) return false;
+@@ -455,11 +483,17 @@
+                 return ((x + y * w) * 4 + d) * 3 + k;
+             }
+ 
++            /** no way is shorter than this, so what lies on the way there is looked at first */
++            float ahead(int pos){
++                return Math.max(0, Math.abs(pos % w - tx) + Math.abs(pos / w - ty) - near);
++            }
++
+             void push(int id, float c, int par){
+                 if(c < best[id]){
++                    if(best[id] == Float.MAX_VALUE) mk.used.add(id);
+                     best[id] = c;
+                     parent[id] = par;
+-                    open.add(new long[]{(long)(c * 1000), id});
++                    open.add(new long[]{(long)((c + ahead(id / 12)) * 1000), id});
+                 }
+             }
+         }
+@@ -475,12 +509,14 @@
+         }
+         if(open.isEmpty()) throw new CmdError("the start " + fx + "," + fy + " has no free tile to lay a " + belt.name + (src == null ? ": " + whyNot(belt, fx, fy, 0, blocked) : " next to it"));
+ 
+-        int goal = -1;
++        int goal = -1, turns = 0;
+         while(!open.isEmpty()){
+             long[] top = open.poll();
+             int id = (int)top[1];
+             float c = best[id];
+-            if((long)(c * 1000) < top[0]) continue;
++            if((long)((c + s.ahead(id / 12)) * 1000) < top[0]) continue;
++            if((++turns & 63) == 0) Slice.breathe();
++            if(top[0] > most * 1000.0) break;
+             int k = id % 3, d = (id / 3) % 4, pos = id / 12, x = pos % w, y = pos / w;
+             int nx = x + Geometry.d4x(d), ny = y + Geometry.d4y(d);
+ 
+@@ -588,6 +624,13 @@
+ 
+     /** Rows of drills on both sides of a belt, then a route from the belt to the destination. */
+     static Mine mine(Item item, Drill drill, Block belt, int count, int nearX, int nearY, int radius, int tx, int ty){
++        return mine(item, drill, belt, count, nearX, nearY, radius, tx, ty, null);
++    }
++
++    /** @param not planned already, to be kept clear of */
++    static Mine mine(Item item, Drill drill, Block belt, int count, int nearX, int nearY, int radius, int tx, int ty, @Nullable Seq<BuildPlan> not){
++        IntSet shut = new IntSet();
++        if(not != null) for(BuildPlan p : not) if(p.block != null) for(int x = lo(p.block, p.x); x <= hi(p.block, p.x); x++) for(int y = lo(p.block, p.y); y <= hi(p.block, p.y); y++) shut.add(x + y * world.width());
+         String av = available(drill);
+         if(av != null) throw new CmdError(av);
+         if(item.hardness > drill.tier) throw new CmdError(drill.name + " is too weak for " + item.name + " (hardness " + item.hardness + ", tier " + drill.tier + ")");
+@@ -601,9 +644,12 @@
+         for(int x = x0; x <= x1; x++) for(int y = y0; y <= y1; y++){
+             int i = (x - x0) + (y - y0) * W;
+             Tile t = world.rawTile(x, y);
+-            beltOk[i] = t.build == null && whyNot(belt, x, y, 0, null) == null;
++            if((i & 31) == 0) Slice.breathe();
++            beltOk[i] = t.build == null && !shut.contains(x + y * w) && whyNot(belt, x, y, 0, null) == null;
+             int o = oreCount(drill, x, y, item);
+-            val[i] = o >= Math.max(1, s * s / 2) && whyNot(drill, x, y, 0, null) == null ? o : 0;
++            boolean clear = true;
++            if(shut.size > 0 && o > 0) for(int cx = lo(drill, x); cx <= hi(drill, x); cx++) for(int cy = lo(drill, y); cy <= hi(drill, y); cy++) clear &= !shut.contains(cx + cy * w);
++            val[i] = clear && o >= Math.max(1, s * s / 2) && whyNot(drill, x, y, 0, null) == null ? o : 0;
+         }
+ 
+         int maxRows = Math.max(1, (count + 1) / 2 + 2);
+@@ -614,6 +660,7 @@
+             for(int a = 0; a < A; a++){
+                 int right = a + 1 + (s - 1) / 2, left = a - 1 - s / 2;
+                 Mine bestHere = null;
++                Slice.breathe();
+                 for(int st = 0; st < L; st++){
+                     int ore = 0, n = 0;
+                     Seq<int[]> picks = new Seq<>();
+@@ -679,8 +726,11 @@
+                 for(int x = m.bx1; x <= m.bx2; x++) for(int y = m.by1; y <= m.by2; y++) if(x != ex || y != ey) line.add(new BuildPlan(x, y, dir, belt));
+                 Seq<BuildPlan> avoid = new Seq<>(m.drills);
+                 avoid.addAll(line);
++                if(not != null) avoid.addAll(not);
++                int straight = Math.abs(ex - tx) + Math.abs(ey - ty);
++                if(m.ore - straight * 0.15f - line.size * 0.05f <= bestValue) continue;
+                 try{
+-                    Route r = route(belt, ex, ey, tx, ty, avoid, item);
++                    Route r = route(belt, ex, ey, tx, ty, avoid, item, straight * 2f + 60f);
+                     float value = m.ore - r.cost * 0.15f - line.size * 0.05f;
+                     if(value > bestValue){
+                         bestValue = value;
+--- a/src/claudectl/Talk.java
++++ b/src/claudectl/Talk.java
+@@ -18,7 +18,7 @@
+ public class Talk{
+     /** Takes wishes like "short of metaglass" or "no more building". @return false when it can't make anything of it */
+     public interface Wish{
+-        boolean hear(String who, String words, String map);
++        boolean hear(String who, String words, boolean chief);
+     }
+ 
+     public static @Nullable Wish steward;
+@@ -85,6 +85,9 @@
+         if(answer != null){
+             say(answer);
+             calling = null;
++        }else if(steward != null && steward.hear(who, t, chief)){
++            //it answers for itself
++            calling = null;
+         }else if(named){
+             calling = who;
+             callingAt = Time.millis();
+@@ -174,10 +177,6 @@
+             Core.settings.put("claudectl-boss-all", false);
+             return tr("好，只听你的", "only yours again");
+         }
+-        if(w.matches(".*(缺|不够|多造|多来|多做|再造|准备|先别造|别造|不要造|short of|need more|make more|stop building).*") && steward != null){
+-            if(!chief) return only();
+-            return steward.hear(who, w, state.map.plainName()) ? "" : null;
+-        }
+         return null;
+     }
+ 
+--- a/src/claudectl/Ctl.java
++++ b/src/claudectl/Ctl.java
+@@ -223,6 +223,9 @@
+         Wire.init();
+         Lessons.init();
+         Auto.add(new Crew());
++        Steward st = new Steward();
++        Steward.init(st);
++        Auto.add(st);
+         Auto.add(new Medic());
+         Auto.add(new Menders());
+         Auto.add(new Army());

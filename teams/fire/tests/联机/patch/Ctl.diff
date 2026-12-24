@@ -1,0 +1,14 @@
+--- orig/Ctl.java	2026-12-24 15:48:17.725917712 +0000
++++ src/claudectl/Ctl.java	2026-12-24 15:59:46.717162587 +0000
+@@ -192,6 +192,11 @@
+ 
+     static void init(){
+         Auto.init();
++        Auto.add(new Lifeline());
++        Auto.add(new Douse());
++        Auto.add(new Hold());
++        Auto.add(new Firewatch());
++        //last, so that it takes in the same tick what the others just asked for
+         Auto.add(new Crew());
+         Time.setDeltaProvider(() -> {
+             if(running && !live) return 1f;

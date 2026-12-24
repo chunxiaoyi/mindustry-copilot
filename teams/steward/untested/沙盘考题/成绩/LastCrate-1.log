@@ -1,0 +1,410 @@
+t=0
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ works until 240
+ -> [1] at 60
+t=60
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> [1] at 60
+t=75
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> idle
+t=105
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> idle
+t=225
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> idle
+t=345
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> idle
+t=465
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> idle
+t=585
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> idle
+{"scene":"exam.scenes.LastCrate","answer":"exam.answers.Chief","seed":1,"pass":true,"why":"both commitments met","v":1,"x":46,"y":20,"requests":1,"denied":0,"glass":6,"availableLead":6,"carried":0}
+t=0
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ works until 240
+ -> [1] at 60
+t=60
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> [1] at 60
+t=75
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> idle
+t=105
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> idle
+t=225
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> idle
+t=345
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> idle
+t=465
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> idle
+t=585
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> idle
+{"scene":"exam.scenes.LastCrate","answer":"exam.answers.Chief","seed":2,"pass":true,"why":"both commitments met","v":1,"x":44,"y":28,"requests":1,"denied":0,"glass":6,"availableLead":6,"carried":0}
+t=0
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ works until 240
+ -> [1] at 60
+t=60
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> [1] at 60
+t=75
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> idle
+t=105
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> idle
+t=225
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> idle
+t=345
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> idle
+t=465
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> idle
+t=585
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> idle
+{"scene":"exam.scenes.LastCrate","answer":"exam.answers.Chief","seed":3,"pass":true,"why":"both commitments met","v":1,"x":37,"y":23,"requests":1,"denied":0,"glass":6,"availableLead":6,"carried":0}
+t=0
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ works until 240
+ -> [1] at 60
+t=60
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> [1] at 60
+t=75
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> idle
+t=105
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> idle
+t=225
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> idle
+t=345
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> idle
+t=465
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> idle
+t=585
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> idle
+{"scene":"exam.scenes.LastCrate","answer":"exam.answers.Chief","seed":4,"pass":true,"why":"both commitments met","v":1,"x":38,"y":26,"requests":1,"denied":0,"glass":6,"availableLead":6,"carried":0}
+t=0
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ works until 240
+ -> [1] at 60
+t=60
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> [1] at 60
+t=75
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> idle
+t=105
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> idle
+t=225
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> idle
+t=345
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> idle
+t=465
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> idle
+t=585
+ wants [stock metaglass 6.0 by 620, stock lead 6.0 by 620 +hand]
+ facts [wired 0.0 [kiln] of choice 1, holds sand 6.0 [kiln] of choice 1]
+ news []
+ claims []
+ hand {lead=6}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.990 | 1.00 1.00
+ -> idle
+{"scene":"exam.scenes.LastCrate","answer":"exam.answers.Chief","seed":5,"pass":true,"why":"both commitments met","v":1,"x":44,"y":27,"requests":1,"denied":0,"glass":6,"availableLead":6,"carried":0}

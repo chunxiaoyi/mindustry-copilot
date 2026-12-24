@@ -1,0 +1,143 @@
+--- orig/Crew.java	2026-12-24 15:48:17.725904724 +0000
++++ src/claudectl/Crew.java	2026-12-24 17:39:31.748766380 +0000
+@@ -5,29 +5,42 @@
+ import mindustry.gen.*;
+ import mindustry.type.*;
+ import mindustry.world.*;
++import mindustry.world.blocks.*;
+ import mindustry.world.blocks.storage.CoreBlock.*;
+ 
+ import static mindustry.Vars.*;
+ 
+ /** Does what the board asks for with this client's own unit: puts up, takes down, carries. One need at a time, the most urgent first. */
+ public class Crew extends Algo{
++    /** from this urgency on buildings are being lost right now */
++    static final float NOW = 80;
+     private Board.Need doing;
+     private long since;
++    /** when plans were last put into the queue, and how often again because they were gone from it */
++    private double sent;
++    private int again;
++    /** needs that the server didn't let us build, and until when they are left alone */
++    private final ObjectMap<String, Double> refused = new ObjectMap<>();
+     private final IntSet mine = new IntSet();
+ 
+     Crew(){
+-        super("crew", 20, "my own unit builds, removes and carries what the board asks for");
++        super("crew", 5, "my own unit builds, removes and carries what the board asks for");
+     }
+ 
+     @Override
+     public void reset(){
+         doing = null;
++        refused.clear();
+         mine.clear();
+     }
+ 
+     @Override
+     public void stop(){
++        if(doing == null) return;
++        if(!player.dead()) withdraw(doing);
++        doing.taken = null;
+         doing = null;
++        Pilot.pressing = null;
+     }
+ 
+     @Override
+@@ -35,29 +48,44 @@
+         if(player.dead()) return;
+         if(doing != null){
+             boolean gone = board.get(doing.key) != doing;
+-            if(!gone && !finished(doing) && state.tick - since < 60 * 60){
++            //struck off three times in a row
++            boolean no = doing.kind != Board.Kind.SUPPLY && again >= 3 && state.tick - sent >= 30 && !doing.plans.contains(p -> todo(p) && queued(p));
++            if(!gone && !no && !finished(doing) && state.tick - since < 60 * 60){
+                 //something more pressing came up
+                 Board.Need top = next(board);
+-                if(top == null || board.urgency(top) < board.urgency(doing) + 15) return;
++                if(top == null || board.urgency(top) < board.urgency(doing) + 15){
++                    refill(board);
++                    press(board);
++                    return;
++                }
+             }
++            if(gone) withdraw(doing);
+             if(!gone && finished(doing)) Auto.log(name, doing.toString(), "done after " + (int)((state.tick - since) / 60) + " s");
+-            else if(!gone && state.tick - since >= 60 * 60) Auto.log(name, doing.toString(), "not finished in a minute, put back");
++            else if(!gone && no){
++                refused.put(doing.key, state.tick + 60 * 30);
++                Auto.log(name, doing.toString(), "the server refuses it, tried again in half a minute");
++            }else if(!gone && state.tick - since >= 60 * 60) Auto.log(name, doing.toString(), "not finished in a minute, put back");
+             doing.taken = null;
+             if(!gone && finished(doing)) board.drop(doing.key);
+             doing = null;
+         }
+         Board.Need n = next(board);
+-        if(n == null) return;
++        if(n == null){
++            press(board);
++            return;
++        }
+         doing = n;
+         since = (long)state.tick;
+         n.taken = "my own unit";
+-        start(n);
++        again = 0;
++        start(n, board.urgency(n));
++        press(board);
+         Auto.log(name, n + ", urgency " + Math.round(board.urgency(n)), n.kind.name().toLowerCase() + (n.plans.isEmpty() ? "" : " " + n.plans.size + " pieces"));
+     }
+ 
+     private Board.Need next(Board board){
+         for(Board.Need n : board.all(null)){
+-            if(n == doing || n.taken != null) continue;
++            if(n == doing || n.taken != null || state.tick < refused.get(n.key, -1d)) continue;
+             if(n.kind == Board.Kind.BUILD && player.unit().canBuild() && affordable(n) && n.plans.contains(p -> todo(p) && Plan.whyNot(p.block, p.x, p.y, p.rotation, null) == null)) return n;
+             if(n.kind == Board.Kind.REMOVE && player.unit().canBuild() && n.plans.contains(this::todo)) return n;
+             if(n.kind == Board.Kind.SUPPLY && n.item != null && world.build(n.x, n.y) != null && core().items.has(n.item)) return n;
+@@ -88,13 +116,43 @@
+         return !n.plans.contains(this::todo);
+     }
+ 
+-    private void start(Board.Need n){
++    /** The queue dies with the unit, a server may strike a plan off, and a need can grow while it is worked on. */
++    private void refill(Board board){
++        if(doing.kind == Board.Kind.SUPPLY || again >= 3 || state.tick - sent < 30 || !doing.plans.contains(p -> todo(p) && !queued(p))) return;
++        again++;
++        start(doing, board.urgency(doing));
++    }
++
++    /**
++     * The game builds what is in reach, one thing after the other. For what is being lost right now our unit flies closer,
++     * and there it comes before whatever was begun on the way.
++     */
++    private void press(Board board){
++        Pilot.pressing = doing != null && doing.kind != Board.Kind.SUPPLY && board.urgency(doing) >= NOW ? doing.plans : null;
++        Unit u = player.unit();
++        if(Pilot.pressing == null || u.plans.isEmpty() || Pilot.presses(u.buildPlan()) && u.within(u.buildPlan(), Pilot.buildRange(u))) return;
++        int i = u.plans.indexOf(p -> Pilot.presses(p) && u.within(p, Pilot.buildRange(u)));
++        if(i > 0) u.plans.addFirst(u.plans.removeIndex(i));
++    }
++
++    private static boolean queued(BuildPlan p){
++        return player.unit().plans.indexOf(q -> q.x == p.x && q.y == p.y && q.breaking == p.breaking) >= 0;
++    }
++
++    /** Nobody wants it any more: what is begun gets finished, the rest stays away. */
++    private void withdraw(Board.Need n){
++        for(BuildPlan p : n.plans) if(!(world.build(p.x, p.y) instanceof ConstructBlock.ConstructBuild)) player.unit().plans.remove(q -> q.x == p.x && q.y == p.y && q.breaking == p.breaking && q.block == p.block);
++    }
++
++    private void start(Board.Need n, float urgency){
+         if(n.kind == Board.Kind.SUPPLY){
+             Pilot.supplies.put(world.build(n.x, n.y), Seq.with(n.item));
+             return;
+         }
+         Seq<BuildPlan> ok = new Seq<>();
+         for(BuildPlan p : n.plans) if(todo(p) && (p.breaking || Plan.whyNot(p.block, p.x, p.y, p.rotation, ok) == null)) ok.add(p);
+-        Plan.commit(ok, true);
++        //what is being lost right now goes first, everything else waits behind the orders of a person
++        Plan.commit(ok, urgency >= NOW);
++        sent = state.tick;
+     }
+ }

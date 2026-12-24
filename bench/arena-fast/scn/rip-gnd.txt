@@ -1,0 +1,8 @@
+include base.inc
+set k 0.2
+row titanium-wall-large 66 20 0 2 20
+row ripple 54 20 0 8 6 ammo=graphite
+wave 1 dagger 40*$k
+wave 1 mace 20*$k
+wave 2 fortress 8*$k
+wave 3 crawler 30*$k

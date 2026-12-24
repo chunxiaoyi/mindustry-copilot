@@ -1,0 +1,2 @@
+#!/bin/sh
+MDT_DATA=/root/w/run/live2 exec "$(dirname "$0")/m" "$@"

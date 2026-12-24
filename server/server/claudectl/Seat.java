@@ -1,0 +1,84 @@
+package claudectl;
+
+import arc.*;
+import arc.graphics.*;
+import arc.struct.*;
+import arc.util.*;
+import mindustry.*;
+import mindustry.entities.units.*;
+import mindustry.game.EventType.*;
+import mindustry.gen.*;
+import mindustry.net.*;
+
+import static mindustry.Vars.control;
+import static mindustry.Vars.headless;
+import static mindustry.Vars.net;
+import static mindustry.Vars.netServer;
+import static mindustry.Vars.state;
+
+/**
+ * Whose hands the algorithms use. On a client that is the person's own player. On a dedicated server nobody sits there, so it is
+ * a player of our own without a line to anybody: the core's unit, which flies, pays and builds like everybody else's.
+ */
+public class Seat{
+    public static Player player;
+    private static final Queue<BuildPlan> plans = new Queue<>();
+    /** false: the seat stays empty, an admin sent it away */
+    static boolean wanted = true;
+
+    static Queue<BuildPlan> lastPlans(){
+        return control != null ? control.input.lastPlans : plans;
+    }
+
+    /** On a client: the player object can be another one after a reset. */
+    static void follow(){
+        player = Vars.player;
+        Events.run(Trigger.preDraw, () -> player = Vars.player);
+        Events.on(ResetEvent.class, e -> player = Vars.player);
+        Events.on(WorldLoadBeginEvent.class, e -> player = Vars.player);
+    }
+
+    static boolean seated(){
+        return headless && player != null && player.isAdded();
+    }
+
+    static void tick(){
+        if(!headless || !net.server() || !state.isGame()) return;
+        if(player != null && player.con != null && player.con.kicked && wanted){
+            wanted = false;
+            Auto.set(null, false);
+            Log.warn("[claude-control] an admin sent me away, the algorithms are off. Back: claude back");
+        }
+        if(!wanted){
+            if(player.isAdded()) player.remove();
+        }else if(player == null || !player.isAdded()) sit();
+    }
+
+    /** The one who sits there exists from the start, so that nothing has to ask. */
+    static void sit0(){
+        if(player != null) return;
+        player = Player.create();
+        player.name = "Claude";
+        player.color.set(Color.valueOf("d97757"));
+        player.locale = "zh_CN";
+    }
+
+    static void sit(){
+        sit0();
+        player.con = new NetConnection("seat"){
+            @Override public void send(Object object, boolean reliable){}
+            @Override public void close(){}
+        };
+        player.con.uuid = player.con.usid = "claude-seat";
+        player.con.player = player;
+        player.reset();
+        player.team(netServer.assignTeam(player));
+        player.add();
+        plans.clear();
+        wanted = true;
+    }
+
+    static void leave(){
+        if(player != null && player.isAdded()) player.remove();
+    }
+}

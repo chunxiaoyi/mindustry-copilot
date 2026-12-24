@@ -1,0 +1,239 @@
+== blind all seed=1 waves=2 polys=4
+{"fps": 30.0, "med": 33.3, "p99": 36.4, "max": 39, "sent": {}, "cmds": [], "built": []}
+{"fps": 30.0, "med": 33.3, "p99": 36.6, "max": 39, "sent": {}, "cmds": [], "built": []}
+{"fps": 30.0, "med": 33.3, "p99": 36.8, "max": 42, "sent": {}, "cmds": [], "built": []}
+{"fps": 30.0, "med": 33.3, "p99": 36.6, "max": 41, "sent": {}, "cmds": [], "built": []}
+{"fps": 30.0, "med": 33.3, "p99": 36.4, "max": 39, "sent": {}, "cmds": [], "built": []}
+{"fps": 30.0, "med": 33.3, "p99": 36.6, "max": 40, "sent": {}, "cmds": [], "built": []}
+{"fps": 30.0, "med": 33.3, "p99": 36.7, "max": 39, "sent": {}, "cmds": [], "built": []}
+{"fps": 30.0, "med": 33.3, "p99": 36.7, "max": 39, "sent": {}, "cmds": [], "built": []}
+{"fps": 30.0, "med": 33.3, "p99": 35.6, "max": 39, "sent": {}, "cmds": [], "built": []}
+{"fps": 30.0, "med": 33.3, "p99": 33.7, "max": 37, "sent": {}, "cmds": [], "built": []}
+lifeline n=909 very_first=7661 sum=21199 avg=23 p99=141 worst=386 us
+fire n=909 very_first=836 sum=34941 avg=38 p99=84 worst=292 us
+hold n=909 very_first=448 sum=2665 avg=2 p99=4 worst=78 us
+crew n=3070 very_first=9 sum=10936 avg=3 p99=5 worst=157 us
+frame n=9112 very_first=9289 sum=127285 avg=13 p99=184 worst=783 us
+fireguard n=75 very_first=21162 sum=25457 avg=339 p99=779 worst=779 us
+automatic: on
+  lifeline: 7 water turrets, all have a line to a source
+  fire: puts out fires: turrets with water where none reaches, nobody rebuilds into the flames, everything back afterwards
+  hold: keeps rebuilding units out of a fire and lets them help with the turrets
+  fireguard: 2 places full of fuel, all in reach of water
+  crew: my own unit builds, removes and carries what the board asks for
+units:
+  free: poly×4
+  t2663 crew: wave against the fire @ 58,65, urgency 84 → build 2 pieces
+  t2683 fire: 61,76 burns on 2 tiles, spore-pod, 18% out of reach → asked for a wave at 78,71, 3.9 s
+  t2729 crew: wave against the fire @ 58,65 → done after 1 s
+  t2729 crew: wave against the fire @ 78,71, urgency 83 → build 2 pieces
+  t2801 crew: wave against the fire @ 78,71 → done after 1 s
+  t2963 fire: fire at 60,73 is out after 2 s, at most 2 tiles → 0 buildings to put back
+  t2446 fire: 61,76 burns on 2 tiles, spore-pod, 100% out of reach → asked for a wave at 58,65, 3.7 s
+  t2446 crew: wave against the fire @ 58,65, urgency 84 → build 2 pieces
+  t2468 fire: 61,76 burns on 2 tiles, spore-pod, 14% out of reach → asked for a wave at 78,71, 3.9 s
+  t2569 fire: 60,77 burns on 7 tiles, spore-pod, 7% out of reach → asked for a wave at 57,67, 3.8 s
+  t2589 fire: 61,77 burns on 9 tiles, spore-pod, 5% out of reach → asked for a wave at 58,71, 4.5 s
+  t2651 crew: wave against the fire @ 78,71, urgency 84 → build 2 pieces
+  t2871 crew: wave against the fire @ 78,71 → done after 3 s
+  t2871 crew: wave against the fire @ 57,67, urgency 83 → build 2 pieces
+  t3053 fire: fire at 60,77 is out after 7 s, at most 16 tiles → 0 buildings to put back
+  t2777 fire: 73,64 burns on 2 tiles, spore-pod, 25% out of reach → asked for a wave at 70,78, 4.7 s
+  t2779 crew: wave against the fire @ 70,78, urgency 84 → build 3 pieces
+  t2891 crew: wave against the fire @ 70,78 → done after 1 s
+  t2917 fire: fire at 74,64 is out after 0 s, at most 2 tiles → 0 buildings to put back
+  t2839 lifeline: water line to 2 wave turrets is broken → asked for 2 conduit
+  t2839 fire: 72,63 burns on 12 tiles, spore-pod, 23% out of reach → asked for a wave at 70,78, 4.7 s
+  t2841 crew: wave against the fire @ 70,78, urgency 84 → build 3 pieces
+  t3021 fire: fire at 73,64 is out after 0 s, at most 12 tiles → 0 buildings to put back
+  t3021 crew: water line to 2 wave turrets is broken @ 58,55, urgency 45 → build 2 pieces
+  t3073 crew: water line to 2 wave turrets is broken @ 58,55 → done after 0 s
+  t3081 lifeline: wave turret has a line again after 4 s → need closed
+  t3081 lifeline: wave turret has a line again after 4 s → need closed
+  t5736 fireguard: 1 core-foundation with pyratite, spore-pod, coal @ 70,44: 16 of 16 tiles out of reach of water → asked for a wave at 70,33, 3 pieces
+  t5736 crew: wave with water, before anything burns @ 70,33, urgency 35 → build 3 pieces
+  t2751 fireguard: 1 core-foundation with pyratite, spore-pod, coal @ 70,44: 16 of 16 tiles out of reach of water → asked for a wave at 70,33, 3 pieces
+  t2751 crew: wave with water, before anything burns @ 70,33, urgency 35 → build 3 pieces
+  t2829 crew: wave with water, before anything burns @ 70,33 → done after 1 s
+  t2991 fireguard: 27 steam-generator, 9 cultivator with spore-pod @ 67,68: 144 of 144 tiles out of reach of water → asked for a tsunami at 58,66, 5 pieces
+  t2991 crew: tsunami with water, before anything burns @ 58,66, urgency 35 → build 5 pieces
+  t3231 fireguard: 1 core-foundation with pyratite, spore-pod, coal @ 70,44: 0 of 16 tiles out of reach of water → asked for a wave at 67,34, 3 pieces
+  t3363 crew: tsunami with water, before anything burns @ 58,66 → done after 6 s
+  t3363 crew: wave with water, before anything burns @ 67,34, urgency 35 → build 3 pieces
+  t3441 crew: wave with water, before anything burns @ 67,34 → done after 1 s
+  t3471 fireguard: 28 steam-generator, 16 cultivator with spore-pod @ 67,68: 0 of 176 tiles out of reach of water → asked for a tsunami at 79,70, 5 pieces
+  t3471 crew: tsunami with water, before anything burns @ 79,70, urgency 35 → build 5 pieces
+  t3861 crew: tsunami with water, before anything burns @ 79,70 → done after 6 s
+  t8091 fire: fire at 63,66 is out after 0 s, at most 2 tiles → 0 buildings to put back
+  t9051 fire: fire at 61,61 is out after 2 s, at most 43 tiles → 0 buildings to put back
+  t2706 fireguard: 1 core-foundation with pyratite, spore-pod, coal @ 70,44: 16 of 16 tiles out of reach of water → asked for a wave at 70,33, 3 pieces
+  t2706 crew: wave with water, before anything burns @ 70,33, urgency 35 → build 3 pieces
+  t2796 crew: wave with water, before anything burns @ 70,33 → done after 1 s
+  t2946 fireguard: 28 steam-generator, 16 cultivator with spore-pod @ 67,68: 176 of 176 tiles out of reach of water → asked for a tsunami at 58,66, 5 pieces
+  t2946 crew: tsunami with water, before anything burns @ 58,66, urgency 35 → build 5 pieces
+  t3186 fireguard: 1 core-foundation with pyratite, spore-pod, coal @ 70,44: 0 of 16 tiles out of reach of water → asked for a wave at 67,34, 3 pieces
+  t3324 crew: tsunami with water, before anything burns @ 58,66 → done after 6 s
+  t3324 crew: wave with water, before anything burns @ 67,34, urgency 35 → build 3 pieces
+  t3408 crew: wave with water, before anything burns @ 67,34 → done after 1 s
+  t3426 fireguard: 29 steam-generator, 18 cultivator with spore-pod @ 67,68: 0 of 188 tiles out of reach of water → asked for a tsunami at 79,70, 5 pieces
+  t3426 crew: tsunami with water, before anything burns @ 79,70, urgency 35 → build 5 pieces
+  t3816 crew: tsunami with water, before anything burns @ 79,70 → done after 6 s
+  t8066 fire: fire at 73,64 is out after 0 s, at most 2 tiles → 0 buildings to put back
+  t9106 fire: fire at 78,71 is out after 3 s, at most 44 tiles → 0 buildings to put back
+  t2635 fireguard: 1 core-foundation with pyratite, spore-pod, coal @ 70,44: 16 of 16 tiles out of reach of water → asked for a wave at 70,33, 3 pieces
+  t2639 crew: wave with water, before anything burns @ 70,33, urgency 35 → build 3 pieces
+  t2723 crew: wave with water, before anything burns @ 70,33 → done after 1 s
+  t2875 fireguard: 29 steam-generator, 16 cultivator with spore-pod @ 67,68: 180 of 180 tiles out of reach of water → asked for a tsunami at 58,66, 5 pieces
+  t2879 crew: tsunami with water, before anything burns @ 58,66, urgency 35 → build 5 pieces
+  t3115 fireguard: 1 core-foundation with pyratite, spore-pod, coal @ 70,44: 0 of 16 tiles out of reach of water → asked for a wave at 67,34, 3 pieces
+  t3257 crew: tsunami with water, before anything burns @ 58,66 → done after 6 s
+  t3257 crew: wave with water, before anything burns @ 67,34, urgency 35 → build 3 pieces
+  t3341 crew: wave with water, before anything burns @ 67,34 → done after 1 s
+  t3355 fireguard: 28 steam-generator, 17 cultivator with spore-pod @ 67,68: 0 of 180 tiles out of reach of water → asked for a tsunami at 79,70, 5 pieces
+  t3359 crew: tsunami with water, before anything burns @ 79,70, urgency 35 → build 5 pieces
+  t3749 crew: tsunami with water, before anything burns @ 79,70 → done after 6 s
+  t8015 fire: fire at 64,61 is out after 0 s, at most 5 tiles → 0 buildings to put back
+  t9079 fire: fire at 66,63 is out after 3 s, at most 43 tiles → 0 buildings to put back
+  t2401 fireguard: 1 core-foundation with pyratite, spore-pod, coal @ 70,44: 16 of 16 tiles out of reach of water → asked for a wave at 70,33, 3 pieces
+  t2472 crew: wave with water, before anything burns @ 70,33, urgency 35 → build 3 pieces
+  t2550 crew: wave with water, before anything burns @ 70,33 → done after 1 s
+  t2642 fireguard: 1 core-foundation with pyratite, spore-pod, coal @ 70,44: 0 of 16 tiles out of reach of water → asked for a wave at 73,34, 2 pieces
+  t2646 crew: wave with water, before anything burns @ 73,34, urgency 35 → build 2 pieces
+  t2712 crew: wave with water, before anything burns @ 73,34 → done after 1 s
+  t2882 fireguard: 29 steam-generator, 16 cultivator with spore-pod @ 68,68: 180 of 180 tiles out of reach of water → asked for a tsunami at 58,66, 5 pieces
+  t2886 crew: tsunami with water, before anything burns @ 58,66, urgency 35 → build 5 pieces
+  t3122 fireguard: 29 steam-generator, 17 cultivator with spore-pod @ 67,68: 0 of 184 tiles out of reach of water → asked for a tsunami at 79,70, 5 pieces
+  t3264 crew: tsunami with water, before anything burns @ 58,66 → done after 6 s
+  t3264 crew: tsunami with water, before anything burns @ 79,70, urgency 35 → build 5 pieces
+  t3642 crew: tsunami with water, before anything burns @ 79,70 → done after 6 s
+  t8062 fire: fire at 62,79 is out after 1 s, at most 4 tiles → 0 buildings to put back
+  t9042 fire: fire at 55,77 is out after 2 s, at most 44 tiles → 0 buildings to put back
+  t2644 fireguard: 1 core-foundation with pyratite, spore-pod, coal @ 70,44: 4 of 16 tiles out of reach of water → asked for a wave at 70,29, 3 pieces
+  t2648 crew: wave with water, before anything burns @ 70,29, urgency 35 → build 3 pieces
+  t2732 crew: wave with water, before anything burns @ 70,29 → done after 1 s
+  t2884 fireguard: 27 steam-generator, 15 cultivator with spore-pod @ 67,68: 88 of 168 tiles out of reach of water → asked for a wave at 66,78, 3 pieces
+  t2886 crew: wave with water, before anything burns @ 66,78, urgency 35 → build 3 pieces
+  t2998 crew: wave with water, before anything burns @ 66,78 → done after 1 s
+  t3124 fireguard: 1 core-foundation with pyratite, spore-pod, coal @ 70,44: 4 of 16 tiles out of reach of water → asked for a wave at 67,53, 2 pieces
+  t3124 crew: wave with water, before anything burns @ 67,53, urgency 35 → build 2 pieces
+  t3208 crew: wave with water, before anything burns @ 67,53 → done after 1 s
+  t3364 fireguard: 28 steam-generator, 15 cultivator with spore-pod @ 67,68: 0 of 172 tiles out of reach of water → asked for a wave at 69,78, 3 pieces
+  t3368 crew: wave with water, before anything burns @ 69,78, urgency 35 → build 3 pieces
+  t3464 crew: wave with water, before anything burns @ 69,78 → done after 1 s
+  t3604 fireguard: 1 core-foundation with pyratite, spore-pod, coal @ 70,44: 0 of 16 tiles out of reach of water → asked for a wave at 70,53, 2 pieces
+  t3604 crew: wave with water, before anything burns @ 70,53, urgency 35 → build 2 pieces
+  t3682 crew: wave with water, before anything burns @ 70,53 → done after 1 s
+
+== blind off seed=1 waves=2 polys=4
+{"fps": 30.0, "med": 33.3, "p99": 36.6, "max": 38, "sent": {}, "cmds": [], "built": []}
+{"fps": 30.0, "med": 33.3, "p99": 36.9, "max": 39, "sent": {}, "cmds": [], "built": []}
+{"fps": 30.0, "med": 33.3, "p99": 36.6, "max": 46, "sent": {}, "cmds": [], "built": []}
+{"fps": 30.0, "med": 33.3, "p99": 37.7, "max": 39, "sent": {}, "cmds": [], "built": []}
+
+automatic: off (auto on)
+  lifeline off: finds the break when a fire fighting turret is cut off from its water, and asks for the missing pieces
+  fire off: puts out fires: turrets with water where none reaches, nobody rebuilds into the flames, everything back afterwards
+  hold off: keeps rebuilding units out of a fire and lets them help with the turrets
+  fireguard off: finds places full of fuel without a water turret in reach and asks for one before they burn
+  crew off: my own unit builds, removes and carries what the board asks for
+  t2663 crew: wave against the fire @ 58,65, urgency 84 → build 2 pieces
+  t2683 fire: 61,76 burns on 2 tiles, spore-pod, 18% out of reach → asked for a wave at 78,71, 3.9 s
+  t2729 crew: wave against the fire @ 58,65 → done after 1 s
+  t2729 crew: wave against the fire @ 78,71, urgency 83 → build 2 pieces
+  t2801 crew: wave against the fire @ 78,71 → done after 1 s
+  t2963 fire: fire at 60,73 is out after 2 s, at most 2 tiles → 0 buildings to put back
+  t2446 fire: 61,76 burns on 2 tiles, spore-pod, 100% out of reach → asked for a wave at 58,65, 3.7 s
+  t2446 crew: wave against the fire @ 58,65, urgency 84 → build 2 pieces
+  t2468 fire: 61,76 burns on 2 tiles, spore-pod, 14% out of reach → asked for a wave at 78,71, 3.9 s
+  t2569 fire: 60,77 burns on 7 tiles, spore-pod, 7% out of reach → asked for a wave at 57,67, 3.8 s
+  t2589 fire: 61,77 burns on 9 tiles, spore-pod, 5% out of reach → asked for a wave at 58,71, 4.5 s
+  t2651 crew: wave against the fire @ 78,71, urgency 84 → build 2 pieces
+  t2871 crew: wave against the fire @ 78,71 → done after 3 s
+  t2871 crew: wave against the fire @ 57,67, urgency 83 → build 2 pieces
+  t3053 fire: fire at 60,77 is out after 7 s, at most 16 tiles → 0 buildings to put back
+  t2777 fire: 73,64 burns on 2 tiles, spore-pod, 25% out of reach → asked for a wave at 70,78, 4.7 s
+  t2779 crew: wave against the fire @ 70,78, urgency 84 → build 3 pieces
+  t2891 crew: wave against the fire @ 70,78 → done after 1 s
+  t2917 fire: fire at 74,64 is out after 0 s, at most 2 tiles → 0 buildings to put back
+  t2839 lifeline: water line to 2 wave turrets is broken → asked for 2 conduit
+  t2839 fire: 72,63 burns on 12 tiles, spore-pod, 23% out of reach → asked for a wave at 70,78, 4.7 s
+  t2841 crew: wave against the fire @ 70,78, urgency 84 → build 3 pieces
+  t3021 fire: fire at 73,64 is out after 0 s, at most 12 tiles → 0 buildings to put back
+  t3021 crew: water line to 2 wave turrets is broken @ 58,55, urgency 45 → build 2 pieces
+  t3073 crew: water line to 2 wave turrets is broken @ 58,55 → done after 0 s
+  t3081 lifeline: wave turret has a line again after 4 s → need closed
+  t3081 lifeline: wave turret has a line again after 4 s → need closed
+  t5736 fireguard: 1 core-foundation with pyratite, spore-pod, coal @ 70,44: 16 of 16 tiles out of reach of water → asked for a wave at 70,33, 3 pieces
+  t5736 crew: wave with water, before anything burns @ 70,33, urgency 35 → build 3 pieces
+  t2751 fireguard: 1 core-foundation with pyratite, spore-pod, coal @ 70,44: 16 of 16 tiles out of reach of water → asked for a wave at 70,33, 3 pieces
+  t2751 crew: wave with water, before anything burns @ 70,33, urgency 35 → build 3 pieces
+  t2829 crew: wave with water, before anything burns @ 70,33 → done after 1 s
+  t2991 fireguard: 27 steam-generator, 9 cultivator with spore-pod @ 67,68: 144 of 144 tiles out of reach of water → asked for a tsunami at 58,66, 5 pieces
+  t2991 crew: tsunami with water, before anything burns @ 58,66, urgency 35 → build 5 pieces
+  t3231 fireguard: 1 core-foundation with pyratite, spore-pod, coal @ 70,44: 0 of 16 tiles out of reach of water → asked for a wave at 67,34, 3 pieces
+  t3363 crew: tsunami with water, before anything burns @ 58,66 → done after 6 s
+  t3363 crew: wave with water, before anything burns @ 67,34, urgency 35 → build 3 pieces
+  t3441 crew: wave with water, before anything burns @ 67,34 → done after 1 s
+  t3471 fireguard: 28 steam-generator, 16 cultivator with spore-pod @ 67,68: 0 of 176 tiles out of reach of water → asked for a tsunami at 79,70, 5 pieces
+  t3471 crew: tsunami with water, before anything burns @ 79,70, urgency 35 → build 5 pieces
+  t3861 crew: tsunami with water, before anything burns @ 79,70 → done after 6 s
+  t8091 fire: fire at 63,66 is out after 0 s, at most 2 tiles → 0 buildings to put back
+  t9051 fire: fire at 61,61 is out after 2 s, at most 43 tiles → 0 buildings to put back
+  t2706 fireguard: 1 core-foundation with pyratite, spore-pod, coal @ 70,44: 16 of 16 tiles out of reach of water → asked for a wave at 70,33, 3 pieces
+  t2706 crew: wave with water, before anything burns @ 70,33, urgency 35 → build 3 pieces
+  t2796 crew: wave with water, before anything burns @ 70,33 → done after 1 s
+  t2946 fireguard: 28 steam-generator, 16 cultivator with spore-pod @ 67,68: 176 of 176 tiles out of reach of water → asked for a tsunami at 58,66, 5 pieces
+  t2946 crew: tsunami with water, before anything burns @ 58,66, urgency 35 → build 5 pieces
+  t3186 fireguard: 1 core-foundation with pyratite, spore-pod, coal @ 70,44: 0 of 16 tiles out of reach of water → asked for a wave at 67,34, 3 pieces
+  t3324 crew: tsunami with water, before anything burns @ 58,66 → done after 6 s
+  t3324 crew: wave with water, before anything burns @ 67,34, urgency 35 → build 3 pieces
+  t3408 crew: wave with water, before anything burns @ 67,34 → done after 1 s
+  t3426 fireguard: 29 steam-generator, 18 cultivator with spore-pod @ 67,68: 0 of 188 tiles out of reach of water → asked for a tsunami at 79,70, 5 pieces
+  t3426 crew: tsunami with water, before anything burns @ 79,70, urgency 35 → build 5 pieces
+  t3816 crew: tsunami with water, before anything burns @ 79,70 → done after 6 s
+  t8066 fire: fire at 73,64 is out after 0 s, at most 2 tiles → 0 buildings to put back
+  t9106 fire: fire at 78,71 is out after 3 s, at most 44 tiles → 0 buildings to put back
+  t2635 fireguard: 1 core-foundation with pyratite, spore-pod, coal @ 70,44: 16 of 16 tiles out of reach of water → asked for a wave at 70,33, 3 pieces
+  t2639 crew: wave with water, before anything burns @ 70,33, urgency 35 → build 3 pieces
+  t2723 crew: wave with water, before anything burns @ 70,33 → done after 1 s
+  t2875 fireguard: 29 steam-generator, 16 cultivator with spore-pod @ 67,68: 180 of 180 tiles out of reach of water → asked for a tsunami at 58,66, 5 pieces
+  t2879 crew: tsunami with water, before anything burns @ 58,66, urgency 35 → build 5 pieces
+  t3115 fireguard: 1 core-foundation with pyratite, spore-pod, coal @ 70,44: 0 of 16 tiles out of reach of water → asked for a wave at 67,34, 3 pieces
+  t3257 crew: tsunami with water, before anything burns @ 58,66 → done after 6 s
+  t3257 crew: wave with water, before anything burns @ 67,34, urgency 35 → build 3 pieces
+  t3341 crew: wave with water, before anything burns @ 67,34 → done after 1 s
+  t3355 fireguard: 28 steam-generator, 17 cultivator with spore-pod @ 67,68: 0 of 180 tiles out of reach of water → asked for a tsunami at 79,70, 5 pieces
+  t3359 crew: tsunami with water, before anything burns @ 79,70, urgency 35 → build 5 pieces
+  t3749 crew: tsunami with water, before anything burns @ 79,70 → done after 6 s
+  t8015 fire: fire at 64,61 is out after 0 s, at most 5 tiles → 0 buildings to put back
+  t9079 fire: fire at 66,63 is out after 3 s, at most 43 tiles → 0 buildings to put back
+  t2401 fireguard: 1 core-foundation with pyratite, spore-pod, coal @ 70,44: 16 of 16 tiles out of reach of water → asked for a wave at 70,33, 3 pieces
+  t2472 crew: wave with water, before anything burns @ 70,33, urgency 35 → build 3 pieces
+  t2550 crew: wave with water, before anything burns @ 70,33 → done after 1 s
+  t2642 fireguard: 1 core-foundation with pyratite, spore-pod, coal @ 70,44: 0 of 16 tiles out of reach of water → asked for a wave at 73,34, 2 pieces
+  t2646 crew: wave with water, before anything burns @ 73,34, urgency 35 → build 2 pieces
+  t2712 crew: wave with water, before anything burns @ 73,34 → done after 1 s
+  t2882 fireguard: 29 steam-generator, 16 cultivator with spore-pod @ 68,68: 180 of 180 tiles out of reach of water → asked for a tsunami at 58,66, 5 pieces
+  t2886 crew: tsunami with water, before anything burns @ 58,66, urgency 35 → build 5 pieces
+  t3122 fireguard: 29 steam-generator, 17 cultivator with spore-pod @ 67,68: 0 of 184 tiles out of reach of water → asked for a tsunami at 79,70, 5 pieces
+  t3264 crew: tsunami with water, before anything burns @ 58,66 → done after 6 s
+  t3264 crew: tsunami with water, before anything burns @ 79,70, urgency 35 → build 5 pieces
+  t3642 crew: tsunami with water, before anything burns @ 79,70 → done after 6 s
+  t8062 fire: fire at 62,79 is out after 1 s, at most 4 tiles → 0 buildings to put back
+  t9042 fire: fire at 55,77 is out after 2 s, at most 44 tiles → 0 buildings to put back
+  t2644 fireguard: 1 core-foundation with pyratite, spore-pod, coal @ 70,44: 4 of 16 tiles out of reach of water → asked for a wave at 70,29, 3 pieces
+  t2648 crew: wave with water, before anything burns @ 70,29, urgency 35 → build 3 pieces
+  t2732 crew: wave with water, before anything burns @ 70,29 → done after 1 s
+  t2884 fireguard: 27 steam-generator, 15 cultivator with spore-pod @ 67,68: 88 of 168 tiles out of reach of water → asked for a wave at 66,78, 3 pieces
+  t2886 crew: wave with water, before anything burns @ 66,78, urgency 35 → build 3 pieces
+  t2998 crew: wave with water, before anything burns @ 66,78 → done after 1 s
+  t3124 fireguard: 1 core-foundation with pyratite, spore-pod, coal @ 70,44: 4 of 16 tiles out of reach of water → asked for a wave at 67,53, 2 pieces
+  t3124 crew: wave with water, before anything burns @ 67,53, urgency 35 → build 2 pieces
+  t3208 crew: wave with water, before anything burns @ 67,53 → done after 1 s
+  t3364 fireguard: 28 steam-generator, 15 cultivator with spore-pod @ 67,68: 0 of 172 tiles out of reach of water → asked for a wave at 69,78, 3 pieces
+  t3368 crew: wave with water, before anything burns @ 69,78, urgency 35 → build 3 pieces
+  t3464 crew: wave with water, before anything burns @ 69,78 → done after 1 s
+  t3604 fireguard: 1 core-foundation with pyratite, spore-pod, coal @ 70,44: 0 of 16 tiles out of reach of water → asked for a wave at 70,53, 2 pieces
+  t3604 crew: wave with water, before anything burns @ 70,53, urgency 35 → build 2 pieces
+  t3682 crew: wave with water, before anything burns @ 70,53 → done after 1 s
+

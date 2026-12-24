@@ -1,0 +1,33 @@
+# front box destroyed, nobody rebuilds
+kind=carrier unit=mega d=80 min=14 warm=8 at=300:killfront
+# KNOWN FAILURE: front box destroyed, a poly near the front rebuilds it too -> 4 boxes on 2+2 pads, gridlock
+kind=carrier unit=mega d=80 min=14 warm=8 ghost=1 at=290:poly;300:killfront
+# carrier shot down with a box on board, new mega after 60 s
+kind=carrier unit=mega d=80 min=14 warm=8 at=300:killloaded;360:spawn
+# carrier shot down twice, both times with a box
+kind=carrier unit=mega d=80 min=14 warm=8 at=300:killloaded;310:spawn;360:killloaded;370:spawn
+# three times: no box left
+kind=carrier unit=mega d=80 min=14 warm=8 at=300:killloaded;310:spawn;360:killloaded;370:spawn;420:killloaded;430:spawn
+# processor destroyed, rebuilt after 60 s (variables lost)
+kind=carrier unit=mega d=80 min=14 warm=8 at=300:killproc;360:newproc
+# processor destroyed while a box is on board, rebuilt after 5 s
+kind=carrier unit=mega d=80 min=14 warm=8 at=303:killproc;308:newproc
+# something built on the free front pad for 60 s
+kind=carrier unit=mega d=80 min=14 warm=8 at=300:block;360:unblock
+# a ground unit parked on the free front pad for 60 s
+kind=carrier unit=mega d=80 min=14 warm=8 at=300:dagger;360:undagger
+# core runs dry for 60 s
+kind=carrier unit=mega d=80 min=14 warm=8 at=300:dry;360:wet
+# another controller takes the unit (as a player order would)
+kind=carrier unit=mega d=80 min=14 warm=8 at=300:steal
+# both front boxes destroyed
+kind=carrier unit=mega d=80 min=14 warm=8 at=300:killfrontall
+# 3 front pads: free pad blocked by a building / by a ground unit for 60 s
+kind=carrier unit=mega d=80 min=14 warm=8 fpads=3 at=300:block;360:unblock
+kind=carrier unit=mega d=80 min=14 warm=8 fpads=3 at=300:dagger;360:undagger
+# 3 front pads and a poly that rebuilds the lost front box too
+kind=carrier unit=mega d=80 min=14 warm=8 fpads=3 ghost=1 at=290:poly;300:killfront
+# lost boxes are not rebuilt
+kind=carrier unit=mega d=80 min=14 warm=8 rebuild=0 at=300:killfront
+# both home boxes destroyed
+kind=carrier unit=mega d=80 min=14 warm=8 at=300:killhome

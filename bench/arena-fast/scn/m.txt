@@ -1,0 +1,7 @@
+set map /root/pool/maps/default/labyrinth.msav
+set from 20
+set count 4
+map $map
+auto dist=15
+mapwaves from=$from count=$count every=30
+limit 150

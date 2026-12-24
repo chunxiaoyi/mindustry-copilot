@@ -1,0 +1,200 @@
+# Box carrier: one flying unit swaps full and empty containers/vaults
+# between home pads (filled from the core) and front pads (emptied by unloaders).
+# One micro-processor, no links, may stand anywhere. Only the settings change.
+# Pads of one end stand in a straight line, all within 25 tiles of each other.
+# ---- settings ----
+set UNIT @mega
+set BOX @container
+set K 1
+set BOXES 3
+set NH 2
+set hx 0
+set hy 0
+set hdx 0
+set hdy 0
+set NF 2
+set fx 0
+set fy 0
+set fdx 0
+set fdy 0
+set need 290
+set low 0
+# K boxes per trip; BOXES in the whole system (3*K), lost ones are built again at home (0 = never build)
+# NH home pads: centre of the first is hx hy, step to the next hdx hdy.  NF, f.. = same for the front
+# need = a home box counts as full from here on, low = a front box is taken away once it holds this little
+# ---- get a carrier nobody else is using ----
+bind:
+set front 0
+set taking 0
+set brought 0
+set fl 99
+set hl 0
+set skip -1
+ubind UNIT
+jump bind strictEqual @unit null
+sensor c @unit @controlled
+jump bind notEqual c 0
+set u @unit
+ucontrol flag 1 0 0 0 0
+# ---- look at the pads of this end ----
+main:
+# dead, or taken over by someone else: get another one
+sensor who u @controller
+jump bind notEqual who @this
+sensor hold u @payloadCount
+set hold0 hold
+set N NH
+set px hx
+set py hy
+set sx hdx
+set sy hdy
+jump scan equal front 0
+set N NF
+set px fx
+set py fy
+set sx fdx
+set sy fdy
+scan:
+set i 0
+set nb 0
+set free -1
+set mx -1
+set mn 999999
+lp:
+op mul x i sx
+op add x x px
+op mul y i sy
+op add y y py
+ucontrol getBlock x y t b f
+jump isbox strictEqual t BOX
+jump seek strictEqual t null
+jump nx notEqual t @air
+jump nx equal i skip
+set free i
+jump nx always
+isbox:
+sensor n b @totalItems
+op add nb nb 1
+jump a lessThanEq n mx
+set mx n
+set imx i
+a:
+jump nx greaterThanEq n mn
+set mn n
+set imn i
+nx:
+op add i i 1
+jump lp lessThan i N
+# ---- first drop everything, then take ----
+jump take equal taking 1
+jump dropped equal hold 0
+set go free
+jump fly greaterThanEq free 0
+set skip -1
+# a box on every pad here: take this one to the other end
+jump leave equal nb N
+# a pad is out of sight, or something else blocks it: go to the first pad and look again
+seek:
+ucontrol move px py 0 0 0
+jump main always
+dropped:
+set taking 1
+take:
+op add all nb hold
+set want all
+jump tfront equal front 1
+# home. fl = boxes standing at the front when last seen (99 = not known yet: just try)
+jump w1 greaterThan fl 50
+op sub room NF fl
+op min want want room
+# nothing ready here but spare boxes at the front: fetch one
+jump f0 lessThanEq fl K
+jump f0 greaterThanEq mx need
+set want 0
+f0:
+# a box got lost somewhere: build a new one on a free pad
+op add sys all fl
+jump w1 greaterThanEq sys BOXES
+jump bp1 lessThan free 0
+set bp free
+bp1:
+op mul x bp sx
+op add x x px
+op mul y bp sy
+op add y y py
+ucontrol build x y BOX 0 0
+jump w1 always
+tfront:
+# front: leave the boxes just brought
+op sub want want brought
+jump f1 greaterThan brought 0
+# came without a box: take an empty one, or wait for one only if there is no room for the next delivery
+jump f1 lessThanEq mn low
+op add want all K
+op sub want want NF
+f1:
+op sub room NH hl
+op min want want room
+w1:
+op min want want K
+jump leave greaterThanEq hold want
+jump thome equal front 0
+set go imn
+jump fly lessThanEq mn low
+jump wait always
+thome:
+set go imx
+jump fly greaterThanEq mx need
+wait:
+op mul x go sx
+op add x x px
+op mul y go sy
+op add y y py
+ucontrol move x y 0 0 0
+jump main always
+# go to the other end; remember how many boxes stay here
+leave:
+op add all nb hold0
+op sub all all hold
+jump lh equal front 0
+set fl all
+jump lv always
+lh:
+set hl all
+lv:
+op sub front 1 front
+set taking 0
+set brought hold
+jump main always
+# ---- fly exactly over pad "go", then drop or take; after about 3 s without success look again ----
+fly:
+op mul x go sx
+op add x x px
+op mul y go sy
+op add y y py
+set tries 0
+fl2:
+ucontrol move x y 0 0 0
+sensor who u @controller
+jump bind notEqual who @this
+ucontrol within x y 0.4 ok 0
+jump fl2 equal ok 0
+jump pick equal taking 1
+ucontrol payDrop 0 0 0 0 0
+jump did always
+pick:
+ucontrol payTake 0 0 0 0 0
+did:
+sensor h u @payloadCount
+jump same equal h hold
+set hold h
+set skip -1
+# all boxes for this trip are on board: leave at once
+jump leave greaterThanEq h K
+jump main always
+same:
+op add tries tries 1
+jump fl2 lessThan tries 36
+# this pad does not work (unit standing on it, half built, ...): try another one
+set skip go
+jump main always

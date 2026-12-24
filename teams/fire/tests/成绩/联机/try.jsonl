@@ -1,0 +1,1 @@
+{"name": "r1", "var": "on", "seed": 1, "spot": [65, 66], "lost": 0, "out": 7.2, "burning": 0, "peak": 8, "up": 110, "of": 110, "ghosts": 0, "waves": [1.7, 3.0, 9.1], "shot": [1.7], "lost6": 0, "kinds": {}, "cmds": [[0.3, "UnitCommand:assist", 4], [9.1, "UnitCommand:rebuild", 4]], "fms": 31.1, "fmax": 110, "t0": 1798127446657, "t1": 1798127466629, "pre": null}

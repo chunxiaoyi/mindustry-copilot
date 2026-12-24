@@ -1,0 +1,527 @@
+grow frozenForest shard t16 goal163 full470 | 3min 2884 (cu71 pb634 ti0) | 6min 9415 (cu1902 pb2720 ti0) | 10min 14144 (cu4000 pb4000 ti0) | 12min 14144 (cu4000 pb4000 ti0) | peak 2699/min drills 85 edge 8 jams 0 wrong 0 ms 0.07 worst 27.7
+      t73 dbg: wait 16.699219 for line, 6 drills on lead and 27 belts, +122/min @ 26,54 cost {
+    copper: 99
+    } → took 71 stock 0,0 hand copper
+      t221 dbg: wait 11.865234 for line, 4 drills on copper and 32 belts, +89/min @ 66,65 cost {
+    copper: 80
+    } → took 26 stock 9,0 hand copper
+      t363 dbg: wait 9.667969 for line, 4 drills on copper and 32 belts, +89/min @ 66,65 cost {
+    copper: 80
+    } → took 21 stock 23,0 hand copper
+      t497 dbg: wait 7.2509766 for line, 4 drills on copper and 32 belts, +89/min @ 66,65 cost {
+    copper: 80
+    } → took 13 stock 37,0 hand copper
+      t631 dbg: wait 5.053711 for line, 4 drills on copper and 32 belts, +89/min @ 66,65 cost {
+    copper: 80
+    } → took 13 stock 50,0 hand copper
+      t762 dbg: wait 2.8564453 for line, 4 drills on copper and 32 belts, +89/min @ 66,65 cost {
+    copper: 80
+    } → took 10 stock 63,0 hand copper
+      t903 dbg: wait 0.6591797 for line, 4 drills on copper and 32 belts, +89/min @ 66,65 cost {
+    copper: 80
+    } → took 20 stock 77,0 hand copper
+      t966 grow: 23ticks stock 83,0 40 ways, back in 92 s → line, 4 drills on copper and 32 belts, +89/min @ 66,65
+      t967 crew: line, 4 drills on copper and 32 belts, +89/min @ 66,65 @ 69,63, urgency 40 → build 36 pieces
+      t1047 crew: line, 4 drills on copper and 32 belts, +89/min @ 66,65 @ 69,63 → done after 1 s
+      t1066 dbg: wait 5.2734375 for branch, 3 drills on copper and 8 belts, +66/min @ 76,67 cost {
+    copper: 44
+    } → took 18 stock 5,0 hand copper
+      t1195 dbg: wait 3.515625 for branch, 3 drills on copper and 8 belts, +66/min @ 76,67 cost {
+    copper: 44
+    } → took 8 stock 18,0 hand copper
+      t1326 dbg: wait 1.7578125 for branch, 3 drills on copper and 8 belts, +66/min @ 76,67 cost {
+    copper: 44
+    } → took 9 stock 31,0 hand copper
+      t1447 grow: 10ticks stock 44,0 39 ways, back in 65 s → branch, 3 drills on copper and 8 belts, +66/min @ 76,67
+      t1448 crew: branch, 3 drills on copper and 8 belts, +66/min @ 76,67 @ 76,70, urgency 40 → build 11 pieces
+      t1508 dbg: wait 1.5380859 for branch, 1 drill on copper and 1 belts, +22/min @ 78,69 cost {
+    copper: 13
+    } → took 9 stock 1,0 hand copper
+      t1508 crew: branch, 3 drills on copper and 8 belts, +66/min @ 76,67 @ 76,70 isn't wanted any more → stopped and took back what was queued for it
+      t1618 dbg: wait 0.21972656 for branch, 1 drill on copper and 1 belts, +22/min @ 78,69 cost {
+    copper: 13
+    } → took 9 stock 12,0 hand copper
+      t1649 grow: 10ticks stock 16,0 42 ways, back in 60 s → branch, 1 drill on copper and 1 belts, +22/min @ 78,69
+      t1651 crew: branch, 1 drill on copper and 1 belts, +22/min @ 78,69 @ 78,69, urgency 40 → build 2 pieces
+      t1669 dbg: wait 1.3183594 for branch, 1 drill on copper and 2 belts, +22/min @ 71,65 cost {
+    copper: 14
+    } → took 8 stock 4,0 hand copper
+      t1670 crew: branch, 1 drill on copper and 1 belts, +22/min @ 78,69 @ 78,69 isn't wanted any more → stopped and took back what was queued for it
+      t1759 dbg: wait 0.21972656 for branch, 1 drill on copper and 2 belts, +22/min @ 71,65 cost {
+    copper: 14
+    } → took 8 stock 13,0 hand copper
+      t1789 grow: 8ticks stock 16,0 42 ways, back in 62 s → branch, 1 drill on copper and 2 belts, +22/min @ 71,65
+      t1790 crew: branch, 1 drill on copper and 2 belts, +22/min @ 71,65 @ 71,65, urgency 40 → build 3 pieces
+      t1809 dbg: wait 3.2958984 for branch, 2 drills on copper and 9 belts, +44/min @ 78,62 cost {
+    copper: 33
+    } → took 8 stock 3,0 hand copper
+      t1810 crew: branch, 1 drill on copper and 2 belts, +22/min @ 71,65 @ 71,65 isn't wanted any more → stopped and took back what was queued for it
+      t1941 dbg: wait 1.9775391 for branch, 2 drills on copper and 9 belts, +44/min @ 78,62 cost {
+    copper: 33
+    } → took 10 stock 16,0 hand copper
+      t2080 grow: 18ticks stock 33,0 41 ways, back in 74 s → branch, 2 drills on copper and 9 belts, +44/min @ 78,62
+      t2081 crew: branch, 2 drills on copper and 9 belts, +44/min @ 78,62 @ 78,62, urgency 40 → build 11 pieces
+      t2133 dbg: wait 1.5380859 for branch, 1 drill on copper and 6 belts, +22/min @ 76,72 cost {
+    copper: 18
+    } → took 21 stock 4,0 hand copper
+      t2133 crew: branch, 2 drills on copper and 9 belts, +44/min @ 78,62 @ 78,62 isn't wanted any more → stopped and took back what was queued for it
+      t2242 grow: 9ticks stock 17,0 40 ways, back in 74 s → branch, 1 drill on copper and 4 belts, +22/min @ 77,60
+      t2253 crew: branch, 1 drill on copper and 4 belts, +22/min @ 77,60 @ 77,60, urgency 40 → build 5 pieces
+      t2270 dbg: wait 0.87890625 for more, 1 drill on copper and 0 belts, +11/min @ 66,63 cost {
+    copper: 12
+    } → took 7 stock 3,0 hand copper
+      t2273 crew: branch, 1 drill on copper and 4 belts, +22/min @ 77,60 @ 77,60 isn't wanted any more → stopped and took back what was queued for it
+      t2331 dbg: wait 0.21972656 for more, 1 drill on copper and 0 belts, +11/min @ 66,63 cost {
+    copper: 12
+    } → took 8 stock 11,0 hand copper
+      t2360 grow: 7ticks stock 14,0 40 ways, back in 94 s → more, 1 drill on copper and 0 belts, +11/min @ 66,63
+      t2373 crew: more, 1 drill on copper and 0 belts, +11/min @ 66,63 @ 66,63, urgency 40 → build 1 pieces
+      t2395 dbg: wait 11.645508 for line, 8 drills on lead and 33 belts, +172/min @ 19,53 cost {
+    copper: 129
+    } → took 12 stock 7,0 hand copper
+      t2396 crew: more, 1 drill on copper and 0 belts, +11/min @ 66,63 @ 66,63 isn't wanted any more → stopped and took back what was queued for it
+      t2529 dbg: wait 10.107422 for line, 8 drills on lead and 33 belts, +172/min @ 19,53 cost {
+    copper: 129
+    } → took 13 stock 23,0 hand copper
+      t2662 dbg: wait 8.129883 for line, 8 drills on lead and 33 belts, +172/min @ 19,53 cost {
+    copper: 129
+    } → took 12 stock 43,0 hand copper
+      t2794 dbg: wait 6.591797 for line, 8 drills on lead and 33 belts, +172/min @ 19,53 cost {
+    copper: 129
+    } → took 11 stock 60,0 hand copper
+      t2927 dbg: wait 4.614258 for line, 8 drills on lead and 33 belts, +172/min @ 19,53 cost {
+    copper: 129
+    } → took 13 stock 82,0 hand copper
+      t3059 dbg: wait 2.6367188 for line, 8 drills on lead and 33 belts, +172/min @ 19,53 cost {
+    copper: 129
+    } → took 10 stock 102,0 hand copper
+      t3191 dbg: wait 0.87890625 for line, 8 drills on lead and 33 belts, +172/min @ 19,53 cost {
+    copper: 129
+    } → took 11 stock 121,0 hand copper
+      t3259 grow: 8ticks stock 133,0 39 ways, back in 87 s → line, 8 drills on lead and 33 belts, +172/min @ 19,53
+      t3271 crew: line, 8 drills on lead and 33 belts, +172/min @ 19,53 @ 19,53, urgency 40 → build 41 pieces
+      t3491 crew: line, 8 drills on lead and 33 belts, +172/min @ 19,53 @ 19,53 → done after 3 s
+      t3502 grow: 10ticks stock 21,0 40 ways, back in 61 s → branch, 1 drill on lead and 2 belts, +22/min @ 27,59
+      t3512 crew: branch, 1 drill on lead and 2 belts, +22/min @ 27,59 @ 27,59, urgency 40 → build 3 pieces
+      t3535 dbg: wait 0.87890625 for branch, 1 drill on lead and 4 belts, +22/min @ 25,58 cost {
+    copper: 16
+    } → took 12 stock 9,0 hand copper
+      t3536 crew: branch, 1 drill on lead and 2 belts, +22/min @ 27,59 @ 27,59 isn't wanted any more → stopped and took back what was queued for it
+      t3607 grow: 11ticks stock 21,0 39 ways, back in 131 s → branch, 1 drill on lead and 4 belts, +22/min @ 25,58
+      t3616 crew: branch, 1 drill on lead and 4 belts, +22/min @ 25,58 @ 25,58, urgency 40 → build 5 pieces
+      t3718 grow: 11ticks stock 18,0 39 ways, back in 106 s → branch, 1 drill on lead and 3 belts, +17/min @ 31,51
+      t3718 crew: branch, 1 drill on lead and 4 belts, +22/min @ 25,58 @ 25,58 isn't wanted any more → stopped and took back what was queued for it
+      t3719 crew: branch, 1 drill on lead and 3 belts, +17/min @ 31,51 @ 31,51, urgency 40 → build 4 pieces
+      t3735 dbg: wait 4.614258 for branch, 3 drills on lead and 17 belts, +39/min @ 19,51 cost {
+    copper: 53
+    } → took 6 stock 5,0 hand copper
+      t3738 crew: branch, 1 drill on lead and 3 belts, +17/min @ 31,51 @ 31,51 isn't wanted any more → stopped and took back what was queued for it
+      t3864 dbg: wait 6.3720703 for line, 4 drills on copper and 45 belts, +72/min @ 17,92 cost {
+    copper: 93
+    } → took 5 stock 26,0 hand copper
+      t3999 dbg: wait 0.43945312 for branch, 3 drills on lead and 17 belts, +39/min @ 19,51 cost {
+    copper: 53
+    } → took 10 stock 50,0 hand copper
+      t4042 grow: 11ticks stock 58,0 39 ways, back in 161 s → branch, 3 drills on lead and 17 belts, +39/min @ 19,51
+      t4043 crew: branch, 3 drills on lead and 17 belts, +39/min @ 19,51 @ 19,51, urgency 40 → build 20 pieces
+      t4183 crew: branch, 3 drills on lead and 17 belts, +39/min @ 19,51 @ 19,51 → done after 2 s
+      t4190 dbg: wait 7.03125 for line, 4 drills on copper and 45 belts, +72/min @ 17,92 cost {
+    copper: 93
+    } → took 6 stock 19,3 hand copper
+      t4320 dbg: wait 5.493164 for line, 4 drills on copper and 45 belts, +72/min @ 17,92 cost {
+    copper: 93
+    } → took 6 stock 37,6 hand copper
+      t4451 dbg: wait 3.2958984 for line, 4 drills on copper and 45 belts, +72/min @ 17,92 cost {
+    copper: 93
+    } → took 7 stock 60,13 hand copper
+      t4580 dbg: wait 1.0986328 for line, 4 drills on copper and 45 belts, +72/min @ 17,92 cost {
+    copper: 93
+    } → took 6 stock 82,20 hand copper
+      t4663 grow: 9ticks stock 95,24 40 ways, back in 158 s → line, 4 drills on copper and 45 belts, +72/min @ 17,92
+      t4664 crew: line, 4 drills on copper and 45 belts, +72/min @ 17,92 @ 16,95, urgency 40 → build 49 pieces
+      t4844 grow: 9ticks stock 17,36 39 ways, back in 109 s → more, 1 drill on copper and 0 belts, +17/min @ 15,93
+      t4844 crew: line, 4 drills on copper and 45 belts, +72/min @ 17,92 @ 16,95 isn't wanted any more → stopped and took back what was queued for it
+      t4844 crew: more, 1 drill on copper and 0 belts, +17/min @ 15,93 @ 15,93, urgency 40 → build 1 pieces
+      t4884 crew: more, 1 drill on copper and 0 belts, +17/min @ 15,93 @ 15,93 → done after 0 s
+      t4892 dbg: wait 11.425781 for line, 6 drills on lead and 75 belts, +127/min @ 22,126 cost {
+    copper: 147
+    } → took 7 stock 9,39 hand copper
+      t5026 dbg: wait 11.206055 for line, 7 drills on lead and 75 belts, +138/min @ 23,129 cost {
+    copper: 159
+    } → took 10 stock 26,47 hand copper
+      t5153 dbg: wait 9.228516 for line, 7 drills on lead and 75 belts, +138/min @ 23,129 cost {
+    copper: 159
+    } → took 6 stock 48,55 hand copper
+      t5284 dbg: wait 7.470703 for line, 7 drills on lead and 75 belts, +138/min @ 23,129 cost {
+    copper: 159
+    } → took 7 stock 70,64 hand copper
+      t5413 dbg: wait 5.493164 for line, 7 drills on lead and 75 belts, +138/min @ 23,129 cost {
+    copper: 159
+    } → took 6 stock 94,74 hand copper
+      t5543 dbg: wait 3.7353516 for line, 7 drills on lead and 75 belts, +138/min @ 23,129 cost {
+    copper: 159
+    } → took 6 stock 116,83 hand copper
+      t5673 dbg: wait 1.9775391 for line, 7 drills on lead and 75 belts, +138/min @ 23,129 cost {
+    copper: 159
+    } → took 6 stock 137,92 hand copper
+      t5807 grow: 10ticks stock 161,102 39 ways, back in 157 s → line, 7 drills on lead and 75 belts, +138/min @ 23,129
+      t5808 crew: line, 7 drills on lead and 75 belts, +138/min @ 23,129 @ 26,130, urgency 40 → build 82 pieces
+      t6078 grow: 20ticks stock 27,123 42 ways, back in 129 s → branch, 1 drill on lead and 1 belts, +17/min @ 28,125
+      t6078 crew: line, 7 drills on lead and 75 belts, +138/min @ 23,129 @ 26,130 isn't wanted any more → stopped and took back what was queued for it
+      t6080 crew: branch, 1 drill on lead and 1 belts, +17/min @ 28,125 @ 28,125, urgency 40 → build 2 pieces
+      t6121 dbg: wait 7.03125 for branch, 5 drills on lead and 42 belts, +111/min @ 80,118 cost {
+    copper: 102
+    } → took 21 stock 18,125 hand copper
+      t6123 crew: branch, 1 drill on lead and 1 belts, +17/min @ 28,125 @ 28,125 isn't wanted any more → stopped and took back what was queued for it
+      t6252 dbg: wait 5.493164 for branch, 5 drills on lead and 42 belts, +111/min @ 80,118 cost {
+    copper: 102
+    } → took 9 stock 36,136 hand copper
+      t6381 dbg: wait 3.515625 for branch, 5 drills on lead and 42 belts, +111/min @ 80,118 cost {
+    copper: 102
+    } → took 8 stock 61,146 hand copper
+      t6510 dbg: wait 1.5380859 for branch, 5 drills on lead and 42 belts, +111/min @ 80,118 cost {
+    copper: 102
+    } → took 7 stock 86,155 hand copper
+      t6612 grow: 9ticks stock 105,163 38 ways, back in 151 s → branch, 5 drills on lead and 42 belts, +111/min @ 80,118
+      t6613 crew: branch, 5 drills on lead and 42 belts, +111/min @ 80,118 @ 80,121, urgency 40 → build 47 pieces
+      t6851 dbg: wait 16.918945 for branch, 7 drills on copper and 137 belts, +155/min @ 148,41 cost {
+    copper: 231
+    lead: 12
+    } → took 7 stock 29,181 hand copper
+      t6853 crew: branch, 5 drills on lead and 42 belts, +111/min @ 80,118 @ 80,121 isn't wanted any more → stopped and took back what was queued for it
+      t6980 dbg: wait 2.8564453 for branch, 2 drills on copper and 46 belts, +33/min @ 77,72 cost {
+    copper: 80
+    lead: 12
+    } → took 6 stock 48,191 hand copper
+      t7111 dbg: wait 0.43945312 for branch, 2 drills on copper and 46 belts, +33/min @ 77,72 cost {
+    copper: 80
+    lead: 12
+    } → took 7 stock 75,200 hand copper
+      t7157 grow: 13ticks stock 85,203 42 ways, back in 219 s → branch, 2 drills on copper and 46 belts, +33/min @ 77,72
+      t7158 crew: branch, 2 drills on copper and 46 belts, +33/min @ 77,72 @ 80,70, urgency 40 → build 48 pieces
+      t7286 dbg: wait 12.744141 for branch, 7 drills on copper and 98 belts, +155/min @ 148,41 cost {
+    copper: 182
+    } → took 17 stock 21,202 hand copper
+      t7286 crew: branch, 2 drills on copper and 46 belts, +33/min @ 77,72 @ 80,70 isn't wanted any more → stopped and took back what was queued for it
+      t7423 dbg: wait 10.766602 for branch, 7 drills on copper and 98 belts, +155/min @ 148,41 cost {
+    copper: 182
+    } → took 16 stock 48,212 hand copper
+      t7559 dbg: wait 8.569336 for branch, 7 drills on copper and 98 belts, +155/min @ 148,41 cost {
+    copper: 182
+    } → took 15 stock 75,223 hand copper
+      t7695 dbg: wait 6.3720703 for branch, 7 drills on copper and 98 belts, +155/min @ 148,41 cost {
+    copper: 182
+    } → took 15 stock 103,233 hand copper
+      t7825 dbg: wait 4.3945312 for branch, 7 drills on copper and 98 belts, +155/min @ 148,41 cost {
+    copper: 182
+    } → took 10 stock 129,242 hand copper
+      t7953 dbg: wait 2.4169922 for branch, 7 drills on copper and 98 belts, +155/min @ 148,41 cost {
+    copper: 182
+    } → took 7 stock 154,254 hand copper
+      t8085 grow: 9ticks stock 182,267 38 ways, back in 186 s → branch, 7 drills on copper and 98 belts, +155/min @ 148,41
+      t8086 crew: branch, 7 drills on copper and 98 belts, +155/min @ 148,41 @ 148,41, urgency 40 → build 105 pieces
+      t8465 crew: branch, 7 drills on copper and 98 belts, +155/min @ 148,41 @ 148,41 → done after 6 s
+      t8474 dbg: wait 11.645508 for line, 8 drills on lead and 119 belts, +172/min @ 116,26 cost {
+    copper: 215
+    } → took 7 stock 40,313 hand copper
+      t8603 dbg: wait 10.766602 for line, 8 drills on lead and 119 belts, +172/min @ 116,26 cost {
+    copper: 215
+    } → took 6 stock 53,327 hand copper
+      t8735 dbg: wait 9.667969 for line, 8 drills on lead and 119 belts, +172/min @ 116,26 cost {
+    copper: 215
+    } → took 8 stock 68,344 hand copper
+      t8863 dbg: wait 8.7890625 for line, 8 drills on lead and 119 belts, +172/min @ 116,26 cost {
+    copper: 215
+    } → took 6 stock 84,360 hand copper
+      t8994 dbg: wait 7.9101562 for line, 8 drills on lead and 119 belts, +172/min @ 116,26 cost {
+    copper: 215
+    } → took 7 stock 97,375 hand copper
+      t9123 dbg: wait 7.03125 for line, 8 drills on lead and 119 belts, +172/min @ 116,26 cost {
+    copper: 215
+    } → took 6 stock 111,390 hand copper
+      t9254 dbg: wait 5.932617 for line, 8 drills on lead and 119 belts, +172/min @ 116,26 cost {
+    copper: 215
+    } → took 7 stock 127,405 hand copper
+      t9388 dbg: wait 5.053711 for line, 8 drills on lead and 119 belts, +172/min @ 116,26 cost {
+    copper: 215
+    } → took 11 stock 141,423 hand copper
+      t9519 dbg: wait 3.9550781 for line, 8 drills on lead and 119 belts, +172/min @ 116,26 cost {
+    copper: 215
+    } → took 10 stock 156,442 hand copper
+      t9648 dbg: wait 3.0761719 for line, 8 drills on lead and 119 belts, +172/min @ 116,26 cost {
+    copper: 215
+    } → took 9 stock 170,461 hand copper
+      t9780 dbg: wait 1.9775391 for line, 8 drills on lead and 119 belts, +172/min @ 116,26 cost {
+    copper: 215
+    } → took 10 stock 186,480 hand copper
+      t9908 dbg: wait 1.0986328 for line, 8 drills on lead and 119 belts, +172/min @ 116,26 cost {
+    copper: 215
+    } → took 8 stock 200,501 hand copper
+      t9989 dbg: wait 0.43945312 for line, 8 drills on lead and 119 belts, +172/min @ 116,26 cost {
+    copper: 215
+    } → took 9 stock 209,511 hand copper
+      t10027 dbg: wait 0.21972656 for line, 8 drills on lead and 119 belts, +172/min @ 116,26 cost {
+    copper: 215
+    } → took 7 stock 213,516 hand copper
+      t10056 grow: 6ticks stock 216,521 38 ways, back in 101 s → line, 8 drills on lead and 119 belts, +172/min @ 116,26
+      t10070 crew: line, 8 drills on lead and 119 belts, +172/min @ 116,26 @ 116,26, urgency 40 → build 127 pieces
+      t10390 grow: 9ticks stock 68,573 29 ways, back in 184 s → branch, 3 drills on lead and 12 belts, +61/min @ 114,30
+      t10391 crew: line, 8 drills on lead and 119 belts, +172/min @ 116,26 @ 116,26 isn't wanted any more → stopped and took back what was queued for it
+      t10392 crew: branch, 3 drills on lead and 12 belts, +61/min @ 114,30 @ 114,30, urgency 40 → build 15 pieces
+      t10461 dbg: wait 14.282227 for line, 7 drills on copper and 136 belts, +116/min @ 152,36 cost {
+    copper: 245
+    lead: 30
+    } → took 9 stock 30,583 hand copper
+      t10471 crew: branch, 3 drills on lead and 12 belts, +61/min @ 114,30 @ 114,30 isn't wanted any more → stopped and took back what was queued for it
+      t10588 dbg: wait 13.40332 for line, 7 drills on copper and 136 belts, +116/min @ 152,36 cost {
+    copper: 245
+    lead: 30
+    } → took 6 stock 44,600 hand copper
+      t10718 dbg: wait 12.3046875 for line, 7 drills on copper and 136 belts, +116/min @ 152,36 cost {
+    copper: 245
+    lead: 30
+    } → took 6 stock 59,620 hand copper
+      t10847 dbg: wait 11.425781 for line, 7 drills on copper and 136 belts, +116/min @ 152,36 cost {
+    copper: 245
+    lead: 30
+    } → took 5 stock 74,641 hand copper
+      t10978 dbg: wait 10.327148 for line, 7 drills on copper and 136 belts, +116/min @ 152,36 cost {
+    copper: 245
+    lead: 30
+    } → took 6 stock 89,660 hand copper
+      t11108 dbg: wait 9.228516 for line, 7 drills on copper and 136 belts, +116/min @ 152,36 cost {
+    copper: 245
+    lead: 30
+    } → took 6 stock 105,679 hand copper
+      t11239 dbg: wait 8.349609 for line, 7 drills on copper and 136 belts, +116/min @ 152,36 cost {
+    copper: 245
+    lead: 30
+    } → took 7 stock 120,697 hand copper
+      t11371 dbg: wait 7.470703 for line, 7 drills on copper and 136 belts, +116/min @ 152,36 cost {
+    copper: 245
+    lead: 30
+    } → took 9 stock 133,718 hand copper
+      t11504 dbg: wait 6.3720703 for line, 7 drills on copper and 136 belts, +116/min @ 152,36 cost {
+    copper: 245
+    lead: 30
+    } → took 11 stock 148,739 hand copper
+      t11634 dbg: wait 5.493164 for line, 7 drills on copper and 136 belts, +116/min @ 152,36 cost {
+    copper: 245
+    lead: 30
+    } → took 9 stock 163,757 hand copper
+      t11768 dbg: wait 4.3945312 for line, 7 drills on copper and 136 belts, +116/min @ 152,36 cost {
+    copper: 245
+    lead: 30
+    } → took 12 stock 180,778 hand copper
+      t11899 dbg: wait 3.2958984 for line, 7 drills on copper and 136 belts, +116/min @ 152,36 cost {
+    copper: 245
+    lead: 30
+    } → took 10 stock 197,796 hand copper
+      t12025 dbg: wait 2.4169922 for line, 7 drills on copper and 136 belts, +116/min @ 152,36 cost {
+    copper: 245
+    lead: 30
+    } → took 5 stock 211,815 hand copper
+      t12156 dbg: wait 1.0986328 for line, 7 drills on copper and 136 belts, +116/min @ 152,36 cost {
+    copper: 245
+    lead: 30
+    } → took 5 stock 231,836 hand copper
+      t12238 dbg: wait 0.21972656 for line, 7 drills on copper and 136 belts, +116/min @ 152,36 cost {
+    copper: 245
+    lead: 30
+    } → took 7 stock 243,848 hand copper
+      t12266 grow: 5ticks stock 248,852 26 ways, back in 279 s → line, 7 drills on copper and 136 belts, +116/min @ 152,36
+      t12281 crew: line, 7 drills on copper and 136 belts, +116/min @ 152,36 @ 152,36, urgency 40 → build 143 pieces
+      t12720 crew: line, 7 drills on copper and 136 belts, +116/min @ 152,36 @ 152,36 → done after 7 s
+      t12729 grow: 7ticks stock 71,891 17 ways, back in 162 s → branch, 1 drill on copper and 13 belts, +22/min @ 146,46
+      t12740 crew: branch, 1 drill on copper and 13 belts, +22/min @ 146,46 @ 146,46, urgency 40 → build 14 pieces
+      t12797 grow: 5ticks stock 57,902 16 ways, back in 220 s → more, 1 drill on copper and 0 belts, +6/min @ 140,44
+      t12800 crew: branch, 1 drill on copper and 13 belts, +22/min @ 146,46 @ 146,46 isn't wanted any more → stopped and took back what was queued for it
+      t12800 crew: more, 1 drill on copper and 0 belts, +6/min @ 140,44 @ 140,44, urgency 40 → build 1 pieces
+      t12817 grow: 5ticks stock 49,905 15 ways, back in 256 s → branch, 1 drill on copper and 5 belts, +11/min @ 150,34
+      t12820 crew: more, 1 drill on copper and 0 belts, +6/min @ 140,44 @ 140,44 isn't wanted any more → stopped and took back what was queued for it
+      t12820 crew: branch, 1 drill on copper and 5 belts, +11/min @ 150,34 @ 150,34, urgency 40 → build 6 pieces
+      t12880 crew: branch, 1 drill on copper and 5 belts, +11/min @ 150,34 @ 150,34 → done after 1 s
+      t12886 grow: 4ticks stock 42,915 14 ways, back in 222 s → more, 1 drill on copper and 0 belts, +6/min @ 143,44
+      t12900 crew: more, 1 drill on copper and 0 belts, +6/min @ 143,44 @ 143,44, urgency 40 → build 1 pieces
+      t12917 grow: 5ticks stock 34,919 13 ways, back in 319 s → branch, 1 drill on lead and 4 belts, +11/min @ 121,28
+      t12920 crew: more, 1 drill on copper and 0 belts, +6/min @ 143,44 @ 143,44 isn't wanted any more → stopped and took back what was queued for it
+      t12920 crew: branch, 1 drill on lead and 4 belts, +11/min @ 121,28 @ 121,28, urgency 40 → build 5 pieces
+      t12937 dbg: wait 1.5380859 for branch, 1 drill on copper and 14 belts, +17/min @ 79,60 cost {
+    copper: 46
+    lead: 24
+    } → took 5 stock 22,922 hand copper
+      t12940 crew: branch, 1 drill on lead and 4 belts, +11/min @ 121,28 @ 121,28 isn't wanted any more → stopped and took back what was queued for it
+      t13037 dbg: wait 0.6591797 for branch, 1 drill on copper and 14 belts, +17/min @ 79,60 cost {
+    copper: 46
+    lead: 24
+    } → took 5 stock 37,937 hand copper
+      t13087 dbg: wait 0.21972656 for branch, 1 drill on copper and 14 belts, +17/min @ 79,60 cost {
+    copper: 46
+    lead: 24
+    } → took 5 stock 45,945 hand copper
+      t13107 grow: 5ticks stock 47,948 12 ways, back in 278 s → branch, 1 drill on copper and 14 belts, +17/min @ 79,60
+      t13120 crew: branch, 1 drill on copper and 14 belts, +17/min @ 79,60 @ 79,60, urgency 40 → build 15 pieces
+      t13200 crew: branch, 1 drill on copper and 14 belts, +17/min @ 79,60 @ 79,60 → done after 1 s
+      t13206 dbg: wait 4.1748047 for branch, 1 drill on copper and 69 belts, +22/min @ 119,96 cost {
+    copper: 91
+    lead: 12
+    } → took 4 stock 17,936 hand copper
+      t13336 dbg: wait 3.0761719 for branch, 1 drill on copper and 69 belts, +22/min @ 119,96 cost {
+    copper: 91
+    lead: 12
+    } → took 4 stock 37,958 hand copper
+      t13466 dbg: wait 1.9775391 for branch, 1 drill on copper and 69 belts, +22/min @ 119,96 cost {
+    copper: 91
+    lead: 12
+    } → took 4 stock 56,982 hand copper
+      t13596 dbg: wait 0.87890625 for branch, 1 drill on copper and 69 belts, +22/min @ 119,96 cost {
+    copper: 91
+    lead: 12
+    } → took 4 stock 76,1003 hand copper
+      t13656 dbg: wait 0.43945312 for branch, 1 drill on copper and 69 belts, +22/min @ 119,96 cost {
+    copper: 91
+    lead: 12
+    } → took 4 stock 84,1016 hand copper
+      t13697 grow: 5ticks stock 91,1024 12 ways, back in 477 s → branch, 1 drill on copper and 69 belts, +22/min @ 119,96
+      t13701 crew: branch, 1 drill on copper and 69 belts, +22/min @ 119,96 @ 119,96, urgency 40 → build 70 pieces
+      t13878 grow: 6ticks stock 27,1047 11 ways, back in 200 s → branch, 1 drill on copper and 2 belts, +17/min @ 117,93
+      t13880 crew: branch, 1 drill on copper and 69 belts, +22/min @ 119,96 @ 119,96 isn't wanted any more → stopped and took back what was queued for it
+      t13881 crew: branch, 1 drill on copper and 2 belts, +17/min @ 117,93 @ 117,93, urgency 40 → build 3 pieces
+      t13927 dbg: wait 6.591797 for branch, 3 drills on lead and 78 belts, +55/min @ 75,123 cost {
+    copper: 134
+    lead: 24
+    } → took 5 stock 11,1046 hand copper
+      t13940 crew: branch, 1 drill on copper and 2 belts, +17/min @ 117,93 @ 117,93 isn't wanted any more → stopped and took back what was queued for it
+      t14058 dbg: wait 5.493164 for branch, 3 drills on lead and 78 belts, +55/min @ 75,123 cost {
+    copper: 134
+    lead: 24
+    } → took 6 stock 31,1073 hand copper
+      t14187 dbg: wait 4.614258 for branch, 3 drills on lead and 78 belts, +55/min @ 75,123 cost {
+    copper: 134
+    lead: 24
+    } → took 5 stock 51,1102 hand copper
+      t14316 dbg: wait 3.515625 for branch, 3 drills on lead and 78 belts, +55/min @ 75,123 cost {
+    copper: 134
+    lead: 24
+    } → took 4 stock 71,1128 hand copper
+      t14446 dbg: wait 2.4169922 for branch, 3 drills on lead and 78 belts, +55/min @ 75,123 cost {
+    copper: 134
+    lead: 24
+    } → took 4 stock 92,1157 hand copper
+      t14576 dbg: wait 1.5380859 for branch, 3 drills on lead and 78 belts, +55/min @ 75,123 cost {
+    copper: 134
+    lead: 24
+    } → took 4 stock 109,1182 hand copper
+      t14677 dbg: wait 0.43945312 for branch, 3 drills on lead and 78 belts, +55/min @ 75,123 cost {
+    copper: 134
+    lead: 24
+    } → took 5 stock 126,1206 hand copper
+      t14716 dbg: wait 0.21972656 for branch, 3 drills on lead and 78 belts, +55/min @ 75,123 cost {
+    copper: 134
+    lead: 24
+    } → took 4 stock 133,1215 hand copper
+      t14736 grow: 4ticks stock 136,1221 10 ways, back in 539 s → branch, 3 drills on lead and 78 belts, +55/min @ 75,123
+      t14740 crew: branch, 3 drills on lead and 78 belts, +55/min @ 75,123 @ 75,123, urgency 40 → build 81 pieces
+      t14976 grow: 4ticks stock 35,1245 3 ways, back in 549 s → more, 2 drills on lead and 0 belts, +17/min @ 24,131
+      t14980 crew: branch, 3 drills on lead and 78 belts, +55/min @ 75,123 @ 75,123 isn't wanted any more → stopped and took back what was queued for it
+      t14980 crew: more, 2 drills on lead and 0 belts, +17/min @ 24,131 @ 74,121, urgency 40 → build 2 pieces
+      t15116 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 4
+      t15120 crew: more, 2 drills on lead and 0 belts, +17/min @ 24,131 @ 74,121 isn't wanted any more → stopped and took back what was queued for it
+      t15425 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 3
+      t15735 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 3
+      t16045 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 3
+      t16359 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 7
+      t16665 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 3
+      t16976 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 4
+      t17285 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 3
+      t17595 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 3
+      t17905 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 3
+      t18215 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 3
+      t18526 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 4
+      t18836 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 4
+      t19145 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 3
+      t19456 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 4
+      t19768 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 6
+      t20081 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 9
+      t20393 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null;  → took 11
+      t20701 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 7
+      t21012 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 7
+      t21321 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 7
+      t21630 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 6
+      t21939 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 5
+      t22247 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 3
+      t22560 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 6
+      t22870 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 6
+      t23179 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 5
+      t23491 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 7
+      t23800 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 6
+      t24108 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 4
+      t24420 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 6
+      t24729 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 5
+      t25041 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 7
+      t25348 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 4
+      t25659 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 5
+      t25968 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 4
+      t26279 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 5
+      t26587 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 3
+      t26896 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 2
+      t27207 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null;  → took 3
+      t27517 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 3
+      t27827 dbg: none of 1 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 3
+      t28134 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t28434 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t28734 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t29034 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t29335 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 1
+      t29644 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t29944 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t30244 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t30544 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t30844 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t31144 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t31444 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t31744 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t32044 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t32344 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t32644 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t32944 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t33244 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t33544 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t33845 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 1
+      t34154 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t34454 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t34754 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t35057 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 3
+      t35365 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 1
+      t35674 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t35974 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t36274 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t36574 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t36874 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t37175 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 1
+      t37485 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 1
+      t37794 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t38094 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t38395 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 1
+      t38705 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 1
+      t39014 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t39314 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t39614 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t39914 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t40214 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t40514 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t40814 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t41114 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t41414 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t41714 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t42014 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t42315 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 1
+      t42624 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+      t42924 dbg: none of 0 edges 6/6 conveyor@42,69 load 276.92303 room 53.076965 ours true items copper deed null; conveyor@39,68 load 271.38458 room 58.615417 ours true items lead deed null; conveyor@39,72 load 288.0 room 42.0 ours true items copper deed null; conveyor@41,72 load 282.46152 room 47.538483 ours true items lead deed null; conveyor@41,68 load 299.07693 room 30.923065 ours true items lead deed null; conveyor@42,70 load 204.92307 room 125.076935 ours true items copper deed null;  → took 0
+    line at conveyor@42,69 copper load 276 cap 330
+    line at conveyor@39,68 lead load 271 cap 330
+    line at conveyor@39,72 copper load 288 cap 330
+    line at conveyor@41,72 lead load 282 cap 330
+    line at conveyor@41,68 lead load 299 cap 330
+    line at conveyor@42,70 copper load 204 cap 330
+    in a minute: copper 750 lead 830, full drills 0

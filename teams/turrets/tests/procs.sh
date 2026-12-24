@@ -1,0 +1,1 @@
+~/net/srv.sh "js var s='';Groups.build.each(b=>b instanceof LogicBlock.LogicBuild, b=>{s+=b.block.name+'@'+b.tileX()+','+b.tileY()+' ins='+b.executor.instructions.length+' links='+b.links.toArray().map(l=>l.name+(l.valid?'+':'-'))+' vol='+b.executor.optionalVar('vol').numval+' | '});s"

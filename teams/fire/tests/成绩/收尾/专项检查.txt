@@ -1,0 +1,15 @@
+ok   water, right: done and quiet
+ok   water, piece missing: done and quiet
+ok   water, turned: not taken for done, told, not turned back
+ok   water, turned: quiet again once somebody mended it
+ok   water, dry: not taken for done, told, not turned back
+ok   water, dry: quiet again once somebody mended it
+ok   hold: builds elsewhere, left alone
+ok   hold: idle ones wait
+ok   hold: back to rebuilding afterwards
+ok   hold: a friend's order stands
+ok   hold: who assisted before still does
+ok   belts that only carry our name: none taken, told instead
+ok   belts with proof: three are taken out
+ok   belts: the two empty places are put back, the wall stays
+all ok

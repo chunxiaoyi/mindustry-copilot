@@ -1,0 +1,6 @@
+/build/
+/vendor/
+/private/
+__pycache__/
+*.class
+*.jar

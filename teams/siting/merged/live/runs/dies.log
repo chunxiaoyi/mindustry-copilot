@@ -1,0 +1,101 @@
+=== batch
+load squad-base
+plant 塑钢12 oil=462,318 near=474,305
+step 15s
+--- answer
+loaded squad-base
+map Littoral Shipyard 600x600 · survival · t120 (2s) paused
+wave 1, no waves · enemies 0 · CHEATS USED 7×
+core core-nucleus@442,307 hp 6000/6000 cap 14000
+  copper 14000 · lead 14000 · metaglass 14000 · graphite 14000 · sand 14000 · coal 14000 · titanium 14000 · thorium 14000 · scrap 14000 · silicon 14000 · plastanium 1000 · phase-fabric 14000 · surge-alloy 14000 · spore-pod 14000 · blast-compound 14000 · pyratite 14000
+enemy crux cores: core-foundation@234,135 hp3500 core-foundation@382,177 hp3500 core-nucleus@215,242 hp6000 core-nucleus@144,436 hp6000
+you: gamma@442,307 hp 220/220 · idle
+power grid near 462,297: makes 999999.9/s, needs 0/s, satisfied 0%
+more: status all
++ 塑钢12 at 455,300 turned 90°, 127 pieces
+   titanium 449,306 → 465,301: 28 tiles
+   titanium 449,308 → 465,309: 24 tiles
+   plastanium 454,305 → 447,305: 5 tiles, 1 bridges
+   · oil for 1 from your liquid-source@462,318, 6000 of 180/s
+   · power from the grid of power-source@462,297 (makes 999999/s), 999999/s to spare, 0 nodes
+   costs copper 214, lead 1703, metaglass 140, graphite 788, titanium 1065, silicon 1020
+   gives plastanium 600 a minute, 83 % of what it could: titanium 20 of 24/s over 2 belts
+it reports by itself when it runs, or: plant status
+▶ t120→1020 (15s) · wave 1, no waves · enemies 0
+   core 100% · lead 13637 (−363) · graphite 13811 (−189) · titanium 13748 (−252) · silicon 13748 (−252)
+   built plastanium-compressor×3 · queue 124 left
+=== batch
+retreat off
+go 485,345
+step 5s
+cheat spawn zenith 5 485,345
+step 5s !
+status
+log 5
+cheat kill
+queue
+until planted max=6m !
+plant status
+--- answer
+falling back when badly hurt: off
+flying to 485,345
+▶ t1020→1320 (5s) · wave 1, no waves · enemies 0
+   core 100% · copper 13983 (−17) · lead 13559 (−78) · metaglass 13977 (−23) · graphite 13778 (−33) · titanium 13695 (−53) · silicon 13711 (−37)
+   built titanium-conveyor×16 conduit×10 bridge-conduit×1 · queue 97 left
+[CHEAT] spawned 5 zenith for crux at 485,345
+▶ t1320→1620 (5s) · wave 1, no waves · enemies 5
+   core 100% · copper 13978 (−5) · lead 13429 (−130) · metaglass 13974 (−3) · graphite 13718 (−60) · titanium 13619 (−76) · silicon 13635 (−76)
+   built bridge-conduit×1 battery×1 plastanium-compressor×1 · queue 94 left
+map Littoral Shipyard 600x600 · survival · t1620 (27s) paused
+wave 1, no waves · enemies 5 · CHEATS USED 8×
+core core-nucleus@442,307 hp 6000/6000 cap 14000
+  copper 13978 · lead 13429 · metaglass 13974 · graphite 13718 · sand 14000 · coal 14000 · titanium 13619 · thorium 14000 · scrap 14000 · silicon 13635 · plastanium 1000 · phase-fabric 14000 · surge-alloy 14000 · spore-pod 14000 · blast-compound 14000 · pyratite 14000
+enemy crux cores: core-foundation@234,135 hp3500 core-foundation@382,177 hp3500 core-nucleus@215,242 hp6000 core-nucleus@144,436 hp6000
+you: gamma@470,323 hp 128/220 · queue 94 left
+power: makes 999999/s, needs 0/s, batteries 4000/4000
+look at first:
+  1. 3 plastanium-compressor: needs oil, titanium @ 462,300 459,300 456,300
+more: status all
+t1320 w1 CHEAT spawned 5 zenith for crux at 485,345
+[CHEAT] killed 5 enemy units
+  plastanium-compressor@459,303 52%
+  battery@458,303
+  plastanium-compressor@456,303
+  battery@461,304 6%
+  battery@463,305 36%
+  plastanium-compressor@462,306 2%
+  battery@461,306
+  plastanium-compressor@459,306
+  plastanium-compressor@456,306
+  battery@461,307
+  battery@458,307
+  plastanium-compressor@462,309 4%
+  plastanium-compressor@459,309
+  plastanium-compressor@456,309
+  power-node@461,301
+  power-node@461,309
+  bridge-conduit@461,300
+  bridge-conduit@458,300
+  bridge-conduit@458,301
+  bridge-conveyor@465,302
+  bridge-conveyor@463,302
+  bridge-conveyor@462,302
+  bridge-conveyor@461,302
+  bridge-conveyor@460,302
+  bridge-conveyor@459,302
+  overflow-gate@458,302
+  sorter@457,302
+  bridge-conveyor@456,302
+  bridge-conduit@458,304
+  bridge-conduit@465,305
+  … +64
+▶ t1620→6390 (79.5s) · wave 1, no waves · enemies 0
+   core 100% · copper 13786 (−192) · lead 12297 (−1132) · metaglass 13860 (−114) · graphite 13212 (−506) · titanium 12208 (−1411) · silicon 12980 (−655) · plastanium 1183 (+183)
+   built titanium-conveyor×39 bridge-conveyor×18 bridge-conduit×14 plastanium-compressor×8 battery×6 sorter×2 unloader×2 overflow-gate×2 power-node×2 liquid-router×1 · killed zenith×5
+   ✓ plant 塑钢12 at 455,300: 8 of 12 run
+      plastanium-compressor×4 @ 456,300 456,303 456,306 456,309 run 57% of the time: too little titanium: about 20/s arrives, all of them together use 24/s, one belt carries 10/s
+      that is as planned, 83 %: titanium 20 of 24/s over 2 belts
+   ■ reached: planted
+✓ plant 塑钢12 at 455,300: 8 of 12 run
+   plastanium-compressor×4 @ 456,300 456,303 456,306 456,309 run 57% of the time: too little titanium: about 20/s arrives, all of them together use 24/s, one belt carries 10/s
+   that is as planned, 83 %: titanium 20 of 24/s over 2 belts

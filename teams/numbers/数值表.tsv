@@ -1,0 +1,299 @@
+A	duo	1	copper	18	27	15	3	3	3	3
+Q	duo	copper	stopped	shieldps=27	direct=9	splash=0
+T	duo	1	copper	27	27	20.0	3.0	-0.1	GA	0	250	18	1.50	27	1543	0.0	-	-	copper35+
+A	duo	1	graphite	18	43	34	22	10	4	4
+Q	duo	graphite	stopped	shieldps=43	direct=18	splash=0
+T	duo	1	graphite	43	43	22.0	2.4	-0.1	GA	0	250	18	0.60	43	2469	0.0	-	-	copper35+
+A	duo	1	silicon	18	54	36	14	5	5	5
+Q	duo	silicon	stopped	shieldps=54	direct=12	splash=0
+T	duo	1	silicon	54	54	20.0	4.5	-0.1	GA	0	250	18	0.90	54	3086	0.0	-	-	copper35+
+A	scatter	2	scrap	74	120	98	81	64	44	12
+Q	scatter	scrap	stopped	shieldps=10	direct=3	splash=33
+T	scatter	2	scrap	120	120	27.5	3.3	3.0	A	0	800	74	0.67	30	1622	0.0	-	-	copper85+lead45+
+A	scatter	2	lead	74	290	245	212	179	139	72
+Q	scatter	lead	stopped	shieldps=20	direct=3	splash=41
+T	scatter	2	lead	290	290	27.5	6.7	1.9	A	0	800	74	1.67	73	3919	0.0	-	-	copper85+lead45+
+A	scatter	2	metaglass	74	336	236	202	175	143	90
+Q	scatter	metaglass	stopped	shieldps=16	direct=3	splash=45
+T	scatter	2	metaglass	336	336	27.5	5.3	2.5	A	0	800	74	1.07	84	4541	0.0	-	-	copper85+lead45+
+A	scorch	1	coal	35	170	130	80	30	17	17
+Q	scorch	coal	stopped	shieldps=170	direct=17	splash=0
+T	scorch	1	coal	170	170	7.5	10.0	-0.1	G	0	400	35	3.33	170	4928	0.0	burning	P-1	copper25+graphite22+
+A	scorch	1	pyratite	35	300	260	210	160	100	30
+Q	scorch	pyratite	stopped	shieldps=300	direct=30	splash=0
+T	scorch	1	pyratite	300	300	7.5	10.0	-0.1	G	0	400	35	1.00	300	8696	0.0	burning	P-1	copper25+graphite22+
+A	hail	1	graphite	37	33	29	24	19	13	3
+Q	hail	graphite	stopped	shieldps=20	direct=20	splash=33
+T	hail	1	graphite	33	33	29.4	1.0	2.3	G	0	260	37	0.50	33	892	0.8	-	-	copper40+graphite17+
+A	hail	1	silicon	37	40	35	29	23	16	4
+Q	hail	silicon	stopped	shieldps=24	direct=20	splash=33
+T	hail	1	silicon	40	40	29.4	1.2	2.3	G	0	260	37	0.40	40	1070	0.8	-	-	copper40+graphite17+
+A	hail	1	pyratite	37	45	41	36	31	25	15
+Q	hail	pyratite	stopped	shieldps=25	direct=25	splash=45
+T	hail	1	pyratite	45	45	29.4	1.0	2.3	G	0	260	37	0.25	45	1216	0.8	burning	-	copper40+graphite17+
+A	wave	2	oil	133	0	0	0	0	0	0
+Q	wave	oil	stopped	shieldps=0	direct=0	splash=0
+T	wave	2	oil	0	0	13.8	20.0	-0.1	GA	0	1000	133	0.00	0	0	0.6	tarred	-	copper25+lead75+metaglass45+
+A	wave	2	slag	133	80	8	8	8	8	8
+Q	wave	slag	stopped	shieldps=80	direct=4	splash=0
+T	wave	2	slag	80	80	13.8	20.0	-0.1	GA	0	1000	133	0.00	20	604	0.6	melting	-	copper25+lead75+metaglass45+
+A	wave	2	water	133	0	0	0	0	0	0
+Q	wave	water	stopped	shieldps=0	direct=0	splash=0
+T	wave	2	water	0	0	13.8	20.0	-0.1	GA	0	1000	133	0.00	0	0	0.7	wet	-	copper25+lead75+metaglass45+
+A	wave	2	cryofluid	133	0	0	0	0	0	0
+Q	wave	cryofluid	stopped	shieldps=0	direct=0	splash=0
+T	wave	2	cryofluid	0	0	13.8	20.0	-0.1	GA	0	1000	133	0.00	0	0	0.6	freezing	-	copper25+lead75+metaglass45+
+A	lancer	2	power	157	0	0	0	0	0	0
+Q	lancer	power	THROUGH	shieldps=105	direct=140	splash=0
+T	lancer	2	power	0	0	20.6	0.8	-0.1	G	360	1120	157	0.00	0	0	0.0	-	P4	copper60+lead70+titanium30+silicon60+
+A	arc	1	power	60	21	14	5	2	2	2
+Q	arc	power	stopped	shieldps=21	direct=12	splash=0
+T	arc	1	power	21	8	11.3	1.7	-0.1	G	198	260	60	0.00	21	343	0.0	shocked	P5	copper50+lead50+
+A	swarmer	2	blast-compound	153	385	329	259	224	182	112
+Q	swarmer	blast-compound	stopped	shieldps=70	direct=10	splash=45
+T	swarmer	2	blast-compound	385	385	30.0	7.0	3.8	GA	0	1200	153	1.40	96	2525	0.0	blasted	-	graphite35+titanium35+silicon30+plastanium45+
+A	swarmer	2	pyratite	153	399	343	273	225	183	113
+Q	swarmer	pyratite	stopped	shieldps=84	direct=12	splash=45
+T	swarmer	2	pyratite	399	399	30.0	7.0	2.5	GA	0	1200	153	1.40	100	2616	0.0	burning	-	graphite35+titanium35+silicon30+plastanium45+
+A	swarmer	2	surge-alloy	153	511	399	259	189	132	62
+Q	swarmer	surge-alloy	stopped	shieldps=126	direct=18	splash=35
+T	swarmer	2	surge-alloy	511	511	30.0	7.0	3.1	GA	0	1200	153	1.75	128	3351	0.0	shocked	-	graphite35+titanium35+silicon30+plastanium45+
+A	salvo	2	copper	180	124	91	50	12	12	12
+Q	salvo	copper	stopped	shieldps=124	direct=15	splash=0
+T	salvo	2	copper	124	124	23.8	8.3	-0.1	GA	0	960	180	1.66	31	690	0.0	-	-	copper100+graphite80+titanium50+
+A	salvo	2	graphite	180	205	179	146	113	73	21
+Q	salvo	graphite	stopped	shieldps=205	direct=31	splash=0
+T	salvo	2	graphite	205	205	27.8	6.6	-0.1	GA	0	960	180	1.66	51	1140	0.0	-	-	copper100+graphite80+titanium50+
+A	salvo	2	pyratite	180	331	265	182	103	54	33
+Q	salvo	pyratite	stopped	shieldps=207	direct=25	splash=15
+T	salvo	2	pyratite	331	331	23.8	8.3	2.8	GA	0	960	180	1.66	83	1839	0.0	burning	-	copper100+graphite80+titanium50+
+A	salvo	2	silicon	180	286	236	174	112	37	29
+Q	salvo	silicon	stopped	shieldps=286	direct=23	splash=0
+T	salvo	2	silicon	286	286	23.8	12.4	-0.1	GA	0	960	180	2.48	71	1586	0.0	-	-	copper100+graphite80+titanium50+
+A	salvo	2	thorium	180	232	199	157	116	66	23
+Q	salvo	thorium	stopped	shieldps=232	direct=28	splash=0
+T	salvo	2	thorium	232	232	23.8	8.3	-0.1	GA	0	960	180	2.07	58	1287	0.0	-	-	copper100+graphite80+titanium50+
+A	tsunami	3	oil	790	8	1	1	1	1	1
+Q	tsunami	oil	stopped	shieldps=8	direct=0	splash=0
+T	tsunami	3	oil	8	8	23.8	40.0	-0.1	GA	0	2250	790	0.00	1	10	1.3	tarred	-	lead400+metaglass100+titanium250+thorium100+
+A	tsunami	3	slag	790	190	30	19	19	19	19
+Q	tsunami	slag	stopped	shieldps=190	direct=5	splash=0
+T	tsunami	3	slag	190	190	23.8	40.0	-0.1	GA	0	2250	790	0.00	21	241	1.3	melting	-	lead400+metaglass100+titanium250+thorium100+
+A	tsunami	3	water	790	8	1	1	1	1	1
+Q	tsunami	water	stopped	shieldps=8	direct=0	splash=0
+T	tsunami	3	water	8	8	23.8	40.0	-0.1	GA	0	2250	790	0.00	1	10	1.7	wet	-	lead400+metaglass100+titanium250+thorium100+
+A	tsunami	3	cryofluid	790	8	1	1	1	1	1
+Q	tsunami	cryofluid	stopped	shieldps=8	direct=0	splash=0
+T	tsunami	3	cryofluid	8	8	23.8	40.0	-0.1	GA	0	2250	790	0.00	1	10	1.3	freezing	-	lead400+metaglass100+titanium250+thorium100+
+A	fuse	3	titanium	448	0	0	0	0	0	0
+Q	fuse	titanium	THROUGH	shieldps=441	direct=66	splash=0
+T	fuse	3	titanium	0	0	11.3	6.7	-0.1	GA	0	1980	448	1.67	0	0	0.0	-	P-1	copper225+graphite225+thorium100+
+A	fuse	3	thorium	448	0	0	0	0	0	0
+Q	fuse	thorium	THROUGH	shieldps=540	direct=105	splash=0
+T	fuse	3	thorium	0	0	11.3	5.1	-0.1	GA	0	1980	448	1.03	0	0	0.0	-	P-1	copper225+graphite225+thorium100+
+A	ripple	3	graphite	270	140	132	122	112	100	80
+Q	ripple	graphite	stopped	shieldps=80	direct=40	splash=70
+T	ripple	3	graphite	140	140	36.3	2.0	2.8	G	0	1170	270	1.00	16	519	0.8	-	-	copper150+graphite135+titanium60+
+A	ripple	3	silicon	270	168	158	146	134	120	96
+Q	ripple	silicon	stopped	shieldps=96	direct=40	splash=70
+T	ripple	3	silicon	168	168	36.3	2.4	2.8	G	0	1170	270	0.80	19	622	0.8	-	-	copper150+graphite135+titanium60+
+A	ripple	3	pyratite	270	180	172	162	152	140	120
+Q	ripple	pyratite	stopped	shieldps=96	direct=48	splash=90
+T	ripple	3	pyratite	180	180	36.3	2.0	2.8	G	0	1170	270	0.50	20	667	0.8	burning	-	copper150+graphite135+titanium60+
+A	ripple	3	blast-compound	270	180	172	162	152	140	120
+Q	ripple	blast-compound	stopped	shieldps=80	direct=40	splash=90
+T	ripple	3	blast-compound	180	180	36.3	2.0	4.7	G	0	1170	270	0.50	20	667	0.8	blasted	-	copper150+graphite135+titanium60+
+A	ripple	3	plastanium	270	390	322	237	173	161	141
+Q	ripple	plastanium	stopped	shieldps=80	direct=40	splash=90
+T	ripple	3	plastanium	390	390	36.3	2.0	3.8	G	0	1170	270	1.00	43	1444	1.0	-	-	copper150+graphite135+titanium60+
+A	cyclone	3	metaglass	329	360	283	204	163	134	86
+Q	cyclone	metaglass	stopped	shieldps=29	direct=6	splash=45
+T	cyclone	3	metaglass	360	360	25.0	4.8	3.1	GA	0	1305	329	2.40	40	1094	0.0	-	-	copper200+titanium125+plastanium80+
+A	cyclone	3	blast-compound	329	318	270	221	191	155	95
+Q	cyclone	blast-compound	stopped	shieldps=48	direct=8	splash=45
+T	cyclone	3	blast-compound	318	318	25.0	6.0	7.5	GA	0	1305	329	1.20	35	967	0.0	blasted	-	copper200+titanium125+plastanium80+
+A	cyclone	3	plastanium	329	489	369	230	167	131	71
+Q	cyclone	plastanium	stopped	shieldps=48	direct=8	splash=38
+T	cyclone	3	plastanium	489	489	25.0	6.0	5.0	GA	0	1305	329	1.50	54	1486	0.0	-	-	copper200+titanium125+plastanium80+
+A	cyclone	3	surge-alloy	329	684	588	468	389	353	293
+Q	cyclone	surge-alloy	stopped	shieldps=78	direct=13	splash=75
+T	cyclone	3	surge-alloy	684	684	25.0	6.0	4.8	GA	0	1305	329	1.20	76	2079	0.0	shocked	-	copper200+titanium125+plastanium80+
+A	foreshadow	4	surge-alloy	2500	0	0	0	0	0	0
+Q	foreshadow	surge-alloy	THROUGH	shieldps=405	direct=1350	splash=0
+T	foreshadow	4	surge-alloy	0	0	62.5	0.3	-0.1	GA	600	2400	2500	0.30	0	0	0.0	-	P-1b	copper1000+metaglass600+silicon600+plastanium200+surge-alloy300+
+A	spectre	4	graphite	1553	729	670	597	525	437	291
+Q	spectre	graphite	stopped	shieldps=729	direct=50	splash=0
+T	spectre	4	graphite	729	729	32.5	14.6	-0.1	GA	0	2560	1553	3.64	46	469	0.3	-	-	copper900+graphite300+thorium250+plastanium175+surge-alloy250+
+A	spectre	4	thorium	1553	686	651	609	566	514	429
+Q	spectre	thorium	stopped	shieldps=686	direct=80	splash=0
+T	spectre	4	thorium	686	686	32.5	8.6	-0.1	GA	0	2560	1553	4.29	43	442	0.7	-	P2b	copper900+graphite300+thorium250+plastanium175+surge-alloy250+
+A	spectre	4	pyratite	1553	771	703	617	531	446	360
+Q	spectre	pyratite	stopped	shieldps=600	direct=70	splash=20
+T	spectre	4	pyratite	771	771	32.5	8.6	3.1	GA	0	2560	1553	2.86	48	497	0.6	burning	P2b	copper900+graphite300+thorium250+plastanium175+surge-alloy250+
+A	meltdown	4	power	1795	673	638	595	552	500	414
+T	meltdown	4	power	673	673	24.4	0.7	-0.1	GA	1020	3200	1795	0.00	42	375	0.0	melting	P-1	copper1200+lead350+graphite300+silicon325+surge-alloy325+
+A	breach	3	beryllium	425	96	90	82	75	66	51
+Q	breach	beryllium	stopped	shieldps=96	direct=64	splash=0
+T	breach	3	beryllium	96	29	23.8	1.5	-0.1	GA	0	1620	425	1.50	11	225	0.0	-	P2b	graphite125+silicon150+beryllium150+
+A	breach	3	tungsten	425	107	101	93	86	77	62
+Q	breach	tungsten	stopped	shieldps=107	direct=71	splash=0
+T	breach	3	tungsten	107	32	28.8	1.5	-0.1	GA	0	1620	425	0.75	12	251	0.0	-	P4b	graphite125+silicon150+beryllium150+
+A	breach	3	carbide	425	200	197	193	189	185	177
+Q	breach	carbide	stopped	shieldps=98	direct=325	splash=0
+T	breach	3	carbide	200	50	30.8	0.3	-0.1	GA	0	1620	425	0.15	22	470	0.0	-	-	graphite125+silicon150+beryllium150+
+A	diffuse	3	graphite	615	923	803	653	503	323	92
+Q	diffuse	graphite	stopped	shieldps=923	direct=31	splash=0
+T	diffuse	3	graphite	923	185	15.6	30.0	-0.1	GA	0	1890	615	30.00	103	1500	4.0	-	-	graphite200+silicon200+beryllium150+tungsten50+
+A	diffuse	3	oxide	615	2025	1905	1755	1605	1425	1125
+Q	diffuse	oxide	stopped	shieldps=2025	direct=68	splash=0
+T	diffuse	3	oxide	2025	405	15.6	30.0	-0.1	GA	0	1890	615	15.00	225	3293	3.0	-	-	graphite200+silicon200+beryllium150+tungsten50+
+A	diffuse	3	silicon	615	788	668	518	368	188	79
+Q	diffuse	silicon	stopped	shieldps=788	direct=26	splash=0
+T	diffuse	3	silicon	788	158	15.6	30.0	-0.1	GA	0	1890	615	30.00	88	1280	3.0	-	-	graphite200+silicon200+beryllium150+tungsten50+
+A	sublimate	3	ozone	913	540	492	432	372	300	180
+T	sublimate	3	ozone	540	162	16.3	1.0	-0.1	GA	0	1890	913	0.00	60	591	1.0	-	P2	silicon200+beryllium400+tungsten150+oxide40+
+A	sublimate	3	cyanogen	913	1170	1122	1062	1002	930	810
+T	sublimate	3	cyanogen	1170	351	25.0	1.0	-0.1	GA	0	1890	913	0.00	130	1281	2.0	-	P3	silicon200+beryllium400+tungsten150+oxide40+
+A	titan	4	thorium	1055	152	150	148	146	143	139
+Q	titan	thorium	stopped	shieldps=114	direct=263	splash=350
+T	titan	4	thorium	152	46	48.8	0.4	8.1	G	0	4000	1055	0.43	10	144	2.0	blasted	-	thorium400+silicon300+tungsten250+
+A	titan	4	carbide	1055	365	364	362	360	358	355
+Q	titan	carbide	stopped	shieldps=183	direct=525	splash=750
+T	titan	4	carbide	365	78	58.8	0.3	4.5	G	0	4000	1055	0.35	23	346	3.0	blasted	-	thorium400+silicon300+tungsten250+
+A	titan	4	oxide	1055	60	57	54	51	49	46
+Q	titan	oxide	stopped	shieldps=68	direct=225	splash=180
+T	titan	4	oxide	60	14	49.8	0.3	13.8	G	0	4000	1055	0.30	4	57	2.0	corroded	-	thorium400+silicon300+tungsten250+
+A	disperse	4	tungsten	695	1300	1193	1060	927	767	500
+Q	disperse	tungsten	stopped	shieldps=1300	direct=49	splash=0
+T	disperse	4	tungsten	1300	1300	38.8	26.7	-0.1	A	0	4480	695	8.89	81	1871	0.0	-	-	thorium50+silicon200+beryllium350+oxide50+
+A	disperse	4	thorium	695	1530	1439	1326	1213	1077	850
+Q	disperse	thorium	stopped	shieldps=1530	direct=68	splash=0
+T	disperse	4	thorium	1530	1530	23.8	22.7	-0.1	A	0	4480	695	22.67	96	2201	0.0	-	P2	thorium50+silicon200+beryllium350+oxide50+
+A	disperse	4	silicon	695	740	633	500	367	207	74
+Q	disperse	silicon	stopped	shieldps=740	direct=28	splash=0
+T	disperse	4	silicon	740	740	38.8	26.7	-0.1	A	0	4480	695	6.67	46	1065	0.0	-	-	thorium50+silicon200+beryllium350+oxide50+
+A	disperse	4	surge-alloy	695	3855	3175	2325	1475	863	663
+Q	disperse	surge-alloy	stopped	shieldps=975	direct=49	splash=0
+T	disperse	4	surge-alloy	3855	3855	41.8	20.0	-0.1	A	0	4480	695	6.67	241	5547	0.0	shocked	-	thorium50+silicon200+beryllium350+oxide50+
+A	afflict	4	power	578	1179	1064	920	777	605	318
+Q	afflict	power	stopped	shieldps=216	direct=180	splash=0
+T	afflict	4	power	1179	397	46.0	1.2	-0.1	GA	300	3520	578	0.00	74	2039	0.0	-	P2	graphite250+silicon200+surge-alloy100+oxide40+
+A	lustre	4	power	586	1890	1842	1782	1722	1650	1530
+T	lustre	4	power	1890	567	31.3	1.0	-0.1	GA	200	3360	586	0.00	118	3225	0.0	-	P-1	graphite200+silicon250+oxide50+carbide90+
+A	scathe	4	carbide	1910	0	0	0	0	0	0
+Q	scathe	carbide	stopped	shieldps=0	direct=0	splash=0
+T	scathe	4	carbide	0	0	168.8	0.1	-0.1	G	0	3520	1910	0.10	0	0	0.0	-	-	graphite400+silicon450+tungsten500+oxide100+carbide200+
+A	scathe	4	phase-fabric	1910	0	0	0	0	0	0
+Q	scathe	phase-fabric	stopped	shieldps=0	direct=0	splash=0
+T	scathe	4	phase-fabric	0	0	168.8	0.1	-0.1	G	0	3520	1910	0.02	0	0	0.0	-	-	graphite400+silicon450+tungsten500+oxide100+carbide200+
+A	scathe	4	surge-alloy	1910	0	0	0	0	0	0
+Q	scathe	surge-alloy	stopped	shieldps=0	direct=0	splash=0
+T	scathe	4	surge-alloy	0	0	168.8	0.1	-0.1	G	0	3520	1910	0.09	0	0	0.0	-	-	graphite400+silicon450+tungsten500+oxide100+carbide200+
+A	smite	5	surge-alloy	2450	195	181	165	148	128	103
+Q	smite	surge-alloy	stopped	shieldps=113	direct=188	splash=0
+T	smite	5	surge-alloy	195	54	37.5	0.6	-0.1	GA	0	8750	2450	0.60	8	79	0.0	-	P4b	silicon800+phase-fabric300+surge-alloy400+oxide200+carbide500+
+A	malign	5	power	2640	1385	1275	1138	1001	876	704
+Q	malign	power	stopped	shieldps=1200	direct=70	splash=0
+T	malign	5	power	1385	545	51.3	17.1	4.3	GA	2400	9250	2640	0.00	55	525	0.0	-	-	graphite500+silicon500+phase-fabric200+beryllium1000+carbide200+
+U	dagger	150	0	42	42	18.8	3.75	false	42	18.3	
+U	mace	550	4	202	202	6.8	3.75	false	404	6.3	burning
+U	fortress	900	9	100	100	30.0	3.23	false	80	29.5	
+U	scepter	9000	20	661	661	27.0	2.70	false	460	26.5	
+U	reign	24000	30	1003	1003	24.4	3.00	false	1872	23.9	
+U	nova	200	1	26	26	19.5	4.13	false	52	19.0	
+U	pulsar	320	4	75	75	8.6	5.25	false	75	8.1	
+U	quasar	640	9	0	0	18.8	3.75	false	295	18.3	
+U	vela	8200	16	480	480	22.5	3.30	false	813	22.0	burning
+U	corvus	18000	14	0	0	57.5	2.25	false	576	57.0	
+U	crawler	150	0	200	136	3.1	7.50	false	10	5.0	
+U	atrax	600	3	87	87	14.0	4.50	false	87	13.5	melting,burning
+U	spiroct	1000	9	0	0	9.4	4.05	false	317	8.9	
+U	arkyid	8000	14	135	135	17.5	4.65	false	1175	17.0	
+U	toxopid	22000	22	236	236	30.0	3.75	false	988	29.5	
+U	flare	70	0	20	20	10.0	20.25	true	20	9.5	
+U	horizon	340	3	135	135	1.4	12.38	true	169	17.5	
+U	zenith	700	5	87	87	20.2	12.75	true	76	19.7	
+U	antumbra	7200	17	534	534	21.9	6.00	true	491	21.4	
+U	eclipse	22000	22	933	933	28.8	4.05	true	1664	28.3	
+U	mono	100	0	0	0	0.0	11.25	true	0	6.3	
+U	poly	400	0	24	24	25.0	19.50	true	24	24.5	
+U	mega	460	3	57	57	22.8	18.75	true	57	22.3	
+U	quad	6000	10	240	240	3.8	9.00	true	348	17.5	
+U	oct	24000	20	0	0	0.0	6.00	true	0	8.8	
+U	risso	280	2	94	94	24.2	8.25	false	88	23.7	wet
+U	minke	600	4	341	341	27.6	6.75	false	300	27.1	wet
+U	bryde	910	7	197	197	33.6	6.38	false	179	33.1	wet
+U	sei	11000	12	867	867	35.7	5.48	false	777	35.2	wet
+U	omura	22000	16	0	0	62.5	4.65	false	1364	62.0	wet
+U	retusa	270	3	175	175	19.5	6.75	false	95	19.0	wet
+U	oxynoe	560	4	389	389	12.5	6.22	false	665	7.2	wet
+U	cyerce	870	6	194	194	28.2	6.45	false	116	27.7	wet
+U	aegires	12000	12	900	900	22.5	5.25	false	900	22.5	wet
+U	navanax	20000	20	1385	1385	37.5	4.88	false	2465	37.0	wet,burning
+U	alpha	150	0	39	0	18.8	22.50	true	39	18.3	
+U	beta	170	0	66	0	22.5	24.75	true	66	22.0	
+U	gamma	220	0	88	0	30.6	26.63	true	88	30.1	
+U	stell	850	6	36	36	20.0	5.63	false	36	19.5	
+U	locus	2100	8	0	0	20.0	5.25	false	240	19.5	
+U	precept	5000	11	158	158	24.5	4.80	false	296	24.0	melting,burning
+U	vanquish	11000	20	411	411	23.8	4.72	false	504	23.3	melting,burning
+U	conquer	22000	26	1062	1062	35.0	3.60	false	1890	34.5	melting,burning
+U	merui	680	4	29	29	17.3	5.40	false	50	16.8	
+U	cleroi	1100	5	309	309	17.5	4.50	false	290	17.0	
+U	anthicus	2700	7	1	1	41.7	4.88	false	391	41.2	
+U	anthicus-missile	55	0	8400	8400	2.5	25.13	true	424	0.8	
+U	tecta	6500	5	442	442	28.9	4.50	false	375	28.4	
+U	collaris	18000	9	395	395	48.1	8.25	false	569	47.6	
+U	elude	600	1	36	36	18.8	13.50	false	36	18.3	
+U	avert	1100	3	55	40	11.3	15.00	true	55	10.8	
+U	obviate	2300	6	113	90	22.5	13.50	true	24	22.0	
+U	quell	6000	4	58	58	45.2	8.25	true	239	45.1	
+U	quell-missile	45	0	6600	6600	2.5	32.25	true	334	0.8	
+U	disrupt	12000	9	2	2	58.6	7.50	true	1090	58.1	
+U	disrupt-missile	70	0	8400	8400	2.5	34.50	true	424	0.6	
+U	renale	500	2	0	0	0.0	9.00	false	0	8.8	melting,burning
+U	latum	20000	12	0	0	0.0	7.50	false	0	8.8	melting,burning
+U	evoke	300	1	2	2	7.5	42.00	true	0	7.5	
+U	incite	500	2	47	47	7.5	52.50	true	45	7.5	
+U	emanate	700	3	2	2	8.1	56.25	true	0	8.1	
+U	manifold	200	0	0	0	0.0	26.25	true	0	8.8	
+U	assembly-drone	90	0	0	0	0.0	9.75	true	0	8.8	
+U	scathe-missile	240	0	81000	8100	5.4	34.50	true	4502	0.8	
+U	scathe-missile-phase	500	0	44400	6960	10.0	18.75	true	2672	0.8	
+U	scathe-missile-surge	300	0	135150	13650	3.3	33.00	true	10844	0.8	
+U	scathe-missile-surge-split	50	0	16800	1680	2.9	36.00	true	544	0.8	
+S	none	dmg1.00	hp1.00	spd1.00	rel1.00	dps0.0	trans0	aff=	opp=
+S	burning	dmg1.00	hp1.00	spd1.00	rel1.00	dps10.0	trans8	aff=tarred	opp=wet,freezing
+S	freezing	dmg1.00	hp0.80	spd0.60	rel1.00	dps0.0	trans18	aff=blasted	opp=melting,burning
+S	unmoving	dmg1.00	hp1.00	spd0.00	rel1.00	dps0.0	trans0	aff=	opp=
+S	slow	dmg1.00	hp1.00	spd0.40	rel1.00	dps0.0	trans0	aff=	opp=fast
+S	fast	dmg1.00	hp1.00	spd1.60	rel1.00	dps0.0	trans0	aff=	opp=slow
+S	wet	dmg1.00	hp1.00	spd0.94	rel1.00	dps0.0	trans14	aff=shocked	opp=melting,burning
+S	muddy	dmg1.00	hp1.00	spd0.94	rel1.00	dps0.0	trans0	aff=	opp=
+S	melting	dmg1.00	hp0.80	spd0.80	rel1.00	dps18.0	trans0	aff=tarred	opp=wet,freezing
+S	sapped	dmg1.00	hp0.80	spd0.70	rel1.00	dps0.0	trans0	aff=	opp=
+S	electrified	dmg1.00	hp1.00	spd0.70	rel0.60	dps0.0	trans0	aff=	opp=
+S	spore-slowed	dmg1.00	hp1.00	spd0.80	rel1.00	dps0.0	trans0	aff=	opp=
+S	tarred	dmg1.00	hp1.00	spd0.60	rel1.00	dps0.0	trans0	aff=melting,burning	opp=
+S	overdrive	dmg1.40	hp0.95	spd1.15	rel1.00	dps-0.6	trans0	aff=	opp=
+S	overclock	dmg1.15	hp1.00	spd1.15	rel1.25	dps0.0	trans0	aff=	opp=
+S	shielded	dmg1.00	hp3.00	spd1.00	rel1.00	dps0.0	trans0	aff=	opp=
+S	boss	dmg1.30	hp1.50	spd1.00	rel1.00	dps0.0	trans0	aff=	opp=
+S	shocked	dmg1.00	hp1.00	spd1.00	rel1.00	dps0.0	trans0	aff=wet	opp=
+S	blasted	dmg1.00	hp1.00	spd1.00	rel1.00	dps0.0	trans0	aff=freezing	opp=
+S	corroded	dmg1.00	hp1.00	spd1.00	rel1.00	dps0.0	trans0	aff=	opp=
+S	disarmed	dmg1.00	hp1.00	spd1.00	rel1.00	dps0.0	trans0	aff=	opp=
+S	invincible	dmg1.00	hpInfinity	spd1.00	rel1.00	dps0.0	trans0	aff=	opp=
+S	dynamic	dmg1.00	hp1.00	spd1.00	rel1.00	dps0.0	trans0	aff=	opp=
+W	copper-wall	320	3	106.7	copper6+
+W	titanium-wall	440	6	73.3	titanium6+
+W	plastanium-wall	500	10	52.6	metaglass2+plastanium5+
+W	thorium-wall	800	7	121.2	thorium6+
+W	phase-wall	600	8	76.9	phase-fabric6+
+W	surge-wall	920	7	127.8	surge-alloy6+
+W	door	400	9	43.5	titanium6+silicon4+
+W	scrap-wall	240	3	80.0	scrap6+
+W	beryllium-wall	520	7	72.2	beryllium6+
+W	tungsten-wall	720	9	80.0	tungsten6+
+W	reinforced-surge-wall	1000	10	98.0	surge-alloy6+tungsten2+
+W	carbide-wall	1080	15	72.0	thorium6+carbide6+

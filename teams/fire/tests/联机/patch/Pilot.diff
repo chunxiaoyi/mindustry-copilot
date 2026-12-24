@@ -1,0 +1,39 @@
+--- orig/Pilot.java	2026-12-24 15:48:17.726086850 +0000
++++ src/claudectl/Pilot.java	2026-12-24 16:29:58.911304982 +0000
+@@ -40,6 +40,12 @@
+     /** go home and get a fresh unit when badly hurt */
+     static boolean retreat = true;
+     static boolean fleeing, delivering, savingUp;
++    /** plans that can't wait until everything else in reach is done, null when there are none */
++    static @arc.util.Nullable Seq<BuildPlan> pressing;
++
++    static boolean presses(BuildPlan p){
++        return pressing != null && pressing.contains(q -> q.x == p.x && q.y == p.y && q.breaking == p.breaking && q.block == p.block);
++    }
+ 
+     static abstract class Job{
+         String name;
+@@ -69,6 +75,7 @@
+         assist = false;
+         assistPlan = null;
+         fleeing = delivering = savingUp = false;
++        pressing = null;
+     }
+ 
+     /** Works on what the followed player is building right now. */
+@@ -286,9 +293,13 @@
+         float range = buildRange(u) - 8f, best = Float.MAX_VALUE;
+         BuildPlan pick = null;
+         CoreBuild core = u.core();
+-        boolean anyFree = false;
+-        for(BuildPlan p : u.plans) if(!cantAfford(p, core)) anyFree = true;
++        boolean anyFree = false, press = false;
++        for(BuildPlan p : u.plans) if(!cantAfford(p, core)){
++            anyFree = true;
++            if(presses(p)) press = true;
++        }
+         for(BuildPlan p : u.plans){
++            if(press && !presses(p)) continue;
+             if(anyFree && cantAfford(p, core)) continue;
+             float d = p.dst(u);
+             if(d < best){

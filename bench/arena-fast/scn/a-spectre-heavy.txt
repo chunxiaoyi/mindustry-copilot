@@ -1,0 +1,9 @@
+include base-n.inc
+set f 8
+set sc 2
+set ammo graphite
+set cool none
+row titanium-wall-large 66 20 0 2 20
+row spectre 59 25 0 10 4 ammo=$ammo coolant=$cool
+row spectre 54 25 0 10 4 ammo=$ammo coolant=$cool
+include e-heavy.inc

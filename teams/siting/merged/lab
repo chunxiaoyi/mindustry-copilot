@@ -1,0 +1,5 @@
+#!/bin/sh
+# lab <Class> args…
+cls=$1; shift
+unset JAVA_TOOL_OPTIONS
+exec java $JOPT -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Xmx1500m -cp ${SQ:-/root/w/sq}/out:/root/w/server.jar:/root/w/Mindustry.jar claudectl.$cls "$@"

@@ -1,0 +1,7 @@
+include base-n.inc
+set k 1.0
+set ammo titanium
+set cool none
+row titanium-wall-large 50 20 0 2 20
+row fuse 33 20 0 5 9 ammo=$ammo coolant=$cool
+include e-air.inc

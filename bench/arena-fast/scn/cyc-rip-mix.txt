@@ -1,0 +1,10 @@
+include base.inc
+set k 0.45
+row titanium-wall-large 66 20 0 2 20
+row cyclone 58 24 0 11 4 ammo=metaglass
+row ripple 50 28 0 8 4 ammo=graphite
+wave 1 dagger 40*$k
+wave 1 mace 16*$k
+wave 2 fortress 8*$k
+wave 6 horizon 20*$k
+wave 9 zenith 8*$k

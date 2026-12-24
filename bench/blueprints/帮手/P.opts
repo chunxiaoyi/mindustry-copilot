@@ -1,0 +1,15 @@
+qq/A399.msch	liq=1,12>0,10:water;3,12>2,10:water;6,12>5,10:water;8,12>7,10:water;4,12>4,11:water;9,12>9,11:water
+ag/P_tmp/A450x.txt	core=none	in=-1,0>0,0:phase-fabric*1;-1,18>0,18:graphite*1	liq=2,14>3,14:arkycite
+qq/A451.msch	core=nucleus@6,-5	liq=-1,3>0,3:arkycite
+qq/A452.msch	core=nucleus@-5,-3	liq=11,11>11,10:arkycite
+qq/A411.msch	asis=1	core=none	units=poly:6	maxw=5	tests=0
+qq/A429.msch	core=nucleus@-5,11	liq=0,-1>0,0:water;7,-1>6,0:water;8,-1>8,0:water;15,-1>14,0:water
+ag/P_tmp/A453c.txt	core=none	in=-1,5>0,5:phase-fabric*1;-1,0>0,0:graphite*1;6,17>7,15:tungsten*1;8,17>7,15:beryllium*1	liq=-1,1>0,1:arkycite;-1,3>0,3:water
+qq/A419.msch	core=none	in=-1,20>0,20:thorium*1;-1,15>0,15:titanium*1
+qq/A437.msch	floor=sand-floor	core=nucleus@6,-5	in=-1,12>0,11:titanium*1
+ag/P_tmp/A446x.txt	floor=sand-floor	core=none	in=0,-1>0,0:lead*1;16,-1>16,0:titanium*1	liq=14,2>14,3:water;14,12>14,11:water
+qq/A422.msch	core=nucleus@-1,20	in=-1,12>0,12:thorium*1	stock=10,20>10,19:titanium	units=poly:2
+qq/A417.msch	asis=1	core=none	units=flare:2	maxw=6
+qq/A004.msch	core=nucleus@5,21	liq=4,0>4,1:water
+qq/A006.msch	core=nucleus@-5,11	liq=11,6>10,6:water;13,7>12,7:water
+qq/A416.msch	core=none	in=-1,17>0,17:lead*1+sand*1:40;10,21>10,19:titanium*1:40;19,21>18,19:titanium*1:40	liq=10,-1>10,0:water;18,-1>18,0:water;23,0>22,0:water;23,1>22,1:water;-1,1>0,1:water;9,-1>9,0:water;12,-1>12,0:water

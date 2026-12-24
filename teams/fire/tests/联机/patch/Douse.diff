@@ -1,0 +1,14 @@
+--- orig/Douse.java	2026-12-24 15:48:17.725937489 +0000
++++ src/claudectl/Douse.java	2026-12-24 16:11:16.169278933 +0000
+@@ -192,7 +192,10 @@
+             float v = Blaze.core(b) ? 3f : Blaze.carrier(b.block) ? 0.3f : 1f;
+             for(int x = Plan.lo(b.block, b.tile.x); x <= Plan.hi(b.block, b.tile.x); x++) for(int y = Plan.lo(b.block, b.tile.y); y <= Plan.hi(b.block, b.tile.y); y++) weight.put(x + y * w, v);
+         }
+-        for(int i = 0; i < s.tiles.size; i++) weight.increment(s.tiles.get(i), 0, 1f);
++        //what burns counts at least as much as everything it could still get to, or the first turret may stand out of reach of a small fire
++        float rest = 0;
++        for(var e : weight.entries()) rest += e.value;
++        for(int i = 0; i < s.tiles.size; i++) weight.increment(s.tiles.get(i), 0, Math.max(1f, rest / s.tiles.size));
+ 
+         Seq<LiquidTurretBuild> all = turrets().select(t -> fights(t));
+         int least = s.tiles.size >= BIG || s.core ? 2 : 1;

@@ -1,0 +1,9 @@
+include base-n.inc
+set f 12
+set sc 2
+set ammo surge-alloy
+set cool none
+row titanium-wall-large 66 20 0 2 20
+row cyclone 60 24 0 11 4 ammo=metaglass
+row foreshadow 45 25 0 10 4 ammo=$ammo coolant=$cool
+include e-heavy.inc

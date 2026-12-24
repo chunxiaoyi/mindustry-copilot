@@ -1,0 +1,69 @@
+=== batch
+load squad-base
+plant 塑钢12 oil=462,318 near=474,305
+cheat spawn dagger 1 460,305 me
+cheat spawn scepter 1 457,309 me
+step 60s !
+plant status
+until planted max=6m !
+plant status
+cmd all move 440,330
+until planted max=5m !
+step 3m
+plant status
+--- answer
+loaded squad-base
+map Littoral Shipyard 600x600 · survival · t120 (2s) paused
+wave 1, no waves · enemies 0 · CHEATS USED 7×
+core core-nucleus@442,307 hp 6000/6000 cap 14000
+  copper 14000 · lead 14000 · metaglass 14000 · graphite 14000 · sand 14000 · coal 14000 · titanium 14000 · thorium 14000 · scrap 14000 · silicon 14000 · plastanium 1000 · phase-fabric 14000 · surge-alloy 14000 · spore-pod 14000 · blast-compound 14000 · pyratite 14000
+enemy crux cores: core-foundation@234,135 hp3500 core-foundation@382,177 hp3500 core-nucleus@215,242 hp6000 core-nucleus@144,436 hp6000
+you: gamma@442,307 hp 220/220 · idle
+power grid near 462,297: makes 999999.9/s, needs 0/s, satisfied 0%
+more: status all
++ 塑钢12 at 455,300 turned 90°, 127 pieces
+   titanium 449,306 → 465,301: 28 tiles
+   titanium 449,308 → 465,309: 24 tiles
+   plastanium 454,305 → 447,305: 5 tiles, 1 bridges
+   · oil for 1 from your liquid-source@462,318, 6000 of 180/s
+   · power from the grid of power-source@462,297 (makes 999999/s), 999999/s to spare, 0 nodes
+   costs copper 214, lead 1703, metaglass 140, graphite 788, titanium 1065, silicon 1020
+   gives plastanium 600 a minute, 83 % of what it could: titanium 20 of 24/s over 2 belts
+it reports by itself when it runs, or: plant status
+[CHEAT] spawned 1 dagger for sharded at 460,305
+[CHEAT] spawned 1 scepter for sharded at 457,309
+▶ t120→3720 (60s) · wave 1, no waves · enemies 0
+   core 100% · copper 13854 (−146) · lead 12480 (−1520) · metaglass 13918 (−82) · graphite 13296 (−704) · titanium 13120 (−880) · silicon 13120 (−880)
+   built bridge-conveyor×15 plastanium-compressor×11 bridge-conduit×10 battery×7 sorter×2 overflow-gate×2 power-node×2 liquid-router×1 · queue 77 left
+plant 塑钢12 at 455,300: 50 of 127 pieces stand
+▶ t3720→10140 (107s) · wave 1, no waves · enemies 0
+   core 100% · copper 13786 (−68) · lead 12412 (−68) · metaglass 13868 (−50) · graphite 13276 (−20) · titanium 12267 (−853) · silicon 13060 (−60) · plastanium 1174 (+174)
+   built titanium-conveyor×55 conduit×10 bridge-conduit×5 bridge-conveyor×3 unloader×2 · queue 2 left
+   ⚠ plant 塑钢12 at 455,300: 2 of 11 run
+      missing plastanium-compressor@456,309: your scepter stands there, move it
+      missing bridge-conduit@460,305: your dagger stands there, move it
+      plastanium-compressor×9 @ 462,300 459,300 456,300 459,303 … (9) don't run: no oil: bridge-conduit@460,305 is missing
+      planned for 83 %: titanium 20 of 24/s over 2 belts
+      the rest is built by itself as soon as that changes
+   ■ reached: planted
+⚠ plant 塑钢12 at 455,300: 2 of 11 run
+   missing plastanium-compressor@456,309: your scepter stands there, move it
+   missing bridge-conduit@460,305: your dagger stands there, move it
+   plastanium-compressor×9 @ 462,300 459,300 456,300 459,303 … (9) don't run: no oil: bridge-conduit@460,305 is missing
+   planned for 83 %: titanium 20 of 24/s over 2 belts
+   the rest is built by itself as soon as that changes
+2 units → 440,330
+already true: planted
+▶ t10140→20940 (180s) · wave 1, no waves · enemies 0
+   core 100% · lead 12297 (−115) · graphite 13216 (−60) · titanium 11457 (−810) · silicon 12980 (−80) · plastanium 1534 (+360)
+   built plastanium-compressor×1 · queue 1 left
+   ⚠ plant 塑钢12 at 455,300: 2 of 12 run
+      missing bridge-conduit@460,305: your dagger stands there, move it
+      plastanium-compressor×10 @ 462,300 459,300 456,300 459,303 … (10) don't run: no oil: bridge-conduit@460,305 is missing
+      planned for 83 %: titanium 20 of 24/s over 2 belts
+      the rest is built by itself as soon as that changes
+⚠ plant 塑钢12 at 455,300: 2 of 12 run
+   missing bridge-conduit@460,305: your dagger stands there, move it
+   plastanium-compressor×10 @ 462,300 459,300 456,300 459,303 … (10) don't run: no oil: bridge-conduit@460,305 is missing
+   planned for 83 %: titanium 20 of 24/s over 2 belts
+   the rest is built by itself as soon as that changes

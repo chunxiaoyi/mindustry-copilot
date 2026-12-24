@@ -1,0 +1,462 @@
+diff -ruN '--exclude=claude-control.jar' mod/src/claudectl/Army.java src-mod/src/claudectl/Army.java
+--- mod/src/claudectl/Army.java	2026-12-24 17:31:45.118409000 +0000
++++ src-mod/src/claudectl/Army.java	2026-12-24 17:35:49.090256992 +0000
+@@ -13,6 +13,7 @@
+ import mindustry.world.blocks.defense.turrets.*;
+ import mindustry.world.blocks.storage.CoreBlock.*;
+ 
++import static claudectl.Seat.player;
+ import static mindustry.Vars.*;
+ 
+ /**
+diff -ruN '--exclude=claude-control.jar' mod/src/claudectl/Auto.java src-mod/src/claudectl/Auto.java
+--- mod/src/claudectl/Auto.java	2026-12-24 17:31:45.256151000 +0000
++++ src-mod/src/claudectl/Auto.java	2026-12-24 17:35:49.108597023 +0000
+@@ -8,6 +8,7 @@
+ import java.text.*;
+ import java.util.*;
+ 
++import static claudectl.Seat.player;
+ import static mindustry.Vars.*;
+ 
+ /** The switchboard: runs the algorithms, keeps the board and the diary. Off until somebody switches it on. */
+diff -ruN '--exclude=claude-control.jar' mod/src/claudectl/Blast.java src-mod/src/claudectl/Blast.java
+--- mod/src/claudectl/Blast.java	2026-12-24 17:31:43.850396000 +0000
++++ src-mod/src/claudectl/Blast.java	2026-12-24 17:35:49.127679171 +0000
+@@ -16,6 +16,7 @@
+ import mindustry.world.blocks.storage.CoreBlock.*;
+ import mindustry.entities.*;
+ 
++import static claudectl.Seat.player;
+ import static mindustry.Vars.*;
+ 
+ /**
+diff -ruN '--exclude=claude-control.jar' mod/src/claudectl/Book.java src-mod/src/claudectl/Book.java
+--- mod/src/claudectl/Book.java	2026-12-24 17:31:44.932943000 +0000
++++ src-mod/src/claudectl/Book.java	2026-12-24 17:35:49.154134841 +0000
+@@ -13,6 +13,7 @@
+ import mindustry.world.blocks.storage.CoreBlock.*;
+ import mindustry.world.consumers.*;
+ 
++import static claudectl.Seat.player;
+ import static mindustry.Vars.*;
+ 
+ /**
+diff -ruN '--exclude=claude-control.jar' mod/src/claudectl/Budget.java src-mod/src/claudectl/Budget.java
+--- mod/src/claudectl/Budget.java	2026-12-24 14:46:43.313281000 +0000
++++ src-mod/src/claudectl/Budget.java	2026-12-24 17:35:49.180070795 +0000
+@@ -13,6 +13,7 @@
+ import mindustry.world.blocks.units.*;
+ import mindustry.world.consumers.*;
+ 
++import static claudectl.Seat.player;
+ import static mindustry.Vars.*;
+ 
+ /** What a set of buildings costs against what is there, and what it eats and makes once it runs. */
+diff -ruN '--exclude=claude-control.jar' mod/src/claudectl/Cheat.java src-mod/src/claudectl/Cheat.java
+--- mod/src/claudectl/Cheat.java	2026-12-24 17:31:44.466114000 +0000
++++ src-mod/src/claudectl/Cheat.java	2026-12-24 17:35:49.199728388 +0000
+@@ -11,6 +11,7 @@
+ import mindustry.world.blocks.defense.turrets.*;
+ import mindustry.world.blocks.storage.CoreBlock.*;
+ 
++import static claudectl.Seat.player;
+ import static mindustry.Vars.*;
+ 
+ /** Test helpers that a normal player doesn't have. Each use is counted in the match itself and survives saving. */
+diff -ruN '--exclude=claude-control.jar' mod/src/claudectl/Cmd.java src-mod/src/claudectl/Cmd.java
+--- mod/src/claudectl/Cmd.java	2026-12-24 17:31:45.072204000 +0000
++++ src-mod/src/claudectl/Cmd.java	2026-12-24 17:35:49.229330963 +0000
+@@ -31,6 +31,7 @@
+ import mindustry.world.blocks.production.*;
+ import mindustry.world.blocks.storage.CoreBlock.*;
+ 
++import static claudectl.Seat.player;
+ import static mindustry.Vars.*;
+ 
+ /** The command language. */
+@@ -419,7 +420,7 @@
+                     Pilot.held.clear();
+                     Pilot.last.clear();
+                     if(!player.dead()) player.unit().plans.clear();
+-                    control.input.lastPlans.clear();
++                    Seat.lastPlans().clear();
+                     Pilot.jobs.clear();
+                     Pilot.supplies.clear();
+                     b.print("dropped " + n + " plans and all errands");
+@@ -1051,7 +1052,7 @@
+ 
+     static void queue(Ctl.Batch b){
+         if(player.dead()){
+-            b.print("your unit is dead, " + (Pilot.waiting.size + control.input.lastPlans.size) + " plans wait for the respawn");
++            b.print("your unit is dead, " + (Pilot.waiting.size + Seat.lastPlans().size) + " plans wait for the respawn");
+             return;
+         }
+         var pl = player.unit().plans;
+diff -ruN '--exclude=claude-control.jar' mod/src/claudectl/ControlMod.java src-mod/src/claudectl/ControlMod.java
+--- mod/src/claudectl/ControlMod.java	2026-12-24 14:46:43.747312000 +0000
++++ src-mod/src/claudectl/ControlMod.java	2026-12-24 17:35:07.455671566 +0000
+@@ -9,7 +9,8 @@
+ public class ControlMod extends Mod{
+     @Override
+     public void init(){
+-        if(Vars.headless || Vars.mobile){
++        if(Vars.headless){ Seat.init(); return; }
++        if(Vars.mobile){
+             Log.info("[claude-control] only the desktop client is supported, staying off");
+             return;
+         }
+diff -ruN '--exclude=claude-control.jar' mod/src/claudectl/Crew.java src-mod/src/claudectl/Crew.java
+--- mod/src/claudectl/Crew.java	2026-12-24 17:31:44.016674000 +0000
++++ src-mod/src/claudectl/Crew.java	2026-12-24 17:35:49.254065976 +0000
+@@ -7,6 +7,7 @@
+ import mindustry.type.*;
+ import mindustry.world.blocks.storage.CoreBlock.*;
+ 
++import static claudectl.Seat.player;
+ import static mindustry.Vars.*;
+ 
+ /** Does what the board asks for with this client's own unit: puts up, takes down, carries. One need at a time, the most urgent first. */
+diff -ruN '--exclude=claude-control.jar' mod/src/claudectl/Ctl.java src-mod/src/claudectl/Ctl.java
+--- mod/src/claudectl/Ctl.java	2026-12-24 17:31:45.261179000 +0000
++++ src-mod/src/claudectl/Ctl.java	2026-12-24 17:35:49.272107393 +0000
+@@ -16,6 +16,7 @@
+ 
+ import java.util.concurrent.*;
+ 
++import static claudectl.Seat.player;
+ import static mindustry.Vars.*;
+ 
+ /** Main-thread side: runs batches, owns the clock, collects what happened. */
+diff -ruN '--exclude=claude-control.jar' mod/src/claudectl/Deed.java src-mod/src/claudectl/Deed.java
+--- mod/src/claudectl/Deed.java	2026-12-24 17:31:44.861970000 +0000
++++ src-mod/src/claudectl/Deed.java	2026-12-24 17:35:49.282008048 +0000
+@@ -13,6 +13,7 @@
+ 
+ import java.util.*;
+ 
++import static claudectl.Seat.player;
+ import static mindustry.Vars.*;
+ 
+ /**
+diff -ruN '--exclude=claude-control.jar' mod/src/claudectl/Fight.java src-mod/src/claudectl/Fight.java
+--- mod/src/claudectl/Fight.java	2026-12-24 17:31:44.231001000 +0000
++++ src-mod/src/claudectl/Fight.java	2026-12-24 17:35:49.291766532 +0000
+@@ -22,6 +22,7 @@
+ 
+ import java.util.*;
+ 
++import static claudectl.Seat.player;
+ import static mindustry.Vars.*;
+ 
+ /** How a fight would end, before anybody is sent into it. Positions are world units (8 per tile). */
+diff -ruN '--exclude=claude-control.jar' mod/src/claudectl/Flow.java src-mod/src/claudectl/Flow.java
+--- mod/src/claudectl/Flow.java	2026-12-24 17:31:43.846060000 +0000
++++ src-mod/src/claudectl/Flow.java	2026-12-24 17:35:49.301638155 +0000
+@@ -27,6 +27,7 @@
+ 
+ import java.util.*;
+ 
++import static claudectl.Seat.player;
+ import static mindustry.Vars.*;
+ 
+ /**
+diff -ruN '--exclude=claude-control.jar' mod/src/claudectl/Front.java src-mod/src/claudectl/Front.java
+--- mod/src/claudectl/Front.java	2026-12-24 17:31:43.862689000 +0000
++++ src-mod/src/claudectl/Front.java	2026-12-24 17:35:49.314268682 +0000
+@@ -10,6 +10,7 @@
+ import mindustry.world.blocks.defense.turrets.*;
+ import mindustry.world.blocks.storage.CoreBlock.*;
+ 
++import static claudectl.Seat.player;
+ import static mindustry.Vars.*;
+ 
+ /**
+diff -ruN '--exclude=claude-control.jar' mod/src/claudectl/Gate.java src-mod/src/claudectl/Gate.java
+--- mod/src/claudectl/Gate.java	2026-12-24 17:31:44.397948000 +0000
++++ src-mod/src/claudectl/Gate.java	2026-12-24 17:35:49.331350382 +0000
+@@ -3,6 +3,7 @@
+ import arc.struct.*;
+ import arc.util.*;
+ 
++import static claudectl.Seat.player;
+ import static mindustry.Vars.*;
+ 
+ /**
+diff -ruN '--exclude=claude-control.jar' mod/src/claudectl/Haul.java src-mod/src/claudectl/Haul.java
+--- mod/src/claudectl/Haul.java	2026-12-24 17:31:44.720345000 +0000
++++ src-mod/src/claudectl/Haul.java	2026-12-24 17:35:49.342263018 +0000
+@@ -24,6 +24,7 @@
+ 
+ import java.lang.reflect.*;
+ 
++import static claudectl.Seat.player;
+ import static mindustry.Vars.*;
+ 
+ /**
+diff -ruN '--exclude=claude-control.jar' mod/src/claudectl/HaulAuto.java src-mod/src/claudectl/HaulAuto.java
+--- mod/src/claudectl/HaulAuto.java	2026-12-24 17:31:44.228523000 +0000
++++ src-mod/src/claudectl/HaulAuto.java	2026-12-24 17:35:49.350395866 +0000
+@@ -8,6 +8,7 @@
+ import mindustry.world.blocks.logic.LogicBlock.*;
+ import mindustry.world.blocks.logic.*;
+ 
++import static claudectl.Seat.player;
+ import static mindustry.Vars.*;
+ 
+ /** Idle small units carry what is short. The thinking is in {@link Haul}; this ties it to the board, the player and the server. */
+diff -ruN '--exclude=claude-control.jar' mod/src/claudectl/Herd.java src-mod/src/claudectl/Herd.java
+--- mod/src/claudectl/Herd.java	2026-12-24 17:31:45.163138000 +0000
++++ src-mod/src/claudectl/Herd.java	2026-12-24 17:35:49.369002503 +0000
+@@ -9,6 +9,7 @@
+ import mindustry.gen.*;
+ import mindustry.type.*;
+ 
++import static claudectl.Seat.player;
+ import static mindustry.Vars.*;
+ 
+ /**
+diff -ruN '--exclude=claude-control.jar' mod/src/claudectl/Judge.java src-mod/src/claudectl/Judge.java
+--- mod/src/claudectl/Judge.java	2026-12-24 17:31:44.035144000 +0000
++++ src-mod/src/claudectl/Judge.java	2026-12-24 17:35:49.398051570 +0000
+@@ -6,6 +6,7 @@
+ import mindustry.gen.*;
+ import mindustry.type.*;
+ 
++import static claudectl.Seat.player;
+ import static mindustry.Vars.*;
+ 
+ /** Reads the offers on the board, ranks them by what they bring for what they cost, and says who goes ahead while there is enough for all. */
+diff -ruN '--exclude=claude-control.jar' mod/src/claudectl/Lessons.java src-mod/src/claudectl/Lessons.java
+--- mod/src/claudectl/Lessons.java	2026-12-24 17:31:44.586351000 +0000
++++ src-mod/src/claudectl/Lessons.java	2026-12-24 17:35:49.417501307 +0000
+@@ -11,6 +11,7 @@
+ import java.text.*;
+ import java.util.*;
+ 
++import static claudectl.Seat.player;
+ import static mindustry.Vars.*;
+ 
+ /** What people changed about things we had just built. Whoever tears something down shows what was wrong with it. Stays on this computer. */
+diff -ruN '--exclude=claude-control.jar' mod/src/claudectl/Medic.java src-mod/src/claudectl/Medic.java
+--- mod/src/claudectl/Medic.java	2026-12-24 17:31:44.218830000 +0000
++++ src-mod/src/claudectl/Medic.java	2026-12-24 17:35:49.434159307 +0000
+@@ -13,6 +13,7 @@
+ import mindustry.world.blocks.units.*;
+ import mindustry.world.meta.*;
+ 
++import static claudectl.Seat.player;
+ import static mindustry.Vars.*;
+ 
+ /** Badly hurt units go to a repair point and come back when they are well. The game leaves them standing until they die. */
+diff -ruN '--exclude=claude-control.jar' mod/src/claudectl/Menders.java src-mod/src/claudectl/Menders.java
+--- mod/src/claudectl/Menders.java	2026-12-24 17:31:44.386538000 +0000
++++ src-mod/src/claudectl/Menders.java	2026-12-24 17:35:49.455837452 +0000
+@@ -23,6 +23,7 @@
+ import mindustry.world.blocks.units.*;
+ import mindustry.world.meta.*;
+ 
++import static claudectl.Seat.player;
+ import static mindustry.Vars.*;
+ 
+ /**
+diff -ruN '--exclude=claude-control.jar' mod/src/claudectl/Miners.java src-mod/src/claudectl/Miners.java
+--- mod/src/claudectl/Miners.java	2026-12-24 17:31:45.423977000 +0000
++++ src-mod/src/claudectl/Miners.java	2026-12-24 17:35:49.467566228 +0000
+@@ -15,6 +15,7 @@
+ import mindustry.world.blocks.environment.*;
+ import mindustry.world.blocks.storage.CoreBlock.*;
+ 
++import static claudectl.Seat.player;
+ import static mindustry.Vars.*;
+ 
+ /**
+diff -ruN '--exclude=claude-control.jar' mod/src/claudectl/NetCtl.java src-mod/src/claudectl/NetCtl.java
+--- mod/src/claudectl/NetCtl.java	2026-12-24 17:31:44.896136000 +0000
++++ src-mod/src/claudectl/NetCtl.java	2026-12-24 17:35:49.485223041 +0000
+@@ -15,6 +15,7 @@
+ import java.text.*;
+ import java.util.*;
+ 
++import static claudectl.Seat.player;
+ import static mindustry.Vars.*;
+ 
+ /** Joining a server as an ordinary client: connect, leave, chat, who is there, and why a connection ended. */
+diff -ruN '--exclude=claude-control.jar' mod/src/claudectl/People.java src-mod/src/claudectl/People.java
+--- mod/src/claudectl/People.java	2026-12-24 17:31:45.274338000 +0000
++++ src-mod/src/claudectl/People.java	2026-12-24 17:35:49.503663998 +0000
+@@ -6,6 +6,7 @@
+ import mindustry.type.*;
+ import mindustry.world.*;
+ 
++import static claudectl.Seat.player;
+ import static mindustry.Vars.*;
+ 
+ /** When each of the other players last did something: moved, built, shot, spoke, gave an order. */
+diff -ruN '--exclude=claude-control.jar' mod/src/claudectl/Pilot.java src-mod/src/claudectl/Pilot.java
+--- mod/src/claudectl/Pilot.java	2026-12-24 17:31:44.286647000 +0000
++++ src-mod/src/claudectl/Pilot.java	2026-12-24 17:35:49.516031186 +0000
+@@ -13,6 +13,7 @@
+ import mindustry.world.blocks.defense.turrets.*;
+ import mindustry.world.blocks.storage.CoreBlock.*;
+ 
++import static claudectl.Seat.player;
+ import static mindustry.Vars.*;
+ 
+ /**
+@@ -152,7 +153,7 @@
+             if(!any) savingUp = true;
+             else if(full) savingUp = false;
+         }else savingUp = false;
+-        control.input.isBuilding = !savingUp;
++        if(control != null) control.input.isBuilding = !savingUp;
+         u.updateBuilding(!savingUp);
+ 
+         Vec2 move = null;
+@@ -387,7 +388,7 @@
+     }
+ 
+     static boolean queueEmpty(){
+-        return waiting.size == 0 && held.size == 0 && last.size == 0 && (player.dead() ? control.input.lastPlans.size == 0 : player.unit().plans.size == 0);
++        return waiting.size == 0 && held.size == 0 && last.size == 0 && (player.dead() ? Seat.lastPlans().size == 0 : player.unit().plans.size == 0);
+     }
+ 
+     static Tile findDig(Unit u, Item item){
+diff -ruN '--exclude=claude-control.jar' mod/src/claudectl/Plan.java src-mod/src/claudectl/Plan.java
+--- mod/src/claudectl/Plan.java	2026-12-24 17:31:45.338224000 +0000
++++ src-mod/src/claudectl/Plan.java	2026-12-24 17:35:49.529669628 +0000
+@@ -20,6 +20,7 @@
+ 
+ import java.util.*;
+ 
++import static claudectl.Seat.player;
+ import static mindustry.Vars.*;
+ 
+ /** Checks placements, explains refusals, routes belts, lays out drills. Produces ordinary build plans. */
+@@ -74,10 +75,10 @@
+             for(BuildPlan p : gone) queue.remove(p, true);
+             n += gone.size;
+         }else{
+-            int k = control.input.lastPlans.size;
+-            var it = control.input.lastPlans.iterator();
++            int k = Seat.lastPlans().size;
++            var it = Seat.lastPlans().iterator();
+             while(it.hasNext()) if(mine.get(it.next())) it.remove();
+-            n += k - control.input.lastPlans.size;
++            n += k - Seat.lastPlans().size;
+         }
+         return n;
+     }
+diff -ruN '--exclude=claude-control.jar' mod/src/claudectl/Role.java src-mod/src/claudectl/Role.java
+--- mod/src/claudectl/Role.java	2026-12-24 17:31:44.035312000 +0000
++++ src-mod/src/claudectl/Role.java	2026-12-24 17:35:49.552082892 +0000
+@@ -7,6 +7,7 @@
+ import mindustry.gen.*;
+ import mindustry.world.*;
+ 
++import static claudectl.Seat.player;
+ import static mindustry.Vars.*;
+ 
+ /** How far to go on our own account, and which places other people are working on right now. */
+diff -ruN '--exclude=claude-control.jar' mod/src/claudectl/Seat.java src-mod/src/claudectl/Seat.java
+--- mod/src/claudectl/Seat.java	1970-01-01 00:00:00.000000000 +0000
++++ src-mod/src/claudectl/Seat.java	2026-12-24 17:35:49.644694851 +0000
+@@ -0,0 +1,54 @@
++package claudectl;
++
++import arc.*;
++import arc.graphics.*;
++import arc.struct.*;
++import arc.util.*;
++import mindustry.*;
++import mindustry.entities.units.*;
++import mindustry.game.EventType.*;
++import mindustry.gen.*;
++import mindustry.net.*;
++
++import static mindustry.Vars.control;
++import static mindustry.Vars.net;
++import static mindustry.Vars.netServer;
++import static mindustry.Vars.state;
++
++/** Whose hands the algorithms use. On a client that is the person's own player. On a dedicated server nobody sits there, so it is a player of our own, without a line to anybody: the core's unit, which flies, pays and builds like everybody else's. */
++public class Seat{
++    public static Player player;
++    private static final Queue<BuildPlan> plans = new Queue<>();
++
++    static Queue<BuildPlan> lastPlans(){
++        return control != null ? control.input.lastPlans : plans;
++    }
++
++    static void init(){
++        Events.on(ServerLoadEvent.class, e -> {
++            Ctl.init();
++            Http.start();
++        });
++        Events.run(Trigger.update, () -> {
++            if(state.isGame() && net.server() && (player == null || !player.isAdded())) sit();
++        });
++    }
++
++    static void sit(){
++        if(player == null){
++            player = Player.create();
++            player.name = "Claude";
++            player.color.set(Color.valueOf("d97757"));
++            player.locale = "zh_CN";
++            player.con = new NetConnection("seat"){
++                @Override public void send(Object object, boolean reliable){}
++                @Override public void close(){}
++            };
++            player.con.player = player;
++        }
++        player.reset();
++        player.team(netServer.assignTeam(player));
++        player.add();
++        Log.info("[claude-control] seat taken, team @", player.team());
++    }
++}
+diff -ruN '--exclude=claude-control.jar' mod/src/claudectl/Talk.java src-mod/src/claudectl/Talk.java
+--- mod/src/claudectl/Talk.java	2026-12-24 17:31:44.122968000 +0000
++++ src-mod/src/claudectl/Talk.java	2026-12-24 17:35:49.584921021 +0000
+@@ -9,6 +9,7 @@
+ 
+ import java.util.regex.*;
+ 
++import static claudectl.Seat.player;
+ import static mindustry.Vars.*;
+ 
+ /**
+diff -ruN '--exclude=claude-control.jar' mod/src/claudectl/View.java src-mod/src/claudectl/View.java
+--- mod/src/claudectl/View.java	2026-12-24 14:46:43.325377000 +0000
++++ src-mod/src/claudectl/View.java	2026-12-24 17:35:49.601109896 +0000
+@@ -28,6 +28,7 @@
+ import mindustry.world.consumers.*;
+ import mindustry.world.meta.*;
+ 
++import static claudectl.Seat.player;
+ import static mindustry.Vars.*;
+ 
+ /** Turns the game into short text. */
+diff -ruN '--exclude=claude-control.jar' mod/src/claudectl/Watch.java src-mod/src/claudectl/Watch.java
+--- mod/src/claudectl/Watch.java	2026-12-24 17:31:44.771612000 +0000
++++ src-mod/src/claudectl/Watch.java	2026-12-24 17:35:49.617471741 +0000
+@@ -15,6 +15,7 @@
+ import mindustry.world.blocks.storage.CoreBlock.*;
+ import mindustry.world.blocks.units.*;
+ 
++import static claudectl.Seat.player;
+ import static mindustry.Vars.*;
+ 
+ /** Looks at the base once a second, so that a report can say what lasts and what was only a moment. */
+diff -ruN '--exclude=claude-control.jar' mod/src/claudectl/Wire.java src-mod/src/claudectl/Wire.java
+--- mod/src/claudectl/Wire.java	2026-12-24 17:31:44.572802000 +0000
++++ src-mod/src/claudectl/Wire.java	2026-12-24 17:35:49.637355085 +0000
+@@ -5,6 +5,7 @@
+ import mindustry.game.EventType.*;
+ import mindustry.gen.*;
+ 
++import static claudectl.Seat.player;
+ import static mindustry.Vars.*;
+ 
+ /**

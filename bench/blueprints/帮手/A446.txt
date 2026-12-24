@@ -1,0 +1,131 @@
+size 35 9
+tag name 奇观 6冲击 沙地 串联 1
+tag description 
+plastanium-conveyor 0 8 1 
+bridge-conduit 5 8 0 to:-118,-19
+battery 6 8 0 
+bridge-conduit 9 8 0 to:-4,0
+battery 10 8 0 
+bridge-conduit 13 8 0 to:-4,0
+liquid-junction 14 8 0 
+bridge-conduit 15 8 0 to:3,0
+plastanium-conveyor 16 8 1 
+unloader 17 8 0 
+bridge-conduit 18 8 0 to:-101,-96
+liquid-junction 19 8 0 
+liquid-junction 22 8 0 
+plastanium-conveyor 0 7 1 
+bridge-conduit 5 7 0 to:0,-3
+battery 6 7 0 
+pyratite-mixer 7 7 0 
+battery 9 7 0 
+battery 10 7 0 
+cultivator 11 7 0 
+liquid-router 13 7 0 
+plastanium-conveyor 16 7 1 
+unloader 19 7 0 
+cryofluid-mixer 20 7 0 
+unloader 22 7 0 
+plastanium-conveyor 0 6 1 
+blast-drill 2 6 0 
+unloader 7 6 0 
+liquid-container 14 6 0 
+plastanium-conveyor 16 6 1 
+cryofluid-mixer 17 6 0 
+impact-reactor 24 6 0 
+impact-reactor 28 6 0 
+impact-reactor 32 6 0 
+plastanium-conveyor 0 5 1 
+pyratite-mixer 5 5 0 
+unloader 7 5 0 
+blast-mixer 8 5 0 
+blast-mixer 10 5 0 
+cultivator 12 5 0 
+liquid-junction 14 5 0 
+bridge-conduit 15 5 0 to:2,0
+plastanium-conveyor 16 5 1 
+bridge-conduit 17 5 0 to:-130,-34
+liquid-junction 18 5 0 
+cryofluid-mixer 19 5 0 
+cryofluid-mixer 21 5 0 
+plastanium-conveyor 0 4 1 
+unloader 1 4 0 item:lead
+bridge-conduit 5 4 0 to:-118,-15
+bridge-conveyor 8 4 0 to:-121,-33
+unloader 9 4 0 
+sorter 10 4 0 item:blast-compound
+bridge-conveyor 11 4 0 to:4,0
+bridge-conveyor 12 4 0 to:-4,0
+power-node 13 4 0 links:6,1:4,-3:4,2:-3,-3:-5,1:-5,-2:6,-2
+liquid-junction 14 4 0 
+bridge-conveyor 15 4 0 to:4,0
+plastanium-conveyor 16 4 1 
+bridge-conduit 17 4 0 to:4,0
+bridge-conduit 18 4 0 to:2,0
+bridge-conveyor 19 4 0 to:4,0
+bridge-conduit 20 4 0 to:4,0
+bridge-conduit 21 4 0 to:-134,-33
+bridge-conduit 22 4 0 to:-2,0
+bridge-conveyor 23 4 0 to:-136,-33
+bridge-conduit 24 4 0 to:4,0
+power-node 25 4 0 links:-5,3:-5,-4:-6,-2:-6,1
+unloader 26 4 0 
+sorter 27 4 0 
+bridge-conduit 28 4 0 to:-141,-33
+bridge-conduit 29 4 0 to:4,0
+unloader 30 4 0 
+sorter 31 4 0 
+micro-processor 32 4 0 code64:eJxtUj1OwzAUNh0QyineBUBJSSvYKiEGFhjgAm5i2oJjh9hRw1ZRtWUBFiQGLsDCAkId+DkNoe0NOhSFRIlNQFUG6/P7ft7zywpClR1BJERgGi0iaYedQjx8ikevEBmCMMEDmFwOv8Zjdd1oUizkusM9n4fM1aT+42x0o0ltgqUqfX7cT/vvuuTzLgn2idxjihBfPCwjHEoeEB0w7d0tIx2E0uA+iLCpcooj5+uI3tXkeqTVsuMR4WBKMq0XUpgNria3L2DVTKvgGieh54O1BYzL3bMQUzWiWVTq0ArSKUlw1MZMpeY+BcMGSoQol5dri/mrNdM0jWwb8VsvHjxr9jZg2sXnQnewYdpZ4388ckmxK/u/MoJjTAUpu1uGw5kMOAXCcJMSV72OSs++LAa7bqqPUkFu+jtVBI3sjxEGQmgVraXtOOnOLISSb42qyaKENpN5CdmprqJRLVmUUD2Zo8oPhF8fdw==
+bridge-conduit 33 4 0 to:-146,-33
+message 34 4 0 str:作者天幻\n沙地串联6冲击\n建议最多串联6组\n注意左侧沙地至少3列\n两串加上大超等效一个电力源（
+plastanium-conveyor 0 3 1 
+bridge-conveyor 1 3 0 to:4,0
+oil-extractor 3 3 0 
+bridge-conveyor 5 3 0 to:-118,-14
+pyratite-mixer 6 3 0 
+liquid-junction 14 3 0 
+bridge-conduit 15 3 0 to:2,0
+plastanium-conveyor 16 3 1 
+bridge-conduit 17 3 0 to:-130,-32
+liquid-junction 18 3 0 
+plastanium-conveyor 0 2 1 
+bridge-conveyor 1 2 0 to:4,0
+bridge-conveyor 5 2 0 to:-118,-13
+inverted-sorter 6 2 0 item:coal
+unloader 7 2 0 
+blast-mixer 8 2 0 
+blast-mixer 10 2 0 
+cultivator 12 2 0 
+plastanium-conveyor 16 2 1 
+cryofluid-mixer 19 2 0 
+cryofluid-mixer 21 2 0 
+plastanium-conveyor 0 1 1 
+power-node 3 1 0 links:3,-1:3,2:-1,5:2,4
+power-node 10 1 0 links:3,3:-2,1:-2,4:-3,6:-4,-1:0,4:1,6
+liquid-router 13 1 0 
+liquid-container 14 1 0 
+plastanium-conveyor 16 1 1 
+cryofluid-mixer 17 1 0 
+unloader 19 1 0 
+unloader 22 1 0 
+impact-reactor 24 1 0 
+impact-reactor 28 1 0 
+impact-reactor 32 1 0 
+plastanium-conveyor 0 0 1 
+coal-centrifuge 1 0 0 
+battery 3 0 0 
+coal-centrifuge 4 0 0 
+pyratite-mixer 6 0 0 
+cultivator 8 0 0 
+bridge-conduit 10 0 0 to:-123,-29
+cultivator 11 0 0 
+bridge-conduit 13 0 0 to:-3,0
+liquid-junction 14 0 0 
+bridge-conduit 15 0 0 to:3,0
+plastanium-conveyor 16 0 1 
+unloader 17 0 0 
+bridge-conduit 18 0 0 to:-101,-88
+liquid-junction 19 0 0 
+cryofluid-mixer 20 0 0 
+liquid-junction 22 0 0 
+

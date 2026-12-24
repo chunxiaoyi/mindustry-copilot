@@ -1,0 +1,51 @@
+# belts, drivers, hand carriers
+kind=titanium d=30 min=20 warm=5
+kind=plast heads=1 d=30 min=20 warm=5
+kind=plast heads=2 d=30 min=20 warm=5
+kind=driver relay=single d=30 min=20 warm=5
+kind=driver relay=pair d=30 min=20 warm=5
+kind=hand unit=flare n=1 d=30 min=20 warm=5
+kind=hand unit=flare n=10 d=30 min=20 warm=5
+kind=hand unit=flare n=10 proc=logic-processor d=30 min=20 warm=5
+kind=hand unit=poly n=1 d=30 min=20 warm=5
+kind=hand unit=mega n=1 d=30 min=20 warm=5
+kind=titanium d=80 min=20 warm=5
+kind=plast heads=1 d=80 min=20 warm=5
+kind=plast heads=2 d=80 min=20 warm=5
+kind=driver relay=single d=80 min=20 warm=5
+kind=driver relay=pair d=80 min=20 warm=5
+kind=hand unit=flare n=1 d=80 min=20 warm=5
+kind=hand unit=flare n=10 d=80 min=20 warm=5
+kind=hand unit=flare n=10 proc=logic-processor d=80 min=20 warm=5
+kind=hand unit=poly n=1 d=80 min=20 warm=5
+kind=hand unit=mega n=1 d=80 min=20 warm=5
+kind=titanium d=150 min=40 warm=10
+kind=plast heads=1 d=150 min=40 warm=10
+kind=plast heads=2 d=150 min=40 warm=10
+kind=driver relay=single d=150 min=40 warm=10
+kind=driver relay=pair d=150 min=40 warm=10
+kind=hand unit=flare n=1 d=150 min=40 warm=10
+kind=hand unit=flare n=10 d=150 min=40 warm=10
+kind=hand unit=flare n=10 proc=logic-processor d=150 min=40 warm=10
+kind=hand unit=poly n=1 d=150 min=40 warm=10
+kind=hand unit=mega n=1 d=150 min=40 warm=10
+kind=titanium d=200 min=40 warm=10
+kind=plast heads=1 d=200 min=40 warm=10
+kind=plast heads=2 d=200 min=40 warm=10
+kind=driver relay=single d=200 min=40 warm=10
+kind=driver relay=pair d=200 min=40 warm=10
+kind=hand unit=flare n=1 d=200 min=40 warm=10
+kind=hand unit=flare n=10 d=200 min=40 warm=10
+kind=hand unit=flare n=10 proc=logic-processor d=200 min=40 warm=10
+kind=hand unit=poly n=1 d=200 min=40 warm=10
+kind=hand unit=mega n=1 d=200 min=40 warm=10
+kind=titanium d=300 min=40 warm=10
+kind=plast heads=1 d=300 min=40 warm=10
+kind=plast heads=2 d=300 min=40 warm=10
+kind=driver relay=single d=300 min=40 warm=10
+kind=driver relay=pair d=300 min=40 warm=10
+kind=hand unit=flare n=1 d=300 min=40 warm=10
+kind=hand unit=flare n=10 d=300 min=40 warm=10
+kind=hand unit=flare n=10 proc=logic-processor d=300 min=40 warm=10
+kind=hand unit=poly n=1 d=300 min=40 warm=10
+kind=hand unit=mega n=1 d=300 min=40 warm=10

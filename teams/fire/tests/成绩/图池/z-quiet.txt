@@ -1,0 +1,173 @@
+aegis	buildings 397	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+archipelago	buildings 90	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+atlas	buildings 1463	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+atolls	buildings 4378	23 places full of fuel, all in reach of water or not worth a turret	asked 1 up 1 wet 1 dry 0	share of stock 1% lead	new turrets per minute 1,1,1	errors 0
+base	buildings 2041	11 places full of fuel, all in reach of water or not worth a turret	asked 10 up 10 wet 9 dry 1	share of stock 26% lead	new turrets per minute 7,10,10	errors 0
+   DRY fireguard:224,249
+basin	buildings 5121	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+biomassFacility	buildings 1	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+c-17	buildings 12836	44 places full of fuel, 40 not in reach of water, first 7 impact-reactor, 6 pyratite-mixer, 5 blast-mixer with oil, spore-pod, pyratite @ 47,274; 2 turrets asked for	asked 12 up 10 wet 10 dry 0	share of stock 14% copper	new turrets per minute 3,8,10	errors 0
+c-247air	buildings 30006	45 places full of fuel, 15 not in reach of water, first 15 plastanium-compressor, 4 impact-reactor, 2 liquid-container with oil, blast-compound @ 450,184; 1 turrets asked for	asked 9 up 8 wet 8 dry 0	share of stock 28% lead	new turrets per minute 3,5,8	errors 0
+c-27	buildings 42943	91 places full of fuel, 3 not in reach of water, first 6 vault, 2 ground-factory, 2 differential-generator with pyratite, spore-pod, coal @ 83,228	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+c-A_WW2_Attack_Map	buildings 18553	44 places full of fuel, 35 not in reach of water, first 43 steam-generator, 19 coal-centrifuge, 2 impulse-pump with oil, coal @ 467,181	asked 8 up 8 wet 8 dry 0	share of stock 29% lead	new turrets per minute 3,7,8	errors 0
+c-Attack-S001	buildings 23377	67 places full of fuel, all in reach of water or not worth a turret; 2 turrets asked for	asked 10 up 9 wet 7 dry 0	share of stock 27% lead	new turrets per minute 3,6,9	errors 0
+c-Basalt_Citadel	buildings 33471	37 places full of fuel, 16 not in reach of water, first 7 vault, 1 core-nucleus with spore-pod, pyratite, coal @ 390,45	asked 3 up 3 wet 3 dry 0	share of stock 25% lead	new turrets per minute 1,3,3	errors 0
+c-Bipolar_Disorder	buildings 15397	24 places full of fuel, 18 not in reach of water, first 6 vault, 4 container, 1 core-nucleus with pyratite, coal, plastanium @ 599,19; 2 turrets asked for	asked 10 up 8 wet 6 dry 0	share of stock 9% metaglass	new turrets per minute 1,4,8	errors 0
+c-Black_Sand_Fortress	buildings 13175	33 places full of fuel, 23 not in reach of water, first 11 pyratite-mixer, 3 impact-reactor, 2 mass-driver with pyratite, coal, oil @ 242,239	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+c-Black_Sand_Fortress_2	buildings 16730	47 places full of fuel, 18 not in reach of water, first 3 silicon-crucible, 3 pyratite-mixer, 1 multi-press with pyratite, coal @ 246,339; 2 turrets asked for	asked 20 up 18 wet 17 dry 0	share of stock 9% lead	new turrets per minute 5,11,19	errors 0
+c-Black_Sand_Fortress_b	buildings 13176	33 places full of fuel, 23 not in reach of water, first 11 pyratite-mixer, 3 impact-reactor, 2 mass-driver with pyratite, coal, oil @ 242,239	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+c-Blacksite_Armament_Network	buildings 13187	48 places full of fuel, 16 not in reach of water, first 5 container, 3 vault, 1 core-nucleus with pyratite, spore-pod, coal @ 133,118; 1 turrets asked for	asked 13 up 12 wet 11 dry 0	share of stock 5% lead	new turrets per minute 3,6,12	errors 0
+c-Cruxscape_official	buildings 11396	30 places full of fuel, all in reach of water or not worth a turret	asked 3 up 3 wet 3 dry 0	share of stock 9% lead	new turrets per minute 3,3,3	errors 0
+c-Differential_Difficulty_v11	buildings 26353	81 places full of fuel, 37 not in reach of water, first 1 ground-factory with coal @ 2,492	asked 17 up 17 wet 17 dry 0	share of stock 28% lead	new turrets per minute 7,16,17	errors 0
+c-Dilapidated_Megalopolis_campaign_version	buildings 5	1 places full of fuel, all in reach of water or not worth a turret	asked 2 up 2 wet 2 dry 0	share of stock 2% lead	new turrets per minute 2,2,2	errors 0
+c-Fear	buildings 1	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+c-Forbidden_Zone-138	buildings 17235	31 places full of fuel, 19 not in reach of water, first 11 impact-reactor, 2 mass-driver, 2 vault with blast-compound @ 347,408	asked 9 up 9 wet 9 dry 0	share of stock 24% lead	new turrets per minute 4,7,9	errors 0
+c-Fortress_Problem	buildings 4	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+c-Freight_Train_Station	buildings 10970	11 places full of fuel, 4 not in reach of water, first 7 impact-reactor, 6 vault, 4 multi-press with plastanium, coal, blast-compound @ 333,80	asked 2 up 2 wet 2 dry 0	share of stock 10% lead	new turrets per minute 2,2,2	errors 0
+c-Front-line	buildings 27521	55 places full of fuel, 47 not in reach of water, first 2 core-foundation with pyratite, spore-pod, coal @ 37,745; 2 turrets asked for	asked 8 up 6 wet 5 dry 0	share of stock 6% lead	new turrets per minute 0,2,6	errors 0
+c-GroundZeroZz	buildings 7	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+c-MeatGrinder	buildings 50	2 places full of fuel, all in reach of water or not worth a turret	asked 4 up 4 wet 4 dry 0	share of stock 5% lead	new turrets per minute 4,4,4	errors 0
+c-MeatGrinder_b	buildings 23	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+c-New_Fortified_Fortress	buildings 14476	26 places full of fuel, 18 not in reach of water, first 8 vault, 1 ground-factory, 1 core-nucleus with pyratite, spore-pod, coal @ 91,140	asked 5 up 5 wet 5 dry 0	share of stock 24% lead	new turrets per minute 3,5,5	errors 0
+c-Oil_Field	buildings 10045	36 places full of fuel, all in reach of water or not worth a turret; 1 turrets asked for	asked 21 up 20 wet 19 dry 0	share of stock 28% lead	new turrets per minute 6,15,20	errors 0
+c-Other_World_Domination	buildings 30034	37 places full of fuel, 23 not in reach of water, first 2 container with plastanium @ 243,255	asked 5 up 5 wet 5 dry 0	share of stock 28% lead	new turrets per minute 1,4,5	errors 0
+c-Pugna	buildings 5	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+c-Rainforest	buildings 13917	63 places full of fuel, all in reach of water or not worth a turret	asked 9 up 9 wet 9 dry 0	share of stock 28% lead	new turrets per minute 4,8,9	errors 0
+c-Rampant_Field	buildings 31579	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+c-Relentless	buildings 92815	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+c-Remnant_0066	buildings 15267	35 places full of fuel, 6 not in reach of water, first 10 differential-generator, 7 pyratite-mixer, 6 coal-centrifuge with pyratite, coal, oil @ 217,328	asked 13 up 13 wet 13 dry 0	share of stock 21% lead	new turrets per minute 7,13,13	errors 0
+c-Revenge_of_Kyotaer	buildings 26043	29 places full of fuel, 18 not in reach of water, first 1 core-nucleus with pyratite, plastanium, spore-pod @ 18,586; 2 turrets asked for	asked 9 up 7 wet 6 dry 0	share of stock 15% lead	new turrets per minute 2,4,8	errors 0
+c-Rhine	buildings 724	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+c-River_of_separation	buildings 19209	25 places full of fuel, 25 not in reach of water, first 6 electrolyzer with hydrogen, ozone @ 265,350	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+c-Sector_30	buildings 13114	32 places full of fuel, all in reach of water or not worth a turret	asked 6 up 6 wet 6 dry 0	share of stock 13% lead	new turrets per minute 3,6,6	errors 0
+c-Shale_fortress	buildings 11292	21 places full of fuel, all in reach of water or not worth a turret	asked 11 up 11 wet 11 dry 0	share of stock 22% metaglass	new turrets per minute 6,11,11	errors 0
+c-Spore_River	buildings 6897	20 places full of fuel, all in reach of water or not worth a turret	asked 7 up 7 wet 7 dry 0	share of stock 22% lead	new turrets per minute 4,7,7	errors 0
+c-Spore_canyon	buildings 2949	6 places full of fuel, 1 not in reach of water, first 3 steam-generator, 3 laser-drill, 2 combustion-generator with coal @ 252,251	asked 3 up 3 wet 3 dry 0	share of stock 5% lead	new turrets per minute 3,3,3	errors 0
+c-Star_Destroyer	buildings 10147	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+c-Stone_maze	buildings 627	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+c-Survival_in_cave_base	buildings 26	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+c-The_break_in	buildings 1215	7 places full of fuel, 4 not in reach of water, first 9 pneumatic-drill, 3 graphite-press with coal @ 293,117	asked 7 up 7 wet 7 dry 0	share of stock 19% lead	new turrets per minute 5,7,7	errors 0
+c-Tower_Defense_V1.0	buildings 13	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+c-Unity_Coast_Outpost	buildings 7426	9 places full of fuel, 1 not in reach of water, first 4 cultivator, 2 blast-mixer, 2 pyratite-mixer with oil, spore-pod, coal @ 155,293	asked 12 up 12 wet 12 dry 0	share of stock 27% lead	new turrets per minute 2,10,12	errors 0
+c-UwU_v7	buildings 24149	14 places full of fuel, 8 not in reach of water, first 1 tsunami with oil @ 318,270	asked 2 up 2 wet 2 dry 0	share of stock 18% lead	new turrets per minute 2,2,2	errors 0
+c-Velas_Plan	buildings 1	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+c-Zombie_Source_Experimental_Center	buildings 25170	27 places full of fuel, 17 not in reach of water, first 6 ground-factory with coal @ 202,370	asked 9 up 9 wet 9 dry 0	share of stock 25% lead	new turrets per minute 7,9,9	errors 0
+c-c	buildings 2	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+c-cave_canal_v1.9	buildings 19136	70 places full of fuel, all in reach of water or not worth a turret; 2 turrets asked for	asked 5 up 3 wet 3 dry 0	share of stock 15% lead	new turrets per minute 1,2,3	errors 0
+c-each_unit_each_way	buildings 445	1 places full of fuel, all in reach of water or not worth a turret	asked 8 up 8 wet 8 dry 0	share of stock 18% metaglass	new turrets per minute 7,8,8	errors 0
+c-frozenForestZz	buildings 1	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+c-hellish_tower_defense	buildings 80	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+c-sandbox_test_v3.1	buildings 926	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+c-sector-serpulo-229	buildings 2323	13 places full of fuel, 13 not in reach of water, first 12 impact-reactor, 10 cultivator, 8 blast-mixer with oil, spore-pod, pyratite @ 164,306	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+caldera-erekir	buildings 1543	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+caldera	buildings 1	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+canyon	buildings 1	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+coastline	buildings 1	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+crateredBattleground	buildings 7	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+crevice	buildings 404	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+crossroads	buildings 4552	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+cruxscape	buildings 11418	30 places full of fuel, 2 not in reach of water, first 7 differential-generator, 4 pyratite-mixer, 2 blast-drill with pyratite, spore-pod, coal @ 133,359	asked 3 up 3 wet 3 dry 0	share of stock 10% lead	new turrets per minute 3,3,3	errors 0
+debrisField	buildings 3	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+desolateRift	buildings 1	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+domain	buildings 1	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+extractionOutpost	buildings 2836	13 places full of fuel, 3 not in reach of water, first 5 liquid-container, 4 advanced-launch-pad, 4 liquid-tank with oil @ 110,226	asked 10 up 10 wet 10 dry 0	share of stock 26% lead	new turrets per minute 6,10,10	errors 0
+facility32m	buildings 1	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+fallenVessel	buildings 60	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+fork	buildings 1	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+fortress	buildings 13	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+frontier	buildings 2260	5 places full of fuel, all in reach of water or not worth a turret	asked 2 up 2 wet 2 dry 0	share of stock 7% lead	new turrets per minute 2,2,2	errors 0
+frozenForest	buildings 3	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+fungalPass	buildings 683	4 places full of fuel, 1 not in reach of water, first 3 pneumatic-drill, 1 graphite-press with coal @ 70,211	asked 4 up 4 wet 4 dry 0	share of stock 7% metaglass	new turrets per minute 4,4,4	errors 0
+geothermalStronghold	buildings 15267	31 places full of fuel, 9 not in reach of water, first 3 blast-drill with coal @ 371,146; 2 turrets asked for	asked 12 up 10 wet 9 dry 0	share of stock 23% lead	new turrets per minute 2,5,10	errors 0
+glacier	buildings 1	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+groundZero	buildings 6	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+hidden-0	buildings 7253	19 places full of fuel, 15 not in reach of water, first 4 laser-drill, 4 coal-centrifuge, 3 silicon-smelter with pyratite, oil, coal @ 217,263	asked 12 up 12 wet 11 dry 0	share of stock 29% lead	new turrets per minute 3,8,12	errors 0
+hidden-111	buildings 23743	42 places full of fuel, 1 not in reach of water, first 8 advanced-launch-pad, 4 rotary-pump, 3 liquid-tank with oil, coal @ 139,285; 2 turrets asked for	asked 10 up 8 wet 7 dry 0	share of stock 7% lead	new turrets per minute 1,5,8	errors 0
+hidden-116	buildings 2386	4 places full of fuel, all in reach of water or not worth a turret	asked 3 up 3 wet 3 dry 0	share of stock 5% lead	new turrets per minute 3,3,3	errors 0
+hidden-127	buildings 5571	21 places full of fuel, 7 not in reach of water, first 1 graphite-press, 1 laser-drill with coal @ 100,123	asked 11 up 11 wet 11 dry 0	share of stock 27% lead	new turrets per minute 6,11,11	errors 0
+hidden-13	buildings 12383	23 places full of fuel, 3 not in reach of water, first 13 coal-centrifuge, 4 liquid-container, 3 silicon-crucible with oil, coal, pyratite @ 274,298	asked 9 up 9 wet 9 dry 0	share of stock 10% metaglass	new turrets per minute 4,8,9	errors 0
+hidden-133	buildings 8577	22 places full of fuel, 11 not in reach of water, first 4 rotary-pump, 4 liquid-container, 1 coal-centrifuge with oil @ 285,249	asked 9 up 9 wet 9 dry 0	share of stock 25% lead	new turrets per minute 6,9,9	errors 0
+hidden-16	buildings 3833	15 places full of fuel, 9 not in reach of water, first 2 multi-press, 1 blast-drill with coal @ 220,221	asked 10 up 10 wet 10 dry 0	share of stock 26% lead	new turrets per minute 7,10,10	errors 0
+hidden-161	buildings 4925	14 places full of fuel, all in reach of water or not worth a turret	asked 16 up 16 wet 16 dry 0	share of stock 11% lead	new turrets per minute 7,13,16	errors 0
+hidden-162	buildings 13447	47 places full of fuel, 19 not in reach of water, first 4 plastanium-compressor, 2 silicon-crucible, 2 pyratite-mixer with oil, pyratite, coal @ 103,232	asked 10 up 10 wet 10 dry 0	share of stock 27% lead	new turrets per minute 6,10,10	errors 0
+hidden-176	buildings 14453	28 places full of fuel, 4 not in reach of water, first 8 steam-generator, 6 differential-generator, 6 blast-mixer with pyratite, coal, blast-compound @ 72,306	asked 9 up 9 wet 9 dry 0	share of stock 18% metaglass	new turrets per minute 3,9,9	errors 0
+hidden-180	buildings 10027	31 places full of fuel, all in reach of water or not worth a turret; 1 turrets asked for	asked 15 up 14 wet 13 dry 0	share of stock 27% metaglass	new turrets per minute 6,10,14	errors 0
+hidden-185	buildings 4477	13 places full of fuel, all in reach of water or not worth a turret	asked 11 up 11 wet 11 dry 0	share of stock 26% lead	new turrets per minute 7,11,11	errors 0
+hidden-19	buildings 6642	23 places full of fuel, all in reach of water or not worth a turret	asked 15 up 15 wet 14 dry 0	share of stock 22% metaglass	new turrets per minute 4,9,15	errors 0
+hidden-191	buildings 6323	18 places full of fuel, 14 not in reach of water, first 3 blast-drill, 3 impact-reactor, 1 mass-driver with coal, plastanium, blast-compound @ 130,295	asked 2 up 2 wet 2 dry 0	share of stock 22% lead	new turrets per minute 2,2,2	errors 0
+hidden-192	buildings 5527	16 places full of fuel, all in reach of water or not worth a turret	asked 1 up 1 wet 1 dry 0	share of stock 7% lead	new turrets per minute 1,1,1	errors 0
+hidden-197	buildings 4890	13 places full of fuel, all in reach of water or not worth a turret	asked 11 up 11 wet 11 dry 0	share of stock 24% lead	new turrets per minute 5,11,11	errors 0
+hidden-20	buildings 10681	27 places full of fuel, 21 not in reach of water, first 12 pyratite-mixer, 6 silicon-crucible, 6 advanced-launch-pad with oil, pyratite, coal @ 94,344	asked 8 up 8 wet 8 dry 0	share of stock 28% lead	new turrets per minute 4,8,8	errors 0
+hidden-200	buildings 2188	9 places full of fuel, all in reach of water or not worth a turret	asked 7 up 7 wet 7 dry 0	share of stock 13% lead	new turrets per minute 5,7,7	errors 0
+hidden-202	buildings 1	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+hidden-207	buildings 11955	26 places full of fuel, all in reach of water or not worth a turret	asked 21 up 21 wet 17 dry 0	share of stock 23% metaglass	new turrets per minute 5,12,21	errors 0
+hidden-225	buildings 11550	12 places full of fuel, all in reach of water or not worth a turret	asked 4 up 4 wet 4 dry 0	share of stock 0% lead	new turrets per minute 4,4,4	errors 0
+hidden-230	buildings 4579	12 places full of fuel, 6 not in reach of water, first 2 multi-press, 2 blast-drill with coal @ 242,104	asked 13 up 13 wet 12 dry 1	share of stock 26% metaglass	new turrets per minute 7,13,13	errors 0
+   DRY fireguard:94,235
+hidden-24	buildings 9403	14 places full of fuel, all in reach of water or not worth a turret	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+hidden-240	buildings 7483	8 places full of fuel, all in reach of water or not worth a turret	asked 5 up 5 wet 5 dry 0	share of stock 10% lead	new turrets per minute 5,5,5	errors 0
+hidden-242	buildings 29661	86 places full of fuel, 25 not in reach of water, first 40 coal-centrifuge, 8 plastanium-compressor, 6 mass-driver with oil, coal, pyratite @ 350,454; 1 turrets asked for	asked 16 up 15 wet 13 dry 0	share of stock 17% lead	new turrets per minute 5,11,15	errors 0
+hidden-243	buildings 10452	22 places full of fuel, all in reach of water or not worth a turret	asked 3 up 3 wet 3 dry 0	share of stock 11% lead	new turrets per minute 3,3,3	errors 0
+hidden-244	buildings 25300	40 places full of fuel, 15 not in reach of water, first 6 vault, 4 container, 4 impact-reactor with pyratite, spore-pod, coal @ 390,84	asked 11 up 11 wet 10 dry 0	share of stock 28% lead	new turrets per minute 3,8,11	errors 0
+hidden-245	buildings 29905	29 places full of fuel, 18 not in reach of water, first 8 vault, 6 impact-reactor, 1 container with spore-pod, pyratite, coal @ 100,435	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+hidden-246	buildings 14322	29 places full of fuel, 11 not in reach of water, first 8 vault, 3 impact-reactor, 2 container with pyratite, spore-pod, coal @ 58,90; 2 turrets asked for	asked 20 up 18 wet 16 dry 0	share of stock 38% lead	new turrets per minute 4,11,19	errors 0
+hidden-247	buildings 30000	45 places full of fuel, 16 not in reach of water, first 15 plastanium-compressor, 4 impact-reactor, 2 liquid-container with oil, blast-compound @ 450,184	asked 7 up 7 wet 7 dry 0	share of stock 27% lead	new turrets per minute 3,6,7	errors 0
+hidden-248	buildings 4705	10 places full of fuel, all in reach of water or not worth a turret; 2 turrets asked for	asked 10 up 9 wet 7 dry 1	share of stock 16% metaglass	new turrets per minute 1,5,9	errors 0
+   DRY fireguard:285,254
+hidden-254	buildings 9167	23 places full of fuel, all in reach of water or not worth a turret	asked 7 up 7 wet 7 dry 0	share of stock 26% lead	new turrets per minute 4,7,7	errors 0
+hidden-259	buildings 6546	13 places full of fuel, 10 not in reach of water, first 4 coal-centrifuge, 3 impact-reactor with oil, coal, blast-compound @ 217,171; 1 turrets asked for	asked 8 up 7 wet 7 dry 0	share of stock 29% lead	new turrets per minute 6,7,7	errors 0
+hidden-263	buildings 38504	64 places full of fuel, 42 not in reach of water, first 8 vault, 1 core-nucleus with pyratite, spore-pod, coal @ 321,321; 2 turrets asked for	asked 2 up 1 wet 1 dry 0	share of stock 5% lead	new turrets per minute 1,1,1	errors 0
+hidden-265	buildings 9046	35 places full of fuel, all in reach of water or not worth a turret	asked 16 up 16 wet 16 dry 0	share of stock 28% metaglass	new turrets per minute 7,15,16	errors 0
+hidden-27	buildings 42943	93 places full of fuel, 3 not in reach of water, first 6 vault, 2 ground-factory, 2 differential-generator with pyratite, spore-pod, coal @ 83,228	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+hidden-30	buildings 13114	32 places full of fuel, all in reach of water or not worth a turret	asked 6 up 6 wet 6 dry 0	share of stock 10% lead	new turrets per minute 3,6,6	errors 0
+hidden-47	buildings 9847	17 places full of fuel, 5 not in reach of water, first 12 plastanium-compressor, 3 impact-reactor, 2 blast-drill with oil, coal, pyratite @ 289,351	asked 5 up 5 wet 5 dry 0	share of stock 17% lead	new turrets per minute 3,5,5	errors 0
+hidden-55	buildings 12260	31 places full of fuel, 7 not in reach of water, first 6 vault, 5 coal-centrifuge, 2 cultivator with coal, plastanium, oil @ 286,348	asked 5 up 5 wet 5 dry 0	share of stock 12% lead	new turrets per minute 3,5,5	errors 0
+hidden-6	buildings 10859	25 places full of fuel, 3 not in reach of water, first 11 container, 2 silicon-crucible, 2 pyratite-mixer with plastanium, coal, pyratite @ 258,302; 2 turrets asked for	asked 15 up 13 wet 11 dry 0	share of stock 24% metaglass	new turrets per minute 2,9,13	errors 0
+hidden-66	buildings 9490	29 places full of fuel, 12 not in reach of water, first 4 plastanium-compressor, 3 coal-centrifuge, 1 impulse-pump with oil, coal, plastanium @ 105,123	asked 11 up 11 wet 11 dry 0	share of stock 28% lead	new turrets per minute 5,10,11	errors 0
+hidden-67	buildings 12488	23 places full of fuel, 7 not in reach of water, first 5 graphite-press, 3 blast-drill with coal @ 189,256; 2 turrets asked for	asked 11 up 9 wet 8 dry 0	share of stock 23% lead	new turrets per minute 3,6,9	errors 0
+hidden-69	buildings 3020	10 places full of fuel, all in reach of water or not worth a turret	asked 12 up 12 wet 12 dry 0	share of stock 19% lead	new turrets per minute 9,12,12	errors 0
+hidden-76	buildings 5321	22 places full of fuel, all in reach of water or not worth a turret; 2 turrets asked for	asked 8 up 7 wet 6 dry 0	share of stock 30% lead	new turrets per minute 6,6,7	errors 0
+hidden-92	buildings 27371	87 places full of fuel, 56 not in reach of water, first 4 vault, 1 blast-drill, 1 core-nucleus with coal, pyratite, blast-compound @ 354,146; 1 turrets asked for	asked 16 up 15 wet 11 dry 1	share of stock 19% lead	new turrets per minute 4,10,15	errors 0
+   DRY fireguard:211,206
+hidden-94	buildings 8549	11 places full of fuel, 2 not in reach of water, first 4 plastanium-compressor, 3 pneumatic-drill, 2 rotary-pump with oil, coal @ 25,232; 1 turrets asked for	asked 11 up 11 wet 10 dry 1	share of stock 31% lead	new turrets per minute 3,8,11	errors 0
+   DRY fireguard:81,227
+impact0078	buildings 1	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+infestedCanyons	buildings 2052	9 places full of fuel, all in reach of water or not worth a turret	asked 6 up 6 wet 6 dry 0	share of stock 8% lead	new turrets per minute 6,6,6	errors 0
+intersect	buildings 116	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+islands	buildings 1	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+karst	buildings 470	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+labyrinth	buildings 1	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+lake	buildings 277	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+littoralShipyard	buildings 9684	28 places full of fuel, all in reach of water or not worth a turret	asked 11 up 11 wet 8 dry 0	share of stock 23% lead	new turrets per minute 4,7,11	errors 0
+marsh	buildings 1103	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+maze	buildings 1	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+moltenLake	buildings 1	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+mudFlats	buildings 1	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+mycelialBastion	buildings 5300	13 places full of fuel, all in reach of water or not worth a turret	asked 9 up 9 wet 9 dry 0	share of stock 19% metaglass	new turrets per minute 5,9,9	errors 0
+navalFortress	buildings 3910	8 places full of fuel, all in reach of water or not worth a turret	asked 9 up 9 wet 9 dry 0	share of stock 17% lead	new turrets per minute 9,9,9	errors 0
+nuclearComplex	buildings 1	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+onset	buildings 737	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+origin	buildings 17434	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+overgrowth	buildings 2943	15 places full of fuel, 2 not in reach of water, first 3 pneumatic-drill, 2 combustion-generator, 1 silicon-smelter with coal @ 95,204	asked 9 up 9 wet 9 dry 0	share of stock 18% lead	new turrets per minute 8,9,9	errors 0
+passage	buildings 2	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+peaks	buildings 1018	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+perilousHarbor	buildings 4133	11 places full of fuel, all in reach of water or not worth a turret	asked 10 up 10 wet 10 dry 0	share of stock 14% lead	new turrets per minute 5,10,10	errors 0
+planetaryTerminal	buildings 13916	18 places full of fuel, all in reach of water or not worth a turret	asked 10 up 10 wet 10 dry 0	share of stock 12% lead	new turrets per minute 5,10,10	errors 0
+ravine	buildings 281	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+ruinousShores	buildings 1	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+saltFlats	buildings 2891	3 places full of fuel, 1 not in reach of water, first 2 silicon-smelter, 2 combustion-generator with coal @ 121,187	asked 1 up 1 wet 1 dry 0	share of stock 1% lead	new turrets per minute 1,1,1	errors 0
+shattered	buildings 1	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+siege	buildings 7764	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+split	buildings 394	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+stainedMountains	buildings 1	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+stronghold	buildings 8346	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+sunkenPier	buildings 1	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+taintedWoods	buildings 1	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+tarFields	buildings 1	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+tendrils	buildings 1	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+testingGrounds	buildings 1	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+triad	buildings 1	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+veins	buildings 1	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+wasteland	buildings 1	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+weatheredChannels	buildings 1	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0
+windsweptIslands	buildings 1	nothing here would burn	asked 0 up 0 wet 0 dry 0	share of stock 0% 	new turrets per minute 0,0,0	errors 0

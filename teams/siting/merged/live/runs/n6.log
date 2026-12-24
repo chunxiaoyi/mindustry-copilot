@@ -1,0 +1,38 @@
+=== batch
+load squad-base
+plant 硅6带沙钻 near=474,305
+until planted max=6m
+--- answer
+loaded squad-base
+map Littoral Shipyard 600x600 · survival · t120 (2s) paused
+wave 1, no waves · enemies 0 · CHEATS USED 7×
+core core-nucleus@442,307 hp 6000/6000 cap 14000
+  copper 14000 · lead 14000 · metaglass 14000 · graphite 14000 · sand 14000 · coal 14000 · titanium 14000 · thorium 14000 · scrap 14000 · silicon 14000 · plastanium 1000 · phase-fabric 14000 · surge-alloy 14000 · spore-pod 14000 · blast-compound 14000 · pyratite 14000
+enemy crux cores: core-foundation@234,135 hp3500 core-foundation@382,177 hp3500 core-nucleus@215,242 hp6000 core-nucleus@144,436 hp6000
+you: gamma@442,307 hp 220/220 · idle
+power grid near 462,297: makes 999999.9/s, needs 0/s, satisfied 0%
+more: status all
++ 硅6带沙钻 at 463,303 turned 180°, 66 pieces
+   silicon 467,302 → 447,305: 21 tiles, 1 bridges
+   · power from the grid of power-source@462,297 (makes 999999/s), 999999/s to spare, 0 nodes
+   costs copper 907, lead 817, metaglass 212, graphite 706, titanium 199, thorium 380, silicon 270
+   drills: 2 on sand (469,315 464,315)
+   gives silicon 540 a minute
+it reports by itself when it runs, or: plant status
+▶ t120→4860 (79s) · wave 1, no waves · enemies 0
+   core 100% · copper 13093 (−907) · lead 13183 (−817) · metaglass 13788 (−212) · graphite 13294 (−706) · titanium 13801 (−199) · thorium 13620 (−380) · silicon 13945 (+215 −270)
+   built titanium-conveyor×19 bridge-conveyor×13 water-extractor×6 silicon-smelter×6 power-node×5 bridge-conduit×4 coal-centrifuge×4 sorter×3 inverted-sorter×2 blast-drill×2 oil-extractor×2
+   ✓ plant 硅6带沙钻 at 463,303: all 20 run, 99% of the time
+   ■ reached: planted
+=== batch
+log 12
+step 30s
+mix
+plant status
+--- answer
+t3090 w1 plant 硅6带沙钻 at 463,303: 66 of 66 pieces stand, waiting for the first goods to arrive, up to 40 s
+t4860 w1 ✓ plant 硅6带沙钻 at 463,303: all 20 run, 99% of the time
+▶ t4860→6660 (30s) · wave 1, no waves · enemies 0
+   core 100% · silicon 14000 (+55)
+every belt carries one kind of item
+✓ plant 硅6带沙钻 at 463,303: all 20 run, 99% of the time

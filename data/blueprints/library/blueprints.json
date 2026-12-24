@@ -1,0 +1,1610 @@
+{
+ "version": 1,
+ "game": "160.9",
+ "made": "实测来自 蓝图库/测试台",
+ "items": [
+  {
+   "name": "[Gr/石墨/Graphite] 前期 7石墨 280/分 5x8 吃煤 贴核心 不用电",
+   "id": "A001",
+   "file": "Gr-early-A001-280.msch",
+   "author": "Carrot",
+   "from": "Mindustry 蓝图档案馆",
+   "stage": 1,
+   "stage_why": "石墨压机只要铜铅，开局就能放",
+   "makes": "graphite",
+   "size": [
+    5,
+    8
+   ],
+   "machines": {
+    "graphite-press": 7
+   },
+   "out": {
+    "graphite": 280
+   },
+   "in": {
+    "coal": 560
+   },
+   "liquid_in": {},
+   "liquid_out": {},
+   "power_use": 0,
+   "power_made": 0,
+   "ports": [],
+   "core": {
+    "touch": true,
+    "places": [
+     {
+      "type": "shard",
+      "at": [
+       -2,
+       7
+      ]
+     },
+     {
+      "type": "foundation",
+      "at": [
+       -3,
+       7
+      ]
+     },
+     {
+      "type": "nucleus",
+      "at": [
+       -4,
+       7
+      ]
+     }
+    ]
+   },
+   "floor": null,
+   "tests": {
+    "after_10min": 1,
+    "no_power_recover": null,
+    "out_blocked_recover": null,
+    "cut_recover": {
+     "coal": 1
+    },
+    "mixes": false
+   },
+   "cost": {
+    "copper": 555,
+    "lead": 222,
+    "silicon": 30,
+    "titanium": 25
+   },
+   "late_materials": [],
+   "good_at": "开局、不用电",
+   "warn": "占核心边，先问过再放"
+  },
+  {
+   "name": "[Gr/石墨/Graphite] 中期 3大石墨 720/分 8x7 吃煤 贴核心 自带水",
+   "id": "A013",
+   "file": "Gr-mid-A013-720.msch",
+   "author": "rcy&.ran",
+   "from": "Mindustry 蓝图档案馆",
+   "stage": 2,
+   "stage_why": "多重压机要钛和石墨，中期",
+   "makes": "graphite",
+   "size": [
+    8,
+    7
+   ],
+   "machines": {
+    "multi-press": 3,
+    "water-extractor": 3
+   },
+   "out": {
+    "graphite": 720
+   },
+   "in": {
+    "coal": 1080
+   },
+   "liquid_in": {},
+   "liquid_out": {},
+   "power_use": 594,
+   "power_made": 0,
+   "ports": [
+    {
+     "at": [
+      1,
+      0
+     ],
+     "how": "power",
+     "block": "power-node",
+     "rate": 594
+    }
+   ],
+   "core": {
+    "touch": true,
+    "places": [
+     {
+      "type": "shard",
+      "at": [
+       -1,
+       6
+      ]
+     },
+     {
+      "type": "foundation",
+      "at": [
+       -2,
+       6
+      ]
+     },
+     {
+      "type": "nucleus",
+      "at": [
+       -3,
+       6
+      ]
+     }
+    ]
+   },
+   "floor": null,
+   "tests": {
+    "after_10min": 1,
+    "no_power_recover": 1,
+    "out_blocked_recover": 1,
+    "cut_recover": {
+     "coal": 1
+    },
+    "mixes": false
+   },
+   "cost": {
+    "copper": 141,
+    "graphite": 245,
+    "lead": 438,
+    "metaglass": 90,
+    "silicon": 135,
+    "titanium": 350
+   },
+   "late_materials": [],
+   "good_at": "贴核心、小",
+   "warn": "占核心边，先问过再放"
+  },
+  {
+   "name": "[Gr/石墨/Graphite] 中期 6大石墨 1440/分 11x9 吃煤 塑钢带出料 自带水",
+   "id": "A011",
+   "file": "Gr-mid-A011-1440.msch",
+   "author": "铜铅煤无",
+   "from": "Mindustry 蓝图档案馆",
+   "stage": 2,
+   "stage_why": "要塑钢带，铺完塑钢之后用",
+   "makes": "graphite",
+   "size": [
+    11,
+    9
+   ],
+   "machines": {
+    "multi-press": 6,
+    "water-extractor": 6
+   },
+   "out": {
+    "graphite": 1440
+   },
+   "in": {
+    "coal": 2160
+   },
+   "liquid_in": {},
+   "liquid_out": {},
+   "power_use": 1188,
+   "power_made": 0,
+   "ports": [
+    {
+     "at": [
+      5,
+      8
+     ],
+     "side": "inside",
+     "how": "belt",
+     "out": [
+      "graphite"
+     ],
+     "rate": 1440,
+     "block": "plastanium-conveyor"
+    },
+    {
+     "at": [
+      5,
+      -1
+     ],
+     "side": "down",
+     "how": "belt",
+     "in": [
+      "coal"
+     ],
+     "rate": 1200,
+     "to": [
+      5,
+      0
+     ],
+     "block": "plastanium-conveyor"
+    },
+    {
+     "at": [
+      2,
+      9
+     ],
+     "side": "up",
+     "how": "direct",
+     "in": [
+      "coal"
+     ],
+     "rate": 360,
+     "to": [
+      1,
+      7
+     ],
+     "block": "multi-press"
+    },
+    {
+     "at": [
+      11,
+      7
+     ],
+     "side": "right",
+     "how": "direct",
+     "in": [
+      "coal"
+     ],
+     "rate": 600,
+     "to": [
+      9,
+      7
+     ],
+     "block": "multi-press"
+    },
+    {
+     "at": [
+      0,
+      5
+     ],
+     "how": "power",
+     "block": "power-node",
+     "rate": 1188
+    }
+   ],
+   "core": {
+    "touch": false
+   },
+   "floor": null,
+   "tests": {
+    "after_10min": 1,
+    "no_power_recover": 1,
+    "out_blocked_recover": 1,
+    "cut_recover": {
+     "coal": 1
+    },
+    "mixes": false
+   },
+   "cost": {
+    "copper": 218,
+    "graphite": 498,
+    "lead": 840,
+    "metaglass": 180,
+    "plastanium": 8,
+    "silicon": 218,
+    "titanium": 650
+   },
+   "late_materials": [
+    "plastanium"
+   ],
+   "good_at": "不贴核心、单位面积产量高",
+   "warn": "三个口都要接煤"
+  },
+  {
+   "name": "[Gr/石墨/Graphite] 后期 5大石墨 1200/分 10x9 吃煤 质驱收煤 自带水",
+   "id": "A015",
+   "file": "Gr-late-A015-1200.msch",
+   "author": "Carrot",
+   "from": "Mindustry 蓝图档案馆",
+   "stage": 3,
+   "stage_why": "质驱要钍，隔着远运煤时用",
+   "makes": "graphite",
+   "size": [
+    10,
+    9
+   ],
+   "machines": {
+    "multi-press": 5,
+    "water-extractor": 5
+   },
+   "out": {
+    "graphite": 1200
+   },
+   "in": {
+    "coal": 1800
+   },
+   "liquid_in": {},
+   "liquid_out": {},
+   "power_use": 1095,
+   "power_made": 0,
+   "ports": [
+    {
+     "at": [
+      7,
+      -1
+     ],
+     "side": "down",
+     "how": "belt",
+     "out": [
+      "graphite"
+     ],
+     "rate": 1200,
+     "block": "plastanium-conveyor"
+    },
+    {
+     "at": [
+      5,
+      4
+     ],
+     "how": "driver",
+     "in": [
+      "coal"
+     ],
+     "rate": 1800,
+     "block": "mass-driver"
+    },
+    {
+     "at": [
+      9,
+      5
+     ],
+     "how": "power",
+     "block": "power-node",
+     "rate": 1095
+    }
+   ],
+   "core": {
+    "touch": false
+   },
+   "floor": null,
+   "tests": {
+    "after_10min": 1,
+    "no_power_recover": 1,
+    "out_blocked_recover": 1,
+    "cut_recover": {
+     "coal": 1
+    },
+    "mixes": false
+   },
+   "cost": {
+    "copper": 201,
+    "graphite": 408,
+    "lead": 829,
+    "metaglass": 151,
+    "plastanium": 3,
+    "silicon": 203,
+    "thorium": 50,
+    "titanium": 625
+   },
+   "late_materials": [
+    "plastanium",
+    "thorium"
+   ],
+   "good_at": "煤在远处",
+   "warn": "要另放一个质驱把煤打过来"
+  },
+  {
+   "name": "[Si/硅/Silicon] 前期 4硅 360/分 6x5 吃沙煤 混料进",
+   "id": "A046",
+   "file": "Si-early-A046-360.msch",
+   "author": "",
+   "from": "Mindustry 蓝图档案馆",
+   "stage": 1,
+   "stage_why": "全是开局材料",
+   "makes": "silicon",
+   "size": [
+    6,
+    5
+   ],
+   "machines": {
+    "silicon-smelter": 4
+   },
+   "out": {
+    "silicon": 360
+   },
+   "in": {
+    "sand": 720,
+    "coal": 360
+   },
+   "liquid_in": {},
+   "liquid_out": {},
+   "power_use": 120,
+   "power_made": 0,
+   "ports": [
+    {
+     "at": [
+      6,
+      2
+     ],
+     "side": "right",
+     "how": "bridge",
+     "out": [
+      "silicon"
+     ],
+     "rate": 95,
+     "block": "bridge-conveyor"
+    },
+    {
+     "at": [
+      5,
+      3
+     ],
+     "side": "inside",
+     "how": "bridge",
+     "out": [
+      "silicon"
+     ],
+     "rate": 140,
+     "block": "bridge-conveyor"
+    },
+    {
+     "at": [
+      5,
+      1
+     ],
+     "side": "inside",
+     "how": "bridge",
+     "out": [
+      "silicon"
+     ],
+     "rate": 125,
+     "block": "bridge-conveyor"
+    },
+    {
+     "at": [
+      2,
+      -1
+     ],
+     "side": "down",
+     "how": "belt",
+     "in": [
+      "sand",
+      "coal"
+     ],
+     "rate": 540,
+     "to": [
+      2,
+      0
+     ],
+     "block": "junction"
+    },
+    {
+     "at": [
+      2,
+      5
+     ],
+     "side": "up",
+     "how": "belt",
+     "in": [
+      "sand",
+      "coal"
+     ],
+     "rate": 540,
+     "to": [
+      2,
+      4
+     ],
+     "block": "underflow-gate"
+    },
+    {
+     "at": [
+      4,
+      2
+     ],
+     "how": "power",
+     "block": "power-node",
+     "rate": 120
+    }
+   ],
+   "core": {
+    "touch": false
+   },
+   "floor": null,
+   "tests": {
+    "after_10min": 1,
+    "no_power_recover": 1,
+    "out_blocked_recover": 1,
+    "cut_recover": {
+     "sand": 1,
+     "coal": 1
+    },
+    "mixes": true
+   },
+   "cost": {
+    "copper": 156,
+    "lead": 130
+   },
+   "late_materials": [],
+   "good_at": "最小",
+   "warn": "沙煤混在一条带上，实测断料后能自己恢复"
+  },
+  {
+   "name": "[Si/硅/Silicon] 前期 6硅 540/分 7x8 吃沙煤 反 沙煤分开进",
+   "id": "A049",
+   "file": "Si-early-A049-540.msch",
+   "author": "MyIndustry2",
+   "from": "Mindustry 蓝图档案馆",
+   "stage": 1,
+   "stage_why": "全是开局材料",
+   "makes": "silicon",
+   "size": [
+    7,
+    8
+   ],
+   "machines": {
+    "silicon-smelter": 6
+   },
+   "out": {
+    "silicon": 540
+   },
+   "in": {
+    "sand": 1080,
+    "coal": 540
+   },
+   "liquid_in": {},
+   "liquid_out": {},
+   "power_use": 180,
+   "power_made": 0,
+   "ports": [
+    {
+     "at": [
+      7,
+      6
+     ],
+     "side": "right",
+     "how": "bridge",
+     "out": [
+      "silicon"
+     ],
+     "rate": 270,
+     "block": "bridge-conveyor"
+    },
+    {
+     "at": [
+      6,
+      7
+     ],
+     "side": "inside",
+     "how": "bridge",
+     "out": [
+      "silicon"
+     ],
+     "rate": 270,
+     "block": "bridge-conveyor"
+    },
+    {
+     "at": [
+      2,
+      -1
+     ],
+     "side": "down",
+     "how": "bridge",
+     "in": [
+      "sand"
+     ],
+     "rate": 426,
+     "to": [
+      2,
+      0
+     ],
+     "block": "bridge-conveyor"
+    },
+    {
+     "at": [
+      2,
+      8
+     ],
+     "side": "up",
+     "how": "bridge",
+     "in": [
+      "coal"
+     ],
+     "rate": 540,
+     "to": [
+      2,
+      7
+     ],
+     "block": "bridge-conveyor"
+    },
+    {
+     "at": [
+      3,
+      -1
+     ],
+     "side": "down",
+     "how": "belt",
+     "in": [
+      "sand"
+     ],
+     "rate": 654,
+     "to": [
+      3,
+      0
+     ],
+     "block": "sorter"
+    },
+    {
+     "at": [
+      3,
+      2
+     ],
+     "how": "power",
+     "block": "power-node",
+     "rate": 90
+    },
+    {
+     "at": [
+      1,
+      5
+     ],
+     "how": "power",
+     "block": "silicon-smelter",
+     "rate": 30
+    },
+    {
+     "at": [
+      4,
+      5
+     ],
+     "how": "power",
+     "block": "silicon-smelter",
+     "rate": 30
+    },
+    {
+     "at": [
+      5,
+      3
+     ],
+     "how": "power",
+     "block": "silicon-smelter",
+     "rate": 30
+    }
+   ],
+   "core": {
+    "touch": false
+   },
+   "floor": null,
+   "tests": {
+    "after_10min": 1,
+    "no_power_recover": 1,
+    "out_blocked_recover": 1,
+    "cut_recover": {
+     "sand": 1,
+     "coal": 1
+    },
+    "mixes": false
+   },
+   "cost": {
+    "copper": 294,
+    "lead": 268
+   },
+   "late_materials": [],
+   "good_at": "断料后自己恢复",
+   "warn": ""
+  },
+  {
+   "name": "[Si/硅/Silicon] 前期 12硅 1066/分 11x8 吃沙煤 反 沙煤分开进",
+   "id": "A050",
+   "file": "Si-early-A050-1066.msch",
+   "author": "MyIndustry2",
+   "from": "Mindustry 蓝图档案馆",
+   "stage": 1,
+   "stage_why": "全是开局材料，量够用到中期",
+   "makes": "silicon",
+   "size": [
+    11,
+    8
+   ],
+   "machines": {
+    "silicon-smelter": 12
+   },
+   "out": {
+    "silicon": 1066
+   },
+   "in": {
+    "sand": 2133,
+    "coal": 1066
+   },
+   "liquid_in": {},
+   "liquid_out": {},
+   "power_use": 356,
+   "power_made": 0,
+   "ports": [
+    {
+     "at": [
+      11,
+      2
+     ],
+     "side": "right",
+     "how": "bridge",
+     "out": [
+      "silicon"
+     ],
+     "rate": 410,
+     "block": "bridge-conveyor"
+    },
+    {
+     "at": [
+      11,
+      5
+     ],
+     "side": "right",
+     "how": "bridge",
+     "out": [
+      "silicon"
+     ],
+     "rate": 656,
+     "block": "bridge-conveyor"
+    },
+    {
+     "at": [
+      0,
+      2
+     ],
+     "side": "inside",
+     "how": "bridge",
+     "in": [
+      "sand",
+      "coal"
+     ],
+     "rate": 229,
+     "to": [
+      1,
+      2
+     ],
+     "block": "bridge-conveyor"
+    },
+    {
+     "at": [
+      2,
+      -1
+     ],
+     "side": "down",
+     "how": "belt",
+     "in": [
+      "sand"
+     ],
+     "rate": 660,
+     "to": [
+      2,
+      0
+     ],
+     "block": "junction"
+    },
+    {
+     "at": [
+      2,
+      8
+     ],
+     "side": "up",
+     "how": "belt",
+     "in": [
+      "coal"
+     ],
+     "rate": 531,
+     "to": [
+      2,
+      7
+     ],
+     "block": "underflow-gate"
+    },
+    {
+     "at": [
+      5,
+      0
+     ],
+     "side": "inside",
+     "how": "belt",
+     "in": [
+      "sand"
+     ],
+     "rate": 660,
+     "to": [
+      5,
+      1
+     ],
+     "block": "underflow-gate"
+    },
+    {
+     "at": [
+      8,
+      -1
+     ],
+     "side": "down",
+     "how": "belt",
+     "in": [
+      "sand"
+     ],
+     "rate": 660,
+     "to": [
+      8,
+      0
+     ],
+     "block": "junction"
+    },
+    {
+     "at": [
+      8,
+      8
+     ],
+     "side": "up",
+     "how": "belt",
+     "in": [
+      "coal"
+     ],
+     "rate": 459,
+     "to": [
+      8,
+      7
+     ],
+     "block": "underflow-gate"
+    },
+    {
+     "at": [
+      4,
+      2
+     ],
+     "how": "power",
+     "block": "power-node",
+     "rate": 360
+    }
+   ],
+   "core": {
+    "touch": false
+   },
+   "floor": null,
+   "tests": {
+    "after_10min": 1,
+    "no_power_recover": 1,
+    "out_blocked_recover": 1,
+    "cut_recover": {
+     "sand": 1,
+     "coal": 1
+    },
+    "mixes": true
+   },
+   "cost": {
+    "copper": 496,
+    "lead": 402
+   },
+   "late_materials": [],
+   "good_at": "断料后自己恢复",
+   "warn": "六个进料口"
+  },
+  {
+   "name": "[Si/硅/Silicon] 中期 2大硅 640/分 5x8 吃沙煤铅 贴核心",
+   "id": "A008",
+   "file": "Si-mid-A008-640.msch",
+   "author": "",
+   "from": "Mindustry 蓝图档案馆",
+   "stage": 2,
+   "stage_why": "坩埚要塑钢，中期",
+   "makes": "silicon",
+   "size": [
+    5,
+    8
+   ],
+   "machines": {
+    "silicon-crucible": 2,
+    "pyratite-mixer": 2
+   },
+   "out": {
+    "silicon": 640
+   },
+   "in": {
+    "lead": 160,
+    "sand": 640,
+    "coal": 400
+   },
+   "liquid_in": {},
+   "liquid_out": {},
+   "power_use": 501,
+   "power_made": 0,
+   "ports": [
+    {
+     "at": [
+      2,
+      8
+     ],
+     "side": "up",
+     "how": "bridge",
+     "out": [
+      "silicon"
+     ],
+     "rate": 320,
+     "block": "bridge-conveyor"
+    },
+    {
+     "at": [
+      3,
+      3
+     ],
+     "how": "power",
+     "block": "power-node",
+     "rate": 504
+    }
+   ],
+   "core": {
+    "touch": true,
+    "places": [
+     {
+      "type": "shard",
+      "at": [
+       -1,
+       7
+      ]
+     },
+     {
+      "type": "foundation",
+      "at": [
+       -2,
+       7
+      ]
+     },
+     {
+      "type": "nucleus",
+      "at": [
+       -3,
+       7
+      ]
+     }
+    ]
+   },
+   "floor": null,
+   "tests": {
+    "after_10min": 1,
+    "no_power_recover": 1,
+    "out_blocked_recover": 1,
+    "cut_recover": {
+     "lead": 0.93,
+     "sand": 0.63,
+     "coal": 0.86
+    },
+    "mixes": false
+   },
+   "cost": {
+    "copper": 130,
+    "lead": 84,
+    "metaglass": 160,
+    "plastanium": 70,
+    "silicon": 210,
+    "titanium": 315
+   },
+   "late_materials": [
+    "plastanium"
+   ],
+   "good_at": "贴核心、最小",
+   "warn": "占核心边，先问过再放"
+  },
+  {
+   "name": "[Si/硅/Silicon] 后期 5大硅 1600/分 9x12 吃沙煤铅 贴核心",
+   "id": "A009",
+   "file": "Si-late-A009-1600.msch",
+   "author": "Carrot",
+   "from": "Mindustry 蓝图档案馆",
+   "stage": 3,
+   "stage_why": "要塑钢和钍",
+   "makes": "silicon",
+   "size": [
+    9,
+    12
+   ],
+   "machines": {
+    "silicon-crucible": 5,
+    "pyratite-mixer": 5
+   },
+   "out": {
+    "silicon": 1600,
+    "pyratite": 14.3
+   },
+   "in": {
+    "lead": 445,
+    "sand": 1646,
+    "coal": 1024
+   },
+   "liquid_in": {},
+   "liquid_out": {},
+   "power_use": 1259,
+   "power_made": 0,
+   "ports": [
+    {
+     "at": [
+      5,
+      1
+     ],
+     "how": "power",
+     "block": "power-node",
+     "rate": 1260
+    }
+   ],
+   "core": {
+    "touch": true,
+    "places": [
+     {
+      "type": "nucleus",
+      "at": [
+       -5,
+       5
+      ]
+     }
+    ]
+   },
+   "floor": null,
+   "tests": {
+    "after_10min": 1,
+    "no_power_recover": 1,
+    "out_blocked_recover": null,
+    "cut_recover": {
+     "lead": 1,
+     "sand": 1,
+     "coal": 1
+    },
+    "mixes": false
+   },
+   "cost": {
+    "copper": 281,
+    "graphite": 18,
+    "lead": 219,
+    "metaglass": 400,
+    "plastanium": 188,
+    "silicon": 703,
+    "thorium": 125,
+    "titanium": 1175
+   },
+   "late_materials": [
+    "plastanium",
+    "thorium"
+   ],
+   "good_at": "贴核心、产量大",
+   "warn": "占核心边，先问过再放"
+  },
+  {
+   "name": "[Gl/玻璃/Metaglass] 前期 5玻璃 600/分 5x8 吃铅沙 贴核心",
+   "id": "A146",
+   "file": "Gl-early-A146-600.msch",
+   "author": ".ran",
+   "from": "Mindustry 蓝图档案馆",
+   "stage": 1,
+   "stage_why": "全是开局材料",
+   "makes": "metaglass",
+   "size": [
+    5,
+    8
+   ],
+   "machines": {
+    "kiln": 5
+   },
+   "out": {
+    "metaglass": 600
+   },
+   "in": {
+    "lead": 600,
+    "sand": 600
+   },
+   "liquid_in": {},
+   "liquid_out": {},
+   "power_use": 180,
+   "power_made": 0,
+   "ports": [
+    {
+     "at": [
+      4,
+      2
+     ],
+     "how": "power",
+     "block": "power-node",
+     "rate": 180
+    }
+   ],
+   "core": {
+    "touch": true,
+    "places": [
+     {
+      "type": "shard",
+      "at": [
+       2,
+       -3
+      ]
+     },
+     {
+      "type": "foundation",
+      "at": [
+       1,
+       -4
+      ]
+     },
+     {
+      "type": "foundation",
+      "at": [
+       2,
+       -4
+      ]
+     },
+     {
+      "type": "nucleus",
+      "at": [
+       0,
+       -5
+      ]
+     },
+     {
+      "type": "nucleus",
+      "at": [
+       1,
+       -5
+      ]
+     },
+     {
+      "type": "nucleus",
+      "at": [
+       2,
+       -5
+      ]
+     }
+    ]
+   },
+   "floor": null,
+   "tests": {
+    "after_10min": 1,
+    "no_power_recover": 1,
+    "out_blocked_recover": null,
+    "cut_recover": {
+     "lead": 1,
+     "sand": 1
+    },
+    "mixes": false
+   },
+   "cost": {
+    "copper": 355,
+    "graphite": 155,
+    "lead": 185,
+    "silicon": 60,
+    "titanium": 51
+   },
+   "late_materials": [],
+   "good_at": "最小、不混料",
+   "warn": "占核心边，先问过再放"
+  },
+  {
+   "name": "[Gl/玻璃/Metaglass] 前期 5玻璃 600/分 8x5 吃铅沙 万向 混料进",
+   "id": "A135",
+   "file": "Gl-early-A135-600.msch",
+   "author": "MyIndustry2",
+   "from": "Mindustry 蓝图档案馆",
+   "stage": 1,
+   "stage_why": "全是开局材料",
+   "makes": "metaglass",
+   "size": [
+    8,
+    5
+   ],
+   "machines": {
+    "kiln": 5
+   },
+   "out": {
+    "metaglass": 600
+   },
+   "in": {
+    "lead": 600,
+    "sand": 600
+   },
+   "liquid_in": {},
+   "liquid_out": {},
+   "power_use": 180,
+   "power_made": 0,
+   "ports": [
+    {
+     "at": [
+      3,
+      -1
+     ],
+     "side": "down",
+     "how": "bridge",
+     "out": [
+      "metaglass"
+     ],
+     "rate": 600,
+     "block": "bridge-conveyor"
+    },
+    {
+     "at": [
+      -1,
+      2
+     ],
+     "side": "left",
+     "how": "belt",
+     "in": [
+      "lead",
+      "sand"
+     ],
+     "rate": 594,
+     "to": [
+      0,
+      2
+     ],
+     "block": "junction"
+    },
+    {
+     "at": [
+      -1,
+      4
+     ],
+     "side": "left",
+     "how": "bridge",
+     "in": [
+      "lead",
+      "sand"
+     ],
+     "rate": 606,
+     "to": [
+      0,
+      4
+     ],
+     "block": "bridge-conveyor"
+    },
+    {
+     "at": [
+      0,
+      1
+     ],
+     "how": "power",
+     "block": "power-node",
+     "rate": 180
+    }
+   ],
+   "core": {
+    "touch": false
+   },
+   "floor": null,
+   "tests": {
+    "after_10min": 1,
+    "no_power_recover": 1,
+    "out_blocked_recover": 1,
+    "cut_recover": {
+     "lead": 0,
+     "sand": 0
+    },
+    "mixes": true
+   },
+   "cost": {
+    "copper": 378,
+    "graphite": 155,
+    "lead": 206
+   },
+   "late_materials": [],
+   "good_at": "不贴核心、最小",
+   "warn": "铅沙混在一条带上，一样断了会堵"
+  },
+  {
+   "name": "[Gl/玻璃/Metaglass] 中期 9玻璃 1053/分 8x9 吃铅沙 铅沙分开进",
+   "id": "A136",
+   "file": "Gl-mid-A136-1053.msch",
+   "author": "",
+   "from": "Mindustry 蓝图档案馆",
+   "stage": 2,
+   "stage_why": "出料要塑钢带",
+   "makes": "metaglass",
+   "size": [
+    8,
+    9
+   ],
+   "machines": {
+    "kiln": 9
+   },
+   "out": {
+    "metaglass": 1053
+   },
+   "in": {
+    "lead": 1049,
+    "sand": 1049
+   },
+   "liquid_in": {},
+   "liquid_out": {},
+   "power_use": 314,
+   "power_made": 0,
+   "ports": [
+    {
+     "at": [
+      2,
+      -1
+     ],
+     "side": "down",
+     "how": "belt",
+     "out": [
+      "metaglass"
+     ],
+     "rate": 1053,
+     "block": "plastanium-conveyor"
+    },
+    {
+     "at": [
+      -1,
+      3
+     ],
+     "side": "left",
+     "how": "belt",
+     "in": [
+      "lead"
+     ],
+     "rate": 569,
+     "to": [
+      0,
+      3
+     ],
+     "block": "underflow-gate"
+    },
+    {
+     "at": [
+      -1,
+      6
+     ],
+     "side": "left",
+     "how": "belt",
+     "in": [
+      "lead"
+     ],
+     "rate": 480,
+     "to": [
+      0,
+      6
+     ],
+     "block": "underflow-gate"
+    },
+    {
+     "at": [
+      2,
+      9
+     ],
+     "side": "up",
+     "how": "belt",
+     "in": [
+      "sand"
+     ],
+     "rate": 465,
+     "to": [
+      2,
+      8
+     ],
+     "block": "underflow-gate"
+    },
+    {
+     "at": [
+      5,
+      9
+     ],
+     "side": "up",
+     "how": "belt",
+     "in": [
+      "sand"
+     ],
+     "rate": 583,
+     "to": [
+      5,
+      8
+     ],
+     "block": "underflow-gate"
+    },
+    {
+     "at": [
+      1,
+      0
+     ],
+     "how": "power",
+     "block": "power-node",
+     "rate": 72
+    },
+    {
+     "at": [
+      0,
+      4
+     ],
+     "how": "power",
+     "block": "kiln",
+     "rate": 36
+    },
+    {
+     "at": [
+      0,
+      7
+     ],
+     "how": "power",
+     "block": "kiln",
+     "rate": 36
+    },
+    {
+     "at": [
+      3,
+      4
+     ],
+     "how": "power",
+     "block": "kiln",
+     "rate": 36
+    },
+    {
+     "at": [
+      3,
+      7
+     ],
+     "how": "power",
+     "block": "kiln",
+     "rate": 36
+    },
+    {
+     "at": [
+      6,
+      1
+     ],
+     "how": "power",
+     "block": "kiln",
+     "rate": 36
+    },
+    {
+     "at": [
+      6,
+      4
+     ],
+     "how": "power",
+     "block": "kiln",
+     "rate": 36
+    },
+    {
+     "at": [
+      6,
+      7
+     ],
+     "how": "power",
+     "block": "kiln",
+     "rate": 36
+    }
+   ],
+   "core": {
+    "touch": false
+   },
+   "floor": null,
+   "tests": {
+    "after_10min": 1.03,
+    "no_power_recover": 1.03,
+    "out_blocked_recover": 0.57,
+    "cut_recover": {
+     "lead": 0.69,
+     "sand": 0.91
+    },
+    "mixes": false
+   },
+   "cost": {
+    "copper": 644,
+    "graphite": 277,
+    "lead": 334,
+    "plastanium": 7,
+    "silicon": 7
+   },
+   "late_materials": [
+    "plastanium"
+   ],
+   "good_at": "不混料、断料能恢复",
+   "warn": ""
+  },
+  {
+   "name": "[Gl/玻璃/Metaglass] 后期 20玻璃 2400/分 21x10 吃铅 沙地自采沙 质驱收铅",
+   "id": "A143",
+   "file": "Gl-late-A143-2400.msch",
+   "author": "红黄 原型源于carrot",
+   "from": "Mindustry 蓝图档案馆",
+   "stage": 3,
+   "stage_why": "爆破钻要钍，质驱，偏后期",
+   "makes": "metaglass",
+   "size": [
+    21,
+    10
+   ],
+   "machines": {
+    "kiln": 20,
+    "blast-drill": 4,
+    "water-extractor": 4
+   },
+   "out": {
+    "metaglass": 2400
+   },
+   "in": {
+    "lead": 2400
+   },
+   "liquid_in": {},
+   "liquid_out": {},
+   "power_use": 1832,
+   "power_made": 0,
+   "ports": [
+    {
+     "at": [
+      6,
+      -1
+     ],
+     "side": "down",
+     "how": "belt",
+     "out": [
+      "metaglass"
+     ],
+     "rate": 780,
+     "block": "plastanium-conveyor"
+    },
+    {
+     "at": [
+      10,
+      -1
+     ],
+     "side": "down",
+     "how": "belt",
+     "out": [
+      "metaglass"
+     ],
+     "rate": 840,
+     "block": "plastanium-conveyor"
+    },
+    {
+     "at": [
+      14,
+      -1
+     ],
+     "side": "down",
+     "how": "belt",
+     "out": [
+      "metaglass"
+     ],
+     "rate": 780,
+     "block": "plastanium-conveyor"
+    },
+    {
+     "at": [
+      10,
+      6
+     ],
+     "how": "driver",
+     "in": [
+      "lead"
+     ],
+     "rate": 2400,
+     "block": "mass-driver"
+    },
+    {
+     "at": [
+      4,
+      2
+     ],
+     "how": "power",
+     "block": "power-node",
+     "rate": 1905
+    }
+   ],
+   "core": {
+    "touch": false
+   },
+   "floor": "sand-floor",
+   "tests": {
+    "after_10min": 1,
+    "no_power_recover": 1,
+    "out_blocked_recover": 1,
+    "cut_recover": {
+     "lead": 1
+    },
+    "mixes": false
+   },
+   "cost": {
+    "copper": 1681,
+    "graphite": 729,
+    "lead": 953,
+    "metaglass": 120,
+    "plastanium": 4,
+    "silicon": 739,
+    "thorium": 350,
+    "titanium": 675
+   },
+   "late_materials": [
+    "plastanium",
+    "thorium"
+   ],
+   "good_at": "一张顶四张小的",
+   "warn": "要放在沙地上；要另放一个质驱把铅打过来"
+  }
+ ]
+}

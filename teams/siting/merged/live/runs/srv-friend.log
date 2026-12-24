@@ -1,0 +1,54 @@
+=== batch
+plant 塑钢12 oil=462,318 near=474,305
+--- answer
++ 塑钢12 at 455,300 turned 90°, 127 pieces
+   titanium 449,306 → 465,301: 28 tiles
+   titanium 449,308 → 465,309: 24 tiles
+   plastanium 454,305 → 447,305: 5 tiles, 1 bridges
+   · oil for 1 from your liquid-source@462,318, 6000 of 180/s
+   · power from the grid of power-source@462,297 (makes 999999/s), 999999/s to spare, 0 nodes
+   costs copper 214, lead 1703, metaglass 140, graphite 788, titanium 1065, silicon 1020
+   gives plastanium 600 a minute, 83 % of what it could: titanium 20 of 24/s over 2 belts
+it reports by itself when it runs, or: plant status
+=== batch
+until planted max=5m
+plant status
+mix
+--- answer
+▶ last 162.9s · wave 1, no waves · enemies 0
+   core 100% · copper 13776 (−224) · lead 12357 (+3 −1646) · metaglass 13860 (−140) · graphite 13242 (+17 −775) · titanium 12925 (+21 −1096) · silicon 13020 (+5 −985)
+   built titanium-conveyor×53 bridge-conveyor×18 bridge-conduit×16 plastanium-compressor×12 conduit×10 battery×7 sorter×2 unloader×2 overflow-gate×2 power-node×2 liquid-router×1 · zweite built copper-wall×2 (removed)×1
+   ⚠ plant 塑钢12 at 455,300: 0 of 11 run
+      missing plastanium-compressor@459,303: taken away by zweite
+      missing titanium-conveyor@452,298 titanium-conveyor@455,312: your copper-wall in the way
+      plastanium-compressor×3 @ 462,300 459,300 462,303 don't run: no titanium: the line is cut, titanium-conveyor@452,298 is missing (your copper-wall in the way at 452,298)
+      plastanium-compressor×4 @ 456,300 456,303 456,306 456,309 don't run: nothing brings titanium to it, no belt leads there
+      plastanium-compressor×4 @ 462,306 459,306 462,309 459,309 don't run: no titanium: the line is cut, titanium-conveyor@455,312 is missing (your copper-wall in the way at 455,312)
+      planned for 83 %: titanium 20 of 24/s over 2 belts
+      the rest is built by itself as soon as that changes
+   ■ reached: planted
+⚠ plant 塑钢12 at 455,300: 0 of 11 run
+   missing plastanium-compressor@459,303: taken away by zweite
+   missing titanium-conveyor@452,298 titanium-conveyor@455,312: your copper-wall in the way
+   plastanium-compressor×3 @ 462,300 459,300 462,303 don't run: no titanium: the line is cut, titanium-conveyor@452,298 is missing (your copper-wall in the way at 452,298)
+   plastanium-compressor×4 @ 456,300 456,303 456,306 456,309 don't run: nothing brings titanium to it, no belt leads there
+   plastanium-compressor×4 @ 462,306 459,306 462,309 459,309 don't run: no titanium: the line is cut, titanium-conveyor@455,312 is missing (your copper-wall in the way at 455,312)
+   planned for 83 %: titanium 20 of 24/s over 2 belts
+   the rest is built by itself as soon as that changes
+every belt carries one kind of item
+=== batch
+until planted max=5m
+plant status
+--- answer
+▶ last 61s · wave 1, no waves · enemies 0
+   core 100% · copper 13780 (+6 −2) · lead 12355 (−2) · titanium 11721 (+6 −1210) · plastanium 1458 (+458)
+   built titanium-conveyor×2 · zweite built (removed)×2
+   ⚠ plant 塑钢12 at 455,300: 8 of 11 run
+      missing plastanium-compressor@459,303: taken away by zweite
+      plastanium-compressor×3 @ 456,306 459,309 456,309 run 52% of the time: too little titanium: about 18/s arrives, all of them together use 22/s, one belt carries 10/s
+      planned for 83 %: titanium 20 of 24/s over 2 belts
+   ■ reached: planted
+⚠ plant 塑钢12 at 455,300: 8 of 11 run
+   missing plastanium-compressor@459,303: taken away by zweite
+   plastanium-compressor×3 @ 456,306 459,309 456,309 run 52% of the time: too little titanium: about 18/s arrives, all of them together use 22/s, one belt carries 10/s
+   planned for 83 %: titanium 20 of 24/s over 2 belts (2 pieces ordered again)

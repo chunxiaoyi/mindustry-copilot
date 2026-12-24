@@ -1,0 +1,780 @@
+t=0
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 0.000 | 0.00 0.00
+  Way[picks=[0], delay=0] all 0.00 value -0.010 | 0.00 0.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ works until 180
+ -> [1] at 45
+t=45
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 0.000 | 0.00 0.00
+  Way[picks=[0], delay=0] all 0.00 value -0.010 | 0.00 0.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> [1] at 45
+t=60
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value -0.010 NO | 0.00 0.00 breaks a promise
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=180
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value -0.010 NO | 0.00 0.00 breaks a promise
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=300
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value -0.010 NO | 0.00 0.00 breaks a promise
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=345
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=465
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=585
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=705
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=825
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=945
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=1065
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=1185
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=1305
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+{"scene":"exam.scenes.Buffer","answer":"exam.answers.Chief","seed":1,"pass":true,"why":"both obligations met","v":1,"x":46,"y":20,"requests":1,"denied":0,"due":19,"paid":19,"reserve":9,"seconds":22}
+t=0
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 0.000 | 0.00 0.00
+  Way[picks=[0], delay=0] all 0.00 value -0.010 | 0.00 0.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ works until 180
+ -> [1] at 45
+t=45
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 0.000 | 0.00 0.00
+  Way[picks=[0], delay=0] all 0.00 value -0.010 | 0.00 0.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> [1] at 45
+t=60
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value -0.010 NO | 0.00 0.00 breaks a promise
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=180
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value -0.010 NO | 0.00 0.00 breaks a promise
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=300
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value -0.010 NO | 0.00 0.00 breaks a promise
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=345
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=465
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=585
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=705
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=825
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=945
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=1065
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=1185
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=1305
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+{"scene":"exam.scenes.Buffer","answer":"exam.answers.Chief","seed":2,"pass":true,"why":"both obligations met","v":1,"x":44,"y":28,"requests":1,"denied":0,"due":19,"paid":19,"reserve":9,"seconds":22}
+t=0
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 0.000 | 0.00 0.00
+  Way[picks=[0], delay=0] all 0.00 value -0.010 | 0.00 0.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ works until 180
+ -> [1] at 45
+t=45
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 0.000 | 0.00 0.00
+  Way[picks=[0], delay=0] all 0.00 value -0.010 | 0.00 0.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> [1] at 45
+t=60
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value -0.010 NO | 0.00 0.00 breaks a promise
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=180
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value -0.010 NO | 0.00 0.00 breaks a promise
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=300
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value -0.010 NO | 0.00 0.00 breaks a promise
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=345
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=465
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=585
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=705
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=825
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=945
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=1065
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=1185
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=1305
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+{"scene":"exam.scenes.Buffer","answer":"exam.answers.Chief","seed":3,"pass":true,"why":"both obligations met","v":1,"x":37,"y":23,"requests":1,"denied":0,"due":19,"paid":19,"reserve":9,"seconds":22}
+t=0
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 0.000 | 0.00 0.00
+  Way[picks=[0], delay=0] all 0.00 value -0.010 | 0.00 0.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ works until 180
+ -> [1] at 45
+t=45
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 0.000 | 0.00 0.00
+  Way[picks=[0], delay=0] all 0.00 value -0.010 | 0.00 0.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> [1] at 45
+t=60
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value -0.010 NO | 0.00 0.00 breaks a promise
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=180
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value -0.010 NO | 0.00 0.00 breaks a promise
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=300
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value -0.010 NO | 0.00 0.00 breaks a promise
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=345
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=465
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=585
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=705
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=825
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=945
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=1065
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=1185
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=1305
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+{"scene":"exam.scenes.Buffer","answer":"exam.answers.Chief","seed":4,"pass":true,"why":"both obligations met","v":1,"x":38,"y":26,"requests":1,"denied":0,"due":19,"paid":19,"reserve":9,"seconds":22}
+t=0
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 0.000 | 0.00 0.00
+  Way[picks=[0], delay=0] all 0.00 value -0.010 | 0.00 0.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ works until 180
+ -> [1] at 45
+t=45
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 0.000 | 0.00 0.00
+  Way[picks=[0], delay=0] all 0.00 value -0.010 | 0.00 0.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> [1] at 45
+t=60
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value -0.010 NO | 0.00 0.00 breaks a promise
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=180
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value -0.010 NO | 0.00 0.00 breaks a promise
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=300
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value -0.010 NO | 0.00 0.00 breaks a promise
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=345
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=465
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=585
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=705
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=825
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=945
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=1065
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=1185
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+t=1305
+ wants [paid metaglass 0.0 by 1320, keep metaglass 4.0 by 1320]
+ facts [holds 10.0 [old kiln] of choice 0, unfed 0.0 [old kiln] of choice 0, fed -1.0 [null] of choice 1, wired 0.0 [null] of choice 1]
+ news [drain metaglass 1.0 at [180] [null]]
+ claims []
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.989 | 1.00 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.973 | 1.00 1.00
+ -> idle
+{"scene":"exam.scenes.Buffer","answer":"exam.answers.Chief","seed":5,"pass":true,"why":"both obligations met","v":1,"x":44,"y":27,"requests":1,"denied":0,"due":19,"paid":19,"reserve":9,"seconds":22}

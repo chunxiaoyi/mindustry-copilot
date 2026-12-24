@@ -1,0 +1,14 @@
+# real depots: the turrets themselves use the ammo; rate = items fired per minute, hungryPct = part of the time a turret had no ammo
+kind=carrier unit=mega d=150 depot=ripples low=150 min=20 warm=3
+kind=carrier unit=mega d=300 depot=ripples low=150 min=20 warm=3
+kind=carrier unit=mega d=300 depot=ripples low=150 min=20 warm=3 turret=cyclone items=plastanium turrets=6
+kind=carrier unit=mega d=80 depot=ripples low=150 min=20 warm=3 turret=cyclone items=plastanium turrets=6
+kind=hand unit=flare n=3 d=150 depot=ripples min=20 warm=3
+kind=hand unit=flare n=4 d=150 depot=ripples min=20 warm=3
+kind=hand unit=flare n=5 d=150 depot=ripples min=20 warm=3
+kind=hand unit=flare n=9 d=300 depot=ripples min=20 warm=3
+kind=hand unit=mega n=1 d=150 depot=ripples min=20 warm=3
+kind=hand unit=mega n=1 d=300 depot=ripples min=20 warm=3
+# no box at the front at all: one flare per ripple, straight into the turret
+kind=hand unit=flare n=1 d=150 depot=direct min=20 warm=3
+kind=hand unit=flare n=1 d=150 depot=direct items=blast-compound min=20 warm=3

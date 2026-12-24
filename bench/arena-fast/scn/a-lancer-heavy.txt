@@ -1,0 +1,8 @@
+include base-n.inc
+set f 14
+set cool none
+row titanium-wall-large 66 20 0 2 20
+row lancer 61 18 0 4 12 coolant=$cool
+row lancer 24 26 0 8 4 coolant=$cool
+row lancer 57 18 0 4 12 coolant=$cool
+include e-fort.inc

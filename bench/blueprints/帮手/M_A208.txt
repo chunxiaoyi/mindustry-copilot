@@ -1,0 +1,75 @@
+size 15 16
+tag name phase-12-sand
+tag description 
+label [sky]produce(生产)
+label 
+bridge-conveyor 6 14 3 to:0,-4
+plastanium-conveyor 7 14 3 
+bridge-conveyor 8 14 3 to:0,-4
+phase-weaver 4 13 0 
+unloader 6 13 0 item:thorium
+plastanium-conveyor 7 13 3 
+unloader 8 13 2 item:thorium
+phase-weaver 9 13 2 
+blast-drill 1 12 1 
+power-node 4 12 3 links:-4,-3:-2,-3:0,-3:1,-5:5,-3:5,1:4,-1
+plastanium-conveyor 7 12 3 
+power-node 10 12 3 links:3,-3:1,-3:-1,-3:-2,-5
+blast-drill 12 12 1 
+overflow-gate 4 11 1 
+phase-weaver 5 11 0 
+plastanium-conveyor 7 11 3 
+phase-weaver 8 11 2 
+overflow-gate 10 11 1 
+bridge-conveyor 6 10 3 to:0,-4
+plastanium-conveyor 7 10 3 
+bridge-conveyor 8 10 3 to:0,-4
+water-extractor 0 9 0 
+water-extractor 2 9 0 
+phase-weaver 4 9 0 
+unloader 6 9 0 item:thorium
+plastanium-conveyor 7 9 3 
+unloader 8 9 2 item:thorium
+phase-weaver 9 9 2 
+water-extractor 11 9 2 
+water-extractor 13 9 2 
+overflow-gate 4 8 1 
+plastanium-conveyor 7 8 3 
+overflow-gate 10 8 1 
+battery 4 7 0 
+phase-weaver 5 7 0 
+plastanium-conveyor 7 7 3 
+phase-weaver 8 7 2 
+battery 10 7 2 
+blast-drill 1 6 1 
+bridge-conveyor 6 6 3 to:0,-4
+plastanium-conveyor 7 6 3 
+bridge-conveyor 8 6 3 to:0,-4
+blast-drill 12 6 1 
+phase-weaver 4 5 0 
+unloader 6 5 0 item:thorium
+plastanium-conveyor 7 5 3 
+unloader 8 5 2 item:thorium
+phase-weaver 9 5 2 
+overflow-gate 4 4 1 
+plastanium-conveyor 7 4 3 
+overflow-gate 10 4 1 
+power-node 4 3 0 links:-2,6:-3,3:5,-2:5,2:4,0
+phase-weaver 5 3 0 
+plastanium-conveyor 7 3 3 
+phase-weaver 8 3 2 
+power-node 10 3 2 links:1,6:2,3
+blast-drill 1 2 1 
+bridge-conveyor 6 2 3 to:0,-2
+plastanium-conveyor 7 2 3 
+bridge-conveyor 8 2 3 to:-2,0
+blast-drill 12 2 1 
+water-extractor 4 1 0 
+battery 6 1 0 
+plastanium-conveyor 7 1 3 
+battery 8 1 2 
+water-extractor 9 1 2 
+bridge-conveyor 6 0 0 to:-211,-1592
+plastanium-conveyor 7 15 3 
+plastanium-conveyor 6 15 0 
+plastanium-conveyor 8 15 2 

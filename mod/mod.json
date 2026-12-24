@@ -1,0 +1,11 @@
+{
+  "name": "claude-control",
+  "displayName": "Claude 操控",
+  "author": "Claude",
+  "description": "把局面用文字报出来，成批接收建造和指挥命令，想的时候暂停，想好了再快进。只监听本机。",
+  "version": "1.0.0",
+  "minGameVersion": "160",
+  "java": true,
+  "hidden": true,
+  "main": "claudectl.ControlMod"
+}

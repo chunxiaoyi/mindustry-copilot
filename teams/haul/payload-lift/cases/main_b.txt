@@ -1,0 +1,31 @@
+# box carriers
+kind=carrier unit=mega d=30 min=20 warm=5
+kind=carrier unit=mega proc=logic-processor d=30 min=20 warm=5
+kind=carrier unit=quad lanes=4 out=6 d=30 min=20 warm=5
+kind=carrier unit=quad bay=ideal out=6 proc=logic-processor d=30 min=20 warm=5
+kind=carrier unit=oct k=3 bay=ideal out=6 step=5 fstep=5 proc=logic-processor d=30 min=20 warm=5
+kind=carrier unit=mega items=graphite,silicon,plastanium d=30 min=20 warm=5
+kind=carrier unit=mega d=80 min=20 warm=5
+kind=carrier unit=mega proc=logic-processor d=80 min=20 warm=5
+kind=carrier unit=quad lanes=4 out=6 d=80 min=20 warm=5
+kind=carrier unit=quad bay=ideal out=6 proc=logic-processor d=80 min=20 warm=5
+kind=carrier unit=oct k=3 bay=ideal out=6 step=5 fstep=5 proc=logic-processor d=80 min=20 warm=5
+kind=carrier unit=mega items=graphite,silicon,plastanium d=80 min=20 warm=5
+kind=carrier unit=mega d=150 min=40 warm=10
+kind=carrier unit=mega proc=logic-processor d=150 min=40 warm=10
+kind=carrier unit=quad lanes=4 out=6 d=150 min=40 warm=10
+kind=carrier unit=quad bay=ideal out=6 proc=logic-processor d=150 min=40 warm=10
+kind=carrier unit=oct k=3 bay=ideal out=6 step=5 fstep=5 proc=logic-processor d=150 min=40 warm=10
+kind=carrier unit=mega items=graphite,silicon,plastanium d=150 min=40 warm=10
+kind=carrier unit=mega d=200 min=40 warm=10
+kind=carrier unit=mega proc=logic-processor d=200 min=40 warm=10
+kind=carrier unit=quad lanes=4 out=6 d=200 min=40 warm=10
+kind=carrier unit=quad bay=ideal out=6 proc=logic-processor d=200 min=40 warm=10
+kind=carrier unit=oct k=3 bay=ideal out=6 step=5 fstep=5 proc=logic-processor d=200 min=40 warm=10
+kind=carrier unit=mega items=graphite,silicon,plastanium d=200 min=40 warm=10
+kind=carrier unit=mega d=300 min=40 warm=10
+kind=carrier unit=mega proc=logic-processor d=300 min=40 warm=10
+kind=carrier unit=quad lanes=4 out=6 d=300 min=40 warm=10
+kind=carrier unit=quad bay=ideal out=6 proc=logic-processor d=300 min=40 warm=10
+kind=carrier unit=oct k=3 bay=ideal out=6 step=5 fstep=5 proc=logic-processor d=300 min=40 warm=10
+kind=carrier unit=mega items=graphite,silicon,plastanium d=300 min=40 warm=10

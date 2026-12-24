@@ -1,0 +1,7 @@
+#!/bin/sh
+# r <run>: one batch from stdin, kept with its answer in runs/<run>.log. Loading squad-base puts the clean copy back first.
+D=${MDT_DATA:-/root/w/run/live}; h=$(cd "$(dirname "$0")" && pwd); d=$h/runs; mkdir -p $d; t=$(cat)
+case "$t" in *"load squad-base"*)
+  $h/m quit >/dev/null; rm -f $D/saves/1.msav-backup.msav; cp /root/w/deliver/D/saves/squad-base.msav $D/saves/1.msav; chmod u+w $D/saves/1.msav;; esac
+{ echo "=== batch"; echo "$t"; echo "--- answer"; } >> $d/$1.log
+echo "$t" | $h/m | tee -a $d/$1.log

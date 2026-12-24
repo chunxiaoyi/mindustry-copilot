@@ -1,0 +1,4 @@
+#!/bin/sh
+# measure <run> <plant command…>: one plant from the clean save, then 30 s of what it gives
+cd "$(dirname "$0")"; n=$1; shift
+printf "load squad-base\nplant $*\nuntil planted max=6m\n" | ./r $n >/dev/null; printf "log 12\nstep 30s\nmix\nplant status\n" | ./r $n >/dev/null

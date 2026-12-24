@@ -1,0 +1,40 @@
+--- orig/Auto.java	2026-12-24 15:48:17.725754041 +0000
++++ src/claudectl/Auto.java	2026-12-24 15:55:24.908271901 +0000
+@@ -39,13 +39,37 @@
+ 
+     static void tick(){
+         if(!on || player.team().core() == null) return;
++        long all = System.nanoTime();
+         board.tidy();
+         for(int i = 0; i < algos.size; i++){
+             Algo a = algos.get(i);
+             //spread over the ticks, so that no frame pays for all of them
+             if(!a.on || state.tick < a.next && a.next - state.tick <= a.every) continue;
+             a.next = (long)state.tick + a.every;
++            long t = System.nanoTime();
+             safely(a, () -> a.run(board));
++            Took.add(a.name, System.nanoTime() - t);
++        }
++        Took.add("frame", System.nanoTime() - all);
++    }
++
++    /** test only: how long each algorithm takes */
++    static class Took{
++        static final OrderedMap<String, FloatSeq> all = new OrderedMap<>();
++        static final ObjectFloatMap<String> first = new ObjectFloatMap<>();
++        static void add(String who, long ns){
++            if(!first.containsKey(who)) first.put(who, ns / 1000f);
++            else all.get(who, FloatSeq::new).add(ns / 1000f);
++        }
++        static String text(){
++            StringBuilder s = new StringBuilder();
++            for(var e : all){
++                FloatSeq l = new FloatSeq(e.value);
++                l.sort();
++                if(l.isEmpty()) continue;
++                s.append(e.key).append(" n=").append(l.size).append(" very_first=").append((int)first.get(e.key, 0)).append(" sum=").append((int)l.sum()).append(" avg=").append((int)(l.sum() / l.size)).append(" p99=").append((int)l.get((int)(l.size * 0.99f))).append(" worst=").append((int)l.peek()).append(" us\n");
++            }
++            return s.toString();
+         }
+     }
+ 

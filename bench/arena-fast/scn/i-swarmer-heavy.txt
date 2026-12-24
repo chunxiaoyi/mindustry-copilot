@@ -1,0 +1,9 @@
+set ammo graphite
+include base-n.inc
+set k 1.4
+row titanium-wall-large 66 20 0 2 20
+row swarmer 61 18 0 5 10 ammo=$ammo
+row scatter 22 36 0 8 2 ammo=metaglass
+set f 10
+set sc 0
+include e-heavy.inc

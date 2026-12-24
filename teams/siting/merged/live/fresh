@@ -1,0 +1,3 @@
+#!/bin/sh
+# fresh [name]: clean world on the server, client joined
+cd "$(dirname "$0")"; echo quit | ./m >/dev/null; ./server cmd stop >/dev/null; ./server cmd "load 1" >/dev/null; sleep 2; printf "join 127.0.0.1:6599 ${1:-小亦家的Claude}\n" | ./m | grep joined; N=1 ./server cmd "$(cat truth.js)" >/dev/null

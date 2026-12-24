@@ -1,0 +1,15 @@
+# 我的网站
+server {
+    listen 80;
+    server_name example.org www.example.org;
+    return 301 https://$host$request_uri;
+}
+server {
+    listen 443 ssl;   # tls
+    server_name example.org www.example.org;
+    ssl_certificate /etc/ssl/t.crt;
+    ssl_certificate_key /etc/ssl/t.key;
+    root /var/www/html;
+    location / { try_files $uri $uri/ =404; }
+    location ~ \.php$ { return 403; }
+}

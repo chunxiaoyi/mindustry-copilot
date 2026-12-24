@@ -1,0 +1,31 @@
+=== batch
+?plant 塑钢12 oil=462,318 near=474,305
+--- answer
+塑钢12 11x13: 3 places, 474 ms
+1. 455,300 turned 90° to 465,310 · 3 lines, 57 tiles, 1 bridges · about 75 tiles of lines, power 8 tiles away · ⚠ not complete
+2. 458,306 turned 90° to 468,316 · 3 lines, 58 tiles, 4 bridges · about 86 tiles of lines · but power 14 tiles away · ⚠ not complete
+3. 461,292 turned 270° to 471,302 · 3 lines, 76 tiles · about 100 tiles of lines, power 4 tiles away · ⚠ not complete
+   titanium 449,306 → 465,301: 28 tiles
+   titanium 449,308 → 465,309: 24 tiles
+   plastanium 454,305 → 447,305: 5 tiles, 1 bridges
+   · power from the grid of power-source@462,297 (makes 999999/s), 999999/s to spare, 0 nodes
+   ⚠ oil: liquid-source@462,318 gives no oil
+   costs copper 214, lead 1703, metaglass 114, graphite 780, titanium 1065, silicon 1020
+   gives plastanium 0 a minute, 0 % of what it could: liquids
+=== batch
+plant 塑钢12 oil=462,318 near=474,305
+until planted max=5m
+status
+mix
+--- answer
+✗ plant 塑钢12 oil=462,318 near=474,305
+   nothing was ordered, it wouldn't work yet:
+   titanium 449,306 → 465,301: 28 tiles
+   titanium 449,308 → 465,309: 24 tiles
+   plastanium 454,305 → 447,305: 5 tiles, 1 bridges
+   · power from the grid of power-source@462,297 (makes 999999/s), 999999/s to spare, 0 nodes
+   ⚠ oil: liquid-source@462,318 gives no oil
+   costs copper 214, lead 1703, metaglass 114, graphite 780, titanium 1065, silicon 1020
+   gives plastanium 0 a minute, 0 % of what it could: liquids
+✗ until planted max=5m
+   time not advanced and the rest not run, because something above was refused. Fix it, or add ! to go on anyway

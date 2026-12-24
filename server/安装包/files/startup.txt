@@ -1,0 +1,13 @@
+# 每次开服先照这里跑一遍，要长期改设置就改这个文件，然后 mindustry restart
+config name Mindustry 测试服
+config whitelist on
+config autoPause off
+config autosave on
+config autosaveSpacing 180
+config autosaveAmount 20
+config enableVotekick off
+config antiSpam on
+config strict on
+config socketInput off
+config autoUpdate off
+config logging off

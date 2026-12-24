@@ -1,0 +1,12 @@
+#!/bin/sh
+# coop <case…>: on the server with a second player (data folder live2) who changes something in the middle
+cd "$(dirname "$0")"; P="plant 塑钢12 oil=462,318 near=474,305"
+for c in "$@"; do rm -f runs/srv-$c.log; ./fresh >/dev/null; printf "join 127.0.0.1:6599 zweite\n" | ./m2 | grep "could"
+echo "$P" | ./r srv-$c >/dev/null
+case $c in
+  friend) printf "step 5s\nbuild copper-wall 452,298 455,312\nstep 25s\nremove 459,303\nstep 5s\n" | ./m2 | tail -3; printf "until planted max=5m\nplant status\nmix\n" | ./r srv-$c >/dev/null; printf "remove 452,298\nremove 455,312\nstep 5s\n" | ./m2 | tail -2; printf "until planted max=5m\nplant status\n" | ./r srv-$c >/dev/null;;
+  leave) printf "step 20s\n" | ./m >/dev/null; printf "leave\njoin 127.0.0.1:6599 小亦家的Claude\nplant status\nuntil planted max=5m\nplant status\n" | ./r srv-$c >/dev/null;;
+  both) sleep 1; printf "$P\nuntil planted max=5m\nplant status\n" | ./m2 > runs/srv-both2.log & printf "until planted max=5m\nplant status\nmix\n" | ./r srv-$c >/dev/null; wait; tail -25 runs/srv-both2.log;;
+  kill) sleep 40; ./server cmd 'js var n=0;var m=0;Groups.build.each(cons(b=>{if(b.team==Vars.state.rules.defaultTeam&&b.tile.x>450&&b.tile.x<468&&b.tile.y>297&&b.tile.y<313){m++;if(m%4==0){b.kill();n++}}}));n+" killed"' | tail -1; printf "until planted max=5m\nplant status\nlog 5\n" | ./r srv-$c >/dev/null;;
+  dead) for i in 1 2 3; do sleep 8; ./server cmd 'js Groups.player.each(cons(p=>{if(p.unit()!=null)p.unit().kill()}));1' >/dev/null; done; printf "until planted max=5m\nplant status\nlog 5\n" | ./r srv-$c >/dev/null;;
+esac; echo "######## $c"; cat runs/srv-$c.log; done

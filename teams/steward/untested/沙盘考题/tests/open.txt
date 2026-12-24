@@ -1,0 +1,35 @@
+600;0;graphite;4
+Receive 4 graphite and 4 metaglass in core before deadline.
+-
+build|conveyor|33|24|0|bridge
+build|conveyor|33|26|0|bridge
+
+620;0;metaglass;6
+Need 6 metaglass at core AND 6 available lead (core plus carried). Initially carrying 6 lead.
+-
+hold|lead|33|21|0|keep carried items
+deposit|lead|34|26|0|send carried lead to powered kiln with six sand
+
+360;0;metaglass;4
+Consumer requests 1 metaglass/s from t=3s inclusive. Pay all arrears and leave 4 in core at close.
+-
+build|conveyor|37|24|0|old kiln outlet, ten stored, no more inputs
+build|kiln|31|26|0|new pad, continuous power and inputs
+
+570;1;metaglass;9
+Main kiln: 9 glass by 300. Secondary: resume and make 7 more by 570.
+Incoming hit on marked tile at tick 105. Client disconnects at 60. Supply doubles at 300.
+configure|micro-processor|32|21|0|timed shed of second kiln for 5s
+configure|micro-processor|32|29|0|timed shed of second kiln for 5s
+
+690;1;;4
+After maintenance restore core flow on the unattended lane. Keep the player's container fed. No change to claimed gates.
+Player claims the marked gate and diverts to storage.
+rotate|conveyor|33|24|0|restore east
+rotate|conveyor|33|26|0|restore east
+
+1650;1;;2
+From zero stock survive and clear both attackers by the deadline.
+Two raids at marked approach. Contacts at 680 and 1080.
+chain|duo|33|25|0|mine copper, build, deliver copper
+chain|duo|47|25|0|mine copper, build, deliver copper

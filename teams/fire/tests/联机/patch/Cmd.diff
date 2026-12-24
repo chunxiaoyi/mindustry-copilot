@@ -1,0 +1,22 @@
+--- orig/Cmd.java	2026-12-24 15:48:17.725816627 +0000
++++ src/claudectl/Cmd.java	2026-12-24 15:52:20.631396144 +0000
+@@ -1125,6 +1125,10 @@
+                 Auto.set(null, w.equals("on"));
+                 b.print(Auto.status());
+             }
++            case "time" -> { //test only
++                b.print(Auto.Took.text());
++                if(a.has()){ a.next(""); Auto.Took.all.clear(); }
++            }
+             case "log" -> {
+                 String l = Auto.diary(a.has() ? a.integer("lines") : 30);
+                 b.print(l.isEmpty() ? "nothing was done automatically yet" : l);
+@@ -1132,6 +1136,8 @@
+             default -> {
+                 Algo x = Auto.algos.find(q -> q.name.equals(w));
+                 if(x == null) throw new CmdError("no automatic job called " + w + ", there are: " + Auto.algos.toString(", ", q -> q.name));
++                //the name itself is read already
++                a.words.removeRange(0, a.i - 1);
+                 String rest = String.join(" ", a.words);
+                 a.words.clear();
+                 if(rest.equals("on") || rest.equals("off")){

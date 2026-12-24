@@ -1,0 +1,44 @@
+=== batch
+load squad-base
+plant 硅2带沙钻
+until planted max=6m
+--- answer
+loaded squad-base
+map Littoral Shipyard 600x600 · survival · t120 (2s) paused
+wave 1, no waves · enemies 0 · CHEATS USED 7×
+core core-nucleus@442,307 hp 6000/6000 cap 14000
+  copper 14000 · lead 14000 · metaglass 14000 · graphite 14000 · sand 14000 · coal 14000 · titanium 14000 · thorium 14000 · scrap 14000 · silicon 14000 · plastanium 1000 · phase-fabric 14000 · surge-alloy 14000 · spore-pod 14000 · blast-compound 14000 · pyratite 14000
+enemy crux cores: core-foundation@234,135 hp3500 core-foundation@382,177 hp3500 core-nucleus@215,242 hp6000 core-nucleus@144,436 hp6000
+you: gamma@442,307 hp 220/220 · idle
+power grid near 462,297: makes 999999.9/s, needs 0/s, satisfied 0%
+more: status all
++ 硅2带沙钻 at 449,303 turned 90°, 107 pieces
+   silicon 449,304 → 447,305: 4 tiles
+   coal 448,309 → 448,309: 1 tiles
+   · water for 10 from rotary-pumps on open water, 48 of 30/s
+   · water: its pumps use 18 power/s
+   · power from the grid of power-source@462,297 (makes 999999/s), 999999/s to spare, 2 nodes; 2 × power-node-large
+   · the blueprint itself puts coal+silicon on the same belts
+   costs copper 384, lead 95, metaglass 113, graphite 36, titanium 70, silicon 56
+   drills: 16 on sand
+   gives silicon 180 a minute
+it reports by itself when it runs, or: plant status
+▶ t120→1920 (30s) · wave 1, no waves · enemies 0
+   core 100% · copper 13616 (−382) · lead 13905 (−95) · metaglass 13887 (−113) · graphite 13964 (−36) · coal 13903 (+9 −106) · titanium 13930 (−70) · silicon 13986 (+42 −56)
+   built conduit×45 conveyor×27 mechanical-drill×16 liquid-router×9 silicon-smelter×2 underflow-gate×2 power-node-large×2 unloader×1 rotary-pump×1 combustion-generator×1 power-node×1
+   ✓ plant 硅2带沙钻 at 449,303: all 19 run, 81% of the time
+   ■ reached: planted
+=== batch
+log 12
+step 30s
+mix
+plant status
+--- answer
+t780 w1 plant 硅2带沙钻 at 449,303: 107 of 107 pieces stand, waiting for the first goods to arrive, up to 19 s
+t1920 w1 ✓ plant 硅2带沙钻 at 449,303: all 19 run, 81% of the time
+▶ t1920→3720 (30s) · wave 1, no waves · enemies 0
+   core 100% · coal 13798 (+30 −135) · silicon 14000 (+14)
+mixes, but all of it is taken at the end: conveyor@449,309 carries coal, silicon-smelter@450,308 adds silicon
+mixed now, but all of it is taken at the end: line of 6, conveyor@449,306 → 447,305: silicon 6, coal 3
+     coal begins at conveyor@449,306, comes from conveyor@448,309
+✓ plant 硅2带沙钻 at 449,303: all 19 run, 81% of the time

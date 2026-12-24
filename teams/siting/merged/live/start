@@ -1,0 +1,8 @@
+#!/bin/sh
+# start [data dir] [display]: the test client; pids in <data dir>/pids
+export MDT_DATA=${1:-/root/w/run/live} MDT_JAR=/root/w/Mindustry.jar MDT_DISPLAY=${2:-:94}
+unset JAVA_TOOL_OPTIONS
+python3 /root/w/mg-live/mdt --launch
+: > $MDT_DATA/pids
+for p in $(pgrep -f 'Mindustry.jar$') ; do tr '\0' '\n' < /proc/$p/environ | grep -qx "MDT_DATA=$MDT_DATA" && echo $p >> $MDT_DATA/pids; done
+pgrep -f "^Xvfb $MDT_DISPLAY " >> $MDT_DATA/pids

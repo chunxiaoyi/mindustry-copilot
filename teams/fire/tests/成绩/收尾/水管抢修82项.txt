@@ -1,0 +1,89 @@
+ok   line whole: no need
+ok   line cut in the middle: that piece, urgency 45, found in the next round
+ok   same need object after ten seconds of refreshing
+ok   rebuilt: need gone
+ok   rebuilt: water arrives in the turret
+ok   still no need after that
+ok   three gaps in 40 tiles: all three, source side first
+ok   one of three back: same need with two pieces left
+ok   three gaps closed: water arrives, need gone
+ok   plated conduit: two pieces
+ok   plated conduit rebuilt: water arrives, need gone
+ok   pump beside a plated conduit is no source
+ok   conduit into its side is one
+ok   junction lost
+ok   junction rebuilt: water arrives, need gone
+ok   bridge start lost
+ok   bridge start lost, rebuilt: water arrives, need gone
+ok   bridge end lost
+ok   bridge end lost, rebuilt: water arrives, need gone
+ok   both bridge pieces lost
+ok   both bridge pieces lost, rebuilt: water arrives, need gone
+ok   pump lost
+ok   pump rebuilt: water arrives, need gone
+ok   one of two pumps lost: still fed, no need
+ok   both pumps and a piece behind one lost: the nearer way with one piece
+ok   tank still full: urgency 30 and how long it lasts
+ok   tank empty: urgency 45
+ok   tank lost too: both, source side first
+ok   tank and piece rebuilt: need gone
+ok   router with two branches: both have water
+ok   router with two branches lost: one need, one piece, two turrets
+ok   pieces in the trunk and both branches: one need, four pieces, none twice, trunk first
+ok   only the branches cut: two needs with one piece each
+ok   all rebuilt: water in both, no need
+ok   two waves on one line: one need
+ok   a fire waits for one of them: base 60, after it, 80 altogether, same need
+ok   rotary pump on a node: water, no need
+ok   only node of the pump lost: one need for the node, waits for nothing
+ok   with a fire: the power need waits for the fire
+ok   node rebuilt: pump runs, water arrives, need gone
+ok   two nodes lost: both, grid side first
+ok   rebuilt in the wrong order: linked all the same
+ok   pump and node lost (pump first): two needs, fire > water > power, 90 for all
+ok     rebuilt pump first: water arrives, needs gone
+ok   pump and node lost (node first): two needs, fire > water > power, 90 for all
+ok     rebuilt pump first: water arrives, needs gone
+ok     rebuilt node first: water arrives, needs gone
+ok     rebuilt node first: water arrives, needs gone
+ok   the generator itself lost
+ok   phase conduit with power: water, no need
+ok   phase conduit without power: need for the node
+ok   phase conduit start lost as well: water need and power need after it
+ok   phase conduit and node rebuilt: water arrives, needs gone
+ok   diode lost, battery behind it empty: need for the diode
+ok   power gone with nothing destroyed: told once, no BUILD
+ok   a player took a piece down: never asked for
+ok     instead told once: no water line, urgency 25
+ok     told once means once
+ok   somebody is rebuilding it: still in the need
+ok   a player took the half built piece down, the list still has it: never asked for
+ok   replaced by another block: never asked for
+ok     nor when that block is lost in turn
+ok   replaced by a router that carries the water: no need
+ok   list cleared: own memory still knows
+ok   forgotten after ten minutes
+ok   a player wiped the ghost away: not asked for
+ok   destroyed before the start, only the game's list has it
+ok   pieces being upgraded: nothing asked, nothing told
+ok   wave that is fed slag: left alone
+ok   built by a real unit from the need's plans: need gone, water arrives
+ok   the mod's own Crew builds line, pump and node: needs gone, water arrives (after 6 s)
+     a second piece lost while Crew works on the first: closed after 76 s
+ok   random lines: opinion and water agree (20 of 20, water in 6)
+ok   random shots: line not cut -> no need (1), cut -> one need (5 of 5)
+ok   random shots: no smaller set would do (5 of 5)
+ok   random shots: asked pieces rebuilt -> need gone, water flows (5 of 5)
+ok   random grids: opinion and pump agree (20 of 20)
+ok   random grids: rebuilt in random order -> pump runs, water flows (19 of 19, 19 with the first set)
+ok   random grids: no piece in two needs, never more than was shot
+ok   healthy plant with six waves for five minutes: never a need
+     buildings 5009, turrets 40, 40 water turrets, all have a line to a source
+     one round on average (worst): healthy 0.146 (0.99, 0 of 300 rounds over 4) ms, under fire 0.432 (1.42, 0 of 300 rounds over 4) ms, all 8 lines broken 0.261 (1.11, 0 of 300 rounds over 4) ms   (35 of 40 water turrets cut off, 29 pieces asked for, 8 needs)
+ok   timing: under 3 ms on average in all three
+     every pump without power, 400 other power pieces gone: 0.447 (7.99, 3 of 300 rounds over 4) ms   (40 of 40 water turrets cut off, 8 pieces asked for, 8 needs)
+     same blackout while two more fall in every round: 2.054 (3.77, 0 of 300 rounds over 4) ms
+     total blackout of one big grid, 400 power pieces gone: 0.143 (2.48, 0 of 300 rounds over 4) ms   (34 of 34 water turrets cut off, 12 pieces asked for, 1 needs)
+ok   timing: blackout under 3 ms on average, one need for the grid
+ok   timing: power case under 3 ms on average
+82 ok, 0 FAIL

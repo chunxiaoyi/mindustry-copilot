@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Mindustry 擂台</title>
+<style>
+:root{color-scheme:light dark}body{font:15px/1.6 system-ui,sans-serif;margin:0 auto;max-width:1100px;padding:24px 16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 8px}.m{opacity:.65;font-size:13px}
+.w{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{text-align:right;padding:5px 9px;border-bottom:1px solid color-mix(in srgb,currentColor 15%,transparent)}th{font-weight:600;font-size:13px;opacity:.7}
+td:nth-child(-n+4),th:nth-child(-n+4){text-align:left}.win{color:#1a8f4c;font-weight:600}.loss,.crash,.error{color:#c8372d;font-weight:600}
+</style>
+<h1>Mindustry 擂台</h1><p class="m">算法在服务器上自己一局接一局打，没有人在操作。每分钟更新一次。</p>
+<div id="n"></div><h2>同一张图，谁打得好</h2><div class="w"><table id="s"></table></div><h2>每一局</h2><div class="w"><table id="t"></table></div>
+<script>
+const R={win:'赢',loss:'输',time:'到点',crash:'崩了',error:'出错',stop:'中途关'},e=t=>{const d=document.createElement('i');d.textContent=t??'';return d.innerHTML};
+const get=async u=>{const r=await fetch(u,{cache:'no-store'});return r.ok?r.text():''},med=a=>{a=[...a].sort((x,y)=>x-y);return a.length?a[a.length>>1]:''};
+async function go(){try{
+const n=JSON.parse(await get('now.json')||'{}'),r=(await get('results.jsonl')).split('\n').filter(Boolean).map(x=>{try{return JSON.parse(x)}catch{return null}}).filter(Boolean);
+document.getElementById('n').innerHTML=n.halted?`<p class="loss">停手了：${e(n.halted)}</p>`:n.match?`<p>正在打第 ${n.id} 局：<b>${e(n.match)}</b><br>${n.minutes} 分钟，第 ${n.wave} 波，核心 ${n.core}%，建筑 ${n.buildings}，兵 ${n.units}，${n.fps} 帧，内存 ${n.memMB} MB</p>`:`<p>${n.on?'两局之间，马上开下一局。':'擂台没开。'}</p>`;
+const g={};for(const x of r)if(!['stop','crash','error'].includes(x.result)&&!x.touched)(g[x.map+'|'+x.mode+'|'+x.plays+'|'+x.version]??=[]).push(x);
+document.getElementById('s').innerHTML='<tr><th>图<th>模式<th>上场的算法<th>版本<th>局数<th>赢<th>撑到第几波<th>分钟<th>丢建筑<th>每帧毫秒</tr>'+Object.entries(g).sort().map(([k,v])=>{const[a,b,c,d]=k.split('|');return`<tr><td>${e(a)}<td>${e(b)}<td>${e(c)}<td>${e(d)}<td>${v.length}<td>${v.filter(x=>x.result=='win').length}<td>${med(v.map(x=>x.wave))}<td>${med(v.map(x=>x.minutes))}<td>${med(v.map(x=>x.lost))}<td>${med(v.map(x=>x.msMean))}</tr>`}).join('');
+document.getElementById('t').innerHTML='<tr><th>局<th>图<th>上场的算法<th>结果<th>分钟<th>波<th>盖<th>丢<th>拆敌<th>杀<th>死<th>核心最低<th>每帧毫秒 平均/最差<th>帧数 均/低<th>内存<th>报错<th>备注</tr>'+r.reverse().slice(0,200).map(x=>`<tr><td>${x.touched?x.id:`<a href="log-${x.id}.txt">${x.id}</a>`}<td>${e(x.map)} ${e(x.mode)}<td>${e(x.plays)}<td class="${e(x.result)}">${R[x.result]||e(x.result)}<td>${x.minutes}<td>${x.wave}<td>${x.built??''}<td>${x.lost??''}<td>${x.razed??''}<td>${x.killed??''}<td>${x.died??''}<td>${x.coreLow!=null?x.coreLow+'%':''}<td>${x.msMean??''} / ${x.msMax??''}<td>${x.fpsMean??''} / ${x.fpsLow??''}<td>${x.memMB??''}<td>${x.errors??''}<td>${x.touched?'有人插手 ':''}${e(x.note)}</tr>`).join('');
+}catch(x){document.getElementById('n').textContent='读不到成绩：'+x}}
+go();setInterval(go,60000);
+</script></html>

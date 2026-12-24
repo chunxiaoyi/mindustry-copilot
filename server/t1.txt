@@ -1,0 +1,4 @@
+map Labyrinth survival 2 all win=30
+map Labyrinth survival 2 solo win=30
+map Glacier attack 1 none
+map Nope survival 1 all

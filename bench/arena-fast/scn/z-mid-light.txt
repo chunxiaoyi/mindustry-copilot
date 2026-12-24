@@ -1,0 +1,17 @@
+# 中期混编防线（只有轻地面）：四种炮各占 72 水/秒，看水先接给谁、弹先换哪种
+include base-n.inc
+set k 2.2
+set ca metaglass
+set ra graphite
+set sa graphite
+set cw none
+set rw none
+set sw none
+set lw none
+row titanium-wall-large 66 20 0 2 20
+row salvo 62 18 0 9 6 ammo=$sa coolant=$sw
+row lancer 62 22 0 8 6 coolant=$lw
+row cyclone 58 24 0 11 4 ammo=$ca coolant=$cw
+row ripple 50 28 0 8 4 ammo=$ra coolant=$rw
+row scatter 22 36 0 8 2 ammo=metaglass
+include e-light.inc

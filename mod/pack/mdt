@@ -1,0 +1,6 @@
+#!/bin/sh
+# Git Bash, Linux and Mac
+here=$(cd "$(dirname "$0")" && pwd)
+command -v cygpath >/dev/null 2>&1 && here=$(cygpath -m "$here")
+export MINDUSTRY_DATA_DIR="$here/data"
+exec java -jar "$here/data/mods/claude-control.jar" "$@"

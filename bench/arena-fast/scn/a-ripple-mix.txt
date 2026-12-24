@@ -1,0 +1,8 @@
+include base-n.inc
+set k 0.5
+set ammo graphite
+set cool none
+row titanium-wall-large 66 20 0 2 20
+row cyclone 38 22 0 9 5 ammo=metaglass
+row ripple 54 20 0 8 6 ammo=$ammo coolant=$cool
+include e-mix.inc

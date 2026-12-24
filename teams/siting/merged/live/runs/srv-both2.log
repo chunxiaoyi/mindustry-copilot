@@ -1,0 +1,19 @@
++ 塑钢12 at 466,305 turned 270°, 146 pieces
+   titanium 447,310 → 466,314: 24 tiles
+   titanium 449,307 → 466,308: 14 tiles, 4 bridges
+   plastanium 476,311 → 446,309: 37 tiles, 2 bridges
+   · oil for 1 from your liquid-source@462,318, 6000 of 180/s
+   · power from the grid of power-source@462,297 (makes 999999/s), 999999/s to spare, 1 nodes; 1 × power-node-large
+   costs copper 267, lead 1766, metaglass 140, graphite 788, titanium 1081, silicon 1023
+   gives plastanium 600 a minute, 83 % of what it could: titanium 20 of 24/s over 2 belts
+it reports by itself when it runs, or: plant status
+▶ last 111.5s · wave 1, no waves · enemies 0
+   core 100% · copper 13519 (+2 −483) · lead 10531 (+6 −3475) · metaglass 13720 (+1 −281) · graphite 12424 (+19 −1595) · titanium 10008 (+12 −4004) · silicon 11957 (+12 −2055) · plastanium 1475 (+475)
+   built titanium-conveyor×66 bridge-conveyor×25 bridge-conduit×16 plastanium-compressor×12 conduit×10 battery×7 sorter×2 unloader×2 overflow-gate×2 power-node×2 liquid-router×1 power-node-large×1 · 小亦家的Claude built titanium-conveyor×55 bridge-conveyor×18 bridge-conduit×16 plastanium-compressor×12 conduit×10 battery×7 sorter×2 unloader×2 overflow-gate×2 power-node×2 liquid-router×1
+   ✓ plant 塑钢12 at 466,305: 6 of 12 run
+      plastanium-compressor×6 @ 474,314 471,311 474,311 474,308 … (6) run 41% of the time: too little titanium: about 16/s arrives, all of them together use 24/s, one belt carries 10/s
+      that is as planned, 83 %: titanium 20 of 24/s over 2 belts
+   ■ reached: planted
+✓ plant 塑钢12 at 466,305: 6 of 12 run
+   plastanium-compressor×6 @ 474,314 471,311 474,311 474,308 … (6) run 41% of the time: too little titanium: about 16/s arrives, all of them together use 24/s, one belt carries 10/s
+   that is as planned, 83 %: titanium 20 of 24/s over 2 belts

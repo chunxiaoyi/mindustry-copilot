@@ -1,0 +1,302 @@
+package claudectl;
+
+import arc.math.*;
+import arc.math.geom.*;
+import arc.struct.*;
+import arc.util.*;
+import mindustry.gen.*;
+import mindustry.type.*;
+import mindustry.world.blocks.logic.*;
+import mindustry.world.blocks.logic.LogicBlock.*;
+import mindustry.world.blocks.storage.CoreBlock.*;
+
+import static mindustry.Vars.*;
+
+/**
+ * Units with their holds full of explosives, sent onto something of the enemy's. Does nothing by itself: a person, Claude or
+ * the overall commander says go. The thinking is in {@link Blast} and {@link Sortie}; this ties it to the match.
+ */
+public class Dive extends Algo{
+    static final int LOADED = 95;
+    static @Nullable Dive it;
+
+    /** what was asked for and waits for a processor */
+    private static class Wish{
+        UnitType type;
+        Item item;
+        Seq<Unit> units;
+        Blast.Aim aim;
+        boolean back;
+    }
+
+    private @Nullable Wish wish;
+    private @Nullable Sortie now;
+    private Haul.Manager.Post post;
+    private String last = "";
+
+    Dive(){
+        super("dive", 15, "units full of explosives dive onto what is worth it, when somebody says go");
+        it = this;
+    }
+
+    // ---- what others may ask for ----
+
+    /** Best target for up to n units; of this kind, or of whichever kind does best. Null with the reason in {@link #last}. */
+    @Nullable Wish plan(@Nullable UnitType only, int n, @Nullable Building target){
+        String no = Blast.cant(player.team());
+        CoreBuild core = player.team().core();
+        if(no == null && core == null) no = "no core";
+        if(no != null){
+            last = no;
+            return null;
+        }
+        Wish best = null;
+        last = only == null ? "no units that could carry explosives" : "no free " + only.name;
+        for(UnitType t : content.units()){
+            if(only != null && t != only || !t.flying || t.itemCapacity <= 0) continue;
+            Seq<Unit> l = free(t);
+            if(l.isEmpty()) continue;
+            int m = Math.min(l.size, n);
+            Item i = Blast.pick(core, t, m);
+            if(i == null){
+                last = "not enough explosives in the core for " + m + " " + t.name + "s, " + m * t.itemCapacity + " " + mindustry.content.Items.blastCompound.name + " on top of the reserve";
+                continue;
+            }
+            Blast.Fire f = new Blast.Fire(player.team(), t);
+            float each = Blast.price(t) + t.itemCapacity * i.cost;
+            Blast.Aim a = target != null ? Blast.at(f, t, i, core.x, core.y, target, each) : Blast.best(f, t, i, core.x, core.y, player.team(), m, each);
+            if(a == null){
+                last = "nothing is worth " + m + " " + t.name + "s: too much fire on the way, or it would cost more than it destroys";
+                continue;
+            }
+            if(a.need > m){
+                last = "the " + a.target.block.name + " would take " + (a.need >= 9999 ? "more " + t.name + "s than anybody has, the guns there hit whole groups" : a.need + " " + t.name + "s, there are " + m);
+                continue;
+            }
+            if(best != null && best.aim.gain() >= a.gain()) continue;
+            best = new Wish();
+            best.type = t;
+            best.item = i;
+            best.aim = a;
+            l.truncate(target != null ? Math.min(m, a.need + 1) : a.need);
+            best.units = l;
+        }
+        return best;
+    }
+
+    static String tell(Wish w){
+        return w.units.size + " " + w.type.name + "s with " + w.item.name + " onto the " + w.aim.target.block.name + " @ " + w.aim.target.tile.x + "," + w.aim.target.tile.y + (w.aim.win ? ", their last core" : "") + ": worth " + (int)w.aim.value + " for " + (int)w.aim.price + ", " + w.aim.hits + " have to arrive, waiting place " + (int)(w.aim.way.x / tilesize) + "," + (int)(w.aim.way.y / tilesize);
+    }
+
+    /** Starts one. @return what will happen, or why not */
+    public String go(@Nullable UnitType only, int n, @Nullable Building target){
+        if(now != null || wish != null) return "one is under way: " + line();
+        Wish w = plan(only, n, target);
+        if(w == null) return "no dive: " + last;
+        begin(w);
+        return tell(w);
+    }
+
+    /** Healthy ones that nobody else holds and that carry nothing, or explosives already. */
+    private Seq<Unit> free(UnitType t){
+        Seq<Unit> l = player.team().data().units.select(u -> u.type == t && u.healthf() > 0.5f && u.flag == 0 && (u.stack.amount == 0 || Blast.damage(t, u.item()) > 0) && Herd.free(u, name, LOADED));
+        l.sort(u -> -u.healthf());
+        return l;
+    }
+
+    private void begin(Wish w){
+        w.units.removeAll(u -> !Herd.claim(u, name, LOADED, "dives"));
+        if(w.units.isEmpty()) return;
+        wish = w;
+    }
+
+    @Override
+    public String set(String words){
+        String[] p = words.trim().split("\\s+");
+        UnitType t = null;
+        int n = 24;
+        Building b = null;
+        for(int i = 1; i < p.length; i++){
+            if(p[i].matches("\\d+,\\d+")){
+                String[] q = p[i].split(",");
+                b = world.build(Integer.parseInt(q[0]), Integer.parseInt(q[1]));
+                if(b == null || b.team == player.team()) return "nothing of theirs stands at " + p[i];
+            }else if(p[i].matches("\\d+")) n = Math.max(1, Integer.parseInt(p[i]));
+            else if(content.unit(p[i]) != null) t = content.unit(p[i]);
+            else return null;
+        }
+        switch(p[0]){
+            case "plan" -> {
+                Wish w = plan(t, n, b);
+                return w == null ? "no dive: " + last : tell(w);
+            }
+            case "go" -> {
+                return !Auto.on ? "the automatic is off: auto on" : go(t, n, b);
+            }
+            case "load", "unload" -> {
+                if(!Auto.on) return "the automatic is off: auto on";
+                if(now != null || wish != null) return "one is under way: " + line();
+                boolean back = p[0].equals("unload");
+                Wish w = new Wish();
+                w.back = back;
+                w.type = t != null ? t : mindustry.content.UnitTypes.zenith;
+                w.units = free(w.type);
+                if(back) w.units.removeAll(u -> u.stack.amount == 0);
+                w.units.truncate(n);
+                if(w.units.isEmpty()) return "no " + w.type.name + (back ? " with explosives on board" : " is free");
+                w.item = back ? w.units.first().item() : Blast.pick(player.team().core(), w.type, w.units.size);
+                if(w.item == null) return "not enough explosives in the core for " + w.units.size;
+                if(back) w.units.removeAll(u -> u.item() != w.item);
+                begin(w);
+                return w.units.size + " " + w.type.name + "s " + (back ? "bring their " + w.item.name + " back" : "get " + w.item.name + " on board");
+            }
+            case "stop" -> {
+                if(now == null && wish == null) return "nothing is under way";
+                cancel("stopped by hand");
+                return line();
+            }
+        }
+        return null;
+    }
+
+    private void cancel(String why){
+        if(wish != null){
+            for(Unit u : wish.units) Herd.release(u, name);
+            wish = null;
+        }
+        if(now != null) now.cancel(why);
+    }
+
+    // ---- carrying it out ----
+
+    @Override
+    public void run(Board board){
+        if(wish == null && now == null) return;
+        if(now == null){
+            wish.units.removeAll(u -> !u.isValid() || !Herd.claim(u, name, LOADED, "dives"));
+            if(wish.units.isEmpty()){
+                wish = null;
+                return;
+            }
+            LogicBuild p = processor(board);
+            if(p == null) return;
+            Wish w = wish;
+            wish = null;
+            now = w.back ? Sortie.back(player.team(), w.units, w.item, p, out) : new Sortie(player.team(), w.units, w.item, p, w.aim, out);
+            Auto.log(name, w.aim == null ? "asked for" : tell(w), now.line());
+            return;
+        }
+        now.tick();
+        if(now.phase == Sortie.Phase.DONE){
+            last = now.result;
+            for(Unit u : Herd.held(name)) Herd.release(u, name);
+            Auto.log(name, "over", last);
+            now = null;
+        }
+    }
+
+    /** The one beside the core that fills the holds; asks for it as long as it is missing. Never one that somebody else has put his hand to. */
+    private @Nullable LogicBuild processor(Board board){
+        CoreBuild core = player.team().core();
+        if(post != null && post.at != null){
+            if(post.holds()) return post.at;
+            Auto.log(name, "the processor at " + post.x + "," + post.y + " is not what I left there any more", "leave it alone and look for another place");
+            post = null;
+        }
+        if(post == null){
+            Haul.Manager.Post p = new Haul.Manager.Post();
+            p.core = core;
+            p.block = Haul.processor(core);
+            if(p.block == null){
+                last = Haul.lacking(core);
+                return null;
+            }
+            if(!Haul.site(p, new Seq<>(), new Seq<>())){
+                last = "no room for a processor near the core";
+                return null;
+            }
+            post = p;
+        }
+        Building b = world.build(post.x, post.y);
+        String key = "divepost:" + post.x + "," + post.y;
+        if(b instanceof LogicBuild l && b.block == post.block && b.team == player.team()){
+            board.drop(key);
+            if(post.asked && l.code.isEmpty() && l.links.isEmpty() && (l.lastAccessed == null || l.lastAccessed.equals(player.coloredName()))){
+                post.at = l;
+                return l;
+            }
+            post = null;
+            return null;
+        }
+        if(b != null && !(b instanceof mindustry.world.blocks.ConstructBlock.ConstructBuild)){
+            board.drop(key);
+            post = null;
+            return null;
+        }
+        Board.Need n = board.post(name, key, Board.Kind.BUILD, post.x, post.y, 60, 60 * 5, "a processor that fills holds with explosives");
+        n.plans.clear();
+        n.plans.add(Haul.plans(post).first());
+        post.asked = true;
+        return null;
+    }
+
+    private final Sortie.Out out = new Sortie.Out(){
+        /** one last look at who has it, right before every order */
+        private boolean mine(Unit u){
+            return u.isValid() && Herd.claim(u, name, LOADED, "dives");
+        }
+
+        @Override
+        public void move(Unit u, Vec2 to, boolean queue){
+            if(mine(u)) Call.commandUnits(player, new int[]{u.id}, null, null, to, queue, true);
+        }
+
+        @Override
+        public void attack(Unit u, Building b){
+            if(mine(u)) Call.commandUnits(player, new int[]{u.id}, b, null, null, false, true);
+        }
+
+        @Override
+        public void write(LogicBuild p, String code, Seq<LogicLink> links){
+            if(post == null || post.at != p || !post.holds()) return;
+            post.sent = code;
+            post.sentLinks = links.map(l -> new LogicLink(l.x + p.tile.x, l.y + p.tile.y, l.name, true));
+            Call.tileConfig(player, p, LogicBlock.compress(code, links));
+        }
+
+        @Override
+        public boolean lost(Unit u){
+            return !Herd.free(u, name, LOADED);
+        }
+
+        @Override
+        public void log(String saw, String did){
+            Auto.log(name, saw, did);
+        }
+    };
+
+    /** Whoever is loaded flies home and the processor empties the holds by itself, even when nobody looks on any more. */
+    @Override
+    public void stop(){
+        cancel("switched off");
+        if(now == null) return;
+        now.homeAlone();
+        for(Unit u : Herd.held(name)) Herd.release(u, name);
+        now = null;
+    }
+
+    @Override
+    public void reset(){
+        wish = null;
+        now = null;
+        post = null;
+        last = "";
+    }
+
+    @Override
+    public String line(){
+        if(now != null) return now.line();
+        if(wish != null) return "waits for a processor at the core" + (last.isEmpty() ? "" : ": " + last);
+        return last.isEmpty() ? null : "last: " + last;
+    }
+}

@@ -1,0 +1,14 @@
+qq/A025.msch	in=0,-1>0,0:sand;6,-1>6,0:lead;3,-1>3,0:coal	out=3,9;2,8;4,8
+qq/A034.msch	core=none
+qq/A035.msch	in=0,0>1,0:lead;0,1>1,0:sand;1,-1>1,0:coal;6,0>4,0:lead;6,1>4,0:sand;5,-1>4,0:coal	liq=7,11>6,11:water	out=0,7;-1,6;0,5
+qq/A172.msch	floor=spore-moss	core=none
+qq/A251.msch	core=nucleus@7,1	in=-1,2>0,2:titanium	liq=1,-1>1,0:water;2,-1>2,0:water;4,-1>4,0:water;5,-1>5,0:water	out=3,11
+qq/A253.msch	core=nucleus@10,1	in=-1,4>0,4:titanium	liq=0,-1>0,0:water;4,-1>4,0:water;8,-1>8,0:water	out=6,14
+qq/A185.msch	asis=1	core=nucleus@4,21
+qq/A208.msch	floor=sand-floor	in=7,15>7,14:thorium	out=5,0;6,-1
+qq/A278.msch	core=nucleus@1,-5	liq=0,6>1,6:water;0,6>0,7:water
+qq/A282.msch	core=nucleus@24,2	liq=11,-1>11,0:water
+qq/A546.msch	in=-8,0>4,8:silicon+lead+titanium+plastanium+surge-alloy+phase-fabric;-8,1>4,11:silicon+graphite+titanium+metaglass+plastanium+surge-alloy+phase-fabric	liq=6,-1>6,0:cryofluid;16,3>15,3:cryofluid;16,12>15,12:cryofluid
+qq/A160.msch
+ag/M_A160.txt	in=-8,0>5,9:titanium	liq=2,21>2,19:oil;8,21>7,19:oil	out=0,-1;10,-1
+ag/M_A208.txt	floor=sand-floor	in=5,15>6,15:thorium;9,15>8,15:thorium	out=5,0;6,-1

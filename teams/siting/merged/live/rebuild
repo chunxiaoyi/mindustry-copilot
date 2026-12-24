@@ -1,0 +1,7 @@
+#!/bin/sh
+# rebuild: new jar into every live data folder, the client has to be restarted afterwards
+set -e
+unset JAVA_TOOL_OPTIONS
+cp /root/w/run/live-base/*.java /root/w/mg-live/src/claudectl/ #the unpatched mod
+cd /root/w/r2-live && python3 接上.py ../mg-live >/dev/null && sh ../mg-live/build.sh ../Mindustry.jar /root/w/run/live-mod.jar 2>&1 | grep -v "^Note"
+for d in /root/w/run/live /root/w/run/live2; do [ -d $d ] && cp /root/w/run/live-mod.jar $d/mods/claude-control.jar; done; true

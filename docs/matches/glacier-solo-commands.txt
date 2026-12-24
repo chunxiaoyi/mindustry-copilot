@@ -1,0 +1,3281 @@
+
+>>> start Glacier attack
+map core 70x50
+ores sand
+ores lead
+units enemy
+info alpha
+info gamma
+blocks units
+started Glacier attack
+map Glacier 150x250 · attack · t231 (3s) paused
+wave 1, no waves · enemies 0
+core core-nucleus@81,26 hp 6000/6000 cap 13000
+  copper 200
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@81,26 hp 220/220 · idle
+x 46..116, y 1..51, top = larger y
+        5         6         7         8         9         0         1      
+    67890123456789012345678901234567890123456789012345678901234567890123456
+ 51 ,,,,,,,,,,,,#####,,,'''''..........''kkkkkkkkkkk..................#####
+ 50 ,,,,,,,,,,,,,####,,'''''............kkkkkkkkkkkkk................######
+ 49 ,,,,,,,,,,,,,,###,''''''.............kkkk........kkk............#######
+ 48 ,,,,,,,,,,,,,,,,''''''''.......................cckkkk...........#######
+ 47 ,,,,,,''kkk'''''''''''''.......................cckkkkk.........########
+ 46 ,,,,,''''''''''''''''''........................ccckkkk........#########
+ 45 ,,,'''''.........''''''........................cccckkk.......##########
+ 44 ,'''tt...cc.....................................ccc.k.......###########
+ 43 '''''..cccccc...............................................###########
+ 42 '''...cccccccc..............................................###########
+ 41 ''...cccccccccc..k..........................................###########
+ 40 '....ccccccccc.khhkk........................................###########
+ 39 ##....cccccccckkhhhkk......................................############
+ 38 ###...ccccccc.kkhhhkk......................................############
+ 37 ####...ccccc..kkhhhkk......................................############
+ 36 #####...........hhhk.......................................############
+ 35 ######...........h.........................................############
+ 34 #######....................................................############
+ 33 #######...................ccc......k........l..............############
+ 32 ########................cccccc.....k.......................############
+ 31 ########................ccccccc............................############
+ 30 ########................ccccccc...........................#############
+ 29 #######.................cccccccc.........................##############
+ 28 c.......................cccccccc.CCCCC...................##############
+ 27 ..........kk.............ccccccc.CCCCC..................###############
+ 26 .........kkkk..............cccc..CC@CC................#################
+ 25 ........kkkkk....................CCCCC................#################
+ 24 ........kkkkk....................CCCCC............ttt.#################
+ 23 #......kkkkkkcc...................cccc.....kkccc.tttttc.###############
+ 22 ########kkkkcccc..................cccc.....kcccc.tttttt..##############
+ 21 ##########k.cccc..................cccc......cccc.tttttt...#############
+ 20 ############ccccc.................ccccc.....ccc..tttttt....############
+ 19 #############cccc.................ccccc...........tttt.....############
+ 18 #############ccc...................cccc....................############
+ 17 ##############cc....................ccc.....................###########
+ 16 ##############cc............................................###########
+ 15 ##############c.........................hhh................############
+ 14 ##############c........................hhhhh....c..........############
+ 13 ###############........................hhhhhh..ccc........#############
+ 12 ################........................hhhh...cccc......##############
+ 11 ##################.............................cccc.....###############
+ 10 #####################..........................ccccc...################
+  9 #######################........................ccccc..#################
+  8 #########################.......#####..........cccc####################
+  7 #######################################.........#######################
+  6 #########################################.....#########################
+  5 #######################################################################
+  4 #######################################################################
+  3 #######################################################################
+  2 #######################################################################
+  1 #######################################################################
+# wall | c copper ore | h thorium ore | t titanium ore | k coal ore | C core-nucleus | l lead ore | ' sand floor, drillable | , shallow water, buildable | @ you
+ore fields, nearest first, distances from 81,26
+  sand: 114 tiles x40..72 y40..54, 19 away at 63,45 | 44 tiles x76..84 y51..59, 25 away at 81,51 | 34 tiles x104..114 y57..70, 31 away at 104,57 | 237 tiles x32..90 y60..81, 40 away at 53,66 | 42 tiles x114..128 y73..77, 47 away at 114,73 | 113 tiles x120..127 y97..117, 71 away at 120,97 | 113 tiles x120..127 y132..152, 106 away at 121,132 | 237 tiles x32..90 y168..189, 142 away at 75,168 | +4 more
+ore fields, nearest first, distances from 81,26
+  lead: 6 tiles x112..114 y71..73, 45 away at 112,71 | 6 tiles x112..114 y176..178, 150 away at 113,176
+enemies: 0
+alpha hp 150 armor 0 · flies · speed 22.5 tiles/s · range 18.2 tiles · about 38 dps · builds ×0.5 · digs up to hardness 1
+  commands: move enterPayload rebuild assist mine
+gamma hp 220 armor 0 · flies · speed 26.6 tiles/s · range 30.1 tiles · about 88 dps · builds ×1.0 · digs up to hardness 2
+  commands: move enterPayload rebuild assist mine
+units: ground-factory 3x3 (cu50 pb120 si80), air-factory 3x3 (cu60 pb70 si60), naval-factory 3x3 (cu150 pb130 mg120), additive-reconstructor 3x3 (cu200 pb120 si90), multiplicative-reconstructor 5x5 (pb650 ti350 th650 si450), exponential-reconstructor 7x7 (pb2000 ti2000 th750 si1000 plast450 phase600), tetrative-reconstructor 9x9 (pb4000 th1000 si3000 plast600 phase600 surge800), repair-point (cu30 pb30 si20), repair-turret 2x2 (th80 si90 plast60), payload-conveyor 3x3 (cu10 gr10), payload-router 3x3 (cu10 gr15)
+
+>>> start Glacier attack
+ores
+started Glacier attack
+map Glacier 150x250 · attack · t185 (3s) paused
+wave 1, no waves · enemies 1
+core core-nucleus@81,26 hp 6000/6000 cap 13000
+  copper 200
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@81,26 hp 220/220 · idle
+ore fields, nearest first, distances from 81,26
+  copper: 28 tiles x84..88 y38..47, 12 away at 85,38 | 18 tiles x94..96 y16..23, 13 away at 94,17 | 14 tiles x82..85 y7..12, 14 away at 82,12 | +31 more
+  lead: 8 tiles x64..66 y24..28, 15 away at 66,24 | 7 tiles x36..38 y61..64, 43 away at 38,63 | 7 tiles x75..77 y99..101, 73 away at 76,99 | +3 more
+  coal: 16 tiles x95..98 y52..56, 26 away at 95,52 | 19 tiles x38..42 y89..95, 63 away at 40,89 | 16 tiles x85..89 y97..101, 71 away at 87,97 | +3 more
+  titanium: 26 tiles x66..71 y24..29, 10 away at 71,28 | 11 tiles x96..99 y12..15, 15 away at 96,13 | 11 tiles x69..72 y44..47, 18 away at 70,44 | +11 more
+  thorium: 18 tiles x78..83 y8..12, 14 away at 79,12 | 16 tiles x94..98 y46..49, 20 away at 95,46 | 16 tiles x94..98 y200..203, 174 away at 96,200 | +1 more
+
+>>> start Glacier attack
+ores
+started Glacier attack
+map Glacier 150x250 · attack · t187 (3s) paused
+wave 1, no waves · enemies 1
+core core-nucleus@81,26 hp 6000/6000 cap 13000
+  copper 200
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@81,26 hp 220/220 · idle
+ore fields, nearest first, distances from 81,26
+  copper: 64 tiles x69..78 y24..35, 3 away at 78,28 | 67 tiles x82..95 y8..15, 11 away at 92,15 | 28 tiles x66..69 y13..20, 12 away at 69,14 | +33 more
+  lead: 25 tiles x33..40 y99..103, 73 away at 33,99 | 25 tiles x33..40 y146..150, 120 away at 36,146
+  coal: 22 tiles (15 free) x76..80 y23..27, 1 away at 80,25 | 35 tiles x87..94 y38..45, 12 away at 91,38 | 22 tiles x61..67 y46..52, 20 away at 61,46 | +17 more
+  titanium: 7 tiles x84..86 y17..19, 7 away at 84,19 | 13 tiles x54..57 y23..26, 24 away at 57,23 | 22 tiles x51..56 y43..47, 25 away at 56,43 | +5 more
+  thorium: 8 tiles x71..73 y39..41, 13 away at 71,39 | 22 tiles x49..53 y39..44, 28 away at 53,42 | 12 tiles x32..35 y60..62, 46 away at 35,60 | +3 more
+
+>>> start Glacier attack
+ores
+started Glacier attack
+map Glacier 150x250 · attack · t179 (2s) paused
+wave 1, no waves · enemies 1
+core core-nucleus@81,26 hp 6000/6000 cap 13000
+  copper 200
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@81,26 hp 220/220 · idle
+ore fields, nearest first, distances from 81,26
+  copper: 52 tiles x69..77 y33..40, 7 away at 74,33 | 50 tiles x68..80 y9..22, 9 away at 72,17 | 41 tiles x90..96 y30..37, 9 away at 90,30 | +29 more
+  lead: 12 tiles x73..77 y8..10, 16 away at 75,10 | 16 tiles x87..90 y103..107, 77 away at 89,103 | 16 tiles x87..90 y142..146, 116 away at 88,142 | +1 more
+  coal: 23 tiles x86..90 y18..23, 6 away at 86,20 | 64 tiles x60..70 y10..18, 11 away at 70,15 | 39 tiles x58..65 y35..41, 16 away at 65,36 | +13 more
+  titanium: 31 tiles x95..99 y43..50, 17 away at 96,43 | 31 tiles x45..50 y68..74, 42 away at 48,68 | 7 tiles x75..76 y86..90, 60 away at 76,86 | +7 more
+  thorium: 15 tiles x49..54 y76..79, 50 away at 50,76 | 6 tiles x65..67 y98..100, 72 away at 65,98 | 6 tiles x65..67 y149..151, 123 away at 66,149 | +1 more
+
+>>> status
+map core 72x52
+ores sand
+info silicon-smelter
+info combustion-generator
+info mechanical-drill
+info pneumatic-drill
+info graphite-press
+info air-factory
+map Glacier 150x250 · attack · t179 (2s) paused
+wave 1, no waves · enemies 1
+core core-nucleus@81,26 hp 6000/6000 cap 13000
+  copper 200
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@81,26 hp 220/220 · idle
+x 45..117, y 0..52, top = larger y
+         5         6         7         8         9         0         1       
+    5678901234567890123456789012345678901234567890123456789012345678901234567
+ 52 ,,,,,,,,,,,,,######,,cccc'''........''..............................#####
+ 51 ,,,,,,,,,,,,,#####,,,cccc'..........''.hh..........................######
+ 50 ,,,,,,,,,,,,,,####,,cccc'..............hh........cc.t.............#######
+ 49 ,,,,,,,,,,,,,,,###,'cccc'........................ccttt...........########
+ 48 ,,,,,,,,,,,,,,,,,''''''''.......................ccttttt..........########
+ 47 ,,,,,,,''''''''''''''''''.......................ccttttt.........#########
+ 46 ,,,,,,''''''''''''''''''........................ccttttt........##########
+ 45 ,,,,'''''.........''''''........................ccttttt.......###########
+ 44 ,,cc'''.........................................cc.tttt......############
+ 43 kkc'''.............................................ttt.......############
+ 42 kkc'.........................................................############
+ 41 kk'..............kkk.........................................############
+ 40 kk.............kkkkk........cccc.............................############
+ 39 ###...........kkkkkk......ccccccc...........................#############
+ 38 ####.........kkkkkkkk....cccccccc...........................#############
+ 37 #####........kkkkkkkk...ccccccccc................cc.........#############
+ 36 ######........kkkkkkk...cccccccc................cccc........#############
+ 35 #######...........kk....ccccccc...............cccccc........#############
+ 34 ########.................ccccc...............ccccccc........#############
+ 33 ########..................cccc...............ccccccc........#############
+ 32 #########.....ccccc..........................cccccc.........#############
+ 31 #########.....ccccc..........................ccccc..........#############
+ 30 #########......ccc...........................cccc..........##############
+ 29 ########..................................................###############
+ 28 ..................................CCCCC...................###############
+ 27 ..................................CCCCC..................################
+ 26 ..................................CC@CC................##################
+ 25 ..................................CCCCC................##################
+ 24 #.................................CCCCC................##################
+ 23 ##.........................................kkk...........################
+ 22 #########...............c.................kkkk............###############
+ 21 ###########.............cc................kkkk.............##############
+ 20 #############...........tc...............kkkkk..............#############
+ 19 ##############.........cccc..............kkkk...............#############
+ 18 ##############........kkkkcc.............kkk................#############
+ 17 ###############....kkkkkkkccc......................cccc.....l############
+ 16 ###############..kkkkkkkkkcccc....................cccccc...ll############
+ 15 ###############kkkkkkkkkkkccccc...................cccccc....#############
+ 14 ###############kkkkkkkkkkcccccccc.................cccccc....#############
+ 13 ################kkkkkkkkk...cccccc................cccccc...##############
+ 12 #################kkkkkkk.......cccc..............cccccc...###############
+ 11 ###################kkkkk........cccc.............ccccc...################
+ 10 ######################kk......lllccc.............cccc...#################
+  9 ########################.....llllccc............ccc....##################
+  8 ##########################..lllll#####.........c....#####################
+  7 ########################################......cc.########################
+  6 ##########################################ccccc##########################
+  5 #########################################################################
+  4 #########################################################################
+  3 #########################################################################
+  2 #########################################################################
+  1 #########################################################################
+  0 #########################################################################
+# wall | c copper ore | l lead ore | k coal ore | t titanium ore | C core-nucleus | ' sand floor, drillable | , shallow water, buildable | h thorium ore | @ you
+ore fields, nearest first, distances from 81,26
+  sand: 135 tiles x47..84 y41..59, 19 away at 63,45 | 8 tiles x111..114 y60..63, 34 away at 111,60 | 7 tiles x40..42 y41..43, 39 away at 42,42 | 158 tiles x50..90 y66..81, 40 away at 53,66 | 16 tiles x32..37 y60..63, 44 away at 37,61 | 21 tiles x39..46 y70..75, 44 away at 39,70 | 45 tiles x113..128 y72..77, 46 away at 113,72 | 168 tiles x107..127 y93..117, 67 away at 107,93 | +8 more
+silicon-smelter 2x2 hp 160 · costs copper 30 lead 25 · you build it in 0.5s
+  uses power 30/s
+  uses coal 1 + sand 2
+  every 0.66s makes silicon 1
+combustion-generator 1x1 hp 40 · costs copper 25 lead 15 · you build it in 0.3s
+  uses coal or spore-pod or blast-compound or pyratite
+  uses blast-compound
+  makes power 60/s
+mechanical-drill 2x2 hp 160 · costs copper 12 · you build it in 0.1s
+  optional water 3/s
+  copper: 22.1/min on full ore
+  lead: 22.1/min on full ore
+  graphite: 24/min on full ore
+  coal: 20.5/min on full ore
+  scrap: 24/min on full ore
+pneumatic-drill 2x2 hp 160 · costs copper 18 graphite 10 · you build it in 0.3s
+  optional water 3.5/s
+  copper: 32/min on full ore
+  lead: 32/min on full ore
+  graphite: 36/min on full ore
+  coal: 28.8/min on full ore
+  titanium: 26.1/min on full ore
+  scrap: 36/min on full ore
+  beryllium: 26.1/min on full ore
+graphite-press 2x2 hp 160 · costs copper 75 lead 30 · you build it in 0.9s
+  uses coal 2
+  every 1.5s makes graphite 1
+air-factory 3x3 hp 360 · costs copper 60 lead 70 silicon 60 · you build it in 2.1s
+  uses power 72/s
+  flare: silicon 15, 15s
+  mono: silicon 30 lead 15, 35s
+
+>>> save glacier
+saved as glacier
+
+>>> load glacier
+dig copper
+mine copper 8
+step 15s
+loaded glacier
+map Glacier 150x250 · attack · t179 (2s) paused
+wave 1, no waves · enemies 1
+core core-nucleus@81,26 hp 6000/6000 cap 13000
+  copper 200
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@81,26 hp 220/220 · idle
+digging copper at 90,30; pauses while building
++ 7 (of 8 wanted, the field holds no more beside one belt) mechanical-drill on copper along 92,30 – 92,37, 25 ore tiles, about 138/min, belt to core-nucleus 11 pieces · costs copper 102
+▶ t179→1079 (15s) · wave 1, no waves · enemies 2
+   core 100% · copper 204 (+106 −101)
+   built conveyor×18 mechanical-drill×7
+
+>>> mine copper 8 near=74,36
+dig lead
+step 12s
+units enemy
+build silicon-smelter 85,21
+build mechanical-drill 87,22 87,20 85,19 89,22 89,20
+line conveyor 84,22 84,24
+build conveyor 84,24 <
+step 8s
++ 8 mechanical-drill on copper along 69,37 – 78,37, 29 ore tiles, about 161/min, belt to core-nucleus 10 pieces · costs copper 115
+digging lead at 77,10; pauses while building
+▶ t1079→1799 (12s) · wave 1, no waves · enemies 2
+   core 100% · copper 126 (+34 −112) · lead 73 (+73)
+   built conveyor×19 mechanical-drill×8
+enemies: 2
+  #1709 gamma@80,212 hp 220 air, 185 from core
+  #1181 gamma@62,234 hp 220 air, 208 from core
++ silicon-smelter×1 · costs copper 30, lead 25 · covers x85..86 y21..22
++ mechanical-drill×5 · costs copper 60
++ conveyor×3 · costs copper 3
+✗ build conveyor 84,24 <
+   84,24: overlaps the queued conveyor@84,24
+✗ step 8s
+   time not advanced and the rest not run, because something above was refused. Fix it, or add ! to go on anyway
+
+>>> cancel 84,24
+build conveyor 84,24 <
+until built max=6s
+?mine sand 6 to=85,21
+?mine sand 6 near=68,47 to=85,21
+step 5s
+dropped 1 plans
++ conveyor×1 · costs copper 1
+▶ t1799→1857 (0.9s) · wave 1, no waves · enemies 2
+   core 100% · copper 39 (−87) · lead 48 (−25)
+   built mechanical-drill×5 conveyor×3 silicon-smelter×1
+   ■ reached: built
+would place 6 pneumatic-drill on sand along 73,53 – 82,53, 24 ore tiles, about 216/min, belt to silicon-smelter 34 pieces · costs copper 153 (have 39), graphite 60 (have 0)
+would place 6 pneumatic-drill on sand along 73,53 – 82,53, 24 ore tiles, about 216/min, belt to silicon-smelter 34 pieces · costs copper 153 (have 39), graphite 60 (have 0)
+▶ t1857→2157 (5s) · wave 1, no waves · enemies 2
+   core 100% · copper 64 (+25) · lead 81 (+33)
+
+>>> mine sand 6 drill=mechanical-drill to=85,21
+until built max=30s
+build combustion-generator 91,22 91,21
+until built max=15s
+build power-node 88,24
+until built max=10s
+power
+at 88,24
+status
++ 6 mechanical-drill on sand along 73,53 – 82,53, 24 ore tiles, about 144/min, belt to silicon-smelter 34 pieces · costs copper 117 (have 64)
+▶ t2157→2818 (11s) · wave 1, no waves · enemies 2
+   core 100% · copper 0 (+47 −111) · lead 83 (+2)
+   built conveyor×42 mechanical-drill×6 junction×1
+   ■ reached: built
++ combustion-generator×2 · costs copper 50 (have 0), lead 30
+▶ t2818→3419 (10s) · wave 1, no waves · enemies 2
+   core 100% · copper 0 (+49 −49) · lead 53 (−30)
+   built combustion-generator×2
+   ■ reached: built
++ power-node×1 · costs copper 2 (have 0), lead 6
+▶ t3419→3433 (0.2s) · wave 1, no waves · enemies 2
+   core 100% · copper 0 (+2 −2) · lead 47 (−6)
+   built power-node×1
+   ■ reached: built
+power grid near 91,22: makes 120/s, needs 30/s, satisfied 100% · combustion-generator×2 silicon-smelter×1 power-node×1
+88,24: floor ice
+sharded power-node@88,24 1x1 hp 40/40
+  working or ready · linked to 85,21 91,22
+map Glacier 150x250 · attack · t3433 (57s) paused
+wave 1, no waves · enemies 2
+core core-nucleus@81,26 hp 6000/6000 cap 13000
+  copper 0 (+291/min) · lead 47 (+119/min)
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@77,13 hp 220/220 digging lead · idle
+power grid near 91,22: makes 120/s, needs 30/s, satisfied 100%
+
+>>> step 20s
+builds idle
+at 85,21
+units enemy
+map enemy 40x30
+▶ t3433→4633 (20s) · wave 1, no waves · enemies 3
+   core 100% · copper 97 (+97) · lead 180 (+133) · silicon 18 (+18)
+everything is working
+85,21: floor ice
+sharded silicon-smelter@85,21 2x2 hp 160/160
+  working or ready · holds sand 3 coal 10 · power 100%
+enemies: 3
+  #3794 flare@88,47 hp 70 air, 21 from core
+  #1709 gamma@92,202 hp 220 air, 176 from core
+  #1181 gamma@95,202 hp 220 air, 176 from core
+x 61..101, y 209..239, top = larger y
+             7         8         9         0 
+    12345678901234567890123456789012345678901
+239 ######XXXXX...lllccc.............cccc...#
+238 ###kkkXXXXX.....cccc.............ccccc...
+237 #kkkkkXXXXX..XXXXXX..............cccccc..
+236 kkkkkkXXkXX.cXXXXXXXX..X..........cccccc.
+235 kkkkkkXXkXXccXXXXXXXXXXXXX........cccccc.
+234 kkkkkkkkkkccXXXXXXX....X.X........cccccc.
+233 .kkkkkkkkXXXXXXXXXX......XX.......cccccc.
+232 ...kkkkkXXXcX......XXX..XXXX.......cccc..
+231 ......kkkXcc........X...XXXX.............
+230 .......ccXc........XXX..XXXXk............
+229 ........tX..........X...XXXXkk...........
+228 ........XXX.........XXXXXXXXkk...........
+227 ........cX................kkkk..XXXXXX...
+226 ........XXX.......XXXXX....XXk..XXXXXX...
+225 ..................XXXXX.XXXXX...XXXXXX.##
+224 ..................XXXXX.XXXXX....XXX...##
+223 ..................XXXXX.XXXXX....XXX...##
+222 ..................XXXXXXXXXXX....XXX.....
+221 .................XX....XXXXXX............
+220 .................XX....XXXXXX............
+219 cc.......................XXX.cccc........
+218 ccc......................XXX.ccccc.......
+217 ccc......................XXX.ccXcXc......
+216 .........XXccc...............ccXcXcc.....
+215 .........XXXXc............XX.cXXXXcc.....
+214 XXXX....cXXcccc..........XXXX.XXXXcc.....
+213 XXXXk...cXXXXccc........XXXXXX..cccc.....
+212 XXXXk...ccccccccc......XXXXXXXX..cc......
+211 XXXXk....cccccccc.....XXXXXXXXXX.........
+210 XXXX......ccccccc.....XXXXXXXXXX.........
+209 XXXX........cccc.......XXXXXXXX..........
+c copper ore | k coal ore | # wall | t titanium ore | l lead ore | X enemy: solar-panel-large×54 conveyor×40 battery-large×39 pneumatic-drill×32 core-nucleus×25 mechanical-drill×20 surge-tower×20 payload-conveyor×18 duo×12 power-node-large×12 build3×9 solar-panel×6 arc×6 combustion-generator×5 build2×4 router×4 scorch×4 overflow-gate×3 power-node×1
+
+>>> info flare horizon zenith mace fortress crawler nova
+info additive-reconstructor
+info multiplicative-reconstructor
+info ripple hail lancer
+info unloader
+info graphite-press
+flare hp 70 armor 0 · flies · speed 20.2 tiles/s · range 9.5 tiles · about 20 dps
+  commands: move enterPayload
+horizon hp 340 armor 3 · flies · speed 12.3 tiles/s · range 17.5 tiles · about 168 dps
+  commands: move enterPayload
+zenith hp 700 armor 5 · flies · speed 12.7 tiles/s · range 19.6 tiles · about 75 dps
+  commands: move enterPayload
+mace hp 550 armor 4 · ground · speed 3.7 tiles/s · range 6.3 tiles · about 403 dps
+  commands: move enterPayload
+fortress hp 900 armor 9 · ground · speed 3.2 tiles/s · range 29.5 tiles · about 80 dps
+  commands: move enterPayload
+crawler hp 150 armor 0 · ground · speed 7.5 tiles/s · range 5 tiles · about 10 dps
+  commands: move enterPayload
+nova hp 200 armor 1 · ground · speed 4.1 tiles/s · range 19 tiles · about 52 dps · builds ×0.3
+  commands: move enterPayload rebuild assist
+additive-reconstructor 3x3 hp 360 · costs copper 200 lead 120 silicon 90 · you build it in 4.2s
+  uses power 180/s
+  uses silicon 40 + graphite 40
+  upgrades nova→pulsar, dagger→mace, crawler→atrax, flare→horizon, mono→poly, risso→minke, retusa→oxynoe, 10s
+multiplicative-reconstructor 5x5 hp 1200 · costs lead 650 titanium 350 thorium 650 silicon 450 · you build it in 31.3s
+  uses power 360/s
+  uses silicon 130 + titanium 80 + metaglass 40
+  upgrades horizon→zenith, mace→fortress, poly→mega, minke→bryde, pulsar→quasar, atrax→spiroct, oxynoe→cyerce, 30s
+ripple 3x3 hp 1170 · costs copper 150 graphite 135 titanium 60 · you build it in 4.5s
+  uses graphite or silicon or plastanium or blast-compound or pyratite
+  range 36.2 tiles, hits ground , reload 2s × 4 shots
+  ammo graphite: 40 dmg + 70 splash r2.8, 1 item = 2 shots
+  ammo silicon: 40 dmg + 70 splash r2.8, fire rate ×1.2, 1 item = 3 shots
+  ammo pyratite: 48 dmg + 90 splash r2.8, burning, 1 item = 4 shots
+  ammo blast-compound: 40 dmg + 90 splash r4.6, blasted, 1 item = 4 shots
+  ammo plastanium: 40 dmg + 90 splash r3.7 + 15 frags of 14, 1 item = 2 shots
+hail 1x1 hp 260 · costs copper 40 graphite 17 · you build it in 0.6s
+  uses graphite or silicon or pyratite
+  range 29.3 tiles, hits ground , reload 1s × 1 shots
+  ammo graphite: 20 dmg + 33 splash r2.3, 1 item = 2 shots
+  ammo silicon: 20 dmg + 33 splash r2.3, fire rate ×1.2, 1 item = 3 shots
+  ammo pyratite: 25 dmg + 45 splash r2.3, burning, 1 item = 4 shots
+lancer 2x2 hp 1120 · costs copper 60 lead 70 titanium 30 silicon 60 · you build it in 2.6s
+  uses power 360/s
+  range 20.6 tiles, hits ground , reload 1.33s × 1 shots
+  shot: 140 dmg
+unloader 1x1 hp 70 · costs titanium 25 silicon 30 · you build it in 0.8s
+graphite-press 2x2 hp 160 · costs copper 75 lead 30 · you build it in 0.9s
+  uses coal 2
+  every 1.5s makes graphite 1
+
+>>> dig copper
+mine coal 8 near=66,14 drill=mechanical-drill
+build graphite-press 84,27
+until built max=25s
+supply 84,27 coal
+build duo 84,30 78,30 86,24
+until built max=10s
+feed copper duo
+step 10s
+status
+digging copper at 74,33; pauses while building
++ 8 mechanical-drill on coal along 61,15 – 70,15, 31 ore tiles, about 159/min, belt to core-nucleus 18 pieces · costs copper 123 (have 97)
+✗ build graphite-press 84,27
+   84,27: your conveyor in the way at 84,28
+✗ until built max=25s
+   time not advanced and the rest not run, because something above was refused. Fix it, or add ! to go on anyway
+
+>>> map core 40x34
+x 61..101, y 9..43, top = larger y
+             7         8         9         0 
+    12345678901234567890123456789012345678901
+ 43 ......................v............ttt...
+ 42 ......................v..................
+ 41 .kkk..................v..................
+ 40 kkkk........cccc......v..................
+ 39 kkkk......MMMMMMMM....v..................
+ 38 kkkkk....cMMMMMMMM....v..................
+ 37 kkkkk...>>>>>>>>>v....v........vMMc......
+ 36 kkkkk...MMMMMMMM.v....v........vMMcc.....
+ 35 ..kk....MMMMMMMM.v....v......MMvMMcc.....
+ 34 .........ccccc...v....v......MMvMMcc.....
+ 33 ..........cccc...v....v......MMvMMcc.....
+ 32 ccc..............v....v......MMvMMc......
+ 31 ccc..............v....v......MMvMM.......
+ 30 cc...............v....v......MMvMM.......
+ 29 .................v....>>v......v.........
+ 28 .................>NNNNN<J<<<<<<<.........
+ 27 ..................NNNNN.v................
+ 26 ..................NNNNN.v..............##
+ 25 ..................NNNNN.v..............##
+ 24 ..................NNNNN<v..P...........##
+ 23 ..................+....^v.MMMM...........
+ 22 ........c.........+....^SSMMMMC..........
+ 21 ........cc........+.....SSMMMMC..........
+ 20 ........tc........+.....MMMMMM...........
+ 19 .......cccc.......+.....MMkkk............
+ 18 ......kkkkcc......+......kkk.............
+ 17 ..++++++++ccc.....+................cccc..
+ 16 .k++++++++cccc....+...............cccccc.
+ 15 +++++++++++++++++++...............cccccc.
+ 14 ++++++++kcccccccc.................cccccc.
+ 13 ++++++++k...cccc@c................cccccc.
+ 12 #kkkkkkk.......cccc..............cccccc..
+ 11 ###kkkkk........cccc.............ccccc...
+ 10 ######kk......lllccc.............cccc...#
+  9 ########.....llllccc............ccc....##
+# wall | l lead ore | c copper ore | k coal ore | M mechanical-drill | t titanium ore | S silicon-smelter | C combustion-generator | belts > ^ < v | N core-nucleus | P power-node | J junction | + queued, not built yet | @ you
+
+>>> build graphite-press 79,29
+until built max=25s
+supply 79,29 coal
+build duo 77,31 83,31 87,25
+until built max=10s
+feed copper duo
+step 10s
+status
++ graphite-press×1 · costs copper 75, lead 30 · covers x79..80 y29..30
+▶ t4633→5055 (6.9s) · wave 1, no waves · enemies 3
+   core 100% · copper 0 (+29 −126) · lead 175 (−5) · silicon 26 (+8)
+   built conveyor×27 mechanical-drill×8 · LOST 1: combustion-generator@91,21 · queue 1 left (still short of copper 63)
+   ■ interrupted, building lost: combustion-generator@91,21
+   … 6 later lines not run, the situation changed
+
+>>> save glacier
+saved as glacier
+
+>>> load glacier
+dig copper
+rebuild
+build graphite-press 79,29
+build duo 77,31 83,31 92,24
+step 12s !
+loaded glacier
+map Glacier 150x250 · attack · t5055 (1m24s) paused
+wave 1, no waves · enemies 3
+core core-nucleus@81,26 hp 6000/6000 cap 13000
+  lead 175 · silicon 26
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@74,30 hp 220/220 · queue 1 left (still short of copper 75)
+power grid near 91,22: makes 240/s, needs 0/s, satisfied 0%
+not working:
+  graphite-press×1
+     1 unfinished 16% @ 79,29
+  silicon-smelter×1
+     1 needs sand @ 85,21
+1 destroyed buildings can be put back with: rebuild
+digging copper at 74,33; pauses while building
++ combustion-generator×1 · costs copper 25 (have 0), lead 15
+✗ build graphite-press 79,29
+   79,29: overlaps the queued graphite-press@79,29
++ duo×2 · costs copper 70 (have 0)
+✗ build duo 77,31 83,31 92,24 · 1 of 3 pieces refused
+   83,31: your conveyor in the way at 83,31
+▶ t5055→5775 (12s) · wave 1, no waves · enemies 4
+   core 99% · copper 10 (+59 −49) · lead 151 (−24) · coal 13 (+13) · silicon 30 (+4)
+   LOST 1: combustion-generator@91,22 · queue 4 left (still short of copper 85)
+
+>>> save glacier
+saved as glacier
+
+>>> load glacier
+dig copper
+step 15s !
+step 10s !
+units enemy
+loaded glacier
+map Glacier 150x250 · attack · t5775 (1m36s) paused
+wave 1, no waves · enemies 4
+core core-nucleus@81,26 hp 5973/6000 cap 13000
+  copper 10 · lead 151 · coal 13 · silicon 30
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@74,30 hp 220/220 · queue 4 left (still short of copper 160)
+power grid near 88,24: makes 0/s, needs 0/s, satisfied 0%
+not working:
+  graphite-press×1
+     1 unfinished 100% @ 79,29
+  silicon-smelter×1
+     1 needs power @ 85,21
+2 destroyed buildings can be put back with: rebuild
+digging copper at 74,33; pauses while building
+▶ t5775→6675 (15s) · wave 1, no waves · enemies 3
+   core 97% · copper 33 (+114 −91) · lead 106 (−45) · coal 53 (+40) · silicon 34 (+4)
+   built graphite-press×1 combustion-generator×1 · LOST 1: graphite-press(unfinished)@79,29 · killed flare×2 · queue 2 left (still short of copper 37), saving up
+▶ t6675→7275 (10s) · wave 1, no waves · enemies 3
+   core 97% · copper 56 (+90 −67) · coal 81 (+28) · silicon 49 (+15)
+   built duo×2 · killed flare×1
+enemies: 3
+  #4872 flare@78,133 hp 70 air, 107 from core
+  #1709 gamma@89,210 hp 220 air, 184 from core
+  #1181 gamma@89,218 hp 220 air, 191 from core
+
+>>> builds graphite
+rebuild
+until built max=20s !
+feed copper duo
+until jobs max=12s !
+supply 79,29 coal
+status
+  graphite-press×1 @ 79,29
+     1 needs coal @ 79,29
++ combustion-generator×1 · costs copper 25, lead 15
+▶ t7275→7291 (0.2s) · wave 1, no waves · enemies 3
+   core 97% · copper 32 (−24) · lead 91 (−15) · coal 82 (+1) · silicon 50 (+1)
+   built combustion-generator×1
+   ■ reached: built
+will carry copper to 2 turrets
+▶ t7291→7324 (0.5s) · wave 1, no waves · enemies 3
+   core 97% · copper 6 (+6 −32) · coal 83 (+1) · silicon 51 (+1)
+   ■ reached: jobs
+keeping graphite-press@79,29 stocked by hand with coal
+map Glacier 150x250 · attack · t7324 (2m02s) paused
+wave 1, no waves · enemies 3
+core core-nucleus@81,26 hp 5865/6000 cap 13000
+  copper 6 (+488/min) · lead 91 · coal 83 (+163/min) · silicon 51 (+49/min)
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@74,30 hp 220/220 carrying copper 2 digging copper · idle
+power grid near 91,21: makes 120/s, needs 30/s, satisfied 100%
+not working:
+  graphite-press×1
+     1 needs coal @ 79,29
+
+>>> step 12s !
+mine lead 4 near=75,9 drill=mechanical-drill
+step 12s !
+dig lead
+step 12s !
+status
+▶ t7324→8044 (12s) · wave 1, no waves · enemies 3
+   core 97% · copper 137 (+131) · graphite 5 (+5) · coal 104 (+31 −10) · silicon 69 (+18)
+   killed flare×1 · doing take 10 coal, put into graphite-press@79,29
++ 3 (of 4 wanted, the field holds no more beside one belt) mechanical-drill on lead along 75,8 – 75,11, 9 ore tiles, about 50/min, belt to core-nucleus 17 pieces · costs copper 58
+▶ t8044→8764 (12s) · wave 1, no waves · enemies 2
+   core 97% · copper 204 (+123 −56) · graphite 7 (+2) · coal 125 (+31 −10) · silicon 86 (+17)
+   built conveyor×19 mechanical-drill×3 junction×1 · killed flare×1 · doing take 6 coal, put into graphite-press@79,29
+digging lead at 104,16; pauses while building
+▶ t8764→9484 (12s) · wave 1, no waves · enemies 3
+   core 97% · copper 264 (+60) · lead 166 (+75) · graphite 13 (+6) · coal 140 (+31 −16) · silicon 95 (+9)
+map Glacier 150x250 · attack · t9484 (2m38s) paused
+wave 1, no waves · enemies 3
+core core-nucleus@81,26 hp 5865/6000 cap 13000
+  copper 264 (+517/min) · lead 166 (+75/min) · graphite 13 (+13/min) · coal 140 (+156/min) · silicon 95 (+65/min)
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@98,19 hp 220/220 digging lead · idle · last problem: put into graphite-press@79,29: nothing is being carried
+power grid near 91,21: makes 120/s, needs 0/s, satisfied 100%
+not working:
+  silicon-smelter×1
+     1 needs coal @ 85,21
+
+>>> save glacier
+saved as glacier
+
+>>> load glacier
+supply 79,29 coal
+dig copper
+mine copper 8 near=97,14 drill=mechanical-drill
+step 12s !
+mine copper 6 near=75,14 drill=mechanical-drill
+step 12s !
+dig lead
+step 6s !
+status
+loaded glacier
+map Glacier 150x250 · attack · t9484 (2m38s) paused
+wave 1, no waves · enemies 3
+core core-nucleus@81,26 hp 5865/6000 cap 13000
+  copper 264 · lead 166 · graphite 13 · coal 140 · silicon 95
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@98,19 hp 220/220 · idle
+power grid near 91,22: makes 480/s, needs 0/s, satisfied 0%
+not working:
+  silicon-smelter×1
+     1 needs coal @ 85,21
+keeping graphite-press@79,29 stocked by hand with coal
+digging copper at 74,33; pauses while building
++ 8 mechanical-drill on copper along 97,9 – 97,18, 28 ore tiles, about 155/min, belt to core-nucleus 21 pieces · costs copper 128
+▶ t9484→10204 (12s) · wave 1, no waves · enemies 3
+   core 97% · copper 260 (+118 −122) · lead 176 (+10) · graphite 21 (+8) · coal 161 (+33 −12) · silicon 105 (+10)
+   built conveyor×29 mechanical-drill×8 junction×1 · killed flare×1
++ 3 (of 6 wanted, the field holds no more beside one belt) mechanical-drill on copper along 78,9 – 78,14, 11 ore tiles, about 61/min, belt to core-nucleus 12 pieces · costs copper 53
+▶ t10204→10924 (12s) · wave 1, no waves · enemies 3
+   core 97% · copper 345 (+135 −50) · lead 187 (+11) · graphite 29 (+8) · coal 176 (+33 −18) · silicon 114 (+9)
+   built conveyor×17 mechanical-drill×3 · killed flare×1
+digging lead at 104,16; pauses while building
+▶ t10924→11284 (6s) · wave 1, no waves · enemies 3
+   core 97% · copper 399 (+54) · lead 223 (+36) · graphite 33 (+4) · coal 185 (+15 −6) · silicon 118 (+4)
+map Glacier 150x250 · attack · t11284 (3m08s) paused
+wave 1, no waves · enemies 3
+core core-nucleus@81,26 hp 5865/6000 cap 13000
+  copper 399 (+614/min) · lead 223 (+114/min) · graphite 33 (+40/min) · coal 185 (+162/min) · silicon 118 (+46/min)
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@99,19 hp 220/220 digging lead · idle
+power grid near 91,22: makes 120/s, needs 0/s, satisfied 100%
+not working:
+  silicon-smelter×1
+     1 needs coal @ 85,21
+
+>>> mine titanium 3 near=97,46 drill=pneumatic-drill
+build duo 91,26 88,26 75,30 93,19
+until built max=15s !
+feed copper duo
+until jobs max=12s !
+dig lead
+step 10s !
+dig copper
+step 8s !
+status
++ 3 pneumatic-drill on titanium along 95,43 – 95,48, 12 ore tiles, about 79/min, belt to core-nucleus 28 pieces · costs copper 89, graphite 30
++ duo×4 · costs copper 140
+▶ t11284→11455 (2.8s) · wave 1, no waves · enemies 3
+   core 97% · copper 194 (−205) · lead 225 (+2) · graphite 5 (+2 −30) · coal 184 (+7 −8) · silicon 120 (+2)
+   built conveyor×32 duo×4 pneumatic-drill×3 junction×1 · doing take 8 coal, put into graphite-press@79,29
+   ■ reached: built
+will carry copper to 6 turrets
+▶ t11455→11668 (3.5s) · wave 1, no waves · enemies 2
+   core 97% · copper 83 (+29 −140) · lead 229 (+4) · graphite 7 (+2) · coal 194 (+10) · silicon 123 (+3)
+   killed flare×1
+   ■ reached: jobs
+digging lead at 104,16; pauses while building
+▶ t11668→12268 (10s) · wave 1, no waves · enemies 3
+   core 97% · copper 221 (+138) · lead 294 (+65) · graphite 13 (+6) · coal 202 (+26 −18) · titanium 1 (+1) · silicon 130 (+7)
+digging copper at 74,33; pauses while building
+▶ t12268→12748 (8s) · wave 1, no waves · enemies 3
+   core 97% · copper 336 (+115) · lead 301 (+7) · graphite 19 (+6) · coal 218 (+22 −6) · titanium 9 (+8) · silicon 137 (+7)
+   killed flare×1
+map Glacier 150x250 · attack · t12748 (3m32s) paused
+wave 1, no waves · enemies 3
+core core-nucleus@81,26 hp 5865/6000 cap 13000
+  copper 336 (+650/min) · lead 301 (+149/min) · graphite 19 (+40/min) · coal 218 (+161/min) · titanium 9 (+10/min) · silicon 137 (+46/min)
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@77,32 hp 220/220 digging copper · idle
+power grid near 91,22: makes 60/s, needs 30/s, satisfied 100%
+not working:
+  combustion-generator×2
+     1 needs coal/spore-pod/blast-compound/pyratite @ 91,22
+
+>>> mine sand 8 near=64,45 drill=mechanical-drill
+mine coal 7 near=62,38 drill=mechanical-drill
+step 12s !
+map enemy 1x1
+status
++ 6 (of 8 wanted, the field holds no more beside one belt) mechanical-drill on sand along 57,45 – 68,45, 24 ore tiles, about 144/min, belt to core-nucleus 31 pieces · costs copper 114
++ 7 mechanical-drill on coal along 59,38 – 66,38, 25 ore tiles, about 129/min, belt to core-nucleus 22 pieces, 1 bridges · costs copper 123, lead 12
+▶ t12748→13468 (12s) · wave 1, no waves · enemies 2
+   core 97% · copper 254 (+133 −215) · lead 299 (+10 −12) · graphite 27 (+8) · coal 230 (+32 −20) · titanium 26 (+17) · silicon 146 (+9)
+   built conveyor×69 mechanical-drill×13 bridge-conveyor×2 · killed flare×1
+x 80..82, y 223..225, top = larger y
+    8  
+    012
+225 XXX
+224 XXX
+223 XXX
+X enemy: core-nucleus×9
+map Glacier 150x250 · attack · t13468 (3m44s) paused
+wave 1, no waves · enemies 2
+core core-nucleus@81,26 hp 5865/6000 cap 13000
+  copper 254 (+668/min) · lead 299 (+140/min) · graphite 27 (+39/min) · coal 230 (+160/min) · titanium 26 (+26/min) · silicon 146 (+45/min)
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@77,32 hp 220/220 digging copper · idle
+power grid near 91,22: makes 120/s, needs 30/s, satisfied 100%
+not working:
+  mechanical-drill×61
+     2 full, nothing takes its sand @ 81,51 81,54
+
+>>> map 81,215 90x60
+x 36..126, y 185..245, top = larger y
+        4         5         6         7         8         9         0         1         2      
+    6789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456
+245 ###########################################################################################
+244 ###########################################################################################
+243 ###################################################ccccc###################################
+242 #################################################......cc.#################################
+241 ###################################..lllll#####.........c....##############################
+240 #################################.....llllccc............cXXXX..###########################
+239 ###############################XXXXX...lllccc.............ccXX...##########################
+238 ############################kkkXXXXX.....cccc.............XXXXc...#########################
+237 ##########################kkkkkXXXXX..XXXXXX..............ccXXcc...########################
+236 #########################kkkkkkXXkXX.cXXXXXXXX..X..........cccXXXXXX#######################
+235 ########################kkkkkkkXXkXXccXXXXXXXXXXXXX........cccXXXX...######################
+234 ########################kkkkkkkkkkkccXXXXXXX....X.X........cccXXXX...######################
+233 ########################..kkkXXXXkXXXXXXXXXX......XX.......cccXXXXXXll#####################
+232 ########################....kXXXXXXXcX......XXX..XXXX.......cccc.....l#####################
+231 #######################.....XXXXXXXcc........X...XXXX................######################
+230 #######################.....XXXXXXXc........XXX..XXXXk.....XXX.......######################
+229 ######################.XXX...XXXXtX..........X...XXXXXXXXX.XXX.......######################
+228 ####################...XXX...XXXXXXX.........XXXXXXXXXXXXX.XXX......#######################
+227 ##################..XXXXXX.......cX................kkkk..XXXXXX....########################
+226 ###########.........XXXXXXXX.....XXX.......XXXXX....XXk..XXXXXX...#########################
+225 ##########..........XXXXXXXX...............XXXXX.XXXXX...XXXXXX.###########################
+224 #########.............XXXXXX...............XXXXX.XXXXX....XXX...###########################
+223 ########..............XXX..................XXXXX.XXXXX....XXX...###########################
+222 ########..............XXX..................XXXXXXXXXXX....XXX.....#########################
+221 ########..................................XX....XXXXXX.............########################
+220 #################.........................XX....XXXXXX.............########################
+219 ##################.....XXXX.......................XXX.cccc..........#######################
+218 ##################.....ccXXc......................XXX.ccccc..........######################
+217 ##################.....XXXXc......................XXX.ccXcXc.........######################
+216 #################........XX.......XXccc...............ccXcXcc........######################
+215 #################.................XXXXc............XX.cXXXXccXXXX....######################
+214 ################.....XXXXXXXX....cXXcccc..........XXXX.XXXXccXXXX....######################
+213 ###############......XXXXXXXXk...cXXXXccc........XXXXXX..ccccXXXX....######################
+212 ##############.......XXXXXXXXk...ccccccccc......XXXXXXXX..cc.XXXX....######################
+211 #############........XXXXXXXXk....cXXXXXXc.....XXXXXXXXXX............######################
+210 ############.........XXXXXXXX......ccXXXXc.....XXXXXXXXXX............######################
+209 #######kkkk..........XXXXXXXX........XXXX.......XXXXXXXX..............#####################
+208 #####'kkkkk'.........XXXXXXXX......XXXXXX........XXXXXX...............#####################
+207 ####'''kkkkc'........XXXXXXXX.....................XXXX................#####################
+206 ####'''kkkkc'''......XXXXXXXX......................XX.......ttX.......#####################
+205 ####,,,,,,,cc'''.....XXXXXXXX............................cc.tttt......#####################
+204 ####,,,,,,,,,'''''...XXXXXXXX''''........................ccttttt.......####################
+203 ####,,,,,,,,,,,''''''XXXXXXXX''''.......................XXXXXttX........###################
+202 #####,,,,,,,,,,,'''''XXXXXXXX'X'X'......................XXXXXttX.........##################
+201 #####,,,,,,,,,,,,,,,,XXXXXXXX'X'X'......................XXXXXXtX..........#################
+200 #####,,,,,,,,,,,,,,,,,,,###,'XXXX'........................cXXXt...........#################
+199 ######,,,,,,,,,,,,,,,,,####,,XXXX'..............hh........cX.t.............################
+198 ######,,,,,,,,,,,XX,,,#####,,,cccc'..........''.hh....XXX..X..X.............###############
+197 ######,,,,,,,,,,,XX,,,######,,cccc'''........''.......XXX..X.................##############
+196 ######,,,,,,,,,,,,,,,########,,,cc''''''....!'''!.....XXXXXX...........kkk...##############
+195 #####,,,,,,,,,,,,,,,##########,,,c''''''''''''''......................kkkk....#############
+194 #####,,,,,,,,,,,,,,#############,,,''''''''''''''....................kkkkkk...#############
+193 ####,,,,,,,,,,,,,,################,,,,''''''''''#...................kkkkkkk...#############
+192 ##,,,,,,,,,,,,,,####################,,,,'''''''###............###...kkkkkkk....############
+191 ,,,,,,,,,,,,,,,######################,,,,,,''''####..........######kkkkkkkk......##########
+190 ,,,,,,,,,,,,,,,########################,,,,,,''#####l........###########cc........#########
+189 ,,,,,,,,,,,,,,,########################,,,,,,,,#####ll......##############c'''.....########
+188 '',,,,,,,,,,,,,,#######################,,,,,,,,############################c''.....########
+187 cc,,,,,,,,,,,,,,,######################,,,,,,,,#############################c''....########
+186 ccc,,,,,,,,,,,,,,#####################,,,,,,,,##############################cc'....########
+185 ccc,,,,,,,,,,,,,,,,##################,,,,,,,,,##############################cccc..#########
+c copper ore | , shallow water, buildable | # wall | ' sand floor, drillable | l lead ore | k coal ore | h thorium ore | t titanium ore | ! enemy unit | X enemy: solar-panel-large×144 conveyor×66 pneumatic-drill×64 mechanical-drill×48 battery-large×45 surge-tower×40 solar-panel×29 core-nucleus×25 duo×22 payload-conveyor×18 power-node-large×16 salvo×16 water-extractor×12 titanium-conveyor×10 arc×10 fuse×9 air-factory×9 oil-extractor×9 laser-drill×9 combustion-generator×7 silicon-smelter×4 router×4 graphite-press×4 coal-centrifuge×4 scorch×4 overflow-gate×3 power-node×3 battery×2
+
+>>> build silicon-smelter 77,24
+build unloader 78,26
+until built max=10s !
+config 78,26 none
+build power-node 74,22
+until built max=8s !
+link 74,22 77,24
+mine coal 6 near=68,12 drill=mechanical-drill
+dig copper
+until built max=15s !
+build graphite-press 81,30
+until titanium>=25 max=20s !
+build unloader 81,29
+until built max=10s !
+config 81,29 coal
+supply off
+step 5s !
+status
+map core 40x24
+✗ build silicon-smelter 77,24
+   77,24: your conveyor in the way at 77,24
++ unloader×1 · costs titanium 25, silicon 30
+▶ t13468→13510 (0.7s) · wave 1, no waves · enemies 2
+   core 97% · copper 259 (+5) · lead 300 (+1) · coal 232 (+2) · titanium 2 (−24) · silicon 116 (−30)
+   built unloader×1
+   ■ reached: built
+unloader@78,26 set to null
++ power-node×1 · costs copper 2, lead 6
+▶ t13510→13517 (0.1s) · wave 1, no waves · enemies 2
+   core 97% · copper 259 (+1 −1) · lead 293 (−7)
+   built power-node×1
+   ■ reached: built
+✗ link 74,22 77,24
+   power-node reaches 6.0 tiles, conveyor is too far
++ 2 (of 6 wanted, the field holds no more beside one belt) mechanical-drill on coal along 66,11 – 66,12, 8 ore tiles, about 41/min, belt to core-nucleus 23 pieces, 1 bridges · costs copper 60, lead 12
+digging copper at 74,33; pauses while building
+▶ t13517→13571 (0.9s) · wave 1, no waves · enemies 2
+   core 97% · copper 205 (+2 −56) · lead 281 (−12) · graphite 27 (+2 −2) · coal 235 (+4 −1) · titanium 2 (+1 −1) · silicon 116 (+1 −1)
+   built conveyor×21 mechanical-drill×2 bridge-conveyor×2 junction×1
+   ■ reached: built
+✗ build graphite-press 81,30
+   81,30: your conveyor in the way at 82,30
+▶ t13571→14552 (16.3s) · wave 1, no waves · enemies 3
+   core 97% · copper 418 (+227 −14) · lead 296 (+33 −18) · graphite 39 (+29 −17) · sand 27 (+39 −12) · coal 261 (+69 −43) · titanium 25 (+42 −19) · silicon 128 (+31 −19)
+   killed flare×1
+   ■ reached: titanium>=25
++ unloader×1 · costs titanium 25, silicon 30
+▶ t14552→14594 (0.7s) · wave 1, no waves · enemies 3
+   core 97% · copper 423 (+5) · lead 297 (+2 −1) · graphite 40 (+2 −1) · sand 27 (+1 −1) · coal 265 (+4) · titanium 0 (−25) · silicon 100 (+2 −30)
+   built unloader×1
+   ■ reached: built
+unloader@81,29 set to coal
+no longer supplying anything by hand
+▶ t14594→14894 (5s) · wave 1, no waves · enemies 3
+   core 97% · copper 500 (+79 −2) · lead 300 (+7 −4) · graphite 42 (+6 −4) · sand 40 (+17 −4) · coal 272 (+31 −24) · titanium 6 (+11 −5) · silicon 104 (+8 −4)
+map Glacier 150x250 · attack · t14894 (4m08s) paused
+wave 1, no waves · enemies 3
+core core-nucleus@81,26 hp 5865/6000 cap 13000
+  copper 500 (+744/min) · lead 300 (+133/min) · graphite 42 (+63/min) · sand 40 (+58/min) · coal 272 (+207/min) · titanium 6 (+81/min) · silicon 104 (+70/min)
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@77,32 hp 220/220 digging copper · idle
+power grid near 91,22: makes 120/s, needs 30/s, satisfied 100%
+not working:
+  mechanical-drill×63
+     2 full, nothing takes its sand @ 81,51 81,54
+x 61..101, y 14..38, top = larger y
+             7         8         9         0 
+    12345678901234567890123456789012345678901
+ 38 >>>>>B.v.cMMMMMMMM...vv..................
+ 37 MMMMMMv<>>>>>>>>>v...vv........vMMc......
+ 36 MMMMMMv.MMMMMMMM.v...vv........vMMcc.....
+ 35 ..kk..v.MMMMMMMM.v...vv......MMvMMcc.....
+ 34 .....Bv..ccccc...v...vv......MMvMMcc.....
+ 33 .....vv...cccc...v...vv......MMvMMcc.....
+ 32 ccc..vv.........@v...vv......MMvMMc......
+ 31 ccc..vv.........Dv...vv......MMvMM.......
+ 30 cc...vv.......D..vGG.vv......MMvMM.......
+ 29 .....vv..........vGGUv>>v......v.........
+ 28 .....vv..........>NNNNN<J<<<<<<<.........
+ 27 .....v>>>>>>>>>>>>NNNNN.v................
+ 26 .....>>>>>>>>>>>>UNNNNN.v..D..D........##
+ 25 ............>>>>>>NNNNN<J<<<<<<<<<<<<..##
+ 24 ............^.>>>>NNNNN<v..P...D....^..##
+ 23 ............^.^...^^...^v.MMMM......^....
+ 22 ........c...^P^...^^...^SSMMMMC.....^....
+ 21 ........cc..^.^...^^....SSMMMMC.....^....
+ 20 ........tc..^.^...^^....MMMMMM......^....
+ 19 .......cccc.^.^...^^....MMkkk...D...^....
+ 18 ......kkkkcc^.^...^^.....kkk........^MM..
+ 17 ..MMMMMMMMcc^.^...^^...............c^MM..
+ 16 .kMMMMMMMMcc^c^...^^..............MM^MMc.
+ 15 >>>>>>>>>>>>J>J>>>^^..............MM^MMc.
+ 14 MMMMMMMMkccc^c^MM>>^..............MM^MMc.
+M mechanical-drill | k coal ore | c copper ore | belts > ^ < v | J junction | D duo | t titanium ore | S silicon-smelter | C combustion-generator | P power-node | N core-nucleus | # wall | U unloader | G graphite-press | B bridge-conveyor | @ you
+
+>>> remove 78,26
+remove 77,25 78,25
+build conveyor 76,25 v
+until built max=6s !
+remove 77,26
+until built max=6s !
+build graphite-press 77,25
+build conveyor 80,22 <
+remove 80,23
+until built max=8s !
+build silicon-smelter 82,22
+build unloader 81,23
+build power-node 81,20
+until built max=20s !
+link 81,20 82,22
+link 88,24 81,20
+status
+map core 26x20
+queued for removal: 1 (unloader×1)
+queued for removal: 2 (conveyor×2)
++ conveyor×1 · costs nothing
+▶ t14894→14939 (0.7s) · wave 1, no waves · enemies 3
+   core 97% · copper 510 (+10) · lead 301 (+1) · graphite 44 (+2) · sand 42 (+2) · coal 274 (+6 −4) · titanium 20 (+14) · silicon 120 (+16)
+   removed 3
+   ■ reached: built
+queued for removal: 1 (conveyor×1)
+▶ t14939→14940 (0s) · wave 1, no waves · enemies 3
+   core 97% · copper 511 (+1)
+   removed 1
+   ■ reached: built
++ graphite-press×1 · costs copper 75, lead 30 · covers x77..78 y25..26
++ conveyor×1 · costs nothing
+queued for removal: 1 (conveyor×1)
+▶ t14940→15002 (1s) · wave 1, no waves · enemies 3
+   core 97% · copper 444 (+2 −69) · lead 273 (+2 −30) · sand 45 (+3) · coal 280 (+8 −2) · titanium 22 (+2) · silicon 121 (+1)
+   built graphite-press×1 · removed 1
+   ■ reached: built
++ silicon-smelter×1 · costs copper 30, lead 25 · covers x82..83 y22..23
++ unloader×1 · costs titanium 25 (have 22), silicon 30
++ power-node×1 · costs copper 2, lead 6
+▶ t15002→15102 (1.6s) · wave 1, no waves · enemies 3
+   core 97% · copper 427 (+9 −26) · lead 243 (+1 −31) · graphite 46 (+2) · sand 49 (+4) · coal 280 (+8 −8) · titanium 0 (+2 −24) · silicon 92 (+1 −30)
+   built unloader×1 silicon-smelter×1 power-node×1
+   ■ reached: built
+already linked
+✗ link 88,24 81,20
+   power-node reaches 6.0 tiles, power-node is too far
+map Glacier 150x250 · attack · t15102 (4m11s) paused
+wave 1, no waves · enemies 3
+core core-nucleus@81,26 hp 5865/6000 cap 13000
+  copper 427 (+753/min) · lead 243 (+133/min) · graphite 46 (+64/min) · sand 49 (+66/min) · coal 280 (+219/min) · titanium 0 (+99/min) · silicon 92 (+86/min)
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@77,32 hp 220/220 digging copper · idle
+power grid near 91,22: makes 120/s, needs 0/s, satisfied 100%
+not working:
+  mechanical-drill×63
+     2 full, nothing takes its sand @ 81,51 81,54
+  silicon-smelter×2
+     1 needs coal @ 85,21
+     1 needs coal, sand @ 82,22
+x 68..94, y 16..36, top = larger y
+      7         8         9    
+    890123456789012345678901234
+ 36 .MMMMMMMM.v...vv........vMM
+ 35 .MMMMMMMM.v...vv......MMvMM
+ 34 ..ccccc...v...vv......MMvMM
+ 33 ...cccc...v...vv......MMvMM
+ 32 .........@v...vv......MMvMM
+ 31 .........Dv...vv......MMvMM
+ 30 .......D..vGG.vv......MMvMM
+ 29 ..........vGGUv>>v......v..
+ 28 ..........>NNNNN<J<<<<<<<..
+ 27 >>>>>>>>>>>NNNNN.v.........
+ 26 >>>>>>>>>GGNNNNN.v..D..D...
+ 25 .....>>>vGGNNNNN<J<<<<<<<<<
+ 24 .....^.>>>>NNNNN<v..P...D..
+ 23 .....^.^...^.USS^v.MMMM....
+ 22 .c...^P^...^<.SS^SSMMMMC...
+ 21 .cc..^.^...^^....SSMMMMC...
+ 20 .tc..^.^...^^P...MMMMMM....
+ 19 cccc.^.^...^^....MMkkk...D.
+ 18 kkkcc^.^...^^.....kkk......
+ 17 MMMcc^.^...^^..............
+ 16 MMMcc^c^...^^..............
+M mechanical-drill | c copper ore | belts > ^ < v | k coal ore | D duo | t titanium ore | P power-node | S silicon-smelter | C combustion-generator | U unloader | N core-nucleus | G graphite-press | J junction | @ you
+
+>>> build power-node 86,24
+build router 73,18 73,20
+build combustion-generator 72,18 74,18 72,20 74,20
+until built max=20s !
+link 86,24 88,24 82,22
+link 74,22 72,18 74,18 72,20 74,20
+ores coal
+ores sand
+info solar-panel-large battery conveyor titanium-conveyor
+dig lead
+step 8s !
+status
++ power-node×1 · costs copper 2, lead 6
++ router×2 · costs copper 6
++ combustion-generator×4 · costs copper 100, lead 60
+▶ t15102→15217 (1.9s) · wave 1, no waves · enemies 2
+   core 97% · copper 337 (+2 −92) · lead 178 (+1 −66) · graphite 48 (+2) · sand 43 (+5 −11) · coal 278 (+15 −17) · titanium 1 (+1) · silicon 93 (+1)
+   built combustion-generator×4 router×2 power-node×1 · killed flare×1
+   ■ reached: built
+already linked
+linked power-node@86,24 – silicon-smelter@82,22
+already linked
+already linked
+already linked
+already linked
+ore fields, nearest first, distances from 81,26
+  coal: 23 tiles (6 free) x86..90 y18..23, 6 away at 86,20 | 64 tiles (13 free) x60..70 y10..18, 11 away at 70,15 | 39 tiles (7 free) x58..65 y35..41, 16 away at 65,36 | 35 tiles x103..110 y53..58, 27 away at 107,53 | 17 tiles x42..46 y40..43, 35 away at 46,40 | 34 tiles x35..40 y69..76, 44 away at 37,69 | 22 tiles x118..123 y100..106, 74 away at 118,100 | 30 tiles x68..73 y101..109, 75 away at 70,101 | +8 more
+ore fields, nearest first, distances from 81,26
+  sand: 135 tiles (74 free) x47..84 y41..59, 19 away at 63,45 | 8 tiles x111..114 y60..63, 34 away at 111,60 | 7 tiles x40..42 y41..43, 39 away at 42,42 | 158 tiles x50..90 y66..81, 40 away at 53,66 | 16 tiles x32..37 y60..63, 44 away at 37,61 | 21 tiles x39..46 y70..75, 44 away at 39,70 | 45 tiles x113..128 y72..77, 46 away at 113,72 | 168 tiles x107..127 y93..117, 67 away at 107,93 | +8 more
+solar-panel-large 3x3 hp 450 · costs lead 60 silicon 70 phase-fabric 15 · you build it in 1.9s
+  makes power 96/s
+battery 1x1 hp 40 · costs copper 5 lead 20 · you build it in 0.2s
+  uses power 0/s
+conveyor 1x1 hp 45 · costs copper 1 · you build it in 0s
+  moves 5 items/s
+titanium-conveyor 1x1 hp 65 · costs copper 1 lead 1 titanium 1 · you build it in 0s
+  moves 10 items/s
+digging lead at 104,16; pauses while building
+▶ t15217→15697 (8s) · wave 1, no waves · enemies 3
+   core 97% · copper 409 (+72) · lead 229 (+51) · graphite 59 (+11) · sand 43 (+19 −19) · coal 287 (+50 −41) · titanium 12 (+11) · silicon 110 (+17)
+map Glacier 150x250 · attack · t15697 (4m21s) paused
+wave 1, no waves · enemies 3
+core core-nucleus@81,26 hp 5865/6000 cap 13000
+  copper 409 (+689/min) · lead 229 (+129/min) · graphite 59 (+72/min) · sand 43 (+91/min) · coal 287 (+259/min) · titanium 12 (+111/min) · silicon 110 (+97/min)
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@102,17 hp 220/220 digging lead · idle
+power grid near 91,22: makes 0/s, needs 60/s, satisfied 0%
+power grid near 72,18: makes 60/s, needs 0/s, satisfied 100%
+not working:
+  mechanical-drill×63
+     2 full, nothing takes its sand @ 81,51 81,54
+  combustion-generator×6
+     5 needs coal/spore-pod/blast-compound/pyratite @ 91,21 91,22 74,18 72,20 74,20
+  silicon-smelter×2
+     2 needs power @ 85,21 82,22
+
+>>> build power-node 78,21
+until built max=5s !
+link 78,21 74,22 81,20
+mine coal 8 near=107,55 drill=mechanical-drill
+until built max=20s !
+?build air-factory 101,28 ^
+?build additive-reconstructor 101,31 ^
+dig lead
+until silicon>=150,lead>=200 max=40s !
+status
++ power-node×1 · costs copper 2, lead 6
+▶ t15697→15698 (0s) · wave 1, no waves · enemies 3
+   core 97% · lead 223 (−6) · coal 288 (+1)
+   built power-node×1
+   ■ reached: built
+already linked
+already linked
++ 7 (of 8 wanted, the field holds no more beside one belt) mechanical-drill on coal along 103,56 – 110,56, 25 ore tiles, about 129/min, belt to core-nucleus 49 pieces · costs copper 142
+▶ t15698→15855 (2.6s) · wave 1, no waves · enemies 3
+   core 97% · copper 286 (+5 −128) · lead 229 (+6) · graphite 62 (+3) · sand 41 (+6 −8) · coal 283 (+11 −16) · titanium 16 (+4) · silicon 115 (+5)
+   built conveyor×55 mechanical-drill×7 junction×1
+   ■ reached: built
+✗ ?build air-factory 101,28 ^
+   101,28: your conveyor in the way at 100,27
+✗ ?build additive-reconstructor 101,31 ^
+   101,31: your conveyor in the way at 100,30
+digging lead at 104,16; pauses while building
+▶ t15855→16758 (15s) · wave 1, no waves · enemies 3
+   core 97% · copper 417 (+131) · lead 333 (+104) · graphite 82 (+20) · sand 33 (+34 −42) · coal 289 (+94 −88) · titanium 36 (+20) · silicon 150 (+35)
+   killed flare×1
+   ■ reached: silicon>=150 and lead>=200
+map Glacier 150x250 · attack · t16758 (4m39s) paused
+wave 1, no waves · enemies 3
+core core-nucleus@81,26 hp 5865/6000 cap 13000
+  copper 417 (+624/min) · lead 333 (+215/min) · graphite 82 (+83/min) · sand 33 (+132/min) · coal 289 (+320/min) · titanium 36 (+115/min) · silicon 150 (+124/min)
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@104,19 hp 220/220 digging lead · idle
+power grid near 91,22: makes 120/s, needs 60/s, satisfied 100%
+not working:
+  mechanical-drill×70
+     2 full, nothing takes its sand @ 81,51 81,54
+  combustion-generator×6
+     4 needs coal/spore-pod/blast-compound/pyratite @ 91,21 91,22 72,18 74,20
+
+>>> build air-factory 104,27 ^
+build router 100,35 100,38
+build combustion-generator 99,35 101,35 99,38 101,38
+build power-node-large 102,33
+until built max=20s !
+config 104,27 flare
+link 102,33 99,35 101,35 99,38 101,38 104,27
+supply 104,27 silicon
+dig lead
+until silicon>=90,lead>=120,copper>=200 max=40s !
+build additive-reconstructor 104,30 ^
+until built max=20s !
+link 102,33 104,30
+supply 104,30 silicon graphite
+step 5s !
+status
+map 100,31 24x26
+✗ build air-factory 104,27 ^
+   104,27: stone-wall in the way at 103,26
++ router×2 · costs copper 6
++ combustion-generator×4 · costs copper 100, lead 60
++ power-node-large×1 · costs lead 10, titanium 5, silicon 3 · covers x102..103 y33..34
+▶ t16758→16874 (1.9s) · wave 1, no waves · enemies 3
+   core 97% · copper 325 (+3 −95) · lead 264 (−69) · graphite 84 (+2) · sand 32 (+5 −6) · coal 292 (+14 −11) · titanium 32 (+1 −5) · silicon 150 (+3 −3)
+   built combustion-generator×4 router×2 power-node-large×1
+   ■ reached: built
+✗ config 104,27 flare
+   no building of yours at 104,27
+already linked
+already linked
+already linked
+already linked
+✗ link 102,33 99,35 101,35 99,38 101,38 104,27
+   no building of yours at 104,27
+✗ supply 104,27 silicon
+   no building of yours at 104,27
+digging lead at 104,16; pauses while building
+already true: silicon>=90 and lead>=120 and copper>=200
+✗ build additive-reconstructor 104,30 ^
+   104,30: stone-wall in the way at 103,29
+already true: built
+✗ link 102,33 104,30
+   no building of yours at 104,30
+✗ supply 104,30 silicon graphite
+   no building of yours at 104,30
+▶ t16874→17174 (5s) · wave 1, no waves · enemies 2
+   core 97% · copper 369 (+44) · lead 294 (+30) · graphite 90 (+6) · sand 28 (+12 −16) · coal 295 (+31 −28) · titanium 39 (+7) · silicon 162 (+12)
+   killed flare×1
+map Glacier 150x250 · attack · t17174 (4m46s) paused
+wave 1, no waves · enemies 2
+core core-nucleus@81,26 hp 5865/6000 cap 13000
+  copper 369 (+583/min) · lead 294 (+238/min) · graphite 90 (+83/min) · sand 28 (+149/min) · coal 295 (+344/min) · titanium 39 (+114/min) · silicon 162 (+131/min)
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@104,19 hp 220/220 digging lead · idle
+power grid near 91,22: makes 120/s, needs 30/s, satisfied 100%
+power grid near 101,35: makes 180/s, needs 0/s, satisfied 100%
+not working:
+  mechanical-drill×70
+     2 full, nothing takes its sand @ 81,51 81,54
+  combustion-generator×10
+     5 needs coal/spore-pod/blast-compound/pyratite @ 72,18 74,18 72,20 74,20 101,35
+  silicon-smelter×2
+     1 needs coal @ 85,21
+x 88..112, y 18..44, top = larger y
+      9         0         1  
+    8901234567890123456789012
+ 44 .....ccvEEttv.....#######
+ 43 <<<<<<<<EEt.v.....#######
+ 42 ............v.....#######
+ 41 ............v.....#######
+ 40 ............v.....#######
+ 39 ............v....########
+ 38 ...........CRC...########
+ 37 ....vMMc....v....########
+ 36 ....vMMcc...v....########
+ 35 ..MMvMMcc..CRC...########
+ 34 ..MMvMMcc...v.LL.########
+ 33 ..MMvMMcc...v.LL.########
+ 32 ..MMvMMc....v....########
+ 31 ..MMvMM.....v....########
+ 30 ..MMvMM.....v...#########
+ 29 ....v.......v..##########
+ 28 <<<<<.......v..##########
+ 27 <<<<<<<<<<<<<.###########
+ 26 D..D........#############
+ 25 <<<<<<<<<<..#############
+ 24 P...D....^..#############
+ 23 MMM......^....###########
+ 22 MMMC.....^.....##########
+ 21 MMMC.....^......#########
+ 20 MMM......^.......########
+ 19 kk...D...^......@########
+ 18 k........^MM.....########
+k coal ore | belts > ^ < v | M mechanical-drill | # wall | D duo | C combustion-generator | P power-node | c copper ore | L power-node-large | R router | E pneumatic-drill | t titanium ore | @ you
+
+>>> build air-factory 97,30 ^
+until built max=10s !
+config 97,30 flare
+supply 97,30 silicon
+step 3s !
+until silicon>=90,lead>=120,copper>=200 max=30s !
+build additive-reconstructor 97,33 ^
+until built max=20s !
+supply 97,33 silicon graphite
+at 97,30
+at 97,33
+power
+build battery 95,34 95,33
+step 15s !
+units mine
+status
++ air-factory×1 · costs copper 60, lead 70, silicon 60 · covers x96..98 y29..31
+▶ t17174→17294 (2s) · wave 1, no waves · enemies 2
+   core 97% · copper 326 (+6 −49) · lead 227 (+2 −69) · graphite 95 (+5) · sand 26 (+4 −6) · coal 296 (+12 −11) · titanium 42 (+3) · silicon 106 (+2 −58)
+   built air-factory×1
+   ■ reached: built
+air-factory@97,30 set to flare
+keeping air-factory@97,30 stocked by hand with silicon
+▶ t17294→17474 (3s) · wave 1, no waves · enemies 3
+   core 97% · copper 353 (+27) · lead 248 (+21) · graphite 99 (+4) · sand 26 (+8 −8) · coal 300 (+19 −15) · titanium 46 (+4) · silicon 54 (+8 −60)
+▶ t17474→18427 (15.8s) · wave 1, no waves · enemies 3
+   core 97% · copper 489 (+136) · lead 361 (+113) · graphite 119 (+20) · sand 16 (+36 −46) · coal 314 (+106 −92) · titanium 67 (+21) · silicon 90 (+36)
+   killed flare×1 · made flare×1
+   ■ reached: silicon>=90 and lead>=120 and copper>=200
++ additive-reconstructor×1 · costs copper 200, lead 120, silicon 90 · covers x96..98 y32..34
+▶ t18427→18675 (4.1s) · wave 1, no waves · enemies 3
+   core 97% · copper 325 (+7 −171) · lead 244 (+2 −119) · graphite 125 (+6) · sand 14 (+9 −11) · coal 317 (+26 −23) · titanium 73 (+6) · silicon 9 (+6 −87)
+   built additive-reconstructor×1
+   ■ reached: built
+keeping additive-reconstructor@97,33 stocked by hand with silicon, graphite
+97,30: floor stone
+sharded air-factory@97,30 3x3 facing ^ hp 360/360
+  working or ready · holds silicon 45 · power 100% · flare 51%, needs silicon 15
+97,33: floor stone
+sharded additive-reconstructor@97,33 3x3 facing ^ hp 360/360
+  needs silicon, graphite · power 95%
+power grid near 91,22: makes 120/s, needs 60/s, satisfied 100% · combustion-generator×6 power-node×5 silicon-smelter×2
+power grid near 101,35: makes 240/s, needs 72/s, satisfied 100% · combustion-generator×4 air-factory×1 power-node-large×1 additive-reconstructor×1
++ battery×2 · costs copper 10, lead 40
+▶ t18675→19575 (15s) · wave 1, no waves · enemies 3
+   core 97% · copper 444 (+127 −8) · lead 232 (+28 −40) · graphite 75 (+20 −70) · sand 4 (+34 −44) · coal 328 (+95 −84) · titanium 92 (+19) · silicon 0 (+33 −42)
+   built battery×2 · killed flare×1 · made flare×1 · doing put into additive-reconstructor@97,33
+yours (limit 24 per type):
+  #16203 flare@82,32 hp 70/70 move
+map Glacier 150x250 · attack · t19575 (5m26s) paused
+wave 1, no waves · enemies 3
+core core-nucleus@81,26 hp 5865/6000 cap 13000
+  copper 444 (+462/min) · lead 232 (+287/min) · graphite 75 (+79/min) · sand 4 (+138/min) · coal 328 (+382/min) · titanium 92 (+79/min) · silicon 0 (+130/min)
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@104,19 hp 220/220 carrying silicon 2 digging lead · doing put into additive-reconstructor@97,33
+power grid near 91,22: makes 240/s, needs 60/s, satisfied 100%
+power grid near 101,35: makes 180/s, needs 252/s, satisfied 100%, battery 1396/8000
+units: flare×1
+not working:
+  mechanical-drill×70
+     2 full, nothing takes its sand @ 81,51 81,54
+  combustion-generator×10
+     3 needs coal/spore-pod/blast-compound/pyratite @ 72,20 74,20 99,35
+
+>>> supply 85,21 coal
+build silicon-smelter 68,30
+build power-node 71,25
+until built max=10s !
+link 71,25 74,22 68,30
+mine sand 8 near=70,56 r=12 drill=mechanical-drill to=68,30
+until built max=25s !
+supply 68,30 coal
+step 20s !
+at 68,30
+units mine
+status
+keeping silicon-smelter@85,21 stocked by hand with coal
++ silicon-smelter×1 · costs copper 30, lead 25 · covers x68..69 y30..31
++ power-node×1 · costs copper 2, lead 6
+▶ t19575→19662 (1.4s) · wave 1, no waves · enemies 3
+   core 97% · copper 425 (+8 −27) · lead 205 (+4 −31) · graphite 77 (+2) · sand 3 (+3 −4) · coal 332 (+10 −6) · titanium 93 (+1) · silicon 3 (+3)
+   built silicon-smelter×1 power-node×1
+   ■ reached: built
+already linked
+already linked
++ 5 (of 8 wanted, the field holds no more beside one belt) mechanical-drill on sand along 75,58 – 82,58, 17 ore tiles, about 102/min, belt to silicon-smelter 30 pieces, 1 bridges · costs copper 107, lead 12
+▶ t19662→19775 (1.8s) · wave 1, no waves · enemies 3
+   core 97% · copper 332 (+3 −96) · lead 195 (+1 −11) · graphite 79 (+2) · sand 2 (+5 −6) · coal 332 (+10 −10) · titanium 97 (+4) · silicon 7 (+4)
+   built conveyor×35 mechanical-drill×5 bridge-conveyor×2
+   ■ reached: built
+keeping silicon-smelter@68,30 stocked by hand with coal
+▶ t19775→20975 (20s) · wave 1, no waves · enemies 3
+   core 97% · copper 506 (+174) · lead 222 (+27) · graphite 57 (+28 −50) · sand 0 (+48 −50) · coal 323 (+137 −146) · titanium 122 (+25) · silicon 4 (+57 −60)
+   LOST 1: combustion-generator@99,38 · killed flare×1 · made flare×1 horizon×1
+68,30: floor ice
+sharded silicon-smelter@68,30 2x2 hp 160/160
+  working or ready · holds sand 3 coal 8 · power 100%
+yours (limit 24 per type):
+  #16203 flare@82,32 hp 70/70 move
+  #17867 horizon@95,33 hp 340/340 move
+map Glacier 150x250 · attack · t20975 (5m49s) paused
+wave 1, no waves · enemies 3
+core core-nucleus@81,26 hp 5865/6000 cap 13000
+  copper 506 (+469/min) · lead 222 (+184/min) · graphite 57 (+81/min) · sand 0 (+139/min) · coal 323 (+398/min) · titanium 122 (+79/min) · silicon 4 (+144/min)
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@102,18 hp 220/220 digging lead · idle
+power grid near 91,22: makes 180/s, needs 90/s, satisfied 100%
+power grid near 101,35: makes 180/s, needs 252/s, satisfied 100%, battery 1888/8000
+units: flare×1 horizon×1
+not working:
+  duo×6
+     4 no ammo, takes copper/graphite/silicon @ 92,24 91,26 88,26 93,19
+  combustion-generator×9
+     3 needs coal/spore-pod/blast-compound/pyratite @ 72,18 72,20 74,20
+1 destroyed buildings can be put back with: rebuild
+
+>>> map 81,215 90x60
+x 36..126, y 185..245, top = larger y
+        4         5         6         7         8         9         0         1         2      
+    6789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456
+245 ###########################################################################################
+244 ###########################################################################################
+243 ###################################################ccccc###################################
+242 #################################################......cc.#################################
+241 ###################################..lllll#####.........c....##############################
+240 #################################.....llllccc............cXXXX..###########################
+239 ###############################XXXXX...lllccc.............ccXX...##########################
+238 ############################kkkXXXXX.....cccc.............XXXXc...#########################
+237 ##########################kkkkkXXXXX..XXXXXX..............ccXXcc...########################
+236 #########################kkkkkkXXkXX.cXXXXXXXX..X....XXXXXXXXXXXXXXX#######################
+235 ########################kkkkkkkXXkXXccXXXXXXXXXXXXX..XXXXXXXXXXXXX...######################
+234 ########################kkkkkkkkkkkccXXXXXXX....X.X..XXXXXXXXXXXXX...######################
+233 ########################..kkkXXXXkXXXXXXXXXX......XX.XXXXXXXXXXXXXXXll#####################
+232 ########################....kXXXXXXXcX......XXX..XXXXXXXXXXXXXcc.....l#####################
+231 #######################.....XXXXXXXcc........X...XXXXXXXXXXXXX.......######################
+230 #######################.....XXXXXXXc........XXX..XXXXk.....XXX.......######################
+229 ######################.XXX...XXXXtX..........X...XXXXXXXXX.XXX.......######################
+228 ####################...XXX...XXXXXXX.........XXXXXXXXXXXXX.XXX......#######################
+227 ##################..XXXXXX.......cX................kkkk..XXXXXX....########################
+226 ###########.........XXXXXXXX.....XXX.......XXXXX....XXk..XXXXXX...#########################
+225 ##########XXX.......XXXXXXXX...............XXXXX.XXXXX...XXXXXX.###########################
+224 #########.XXX.XXX.....XXXXXX...............XXXXX.XXXXX....XXX...###########################
+223 ########..XXX.XXX.....XXX..................XXXXX.XXXXX....XXX...###########################
+222 ########..............XXX..................XXXXXXXXXXX....XXX.....#########################
+221 ########..................................XX....XXXXXX.............########################
+220 #################...................X.X...XX....XXXXXX.............########################
+219 ##################X....XXXX.......................XXX.cccc..........#######################
+218 ##################.....ccXXc.......X.X.X..........XXX.ccccc..........######################
+217 ##################.....XXXXc......................XXX.ccXcXc.........######################
+216 #################........XX.......XXXcX...............ccXcXcc........######################
+215 #################.................XXXXc............XX.cXXXXccXXXX....######################
+214 ################.....XXXXXXXX....cXXcccc..........XXXX.XXXXccXXXX....######################
+213 ###############......XXXXXXXXk...cXXXXccc........XXXXXX..ccccXXXX....######################
+212 ##############.......XXXXXXXXk...ccccccccc......XXXXXXXX..cc.XXXX....######################
+211 #############........XXXXXXXXk....cXXXXXXc.....XXXXXXXXXX............######################
+210 ############.........XXXXXXXX......ccXXXXc.....XXXXXXXXXX............######################
+209 #######kkkk..........XXXXXXXX........XXXX.......XXXXXXXX..............#####################
+208 #####'kkkkk'.........XXXXXXXX......XXXXXX........XXXXXX...............#####################
+207 ####'''kkkkc'........XXXXXXXX.....................XXXX................#####################
+206 ####'''kkkkc'''......XXXXXXXX......................XX.......ttX.......#####################
+205 ####,,,,,,,cc'''.....XXXXXXXX............................cc.tttt......#####################
+204 ####,,,,,,,,,'''''...XXXXXXXX''''.............XXXX.......ccttttt.......####################
+203 ####,,,,,,,,,,,''''''XXXXXXXX''''.............XXXX......XXXXXttX........###################
+202 #####,,,,,,,,,,,'''''XXXXXXXX'X'X'............XXXX......XXXXXttX.........##################
+201 #####,,,,,,,,,,,,,,,,XXXXXXXX'X'X'.............XX.......XXXXXXtX..........#################
+200 #####,,,,,,,,,,,,,,,,,,,###,'XXXX'........................cXXXt...........#################
+199 ######,,,,,,,,,,,,,,,,,####,,XXXX'..............hh........cX.t.............################
+198 ######,,,,,,,,,,,XX,,,#####,,,cccc'..........''.hh....XXX..X..X......XXXXXXX###############
+197 ######,,,,,,,,,,,XX,,,######,,cccc'''........''..!....XXX..X.........XXXXXXX.##############
+196 ######,,,,,,,,,,,,,,,########,,,cc''''''....''''......XXXXXX.........XXXXXXXX##############
+195 #####,,,,,,,,,,,,,,,##########,,,c''''''''''''''.....................XXXXXXXX.#############
+194 #####,,,,,,,,,,,,,,#############,,,''''''''''''''....................XXXXXXXX.#############
+193 ####,,,,,,,,,,,,,,################,,,,''''''''''#!..................kXXXXXXX..#############
+192 ##,,,,,,,,,,,,,,####################,,,,'''''''###............###...kXXXXXXX...############
+191 ,,,,,,,,,,,,,,,######################,,,,,,''''####..........######kkkkXXXXX.....##########
+190 ,,,,,,,,,,,,,,,########################,,,,,,''#####l........###########ccXX......#########
+189 ,,,,,,,,,,,,,,,########################,,,,,,,,#####ll......##############c'''.....########
+188 '',,,,,,,,,,,,,,#######################,,,,,,,,############################c''.....########
+187 cc,,,,,,,,,,,,,,,######################,,,,,,,,#############################c'X.X..########
+186 ccc,,,,,,,,,,,,,,#####################,,,,,,,,##############################ccX.X..########
+185 ccc,,,,,,,,,,,,,,,,##################,,,,,,,,,##############################cXXXX.#########
+c copper ore | , shallow water, buildable | # wall | ' sand floor, drillable | l lead ore | k coal ore | h thorium ore | t titanium ore | ! enemy unit | X enemy: solar-panel-large×153 conveyor×68 pneumatic-drill×64 surge-tower×60 mechanical-drill×52 battery-large×45 water-extractor×40 solar-panel×39 steam-generator×28 power-node-large×28 core-nucleus×25 duo×24 laser-drill×18 payload-conveyor×18 salvo×16 arc×11 titanium-conveyor×10 fuse×9 air-factory×9 oil-extractor×9 combustion-generator×9 battery×8 cultivator×8 coal-centrifuge×8 shock-mine×7 silicon-smelter×4 router×4 graphite-press×4 spore-press×4 scorch×4 overflow-gate×3 power-node×3 conduit×2
+
+>>> build overflow-gate 76,26
+mine coal 6 near=44,42 r=8 drill=mechanical-drill to=59,38
+build graphite-press 80,33
+rebuild
+until built max=25s !
+supply 80,33 coal
+feed graphite duo
+step 20s !
+dig copper
+step 20s !
+units mine
+status
+at 97,33
++ overflow-gate×1 · costs copper 4, lead 2
++ 4 (of 6 wanted, the field holds no more beside one belt) mechanical-drill on coal along 43,42 – 46,42, 12 ore tiles, about 62/min, belt to conveyor 17 pieces · costs copper 68
++ graphite-press×1 · costs copper 75, lead 30 · covers x80..81 y33..34
++ combustion-generator×1 · costs copper 25, lead 15
+▶ t20975→21176 (3.3s) · wave 1, no waves · enemies 3
+   core 97% · copper 360 (+12 −158) · lead 179 (+3 −46) · graphite 61 (+4) · sand 0 (+7 −7) · coal 328 (+23 −18) · titanium 127 (+5) · silicon 14 (+10)
+   built conveyor×20 mechanical-drill×4 graphite-press×1 overflow-gate×1 combustion-generator×1 · killed flare×1 · made flare×1
+   ■ reached: built
+keeping graphite-press@80,33 stocked by hand with coal
+will carry graphite to 6 turrets
+▶ t21176→22376 (20s) · wave 1, no waves · enemies 3
+   core 97% · copper 530 (+170) · lead 233 (+54) · graphite 26 (+56 −91) · sand 0 (+48 −48) · coal 323 (+150 −155) · titanium 152 (+25) · silicon 6 (+72 −80)
+   LOST 1: mechanical-drill@90,30 · killed flare×1 · made flare×1 horizon×1
+digging copper at 90,30; pauses while building
+▶ t22376→23576 (20s) · wave 1, no waves · enemies 3
+   core 97% · copper 754 (+224) · lead 249 (+16) · graphite 38 (+42 −30) · sand 0 (+48 −48) · coal 299 (+124 −148) · titanium 179 (+27) · silicon 1 (+67 −72)
+   LOST 1: combustion-generator@99,38 · killed flare×1 · made horizon×2 flare×1 · doing put into additive-reconstructor@97,33
+yours (limit 24 per type):
+  #16203 flare@82,33 hp 70/70 move
+  #17867 horizon@95,33 hp 340/340 move
+  #18857 horizon@98,36 hp 332/340 move
+  #19877 horizon@99,35 hp 337/340 move
+  #21010 horizon@97,35 hp 340/340 move
+map Glacier 150x250 · attack · t23576 (6m32s) paused
+wave 1, no waves · enemies 3
+core core-nucleus@81,26 hp 5865/6000 cap 13000
+  copper 754 (+549/min) · lead 249 (+96/min) · graphite 38 (+124/min) · sand 0 (+144/min) · coal 299 (+411/min) · titanium 179 (+78/min) · silicon 1 (+197/min)
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@85,27 hp 220/220 carrying silicon 2 digging copper · doing put into additive-reconstructor@97,33
+power grid near 91,22: makes 60/s, needs 60/s, satisfied 100%
+power grid near 101,35: makes 180/s, needs 72/s, satisfied 100%, battery 2935/8000
+units: horizon×4 flare×1
+not working:
+  combustion-generator×9
+     5 needs coal/spore-pod/blast-compound/pyratite @ 91,21 91,22 72,18 72,20 74,20
+  silicon-smelter×3
+     1 needs sand @ 82,22
+  additive-reconstructor×1
+     1 needs silicon, graphite @ 97,33
+2 destroyed buildings can be put back with: rebuild
+97,33: floor stone
+sharded additive-reconstructor@97,33 3x3 facing ^ hp 333/360
+  needs silicon, graphite · holds graphite 20 silicon 17 · power 28%
+
+>>> save glacier
+rebuild
+until built max=20s !
+at 82,22
+at 85,21
+ores sand
+builds 60,10 105,45
+map 66,8 40x38
+saved as glacier
++ mechanical-drill×1 combustion-generator×1 · costs copper 37, lead 15
+▶ t23576→23598 (0.3s) · wave 1, no waves · enemies 3
+   core 97% · copper 719 (−35) · lead 235 (+1 −15) · sand 0 (+1 −1) · coal 300 (+2 −1) · titanium 180 (+1) · silicon 2 (+1)
+   built mechanical-drill×1 combustion-generator×1 · LOST 2: combustion-generator@101,38 conveyor@100,40
+   ■ reached: built
+82,22: floor ice
+sharded silicon-smelter@82,22 2x2 hp 160/160
+  working or ready · holds sand 2 coal 10 · power 100%
+85,21: floor ice
+sharded silicon-smelter@85,21 2x2 hp 160/160
+  working or ready · holds sand 10 coal 10 · power 100%
+ore fields, nearest first, distances from 81,26
+  sand: 135 tiles (48 free) x47..84 y41..59, 19 away at 63,45 | 8 tiles x111..114 y60..63, 34 away at 111,60 | 7 tiles x40..42 y41..43, 39 away at 42,42 | 158 tiles x50..90 y66..81, 40 away at 53,66 | 16 tiles x32..37 y60..63, 44 away at 37,61 | 21 tiles x39..46 y70..75, 44 away at 39,70 | 45 tiles x113..128 y72..77, 46 away at 113,72 | 168 tiles x107..127 y93..117, 67 away at 107,93 | +8 more
+✗ builds 60,10 105,45
+   radius should be a number, got 105,45
+x 46..86, y 0..27, top = larger y
+        5         6         7         8      
+    67890123456789012345678901234567890123456
+ 27 ....................v>>>>>>>>>>>>NNNNN<@<
+ 26 ....................>>>>>>>>>>OGGNNNNN.v.
+ 25 .........................P.>>>vGGNNNNN<J<
+ 24 ...........................^.>>>>NNNNN<vP
+ 23 #..........................^.^...^.USS^v.
+ 22 ########...............c...^P^...^<.SS^SS
+ 21 ##########.............cc..^.^..P^^....SS
+ 20 ############...........tc.CRC^...^^P...MM
+ 19 #############.........cccc.^.^...^^....MM
+ 18 #############........kkkkcCRC^...^^.....k
+ 17 ##############...MMMMMMMMcc^.^...^^......
+ 16 ##############..kMMMMMMMMcc^c^...^^......
+ 15 ##############k>>>>>>>>>>>>J>J>>>^^......
+ 14 ##############kMMMMMMMMkccc^c^MM>>^......
+ 13 ###############MMMMMMMMk...^c^MM^........
+ 12 ################kkMMBMM.B>>^.^cc^MM......
+ 11 ##################MM^MM......^MM^MM......
+ 10 #####################kk......^MM^MM......
+  9 #######################....MM^MM^MM......
+  8 #########################..MM^MM#####....
+  7 #######################################..
+  6 #########################################
+  5 #########################################
+  4 #########################################
+  3 #########################################
+  2 #########################################
+  1 #########################################
+  0 #########################################
+# wall | M mechanical-drill | belts > ^ < v | k coal ore | B bridge-conveyor | c copper ore | J junction | C combustion-generator | R router | t titanium ore | P power-node | S silicon-smelter | U unloader | N core-nucleus | G graphite-press | O overflow-gate | @ you
+
+>>> units enemy
+mine sand 12 near=70,70 r=20 drill=mechanical-drill ?
+mine sand 12 r=30 drill=mechanical-drill ?
+build duo 101,40
+build duo 104,38
+rebuild
+until built max=30s !
+feed graphite duo
+step 60s !
+units mine
+enemies: 3
+  #20396 flare@101,40 hp 70 air, 24 from core
+  #1181 gamma@62,205 hp 220 air, 179 from core
+  #1709 gamma@64,205 hp 220 air, 180 from core
++ 11 (of 12 wanted, the field holds no more beside one belt) mechanical-drill on sand along 68,78 – 83,78, 43 ore tiles, about 258/min, belt to core-nucleus 104 pieces · costs copper 259
++ 7 (of 12 wanted, the field holds no more beside one belt) mechanical-drill on sand along 55,65 – 55,76, 23 ore tiles, about 138/min, belt to core-nucleus 79 pieces, 1 bridges · costs copper 200, lead 12
++ duo×1 · costs copper 35
++ duo×1 · costs copper 35
++ conveyor×1 combustion-generator×1 · costs copper 26, lead 15
+▶ t23598→24085 (8.1s) · wave 1, no waves · enemies 3
+   core 97% · copper 233 (+15 −501) · lead 214 (+6 −27) · graphite 54 (+16) · sand 0 (+20 −20) · coal 322 (+68 −46) · titanium 189 (+27 −18) · silicon 31 (+35 −6)
+   built conveyor×193 mechanical-drill×18 junction×12 duo×2 bridge-conveyor×2 combustion-generator×1 · killed flare×1
+   ■ reached: built
+will carry graphite to 8 turrets
+▶ t24085→27685 (60s) · wave 1, no waves · enemies 2
+   core 97% · copper 970 (+748 −11) · lead 264 (+52 −2) · graphite 38 (+143 −159) · sand 59 (+208 −149) · coal 241 (+497 −578) · titanium 268 (+198 −119) · silicon 100 (+252 −183)
+   LOST 2: conveyor@100,39 conveyor@100,37 · killed flare×4 · made flare×2 horizon×2
+yours (limit 24 per type):
+  #16203 flare@74,37 hp 70/70 move
+  #17867 horizon@95,33 hp 340/340 move
+  #18857 horizon@98,37 hp 329/340 move
+  #19877 horizon@101,34 hp 337/340 move
+  #21010 horizon@99,35 hp 340/340 move
+  #23048 horizon@97,33 hp 340/340 move
+  #23882 horizon@96,36 hp 340/340 move
+
+>>> map 46,38 48x46
+x 22..70, y 15..61, top = larger y
+            3         4         5         6         7
+    2345678901234567890123456789012345678901234567890
+ 61 ##########'''''',,,,,,,,,,,vv<###################
+ 60 ##########'''',,,,,,,,,,,,,vv####################
+ 59 ##########,,,,,,,,,,,,,,,,,vv####################
+ 58 ###########,,,,,,,,,,,,,,,,vv####################
+ 57 ################,,,,,,,,,,,vv,###################
+ 56 ##################,,,,,,,,,vv,,,################,
+ 55 ###################,,,,,,,,vv,,,,#############,,,
+ 54 ###################,,,,,,,,vv,,,,,##########,,,c'
+ 53 ####################,,,,,,,vv,,,,,,########,,,cc'
+ 52 ####################,,,,,,,vv,,,,,,,######,,cccc'
+ 51 ####################,,,,,,,vv,,,,,,,#####,,,cccc'
+ 50 ####################,,,,,,,vv,,,,,,,,####,,cccc'.
+ 49 ###################,,,,,,,,vv,,,,,,,,,###,'cccc'.
+ 48 ###################,,,,,,,,>J>>>>>>>>>>>>>>>>>>>>
+ 47 ###################,,,,,,,,,v,'''''MMMMMMMMMMMM'.
+ 46 ##################,,,,,,,,,,v''''''MMMMMMMMMMMM..
+ 45 ##################,,,,,,,,,'v'''...>>>>>>>>>>>v..
+ 44 ##################,,,MMMMcc'v'................v..
+ 43 ##################'''MMMMc''>>>>>>>v..........v..
+ 42 ##################'''>>>>>>>>>>>>>>Jv.........v..
+ 41 ###################'kMMMM'.........vv...kkk...vv<
+ 40 #####################MMMM..........vvMMMMMM...vv.
+ 39 ##########################.........vvMMMMMM...vv.
+ 38 ###########################........v>>>>>>>>B.vBc
+ 37 ############################.......vkMMMMMMMMv<>>
+ 36 #############################......v.MMMMMMMMv.MM
+ 35 ##############################.....v.....kk..v.MM
+ 34 ###############################....v........Bv.Bc
+ 33 ###############################....v........vv.v.
+ 32 ################################...v.ccccc..vv.v.
+ 31 ################################...v.ccccc..vvSS.
+ 30 ################################...v..ccc...vvSS.
+ 29 ###############################....v........vv...
+ 28 ######################.............v........vv...
+ 27 ######################.............v........v>>>>
+ 26 ######################.............v........>>>>>
+ 25 #######################............v.............
+ 24 ########################...........v.............
+ 23 #########################..........>>>>>>>>>>>>>>
+ 22 ################################...............c.
+ 21 ##################################.............cc
+ 20 ####################################...........tc
+ 19 #####################################.........ccc
+ 18 #####################################........kkkk
+ 17 ######################################...MMMMMMMM
+ 16 ######################################..kMMMMMMMM
+ 15 ######################################k>>>>>>>>>>
+# wall | k coal ore | belts > ^ < v | M mechanical-drill | c copper ore | t titanium ore | S silicon-smelter | B bridge-conveyor | ' sand floor, drillable | J junction | , shallow water, buildable
+
+>>> rebuild
+supply 97,33 silicon graphite
+step 60s !
+rebuild
+step 60s !
+units mine
++ conveyor×2 · costs copper 2
+keeping additive-reconstructor@97,33 stocked by hand with silicon, graphite
+▶ t27685→31285 (60s) · wave 1, no waves · enemies 2
+   core 97% · copper 1801 (+834 −3) · lead 313 (+49) · graphite 38 (+120 −120) · sand 340 (+438 −157) · coal 215 (+505 −531) · titanium 346 (+196 −118) · silicon 117 (+252 −235)
+   built conveyor×2 · LOST 6: combustion-generator@99,38 router@100,38 conveyor@100,36 conveyor@100,34 combustion-generator@101,35 router@100,35 · killed flare×4 · made flare×3 horizon×3
++ conveyor×2 router×2 combustion-generator×2 · costs copper 58, lead 30
+▶ t31285→34885 (60s) · wave 1, no waves · enemies 3
+   core 97% · copper 2555 (+809 −55) · lead 334 (+51 −30) · graphite 0 (+119 −157) · sand 621 (+430 −149) · coal 172 (+491 −534) · titanium 425 (+203 −124) · silicon 108 (+246 −255)
+   built conveyor×2 router×2 combustion-generator×2 · LOST 3: conveyor@100,33 combustion-generator@99,35 conveyor@100,37 · killed flare×3 · made flare×4 horizon×4 · doing take 30 silicon, put into air-factory@97,30
+yours (limit 24 per type):
+  #16203 flare@74,37 hp 70/70 move
+  #17867 horizon@94,33 hp 340/340 move
+  #18857 horizon@98,38 hp 302/340 move
+  #19877 horizon@102,34 hp 323/340 move
+  #21010 horizon@99,32 hp 330/340 move
+  #23048 horizon@97,31 hp 340/340 move
+  #23882 horizon@95,38 hp 337/340 move
+  #26091 horizon@94,35 hp 340/340 move
+  #26725 horizon@98,37 hp 328/340 move
+  #27800 horizon@98,33 hp 334/340 move
+  #29561 horizon@96,33 hp 337/340 move
+  #30423 horizon@96,36 hp 336/340 move
+  #31424 horizon@98,35 hp 328/340 move
+  #32383 horizon@96,35 hp 340/340 move
+
+>>> builds 81,224 45 enemy
+none
+
+>>> map 50,185 65x62
+x 18..82, y 154..216, top = larger y
+      2         3         4         5         6         7         8  
+    89012345678901234567890123456789012345678901234567890123456789012
+216 ###################################........XX.......XXXcX........
+215 ###################################.................XXXXc........
+214 ##################################.....XXXXXXXX....cXXcccc.......
+213 #################################......XXXXXXXXk...cXXXXccc......
+212 ################################.......XXXXXXXXk...ccccccccc.....
+211 ###############################........XXXXXXXXk....cXXXXXXc.....
+210 ##############################.........XXXXXXXX......ccXXXXc.....
+209 #########################kkkk..........XXXXXXXX........XXXX......
+208 #######################'kkkkk'.........XXXXXXXX......XXXXXX......
+207 ######################'''kkkkc'........XXXXXXXX..................
+206 ######################'''kkkkc'''......XXXXXXXX..................
+205 ######################,,,,,,,cc'''.....XXXXXXXX..................
+204 ######################,,,,,,,,,'''''...XXXXXXXX''''.............X
+203 ######################,,,,,,,,,,,''''''XXXXXXXX''''.............X
+202 #######################,,,,,,,,,,,'''''XXXXXXXX'X'X'............X
+201 #######################,,,,,,,,,,,,,,,,XXXXXXXX'X'X'.............
+200 #######################,,,,,,,,,,,,,,,,,,,###,'XXXX'.............
+199 ########################,,,,,,,,,,,,,,,,,####,,XXXX'.............
+198 ########################,,,,,,,,,,,XX,,,#####,,,cccc'..........''
+197 ########################,,,,,,,,,,,XX,,,######,,cccc'''........''
+196 ########################,,,,,,,,,,,,,,,########,,,cc''''''....'''
+195 #######################,,,,,,,,,,,,,,,##########,,,c'''''''''''''
+194 #######################,,,,,,,,,,,,,,#############,,,''''''''''''
+193 ######################,,,,,,,,,,,,,,################,,,,'''''''''
+192 ####################,,,,,,,,,,,,,,####################,,,,'''''''
+191 ###############,,,,,,,,,,,,,,,,,,######################,,,,,,''''
+190 ##############,,,,,,,,,,,,,,,,,,,########################,,,,,,''
+189 ##############'''',,,,,,,,,,,,,,,########################,,,,,,,,
+188 ##############'''''',,,,,,,,,,,,,,#######################,,,,,,,,
+187 ##############'''ccc,,,,,,,,,,,,,,,######################,,,,,,,,
+186 ##############'''cccc,,,,,,,,,,,,,,#####################,,,,,,,,#
+185 ###############.XXXXc,,,,,,,,,,,,,,,,##################,,,,,,,,,#
+184 ###############.XXXXc,,,,,,,,,,,,,,,,,,,##############,,,,,,,,,,#
+183 ################XcXcc,,,,,,,,,,,,,,'',,,,#############,,,,,,,,,,#
+182 ################X.Xcc,,,,,,,,,,,XXXXXX',,############,,,,,,,,,,,,
+181 ################..ccc,,,,,,,,,ttX''XXX'',############,,,,,,,,,,,,
+180 ################..kkc,,,,,,,tXttX''XXX''h###########,,,,,,,,,,,,,
+179 ################.kkkk',,,,'tttttX'''''''h,##########,,,,,,,,,,,,,
+178 ###############..XXXXX,,,''tttXXX....'''',##########,,,,,,,,,,,,,
+177 ##############...XXXXXk''''tXtXXXXXX..'''',,#######,,,,,,,,,,,,,,
+176 ############......kkkkk''''tXttXXXXX..''''',,,,###,,,,,,,,,,,,,,,
+175 ###########.......kkkkk'''''Xt.XXXXX..''''''''''cccc,,,,,,,,,'',,
+174 ##########........kkkkk.'''............''''''''''ccc'''''''''''''
+173 #########........ckkkk..........hhhh...'''''''''''''''''''''''''!
+172 ########.........c####.......X.hhhhhhcc......''''''''''''''''''''
+171 ########.........c#####........hhhh#####...............'''''!''..
+170 #######..........#######........h#################......''''''...
+169 #######..........########.....c###################......'''''t...
+168 ######...........##################################......'''t....
+167 ######...........##################################.............c
+166 #####............###################################...........cc
+165 #####...........####################################...........cc
+164 #####...........#####################################..........cc
+163 #####...........#####################################.....t....c#
+162 #####...........######################################....t.....#
+161 #####............######################################..tt.....#
+160 ######.......................###########################.ttcc...#
+159 #######.......................###########################tccc...#
+158 ########.......................###########################ccc....
+157 #########.......................########..################ccc....
+156 #########........................######..XX.##############ccc....
+155 ##########........................####..XXXX.###########tt.......
+154 ##########........................###...XXXX..#########..........
+# wall | t titanium ore | c copper ore | ' sand floor, drillable | h thorium ore | k coal ore | , shallow water, buildable | ! enemy unit | X enemy: solar-panel-large×36 mechanical-drill×30 payload-conveyor×18 solar-panel×17 conveyor×16 pneumatic-drill×16 surge-tower×14 water-extractor×12 titanium-conveyor×10 fuse×9 air-factory×9 oil-extractor×9 laser-drill×9 duo×8 battery×5 silicon-smelter×4 power-node-large×4 coal-centrifuge×4 arc×2 combustion-generator×2 shock-mine×2 power-node×2
+
+>>> build scatter 103,38
+rebuild
+until built max=20s !
+supply 103,38 scrap lead
+path?
+map 81,224 70x50
++ scatter×1 · costs copper 85, lead 45 · covers x103..104 y38..39
++ conveyor×2 combustion-generator×1 · costs copper 27, lead 15
+▶ t34885→34978 (1.5s) · wave 1, no waves · enemies 3
+   core 97% · copper 2457 (+1 −99) · lead 275 (−59) · graphite 3 (+3) · sand 628 (+12 −5) · coal 173 (+12 −11) · titanium 428 (+6 −3) · silicon 113 (+7 −2)
+   built conveyor×2 scatter×1 combustion-generator×1
+   ■ reached: built
+keeping scatter@103,38 stocked by hand with scrap, lead
+✗ path?
+   unknown command path?, see: help
+x 46..116, y 199..249, top = larger y
+        5         6         7         8         9         0         1      
+    67890123456789012345678901234567890123456789012345678901234567890123456
+249 #######################################################################
+248 #######################################################################
+247 #######################################################################
+246 #######################################################################
+245 #######################################################################
+244 #######################################################################
+243 #########################################ccccc#########################
+242 #######################################......cc.#######################
+241 #########################..lllll#####.........c....####################
+240 #######################.....llllccc............cXXXX..#################
+239 #####################XXXXX...lllccc.............ccXX...################
+238 ##################kkkXXXXX.....cccc.............XXXXc...###############
+237 ################kkkkkXXXXX..XXXXXX..............ccXXcc...##############
+236 ###############XXkkkkXXkXX.cXXXXXXXX..X....XXXXXXXXXXXXXXX#############
+235 ##############kXXkkkkXXkXXccXXXXXXXXXXXXX..XXXXXXXXXXXXX...############
+234 ##############kXXkkkkkkkkccXXXXXXX....X.X..XXXXXXXXXXXXX...############
+233 ##############.XXkkXXXXkXXXXXXXXXX......XX.XXXXXXXXXXXXXXXll###########
+232 ##############.XX.kXXXXXXXcX......XXX..XXXXXXXXXXXXXcc.....l###########
+231 #############.....XXXXXXXcc........X...XXXXXXXXXXXXX.......############
+230 #############.....XXXXXXXc........XXX..XXXXk.....XXX.......############
+229 ############.XXX...XXXXtX..........X...XXXXXXXXX.XXX.......############
+228 ##########...XXX...XXXXXXX.........XXXXXXXXXXXXX.XXX......#############
+227 ########..XXXXXX.......cX................kkkk..XXXXXX....##############
+226 #.........XXXXXXXX.....XXX.......XXXXX....XXk..XXXXXX...###############
+225 XXX.......XXXXXXXX...............XXXXX.XXXXX...XXXXXX.#################
+224 XXX.XXX.....XXXXXX...............XXXXX.XXXXX....XXX...#################
+223 XXX.XXX.....XXX..................XXXXX.XXXXX....XXX...#################
+222 ............XXX..................XXXXXXXXXXXXXXXXXX.....###############
+221 ................................XX....XXXXXXXXXX.........##############
+220 #######...................X.X...XX....XXXXXXXXXX.........##############
+219 ########X....XXXX.......................XXX.cXXc..........#############
+218 ########.....ccXXc.......X.X.X..........XXX.ccccc......XX..############
+217 ########.....XXXXc......................XXX.ccXcXc.....XX..############
+216 #######........XX.......XXXcX...............ccXcXcc........############
+215 #######.................XXXXc............XX.cXXXXccXXXX....############
+214 ######.....XXXXXXXX....cXXcccc..........XXXX.XXXXccXXXX....############
+213 #####......XXXXXXXXk...cXXXXccc........XXXXXX..ccccXXXX....############
+212 ####.......XXXXXXXXk...ccccccccc......XXXXXXXX..cc.XXXX....############
+211 ###........XXXXXXXXk....cXXXXXXc.....XXXXXXXXXX............############
+210 ##.........XXXXXXXX......ccXXXXc.....XXXXXXXXXX............############
+209 k..........XXXXXXXX........XXXX.......XXXXXXXX..............###########
+208 k'.........XXXXXXXX......XXXXXX........XXXXXX...............###########
+207 kc'........XXXXXXXX.....................XXXX................###########
+206 kc'''......XXXXXXXX......................XX.......ttX.......###########
+205 ,cc'''.....XXXXXXXX............................cc.tttt......###########
+204 ,,,'''''...XXXXXXXX''''.............XXXX.......ccttttt.......##########
+203 ,,,,,''''''XXXXXXXX''''.............XXXX......XXXXXttX........#########
+202 ,,,,,,'''''XXXXXXXX'X'X'............XXXX......XXXXXttX.........########
+201 ,,,,,,,,,,,XXXXXXXX'X'X'.............XX.......XXXXXXtX..........#######
+200 ,,,,,,,,,,,,,,###,'XXXX'........................cXXXt...........#######
+199 ,,,,,,,,,,,,,####,,XXXX'..............hh........cX.t.............######
+, shallow water, buildable | # wall | ' sand floor, drillable | h thorium ore | c copper ore | t titanium ore | k coal ore | l lead ore | X enemy: solar-panel-large×153 surge-tower×72 conveyor×66 pneumatic-drill×64 mechanical-drill×52 battery-large×45 solar-panel×31 water-extractor×28 core-nucleus×25 duo×22 power-node-large×20 payload-conveyor×18 salvo×16 steam-generator×12 battery×10 arc×10 air-factory×9 oil-extractor×9 laser-drill×9 combustion-generator×9 cultivator×8 coal-centrifuge×8 shock-mine×7 titanium-conveyor×5 silicon-smelter×4 router×4 graphite-press×4 spore-press×4 scorch×4 overflow-gate×3 power-node×3 conduit×2
+
+>>> save glacier
+saved as glacier
+
+>>> load glacier
+supply 97,30 silicon
+supply 97,33 silicon graphite
+supply 85,21 coal
+supply 68,30 coal
+supply 80,33 coal
+supply 103,38 lead
+dig lead
+save glacier
+builds enemy turrets 81,224 45
+threat 81,224
+threat 100,40 81,224
+threat 60,215 81,224
+threat 110,200 81,224
+threat 81,190 81,224
+loaded glacier
+map Glacier 150x250 · attack · t34978 (9m42s) paused
+wave 1, no waves · enemies 3
+core core-nucleus@81,26 hp 5865/6000 cap 13000
+  copper 2457 · lead 275 · graphite 3 · sand 628 · coal 173 · titanium 428 · silicon 113
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@80,38 hp 220/220 · idle
+power grid near 72,18: makes 720/s, needs 0/s, satisfied 0%
+power grid near 101,38: makes 720/s, needs 0/s, satisfied 0%, battery 2091/8000
+not working:
+  duo×7
+     3 no ammo, takes copper/graphite/silicon @ 75,30 77,31 101,40
+  scatter×1
+     1 no ammo, takes scrap/lead/metaglass @ 103,38
+  mechanical-drill×97
+     4 full, nothing takes its sand @ 53,65 53,67 56,67 56,69
+  combustion-generator×10
+     4 needs coal/spore-pod/blast-compound/pyratite @ 74,18 72,20 74,20 99,35
+keeping air-factory@97,30 stocked by hand with silicon
+keeping additive-reconstructor@97,33 stocked by hand with silicon, graphite
+keeping silicon-smelter@85,21 stocked by hand with coal
+keeping silicon-smelter@68,30 stocked by hand with coal
+keeping graphite-press@80,33 stocked by hand with coal
+keeping scatter@103,38 stocked by hand with lead
+digging lead at 104,16; pauses while building
+saved as glacier
+  duo×27 (range 20, air+ground) @ 36,182 113,182 115,182 114,187 116,187 66,202 68,202 71,208 71,211 73,213 73,215 59,217 92,217 94,217 59,219 69,226 71,226 69,228 71,228 69,232 71,232 73,232 103,233 73,234 103,236 94,238 94,240 · 27 can't fire right now
+  scorch×4 (range 8, ground only) @ 80,230 82,230 80,232 82,232 · 4 can't fire right now
+  arc×12 (range 11, ground only) @ 47,180 98,198 98,206 86,207 89,207 84,209 91,209 84,212 91,212 86,214 89,214 54,219
+  salvo×4 (range 24, air+ground) @ 65,228 67,228 64,230 68,230 · 4 can't fire right now
+  fuse×2 (range 11, air+ground) @ 54,181 91,197 · 2 can't fire right now
+19 reach air units at 81,224: duo(no ammo)×15 salvo(no ammo)×4
+enemy turrets that reach air units on the way, every 10 tiles, free of them until here:
+  92,122: duo(no ammo)×4
+  91,132: duo(no ammo)×10 salvo(no ammo)×4
+  89,142: duo(no ammo)×10 salvo(no ammo)×4
+  88,152: duo(no ammo)×10 salvo(no ammo)×4
+  87,163: duo(no ammo)×4 salvo(no ammo)×4
+  86,173: none
+  85,183: none
+  84,193: duo(no ammo)×3 fuse(no ammo)×1
+  83,204: duo(no ammo)×8 fuse(no ammo)×1
+  82,214: duo(no ammo)×13 salvo(no ammo)×4
+  81,224: duo(no ammo)×15 salvo(no ammo)×4
+enemy turrets that reach air units on the way, every 10 tiles, free of them until here:
+  60,215: duo(no ammo)×14 salvo(no ammo)×4
+  71,220: duo(no ammo)×16 salvo(no ammo)×4
+  81,224: duo(no ammo)×15 salvo(no ammo)×4
+enemy turrets that reach air units on the way, every 10 tiles, free of them until here:
+  110,200: duo(no ammo)×4
+  103,206: duo(no ammo)×2
+  96,212: duo(no ammo)×2
+  88,218: duo(no ammo)×8 salvo(no ammo)×4
+  81,224: duo(no ammo)×15 salvo(no ammo)×4
+enemy turrets that reach air units on the way, every 10 tiles, free of them until here:
+  81,190: duo(no ammo)×2 fuse(no ammo)×1
+  81,201: duo(no ammo)×8 fuse(no ammo)×1
+  81,213: duo(no ammo)×12 salvo(no ammo)×4
+  81,224: duo(no ammo)×15 salvo(no ammo)×4
+
+>>> step 2s
+builds enemy turrets 81,224 45
+units mine
+▶ t34978→35019 (0.5s) · wave 1, no waves · enemies 2
+   core 97% · copper 2463 (+5) · graphite 6 (+3) · sand 632 (+5 −1) · coal 163 (+4 −16) · titanium 427 (−1) · silicon 116 (+3)
+   LOST 1: combustion-generator@91,22 · killed flare×1 · doing take 5 coal, put into silicon-smelter@68,30
+   ■ interrupted, building lost: combustion-generator@91,22
+   … 2 later lines not run, the situation changed
+
+>>> supply 97,33 off
+supply 97,30 off
+rebuild
+until built max=20s !
+feed copper duo
+info ripple
+threat 80,189 ground
+threat 80,170 80,189
+?build ripple 79,189 82,189 76,189
+?build ripple 84,192
+units enemy
+map 82,186 40x24
+stopped supplying additive-reconstructor
+stopped supplying air-factory
++ combustion-generator×1 · costs copper 25, lead 15
+▶ t35019→35035 (0.2s) · wave 1, no waves · enemies 2
+   core 97% · copper 2439 (−24) · lead 253 (−15) · sand 633 (+2 −1) · coal 163 (+2 −2) · titanium 427 (+1 −1) · silicon 117 (+1)
+   built combustion-generator×1 · doing put into silicon-smelter@68,30
+   ■ reached: built
+will carry copper to 7 turrets
+ripple 3x3 hp 1170 · costs copper 150 graphite 135 titanium 60 · you build it in 4.5s
+  uses graphite or silicon or plastanium or blast-compound or pyratite
+  range 36.2 tiles, hits ground , reload 2s × 4 shots
+  ammo graphite: 40 dmg + 70 splash r2.8, 1 item = 2 shots
+  ammo silicon: 40 dmg + 70 splash r2.8, fire rate ×1.2, 1 item = 3 shots
+  ammo pyratite: 48 dmg + 90 splash r2.8, burning, 1 item = 4 shots
+  ammo blast-compound: 40 dmg + 90 splash r4.6, blasted, 1 item = 4 shots
+  ammo plastanium: 40 dmg + 90 splash r3.7 + 15 frags of 14, 1 item = 2 shots
+2 reach ground units at 80,189: duo×2
+enemy turrets that reach air units on the way, every 10 tiles, free of them until here:
+  80,170: salvo×2
+  80,180: none
+  80,189: duo×2
+✗ ?build ripple 79,189 82,189 76,189 · 3 of 3 pieces refused
+   79,189 76,189: too close to an enemy core (radius 104 tiles)
+   82,189: stone-wall in the way at 83,188
+✗ ?build ripple 84,192
+   84,192: stone-wall in the way at 83,191
+enemies: 2
+  #1181 gamma@79,171 hp 220 air, 144 from core
+  #1709 gamma@82,174 hp 220 air, 147 from core
+x 62..102, y 174..198, top = larger y
+            7         8         9         0  
+    23456789012345678901234567890123456789012
+198 #,,,cccc'..........''.hh....XXX..X..X....
+197 ##,,cccc'''........''.......XXX..X.......
+196 ###,,,cc''''''....''''......XXXXXX.......
+195 ####,,,c''''''''''''''...................
+194 ######,,,''''''''''''''..................
+193 ########,,,,''''''''''#..................
+192 ##########,,,,'''''''###............###..
+191 ###########,,,,,,''''####..........######
+190 #############,,,,,,''#####l........######
+189 #############,,,,,,,,#####ll......#######
+188 #############,,,,,,,,####################
+187 #############,,,,,,,,####################
+186 ############,,,,,,,,#####################
+185 ###########,,,,,,,,,#####################
+184 ##########,,,,,,,,,,#####################
+183 ##########,,,,,,,,,,#####################
+182 #########,,,,,,,,,,,,####################
+181 #########,,,,,,,,,,,,####################
+180 ########,,,,,,,,,,,,,,###################
+179 ########,,,,,,,,,,,,,,###################
+178 ########,,,,,,,,,,,,,,,##################
+177 #######,,,,,,,,,,,,,,,,,#################
+176 ,,,###,,,,,,,,,,,,,,,,,,,,###############
+175 ''''cccc,,,,,,,,,'',,,,,,,,,,,,,,,,,,,,,,
+174 '''''ccc''''''''''''!,,,,,,,,,,,,,,,,,,,,
+' sand floor, drillable | c copper ore | , shallow water, buildable | # wall | l lead ore | h thorium ore | ! enemy unit | X enemy: fuse×9 titanium-conveyor×5 arc×1
+
+>>> ores coal
+ores thorium
+?mine coal 12 r=20
+?mine coal 12 near=75,16 r=8
+info ground-factory
+info atrax
+info crawler
+info horizon
+info combustion-generator
+info graphite-press
+power
+builds graphite
+builds silicon
+ore fields, nearest first, distances from 81,26
+  coal: 23 tiles (10 free) x86..90 y18..23, 6 away at 86,20 | 64 tiles (13 free) x60..70 y10..18, 11 away at 70,15 | 39 tiles (6 free) x58..65 y35..41, 16 away at 65,36 | 35 tiles (3 free) x103..110 y53..58, 27 away at 107,53 | 17 tiles (1 free) x42..46 y40..43, 35 away at 46,40 | 34 tiles x35..40 y69..76, 44 away at 37,69 | 22 tiles x118..123 y100..106, 74 away at 118,100 | 30 tiles x68..73 y101..109, 75 away at 70,101 | +8 more
+ore fields, nearest first, distances from 81,26
+  thorium: 15 tiles x49..54 y76..79, 50 away at 50,76 | 6 tiles x65..67 y98..100, 72 away at 65,98 | 6 tiles x65..67 y149..151, 123 away at 66,149 | 15 tiles x49..54 y170..173, 144 away at 50,170
+✗ ?mine coal 12 r=20
+   found ore, but no way to lay conveyor from 89,22 to 81,26
+✗ ?mine coal 12 near=75,16 r=8
+   found ore, but no way to lay conveyor from 71,13 to 81,26
+ground-factory 3x3 hp 360 · costs copper 50 lead 120 silicon 80 · you build it in 2.8s
+  uses power 72/s
+  dagger: silicon 10 lead 10, 15s
+  crawler: silicon 8 coal 10, 10s
+  nova: silicon 30 lead 20 titanium 20, 40s
+atrax hp 600 armor 3 · ground · speed 4.5 tiles/s · range 13.4 tiles · about 86 dps
+  commands: move enterPayload
+crawler hp 150 armor 0 · ground · speed 7.5 tiles/s · range 5 tiles · about 10 dps
+  commands: move enterPayload
+horizon hp 340 armor 3 · flies · speed 12.3 tiles/s · range 17.5 tiles · about 168 dps
+  commands: move enterPayload
+combustion-generator 1x1 hp 40 · costs copper 25 lead 15 · you build it in 0.3s
+  uses coal or spore-pod or blast-compound or pyratite
+  uses blast-compound
+  makes power 60/s
+graphite-press 2x2 hp 160 · costs copper 75 lead 30 · you build it in 0.9s
+  uses coal 2
+  every 1.5s makes graphite 1
+power grid near 91,21: makes 949.2/s, needs 355.9/s, satisfied 100% · combustion-generator×6 power-node×6 silicon-smelter×3
+power grid near 101,38: makes 949.2/s, needs 284.7/s, satisfied 100%, battery 2994/8000 · combustion-generator×4 battery×2 air-factory×1 power-node-large×1 additive-reconstructor×1
+  graphite-press×3 @ 77,25 79,29 80,33
+  silicon-smelter×3 @ 85,21 82,22 68,30
+
+>>> at 91,21
+at 101,35
+builds combustion
+step 2s !
+power
+91,21: floor stone
+sharded combustion-generator@91,21 1x1 hp 5/40
+  working or ready · makes 60/s
+101,35: floor stone
+sharded combustion-generator@101,35 1x1 hp 40/40
+  working or ready · holds coal 9 · makes 60/s
+  combustion-generator×9 @ 72,18 74,18 72,20 74,20 91,21 91,22 99,35 101,35 101,38
+     4 needs coal/spore-pod/blast-compound/pyratite @ 74,18 72,20 74,20 91,22
+▶ t36536→36656 (2s) · wave 1, no waves · enemies 3
+   core 97% · copper 2605 (+18) · lead 364 (+15) · graphite 56 (+3) · sand 744 (+14 −6) · coal 161 (+14 −21) · titanium 463 (+9 −4) · silicon 204 (+10 −2)
+   doing take 6 coal, put into graphite-press@80,33
+power grid near 91,21: makes 180/s, needs 30/s, satisfied 100% · combustion-generator×6 power-node×6 silicon-smelter×3
+power grid near 101,38: makes 180/s, needs 72/s, satisfied 100%, battery 4308/8000 · combustion-generator×3 battery×2 air-factory×1 power-node-large×1 additive-reconstructor×1
+
+>>> map 100,30 34x30
+x 83..117, y 15..45, top = larger y
+           9         0         1       
+    34567890123456789012345678901234567
+ 45 vv........ccvEEttv......###########
+ 44 vv........ccvEEttv.....############
+ 43 JJ<<<<<<<<<<<EEt.v.....############
+ 42 vv...............v.....############
+ 41 vv...............v.....############
+ 40 vv...............vD....############
+ 39 vv...............v..TT#############
+ 38 vv...........&&..OC.TT#############
+ 37 vv.......vMMc....v....#############
+ 36 vv.......vMMc&&..v....#############
+ 35 vv.....MMvM&cc.&C&C...#############
+ 34 vv.....MMvMMB&RR.v&LL.#############
+ 33 vv.....MMvM&B&RR&v.LL.#############
+ 32 vv.....MMvMMcRRR.v....#############
+ 31 vv.....MMvMM.A&A&v....#############
+ 30 vv.....MMvMM.AAA.v...##############
+ 29 >Jv......v...AAA.v..###############
+ 28 NJJ<<<<<<<.......v..###############
+ 27 NJJ<<<<<<<<<<<<<<<.################
+ 26 N<v..D..D........##################
+ 25 N<J<<<<<<<<<<<<..##################
+ 24 N<vP.P...D....^..##################
+ 23 S^v.MMkk......^....################
+ 22 S^SSMMkkC.....^.....###############
+ 21 ..SSMMMMC.....^......##############
+ 20 ..MMMMMM......^.......#############
+ 19 ..MMkkk...D...^.......#############
+ 18 ...kkk........^MM.....#############
+ 17 .............c^MM..@..l############
+ 16 ............MM^MMc...ll############
+ 15 ............MM^MMc....#############
+M mechanical-drill | belts > ^ < v | c copper ore | # wall | l lead ore | k coal ore | D duo | S silicon-smelter | C combustion-generator | N core-nucleus | P power-node | J junction | A air-factory | R additive-reconstructor | B battery | L power-node-large | O router | T scatter | E pneumatic-drill | t titanium ore | @ you | & your unit
+
+>>> build ground-factory 95,18 ^ set=crawler
+build additive-reconstructor 95,21 ^
+build power-node 92,21
+until built max=40s !
+link 92,21 95,18 95,21
+supply 95,18 silicon coal
+supply 95,21 silicon graphite
+rebuild
+step 60s !
+at 95,18
+at 95,21
+at 92,21
+power
+units mine
++ ground-factory×1 · costs copper 50, lead 120, silicon 80 · covers x94..96 y17..19
++ additive-reconstructor×1 · costs copper 200, lead 120, silicon 90 · covers x94..96 y20..22
++ power-node×1 · costs copper 2, lead 6
+▶ t36656→37084 (7.1s) · wave 1, no waves · enemies 2
+   core 97% · copper 2413 (+21 −213) · lead 124 (+3 −243) · graphite 72 (+16) · sand 780 (+54 −18) · coal 198 (+82 −45) · titanium 470 (+21 −14) · silicon 60 (+18 −162)
+   built ground-factory×1 additive-reconstructor×1 power-node×1 · killed flare×1 · made flare×1
+   ■ reached: built
+already linked
+linked power-node@92,21 – additive-reconstructor@95,21
+keeping ground-factory@95,18 stocked by hand with silicon, coal
+keeping additive-reconstructor@95,21 stocked by hand with silicon, graphite
++ mechanical-drill×1 combustion-generator×1 pneumatic-drill×1 · costs copper 55, lead 15, graphite 10
+▶ t37084→40684 (60s) · wave 1, no waves · enemies 2
+   core 97% · copper 2874 (+510 −49) · lead 302 (+192 −14) · graphite 17 (+118 −173) · sand 1062 (+426 −144) · coal 70 (+500 −628) · titanium 541 (+226 −155) · silicon 15 (+232 −277)
+   built mechanical-drill×1 combustion-generator×1 pneumatic-drill×1 · LOST 4: conveyor@100,36 combustion-generator@99,38 router@100,38 conveyor@100,40 · killed flare×4 · made crawler×5 atrax×3
+95,18: floor stone
+sharded ground-factory@95,18 3x3 facing ^ hp 360/360
+  finished unit can't get out · holds coal 20 silicon 52 · power 100% · crawler 0%, needs silicon 8 coal 10
+95,21: floor stone
+sharded additive-reconstructor@95,21 3x3 facing ^ hp 360/360
+  working or ready · holds graphite 44 silicon 47 · power 100%
+92,21: floor stone
+sharded power-node@92,21 1x1 hp 40/40
+  working or ready · linked to 95,18 95,21
+power grid near 101,38: makes 300/s, needs 240/s, satisfied 100%, battery 8000/8000 · combustion-generator×9 power-node×7 silicon-smelter×3 battery×2 additive-reconstructor×2 ground-factory×1 air-factory×1 power-node-large×1
+yours (limit 24 per type):
+  #34893 atrax@94,25 hp 600/600 move
+  #35503 atrax@96,25 hp 600/600 move
+  #36029 atrax@95,22 hp 600/600 move
+  #16203 flare@74,37 hp 70/70 move
+  #17867 horizon@94,33 hp 340/340 move
+  #18857 horizon@98,38 hp 271/340 move
+  #19877 horizon@102,33 hp 323/340 move
+  #21010 horizon@99,31 hp 330/340 move
+  #23048 horizon@97,31 hp 340/340 move
+  #23882 horizon@95,38 hp 337/340 move
+  #26091 horizon@94,35 hp 340/340 move
+  #26725 horizon@98,37 hp 318/340 move
+  #27800 horizon@99,33 hp 334/340 move
+  #29561 horizon@96,33 hp 337/340 move
+  #30423 horizon@96,36 hp 336/340 move
+  #31424 horizon@100,35 hp 314/340 move
+  #32383 horizon@96,35 hp 340/340 move
+  #32803 horizon@98,35 hp 335/340 move
+
+>>> cmd atrax move 90,50
+mine coal 6 near=107,55 r=8 drill=mechanical-drill ?
+rebuild !
+step 120s !
+rebuild
+cmd atrax move 90,50
+step 120s !
+status
+units mine
+save glacier
+3 units → 90,50
+✗ mine coal 6 near=107,55 r=8 drill=mechanical-drill ?
+   found ore, but no way to lay conveyor from 110,52 to 81,26
+✗ rebuild !
+   don't know what to do with: !, nothing was ordered
+▶ t40684→47884 (120s) · wave 1, no waves · enemies 3
+   core 97% · copper 3886 (+1013 −1) · lead 492 (+202 −12) · graphite 1 (+215 −231) · sand 1640 (+875 −297) · coal 3 (+877 −944) · titanium 698 (+447 −290) · silicon 133 (+450 −332)
+   LOST 4: combustion-generator@101,38 conveyor@100,39 router@100,35 mechanical-drill@90,30 · killed flare×7 · made atrax×6 crawler×4 · doing put into additive-reconstructor@95,21
++ conveyor×3 router×2 combustion-generator×2 mechanical-drill×1 · costs copper 71, lead 30
+8 units → 90,50
+▶ t47884→55084 (120s) · wave 1, no waves · enemies 2
+   core 97% · copper 4841 (+1023 −68) · lead 620 (+164 −36) · graphite 93 (+212 −120) · sand 2244 (+888 −284) · coal 0 (+774 −777) · titanium 853 (+456 −301) · silicon 463 (+433 −103)
+   built conveyor×3 router×2 combustion-generator×2 mechanical-drill×1 · LOST 5: combustion-generator@99,38 conveyor@100,37 conveyor@100,42 conveyor@100,41 conveyor@100,40 · killed flare×8 · made crawler×2 atrax×2
+map Glacier 150x250 · attack · t55084 (15m18s) paused
+wave 1, no waves · enemies 2
+core core-nucleus@81,26 hp 5865/6000 cap 13000
+  copper 4841 (+521/min) · lead 620 (+78/min) · graphite 93 (+103/min) · sand 2244 (+443/min) · coal 0 (+317/min) · titanium 853 (+236/min) · silicon 463 (+218/min)
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@97,19 hp 220/220 digging lead · idle
+power grid near 101,35: makes 120/s, needs 90/s, satisfied 100%, battery 8000/8000
+units: horizon×14 atrax×11 flare×1
+not working:
+  duo×7
+     1 no ammo, takes copper/graphite/silicon @ 101,40
+  mechanical-drill×97
+     6 full, nothing takes its coal @ 105,54 107,54 103,57 105,57 107,57 109,57
+     3 full, nothing takes its sand @ 53,65 53,67 56,67
+  combustion-generator×9
+     7 needs coal/spore-pod/blast-compound/pyratite @ 72,18 74,18 72,20 74,20 99,35 101,35 101,38
+  graphite-press×3
+     1 needs coal @ 80,33
+  ground-factory×1
+     1 needs coal 7/10 @ 95,18
+  air-factory×1
+     1 finished unit can't get out @ 97,30
+  additive-reconstructor×2
+     1 needs graphite @ 97,33
+5 destroyed buildings can be put back with: rebuild
+yours (limit 24 per type):
+  #34893 atrax@88,53 hp 600/600 move
+  #35503 atrax@91,52 hp 600/600 move
+  #36029 atrax@89,52 hp 600/600 move
+  #36903 atrax@90,50 hp 600/600 move
+  #37703 atrax@88,49 hp 600/600 move
+  #38613 atrax@92,50 hp 600/600 move
+  #39475 atrax@92,48 hp 600/600 move
+  #40288 atrax@90,48 hp 600/600 move
+  #41297 atrax@96,25 hp 600/600 move
+  #44741 atrax@94,24 hp 600/600 move
+  #45318 atrax@95,22 hp 600/600 move
+  #16203 flare@89,20 hp 52/70 move
+  #17867 horizon@94,33 hp 340/340 move
+  #18857 horizon@97,39 hp 262/340 move
+  #19877 horizon@102,33 hp 323/340 move
+  #21010 horizon@99,31 hp 330/340 move
+  #23048 horizon@97,32 hp 340/340 move
+  #23882 horizon@95,38 hp 337/340 move
+  #26091 horizon@94,34 hp 340/340 move
+  #26725 horizon@97,37 hp 312/340 move
+  #27800 horizon@99,33 hp 334/340 move
+  #29561 horizon@96,33 hp 337/340 move
+  #30423 horizon@95,36 hp 336/340 move
+  #31424 horizon@99,35 hp 311/340 move
+  #32383 horizon@96,34 hp 340/340 move
+  #32803 horizon@98,35 hp 332/340 move
+saved as glacier
+
+>>> map 81,28 26x22
+builds mechanical-drill 65,14 9
+builds mechanical-drill 61,38 7
+builds mechanical-drill 107,55 7
+builds mechanical-drill 45,42 6
+builds mechanical-drill 88,20 5
+builds graphite-press
+builds unloader
+at 81,29
+at 80,33
+x 68..94, y 17..39, top = larger y
+      7         8         9    
+    890123456789012345678901234
+ 39 vv.MMMMMMMM...vvv..........
+ 38 vIcMMMMMMMM...vvv..........
+ 37 <>>>>>>>>>v...vvv.......vMM
+ 36 .MMMMMMMM.v...vvv.......vMM
+ 35 .MMMMMMMM.v...vvv.....MMvMM
+ 34 .Iccccc...v.HHvvv.....MMvM&
+ 33 .v.cccc...v.HHvvv.....MMvM&
+ 32 .v........v...vvv.....MMvMM
+ 31 SS.......Dv...vvv.....MMvMM
+ 30 SS.....D..vHH.vvv.....MMvMM
+ 29 ..........vHHUv>Jv......v..
+ 28 ..........>NNNNNJJ<<<<<<<..
+ 27 >>>>>>>>>>>NNNNNJJ<<<<<<<<<
+ 26 >>>>>>>>VHHNNNNN<v..D..D...
+ 25 ...P.>>>vHHNNNNN<J<<<<<<<<<
+ 24 .....^.>>>>NNNNN<vP.P...D.&
+ 23 >>>>>J>J>>>J^USS^v.MMMM....
+ 22 .c...^P^...^<.SS^SSMMMMC..R
+ 21 .cc..^.^..P^^....SSMMMMCP.R
+ 20 .tc.COC^...^^P...MMMM&M...R
+ 19 cccc.^.^...^^....MMkkk...DG
+ 18 kkkcCOC^...^^.....kkk.....G
+ 17 MMMcc^.^...^^.............G
+M mechanical-drill | c copper ore | belts > ^ < v | G ground-factory | k coal ore | C combustion-generator | O router | D duo | t titanium ore | P power-node | R additive-reconstructor | S silicon-smelter | J junction | U unloader | N core-nucleus | H graphite-press | V overflow-gate | I bridge-conveyor | & your unit
+  mechanical-drill×11 @ 73,8 64,11 67,11 61,13 63,13 65,13 67,13 63,16 65,16 67,16 69,16
+  mechanical-drill×7 @ 59,36 61,36 63,36 65,36 59,39 61,39 63,39
+  mechanical-drill×7 @ 105,54 107,54 109,54 103,57 105,57 107,57 109,57
+     6 full, nothing takes its coal @ 105,54 107,54 103,57 105,57 107,57 109,57
+  mechanical-drill×4 @ 43,40 45,40 43,43 45,43
+  mechanical-drill×5 @ 85,19 87,20 89,20 87,22 89,22
+  graphite-press×3 @ 77,25 79,29 80,33
+     1 needs coal @ 80,33
+  unloader×2 @ 81,23 81,29
+81,29: floor ice
+sharded unloader@81,29 1x1 hp 70/70
+  working or ready · set to coal
+80,33: floor ice
+sharded graphite-press@80,33 2x2 hp 160/160
+  needs coal · holds coal 1
+
+>>> supply 85,21 off
+supply 68,30 off
+build graphite-press 85,30 85,32 85,34
+build duo 99,41 102,36 98,37 102,40
+rebuild
+build pneumatic-drill 59,36 61,36 63,36 65,36 59,39 61,39 63,39
+until built max=60s !
+supply 85,30 85,32 85,34 coal
+supply 101,40 99,41 102,36 98,37 102,40 copper
+step 60s !
+builds idle
+builds duo
+status
+stopped supplying silicon-smelter
+stopped supplying silicon-smelter
++ graphite-press×3 · costs copper 225, lead 90 · covers x85..86 y30..31 x85..86 y32..33 x85..86 y34..35
++ duo×4 · costs copper 140
++ conveyor×4 combustion-generator×1 · costs copper 29, lead 15
++ pneumatic-drill×7 · costs copper 126, graphite 70 · replaces your mechanical-drill×7
+▶ t55084→55583 (8.3s) · wave 1, no waves · enemies 3
+   core 97% · copper 4393 (+20 −468) · lead 526 (+11 −105) · graphite 35 (+8 −66) · sand 2284 (+63 −23) · coal 3 (+62 −59) · titanium 867 (+35 −21) · silicon 492 (+30 −1)
+   built pneumatic-drill×7 conveyor×4 duo×4 graphite-press×3 combustion-generator×1
+   ■ reached: built
+keeping graphite-press@85,30 stocked by hand with coal
+keeping graphite-press@85,32 stocked by hand with coal
+keeping graphite-press@85,34 stocked by hand with coal
+keeping duo@101,40 stocked by hand with copper
+keeping duo@99,41 stocked by hand with copper
+keeping duo@102,36 stocked by hand with copper
+keeping duo@98,37 stocked by hand with copper
+keeping duo@102,40 stocked by hand with copper
+▶ t55583→59183 (60s) · wave 1, no waves · enemies 3
+   core 97% · copper 4833 (+518 −78) · lead 723 (+197) · graphite 102 (+107 −40) · sand 2568 (+441 −157) · coal 12 (+513 −504) · titanium 926 (+201 −142) · silicon 518 (+123 −97)
+   LOST 1: pneumatic-drill@96,47 · killed flare×4 · made crawler×2 atrax×1
+  mechanical-drill×90
+     2 full, nothing takes its coal @ 87,20 87,22
+     6 full, nothing takes its sand @ 81,51 81,54 53,65 53,67 56,67 56,69
+  combustion-generator×10
+     4 needs coal/spore-pod/blast-compound/pyratite @ 72,18 72,20 91,21 91,22
+  graphite-press×6
+     3 output full, nothing takes it @ 85,30 85,32 85,34
+  silicon-smelter×3
+     1 needs sand @ 85,21
+     1 needs coal @ 68,30
+  air-factory×1
+     1 finished unit can't get out @ 97,30
+  additive-reconstructor×2
+     1 needs graphite @ 97,33
+  duo×11 @ 93,19 92,24 88,26 91,26 75,30 77,31 101,40 99,41 102,36 98,37 102,40
+map Glacier 150x250 · attack · t59183 (16m26s) paused
+wave 1, no waves · enemies 3
+core core-nucleus@81,26 hp 5865/6000 cap 13000
+  copper 4833 (+518/min) · lead 723 (+197/min) · graphite 102 (+106/min) · sand 2568 (+441/min) · coal 12 (+513/min) · titanium 926 (+201/min) · silicon 518 (+122/min)
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@97,20 hp 220/220 digging lead · idle
+power grid near 101,35: makes 360/s, needs 282/s, satisfied 100%, battery 8000/8000
+units: horizon×14 atrax×12 flare×1
+not working:
+  mechanical-drill×90
+     2 full, nothing takes its coal @ 87,20 87,22
+     6 full, nothing takes its sand @ 81,51 81,54 53,65 53,67 56,67 56,69
+  combustion-generator×10
+     4 needs coal/spore-pod/blast-compound/pyratite @ 72,18 72,20 91,21 91,22
+  graphite-press×6
+     3 output full, nothing takes it @ 85,30 85,32 85,34
+  silicon-smelter×3
+     1 needs sand @ 85,21
+     1 needs coal @ 68,30
+  air-factory×1
+     1 finished unit can't get out @ 97,30
+  additive-reconstructor×2
+     1 needs graphite @ 97,33
+1 destroyed buildings can be put back with: rebuild
+
+>>> at 84,36
+at 84,42
+at 83,42
+at 82,36
+remove 84,40
+rebuild
+step 60s !
+status
+84,36: floor ice
+sharded conveyor@84,36 1x1 facing v hp 45/45
+  working or ready · holds sand 3
+84,42: floor ice
+sharded conveyor@84,42 1x1 facing v hp 45/45
+  working or ready · holds sand 2
+83,42: floor ice
+sharded conveyor@83,42 1x1 facing v hp 45/45
+  working or ready · holds sand 2
+82,36: floor ice
+sharded conveyor@82,36 1x1 facing v hp 45/45
+  working or ready
+queued for removal: 1 (conveyor×1)
++ pneumatic-drill×1 · costs copper 18, graphite 10 · covers x96..97 y47..48
+▶ t59183→62783 (60s) · wave 1, no waves · enemies 2
+   core 97% · copper 5330 (+512 −15) · lead 857 (+140 −6) · graphite 212 (+200 −90) · sand 2589 (+195 −174) · coal 1 (+466 −477) · titanium 998 (+204 −132) · silicon 528 (+99 −89)
+   built pneumatic-drill×1 · removed 1 · LOST 5: combustion-generator@99,38 conveyor@100,39 conveyor@100,43 conveyor@100,40 conveyor@100,44 · killed flare×4 · made crawler×2 atrax×2 · doing put into graphite-press@85,32
+map Glacier 150x250 · attack · t62783 (17m26s) paused
+wave 1, no waves · enemies 2
+core core-nucleus@81,26 hp 5865/6000 cap 13000
+  copper 5330 (+512/min) · lead 857 (+139/min) · graphite 212 (+200/min) · sand 2589 (+193/min) · coal 1 (+465/min) · titanium 998 (+203/min) · silicon 528 (+99/min)
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@101,20 hp 220/220 carrying coal 1 digging lead · doing put into graphite-press@85,32
+power grid near 101,35: makes 120/s, needs 30/s, satisfied 100%, battery 8000/8000
+units: horizon×14 atrax×13 flare×1
+not working:
+  mechanical-drill×90
+     7 full, nothing takes its coal @ 85,19 87,20 87,22 107,54 103,57 105,57 107,57
+     26 full, nothing takes its sand @ 78,79 74,79 76,79 81,51 73,54 75,54 77,54 79,54 … +18
+  combustion-generator×9
+     7 needs coal/spore-pod/blast-compound/pyratite @ 72,18 74,18 72,20 74,20 99,35 101,35 101,38
+  graphite-press×6
+     2 needs coal @ 85,30 85,32
+  silicon-smelter×3
+     1 needs sand @ 85,21
+     1 needs coal @ 68,30
+  ground-factory×1
+     1 needs coal 9/10 @ 95,18
+  air-factory×1
+     1 finished unit can't get out @ 97,30
+  additive-reconstructor×2
+     1 needs graphite @ 97,33
+5 destroyed buildings can be put back with: rebuild
+
+>>> info solar-panel
+info large-solar-panel
+info solar-panel-large
+map 99,37 22x20
+at 72,18
+at 74,20
+units enemy
+solar-panel 1x1 hp 40 · costs lead 10 silicon 8 · you build it in 0.2s
+  makes power 7.2/s
+✗ info large-solar-panel
+   no thing called large-solar-panel
+solar-panel-large 3x3 hp 450 · costs lead 60 silicon 70 phase-fabric 15 · you build it in 1.9s
+  makes power 96/s
+x 88..110, y 27..47, top = larger y
+      9         0         1
+    89012345678901234567890
+ 47 .....ccvEEttv........##
+ 46 .....ccvEEttv.......###
+ 45 .....ccvEEttv......####
+ 44 .....ccvEEtt......#####
+ 43 <<<<<<<<EEt.......#####
+ 42 ............v.....#####
+ 41 ...........Dv.....#####
+ 40 .............DD...#####
+ 39 .........&.....TT######
+ 38 .......&....OC.TT######
+ 37 ....vMMc.&D.v....######
+ 36 ....vMM&c...v.D..######
+ 35 ..MMvMMcc.&&OC...######
+ 34 ..MMvM&B&RR.v.LL.######
+ 33 ..MMvM&B&RR&v.&L.######
+ 32 ..MMvMMcR&R.v....######
+ 31 ..MMvMM.AAA&v....######
+ 30 ..MMvMM.AAA.v...#######
+ 29 ....v...AAA.v..########
+ 28 <<<<<.......v..########
+ 27 <<<<<<<<<<<<<.#########
+belts > ^ < v | # wall | A air-factory | M mechanical-drill | c copper ore | R additive-reconstructor | B battery | L power-node-large | C combustion-generator | O router | D duo | T scatter | E pneumatic-drill | t titanium ore | & your unit
+72,18: floor ice · ore-copper · digs copper
+sharded combustion-generator@72,18 1x1 hp 40/40
+  needs coal/spore-pod/blast-compound/pyratite · makes 0/s
+74,20: floor ice
+sharded combustion-generator@74,20 1x1 hp 40/40
+  needs coal/spore-pod/blast-compound/pyratite · makes 0/s
+enemies: 2
+  #1181 gamma@86,212 hp 220 air, 186 from core
+  #1709 gamma@86,215 hp 220 air, 189 from core
+
+>>> build pneumatic-drill 64,11 67,11 61,13 63,13 65,13 67,13 63,16 65,16 67,16 69,16
+rebuild
+cmd atrax move 90,55
+step 120s !
+rebuild
+cmd atrax move 90,55
+step 120s !
+status
+save glacier
++ pneumatic-drill×10 · costs copper 180, graphite 100 · replaces your mechanical-drill×10
++ conveyor×4 combustion-generator×1 · costs copper 29, lead 15
+13 units → 90,55
+▶ t62783→69983 (120s) · wave 1, no waves · enemies 2
+   core 97% · copper 6098 (+997 −229) · lead 992 (+156 −21) · graphite 420 (+384 −176) · sand 2565 (+327 −351) · coal 0 (+1067 −1068) · titanium 1153 (+420 −265) · silicon 596 (+203 −135)
+   built pneumatic-drill×10 conveyor×4 combustion-generator×1 · LOST 1: pneumatic-drill@96,43 · killed flare×8 · made atrax×2 crawler×1 · doing put into graphite-press@80,33
++ pneumatic-drill×1 · costs copper 18, graphite 10 · covers x96..97 y43..44
+16 units → 90,55
+▶ t69983→77183 (120s) · wave 1, no waves · enemies 3
+   core 97% · copper 7069 (+1029 −58) · lead 1143 (+157 −6) · graphite 793 (+383 −10) · sand 2541 (+331 −355) · coal 0 (+1100 −1100) · titanium 1271 (+384 −266) · silicon 776 (+211 −31)
+   built pneumatic-drill×1 · LOST 4: pneumatic-drill@96,47 combustion-generator@99,38 conveyor@100,42 duo@101,40 · killed flare×7 · doing put into graphite-press@80,33
+map Glacier 150x250 · attack · t77183 (21m26s) paused
+wave 1, no waves · enemies 3
+core core-nucleus@81,26 hp 5865/6000 cap 13000
+  copper 7069 (+514/min) · lead 1143 (+77/min) · graphite 793 (+186/min) · sand 2541 (+163/min) · coal 0 (+549/min) · titanium 1271 (+189/min) · silicon 776 (+104/min)
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@98,20 hp 220/220 carrying coal 1 digging lead · doing put into graphite-press@80,33
+power grid near 101,35: makes 120/s, needs 30/s, satisfied 100%, battery 8000/8000
+units: atrax×16 horizon×14 flare×1
+not working:
+  duo×10
+     4 no ammo, takes copper/graphite/silicon @ 88,26 91,26 75,30 77,31
+  mechanical-drill×80
+     10 full, nothing takes its coal @ 85,19 87,20 87,22 105,54 107,54 109,54 103,57 105,57 … +2
+     28 full, nothing takes its sand @ 78,79 74,79 76,79 81,51 73,54 75,54 77,54 79,54 … +20
+  combustion-generator×9
+     7 needs coal/spore-pod/blast-compound/pyratite @ 72,20 74,20 91,21 91,22 99,35 101,35 101,38
+  silicon-smelter×3
+     1 needs sand @ 85,21
+     1 needs coal @ 68,30
+  ground-factory×1
+     1 needs coal 7/10 @ 95,18
+  air-factory×1
+     1 finished unit can't get out @ 97,30
+  additive-reconstructor×2
+     1 needs graphite @ 97,33
+4 destroyed buildings can be put back with: rebuild
+saved as glacier
+
+>>> supply 85,30 85,32 85,34 80,33 off
+supply 97,30 silicon
+supply 97,33 silicon graphite
+supply 85,21 coal sand
+rebuild
+feed graphite duo
+step 90s !
+rebuild
+cmd atrax move 90,55
+step 90s !
+cmd atrax move 90,55
+status
+stopped supplying graphite-press, graphite-press, graphite-press, graphite-press
+keeping air-factory@97,30 stocked by hand with silicon
+keeping additive-reconstructor@97,33 stocked by hand with silicon, graphite
+keeping silicon-smelter@85,21 stocked by hand with coal, sand
++ conveyor×1 duo×1 combustion-generator×1 pneumatic-drill×1 · costs copper 79, lead 15, graphite 10
+will carry graphite to 10 turrets
+▶ t77183→82583 (90s) · wave 1, no waves · enemies 2
+   core 97% · copper 7764 (+765 −70) · lead 1609 (+487 −21) · graphite 310 (+155 −638) · sand 2262 (+250 −529) · coal 264 (+1005 −741) · titanium 1382 (+290 −179) · silicon 394 (+317 −699)
+   built conveyor×1 duo×1 combustion-generator×1 pneumatic-drill×1 · killed flare×6 · made crawler×7 horizon×6 atrax×6 flare×4
+✗ rebuild
+   nothing was destroyed
+22 units → 90,55
+▶ t82583→87983 (90s) · wave 1, no waves · enemies 2
+   core 97% · copper 8494 (+770 −40) · lead 2167 (+564 −6) · graphite 110 (+120 −320) · sand 1974 (+250 −538) · coal 517 (+1027 −774) · titanium 1448 (+251 −185) · silicon 222 (+326 −498)
+   LOST 3: pneumatic-drill@96,47 pneumatic-drill@96,45 duo@99,41 · killed flare×6 · made flare×6 horizon×5 crawler×3 atrax×3
+24 units → 90,55
+map Glacier 150x250 · attack · t87983 (24m26s) paused
+wave 1, no waves · enemies 2
+core core-nucleus@81,26 hp 5865/6000 cap 13000
+  copper 8494 (+513/min) · lead 2167 (+403/min) · graphite 110 (+79/min) · sand 1974 (+166/min) · coal 517 (+691/min) · titanium 1448 (+153/min) · silicon 222 (+217/min)
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@98,20 hp 220/220 digging lead · idle
+power grid near 101,35: makes 540/s, needs 60/s, satisfied 100%, battery 8000/8000
+units: horizon×24 atrax×24 flare×1
+not working:
+  duo×10
+     1 no ammo, takes copper/graphite/silicon @ 101,40
+  mechanical-drill×80
+     28 full, nothing takes its sand @ 78,79 74,79 76,79 81,51 73,54 75,54 77,54 79,54 … +20
+  combustion-generator×10
+     1 needs coal/spore-pod/blast-compound/pyratite @ 72,20
+  graphite-press×6
+     4 needs coal @ 80,33 85,30 85,32 85,34
+  silicon-smelter×3
+     1 needs coal @ 68,30
+  ground-factory×1
+     1 finished unit can't get out @ 95,18
+  air-factory×1
+     1 finished unit can't get out @ 97,30
+3 destroyed buildings can be put back with: rebuild
+
+>>> save glacier
+supply 97,30 off
+rebuild
+shot army 92,50 zoom=14
+cmd atrax move 84,176
+step 25s !
+units atrax
+threat 84,176 ground
+threat 84,176 81,224 ground
+cmd horizon move 84,172
+until near=84,176:12 max=30s !
+units mine
+saved as glacier
+stopped supplying air-factory
++ pneumatic-drill×2 duo×1 · costs copper 71, graphite 20
+screenshot /home/user/mindustry/data4/claude-control/shots/army.png · centre 92,50 · 64x50 tiles
+24 units → 84,176
+▶ t87983→89483 (25s) · wave 1, no waves · enemies 3
+   core 97% · copper 8640 (+209 −63) · lead 2335 (+168) · graphite 124 (+33 −19) · sand 1897 (+68 −145) · coal 596 (+280 −201) · titanium 1466 (+69 −51) · silicon 296 (+90 −16)
+   built pneumatic-drill×2 duo×1 · killed flare×1 · units lost atrax×2
+yours (limit 24 per type):
+  #34893 atrax@83,64 hp 600/600 move → 84,176
+  #35503 atrax@83,67 hp 600/600 move → 84,176
+  #36029 atrax@84,59 hp 600/600 move → 84,176
+  #36903 atrax@83,73 hp 600/600 move → 84,176
+  #37703 atrax@83,70 hp 600/600 move → 84,176
+  #38613 atrax@81,69 hp 600/600 move → 84,176
+  #39475 atrax@83,62 hp 600/600 move → 84,176
+  #40288 atrax@83,90 hp 600/600 move → 84,176
+  #41297 atrax@81,76 hp 600/600 move → 84,176
+  #44741 atrax@83,85 hp 600/600 move → 84,176
+  #45318 atrax@83,93 hp 600/600 move → 84,176
+  #50554 atrax@83,88 hp 600/600 move → 84,176
+  #51149 atrax@82,72 hp 600/600 move → 84,176
+  #51532 atrax@83,75 hp 600/600 move → 84,176
+  #61445 atrax@81,85 hp 600/600 move → 84,176
+  #61948 atrax@81,83 hp 600/600 move → 84,176
+  #62531 atrax@81,74 hp 600/600 move → 84,176
+  #63188 atrax@82,79 hp 600/600 move → 84,176
+  #63706 atrax@83,82 hp 600/600 move → 84,176
+  #64306 atrax@82,81 hp 600/600 move → 84,176
+  #64861 atrax@82,58 hp 600/600 move → 84,176
+  #65562 atrax@84,57 hp 600/600 move → 84,176
+  #66147 atrax@95,22 hp 600/600 move
+  #16203 flare@89,20 hp 52/70 move
+  #17867 horizon@93,33 hp 340/340 move
+  #18857 horizon@97,40 hp 248/340 move
+  #19877 horizon@102,33 hp 323/340 move
+  #21010 horizon@100,30 hp 330/340 move
+  #23048 horizon@98,30 hp 340/340 move
+  #23882 horizon@95,39 hp 333/340 move
+  #26091 horizon@93,35 hp 340/340 move
+  #26725 horizon@99,38 hp 255/340 move
+  #27800 horizon@100,31 hp 334/340 move
+  #29561 horizon@94,31 hp 337/340 move
+  #30423 horizon@94,36 hp 336/340 move
+  #31424 horizon@101,35 hp 306/340 move
+  #32383 horizon@94,34 hp 340/340 move
+  #32803 horizon@100,36 hp 328/340 move
+  #60852 horizon@97,31 hp 340/340 move
+  #61382 horizon@95,37 hp 340/340 move
+  #62160 horizon@100,33 hp 340/340 move
+  #63040 horizon@97,37 hp 340/340 move
+  #63855 horizon@98,33 hp 340/340 move
+  #64666 horizon@95,33 hp 340/340 move
+  #65645 horizon@99,35 hp 340/340 move
+  #66481 horizon@95,35 hp 340/340 move
+  #67272 horizon@97,33 hp 340/340 move
+  #68078 horizon@98,36 hp 340/340 move
+enemies: 3
+  #71088 flare@80,149 hp 70 air, 122 from core
+  #1181 gamma@78,211 hp 220 air, 184 from core
+  #1709 gamma@77,216 hp 220 air, 189 from core
+3 reach ground units at 84,176: duo×2 spectre×1
+enemy turrets that reach ground units on the way, every 10 tiles, free of them until here:
+  84,176: duo×2 spectre×1
+  83,186: duo×6 spectre×1 salvo×1
+  83,195: duo×8 duo(no ammo)×2 fuse×1 spectre×1 salvo×1
+  82,205: duo×11 arc×8 salvo×2 duo(no ammo)×2 fuse×1 spectre×1
+  82,214: duo×15 arc×9 salvo×5 duo(no ammo)×2 spectre×1
+  81,224: duo×16 salvo×5 duo(no ammo)×4 scorch×2 arc×1 spectre×1
+24 units → 84,172
+▶ t89483→90323 (14s) · wave 1, no waves · enemies 3
+   core 97% · copper 8763 (+123) · lead 2412 (+77) · graphite 63 (+19 −80) · sand 1853 (+40 −84) · coal 622 (+150 −124) · titanium 1485 (+47 −28) · silicon 227 (+52 −121)
+   LOST 4: combustion-generator@99,38 router@100,38 conveyor@100,37 combustion-generator@99,35 · killed flare×1 · razed conveyor×3 duo×2 mechanical-drill×2 battery×1 solar-panel-large×1 surge-tower×1 mender×1 · made crawler×2 atrax×2 · units lost horizon×14 · doing put into additive-reconstructor@95,21
+   ■ reached: near=84,176:12
+yours (limit 24 per type):
+  #34893 atrax@83,64 hp 600/600 move → 84,176
+  #35503 atrax@83,67 hp 600/600 move → 84,176
+  #36029 atrax@84,59 hp 600/600 move → 84,176
+  #36903 atrax@83,73 hp 600/600 move → 84,176
+  #37703 atrax@83,70 hp 600/600 move → 84,176
+  #38613 atrax@81,69 hp 600/600 move → 84,176
+  #39475 atrax@83,62 hp 600/600 move → 84,176
+  #40288 atrax@83,90 hp 600/600 move → 84,176
+  #41297 atrax@81,76 hp 600/600 move → 84,176
+  #44741 atrax@83,85 hp 600/600 move → 84,176
+  #45318 atrax@83,93 hp 600/600 move → 84,176
+  #50554 atrax@83,88 hp 600/600 move → 84,176
+  #51149 atrax@82,72 hp 600/600 move → 84,176
+  #51532 atrax@83,75 hp 600/600 move → 84,176
+  #61445 atrax@81,85 hp 600/600 move → 84,176
+  #61948 atrax@81,83 hp 600/600 move → 84,176
+  #62531 atrax@81,74 hp 600/600 move → 84,176
+  #63188 atrax@82,79 hp 600/600 move → 84,176
+  #63706 atrax@83,82 hp 600/600 move → 84,176
+  #64306 atrax@82,81 hp 600/600 move → 84,176
+  #64861 atrax@82,58 hp 600/600 move → 84,176
+  #65562 atrax@84,57 hp 600/600 move → 84,176
+  #66147 atrax@94,25 hp 600/600 move
+  #71226 atrax@96,25 hp 600/600 move
+  #16203 flare@89,21 hp 52/70 move
+  #19877 horizon@77,174 hp 56/340 move
+  #23048 horizon@90,188 hp 244/340 move
+  #29561 horizon@89,174 hp 105/340 move
+  #31424 horizon@76,188 hp 240/340 move
+  #32803 horizon@90,190 hp 22/340 move
+  #63040 horizon@75,173 hp 109/340 move
+  #63855 horizon@74,194 hp 297/340 move
+  #64666 horizon@87,168 hp 312/340 move
+  #65645 horizon@71,197 hp -1/340 move
+  #68078 horizon@72,193 hp -25/340 move
+  #68871 horizon@98,34 hp 340/340 move
+
+>>> builds enemy turrets
+info spectre
+step 5s !
+units atrax
+units horizon
+units enemy
+status
+  duo×61 (range 20, air+ground) @ 28,130 30,130 52,140 91,140 93,140 52,142 91,142 93,142 102,143 104,143 91,146 93,146 95,146 95,148 34,182 36,182 113,182 115,182 114,187 116,187 66,202 68,202 71,208 73,213 73,215 59,217 92,217 94,217 59,219 69,226 71,226 69,228 71,228 69,232 71,232 73,232 103,233 73,234 73,235 99,237 … +21 · 6 can't fire right now
+  scorch×4 (range 8, ground only) @ 80,230 82,230 80,232 82,232
+  hail×4 (range 29, ground only) @ 37,173 37,174 40,173 40,174
+  lancer×3 (range 21, ground only) @ 80,144 86,146 34,157
+  arc×19 (range 11, ground only) @ 82,145 85,146 47,172 47,180 98,198 98,206 86,207 89,207 84,209 91,209 84,212 91,212 86,214 89,214 54,219 38,159 35,156 71,211 53,212
+  salvo×9 (range 24, air+ground) @ 70,141 68,142 68,144 70,145 65,228 67,228 64,230 68,230 89,201 · 1 can't fire right now
+  fuse×2 (range 11, air+ground) @ 54,181 91,197
+  ripple×6 (range 36, ground only) @ 124,146 124,149 124,152 120,132 123,132 126,132
+  spectre×1 (range 33, air+ground) @ 94,193
+spectre 4x4 hp 2560 · costs copper 900 graphite 300 thorium 250 plastanium 175 surge-alloy 250 · you build it in 25.8s
+  uses graphite or thorium or pyratite
+  range 32.5 tiles, hits ground air, reload 0.11s × 1 shots
+  ammo graphite: 50 dmg, fire rate ×1.7, 1 item = 4 shots
+  ammo thorium: 80 dmg, 1 item = 2 shots
+  ammo pyratite: 70 dmg + 20 splash r3.1, burning, 1 item = 3 shots
+▶ t90323→90623 (5s) · wave 1, no waves · enemies 3
+   core 97% · copper 8805 (+42) · lead 2441 (+29) · graphite 30 (+7 −40) · sand 1834 (+14 −33) · coal 631 (+46 −37) · titanium 1491 (+16 −10) · silicon 202 (+18 −43)
+   razed conveyor×1 battery×1 · made horizon×1 · units lost horizon×10 · doing put into silicon-smelter@85,21
+yours (limit 24 per type):
+  #34893 atrax@83,64 hp 600/600 move → 84,176
+  #35503 atrax@83,67 hp 600/600 move → 84,176
+  #36029 atrax@84,59 hp 600/600 move → 84,176
+  #36903 atrax@83,73 hp 600/600 move → 84,176
+  #37703 atrax@83,70 hp 600/600 move → 84,176
+  #38613 atrax@81,69 hp 600/600 move → 84,176
+  #39475 atrax@83,62 hp 600/600 move → 84,176
+  #40288 atrax@83,90 hp 600/600 move → 84,176
+  #41297 atrax@81,76 hp 600/600 move → 84,176
+  #44741 atrax@83,85 hp 600/600 move → 84,176
+  #45318 atrax@83,93 hp 600/600 move → 84,176
+  #50554 atrax@83,88 hp 600/600 move → 84,176
+  #51149 atrax@82,72 hp 600/600 move → 84,176
+  #51532 atrax@83,75 hp 600/600 move → 84,176
+  #61445 atrax@81,85 hp 600/600 move → 84,176
+  #61948 atrax@81,83 hp 600/600 move → 84,176
+  #62531 atrax@81,74 hp 600/600 move → 84,176
+  #63188 atrax@82,79 hp 600/600 move → 84,176
+  #63706 atrax@83,82 hp 600/600 move → 84,176
+  #64306 atrax@82,81 hp 600/600 move → 84,176
+  #64861 atrax@82,58 hp 600/600 move → 84,176
+  #65562 atrax@84,57 hp 600/600 move → 84,176
+  #66147 atrax@94,25 hp 600/600 move
+  #71226 atrax@96,25 hp 600/600 move
+  #16203 flare@89,21 hp 52/70 move
+  #68871 horizon@98,34 hp 340/340 move
+  #72653 horizon@97,36 hp 340/340 move
+enemies: 3
+  #71743 flare@93,86 hp 70 air, 60 from core
+  #1709 gamma@80,187 hp 220 air, 161 from core
+  #1181 gamma@81,194 hp 220 air, 168 from core
+yours (limit 24 per type):
+  #34893 atrax@83,64 hp 600/600 move → 84,176
+  #35503 atrax@83,67 hp 600/600 move → 84,176
+  #36029 atrax@84,59 hp 600/600 move → 84,176
+  #36903 atrax@83,73 hp 600/600 move → 84,176
+  #37703 atrax@83,70 hp 600/600 move → 84,176
+  #38613 atrax@81,69 hp 600/600 move → 84,176
+  #39475 atrax@83,62 hp 600/600 move → 84,176
+  #40288 atrax@83,90 hp 600/600 move → 84,176
+  #41297 atrax@81,76 hp 600/600 move → 84,176
+  #44741 atrax@83,85 hp 600/600 move → 84,176
+  #45318 atrax@83,93 hp 600/600 move → 84,176
+  #50554 atrax@83,88 hp 600/600 move → 84,176
+  #51149 atrax@82,72 hp 600/600 move → 84,176
+  #51532 atrax@83,75 hp 600/600 move → 84,176
+  #61445 atrax@81,85 hp 600/600 move → 84,176
+  #61948 atrax@81,83 hp 600/600 move → 84,176
+  #62531 atrax@81,74 hp 600/600 move → 84,176
+  #63188 atrax@82,79 hp 600/600 move → 84,176
+  #63706 atrax@83,82 hp 600/600 move → 84,176
+  #64306 atrax@82,81 hp 600/600 move → 84,176
+  #64861 atrax@82,58 hp 600/600 move → 84,176
+  #65562 atrax@84,57 hp 600/600 move → 84,176
+  #66147 atrax@94,25 hp 600/600 move
+  #71226 atrax@96,25 hp 600/600 move
+  #16203 flare@89,21 hp 52/70 move
+  #68871 horizon@98,34 hp 340/340 move
+  #72653 horizon@97,36 hp 340/340 move
+enemies: 3
+  #71743 flare@93,86 hp 70 air, 60 from core
+  #1709 gamma@80,187 hp 220 air, 161 from core
+  #1181 gamma@81,194 hp 220 air, 168 from core
+enemies: 3
+  #71743 flare@93,86 hp 70 air, 60 from core
+  #1709 gamma@80,187 hp 220 air, 161 from core
+  #1181 gamma@81,194 hp 220 air, 168 from core
+map Glacier 150x250 · attack · t90623 (25m10s) paused
+wave 1, no waves · enemies 3
+core core-nucleus@81,26 hp 5865/6000 cap 13000
+  copper 8805 (+509/min) · lead 2441 (+383/min) · graphite 30 (+80/min) · sand 1834 (+166/min) · coal 631 (+667/min) · titanium 1491 (+171/min) · silicon 202 (+219/min)
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@100,21 hp 220/220 carrying sand 6 digging lead · doing put into silicon-smelter@85,21
+power grid near 101,35: makes 300/s, needs 132/s, satisfied 100%, battery 6518/8000
+units: atrax×24 horizon×2 flare×1
+not working:
+  duo×11
+     2 no ammo, takes copper/graphite/silicon @ 101,40 99,41
+  mechanical-drill×80
+     28 full, nothing takes its sand @ 78,79 74,79 76,79 81,51 73,54 75,54 77,54 79,54 … +20
+  combustion-generator×8
+     3 needs coal/spore-pod/blast-compound/pyratite @ 72,18 74,20 101,35
+  graphite-press×6
+     4 needs coal @ 80,33 85,30 85,32 85,34
+  silicon-smelter×3
+     1 needs coal @ 68,30
+  ground-factory×1
+     1 finished unit can't get out @ 95,18
+4 destroyed buildings can be put back with: rebuild
+
+>>> save stuck
+saved as stuck
+
+>>> save glacier
+saved as glacier
+
+>>> load glacier
+cmd atrax move 88,58
+config 95,18 none
+supply 95,18 off
+supply 95,21 off
+supply 97,30 silicon
+supply 85,30 85,32 85,34 80,33 coal
+supply 68,30 coal
+build silicon-smelter 85,36 85,38
+build power-node 87,36
+rebuild
+until built max=30s !
+supply 85,36 85,38 coal sand
+at 87,36
+at 85,38
+units mine
+loaded glacier
+map Glacier 150x250 · attack · t90623 (25m10s) paused
+wave 1, no waves · enemies 3
+core core-nucleus@81,26 hp 5865/6000 cap 13000
+  copper 8805 · lead 2441 · graphite 30 · sand 1834 · coal 631 · titanium 1491 · silicon 202
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@100,21 hp 220/220 carrying sand 6 digging lead · idle
+power grid near 72,18: makes 300/s, needs 0/s, satisfied 0%, battery 6518/8000
+not working:
+  duo×11
+     11 no ammo, takes copper/graphite/silicon @ 93,19 92,24 88,26 91,26 75,30 77,31 102,36 98,37 … +3
+  scatter×1
+     1 no ammo, takes scrap/lead/metaglass @ 103,38
+  mechanical-drill×80
+     28 full, nothing takes its sand @ 81,51 73,54 75,54 77,54 79,54 81,54 75,56 77,56 … +20
+  combustion-generator×8
+     3 needs coal/spore-pod/blast-compound/pyratite @ 72,18 74,20 101,35
+  graphite-press×6
+     4 needs coal @ 85,30 85,32 80,33 85,34
+  silicon-smelter×3
+     1 needs coal @ 68,30
+  ground-factory×1
+     1 finished unit can't get out @ 95,18
+4 destroyed buildings can be put back with: rebuild
+standing orders taken up again: dig lead, supply 103,38 lead, supply 95,18 silicon coal, supply 95,21 silicon graphite, supply 102,36 copper, supply 98,37 copper, supply 102,40 copper, supply 97,33 silicon graphite, supply 85,21 coal sand
+✗ cmd atrax move 88,58
+   no units match atrax, see: units mine
+ground-factory@95,18 set to crawler
+stopped supplying ground-factory
+stopped supplying additive-reconstructor
+keeping air-factory@97,30 stocked by hand with silicon
+keeping graphite-press@85,30 stocked by hand with coal
+keeping graphite-press@85,32 stocked by hand with coal
+keeping graphite-press@85,34 stocked by hand with coal
+keeping graphite-press@80,33 stocked by hand with coal
+keeping silicon-smelter@68,30 stocked by hand with coal
++ silicon-smelter×2 · costs copper 60, lead 50 · covers x85..86 y36..37 x85..86 y38..39
++ power-node×1 · costs copper 2, lead 6
++ combustion-generator×2 conveyor×1 router×1 · costs copper 54, lead 30
+▶ t90623→90751 (2.1s) · wave 1, no waves · enemies 3
+   core 97% · copper 8710 (+2 −97) · lead 2356 (+1 −86) · graphite 32 (+3 −1) · sand 1840 (+6 −6) · coal 641 (+21 −13) · titanium 1494 (+7 −4) · silicon 209 (+8 −1)
+   built silicon-smelter×2 combustion-generator×2 conveyor×1 router×1 power-node×1
+   ■ reached: built
+keeping silicon-smelter@85,36 stocked by hand with coal, sand
+keeping silicon-smelter@85,38 stocked by hand with coal, sand
+87,36: floor ice
+sharded power-node@87,36 1x1 hp 40/40
+  working or ready · linked to 85,38
+85,38: floor ice
+sharded silicon-smelter@85,38 2x2 hp 160/160
+  needs coal, sand, power · power 0%
+yours (limit 24 per type):
+  atrax×22 move → 84,176 · hp 100%: #34893@83,73 #35503@83,77 #36029@83,69 #36903@83,83 #37703@83,80 #38613@81,78 #39475@82,71 #40288@83,99 #41297@81,86 #44741@83,94 #45318@83,102 #50554@83,97 #51149@82,81 #51532@83,84 #61445@81,95 #61948@81,93 #62531@81,84 #63188@82,88 #63706@83,92 #64306@82,90 #64861@81,67 #65562@83,66
+  atrax×2 move, no orders · hp 100%: #66147@94,25 #71226@96,25
+  flare×1 move, no orders · hp 74%: #16203@89,21(74%)
+  horizon×2 move, no orders · hp 100%: #68871@98,34 #72653@97,36
+
+>>> cmd atrax move 88,58
+link 87,36 85,36
+link 102,33 87,36
+step 2s !
+at 85,38
+at 85,36
+power
+24 units → 88,58
+linked power-node@87,36 – silicon-smelter@85,36
+✗ link 102,33 87,36
+   power-node-large reaches 15.0 tiles, power-node is too far
+▶ t90751→90871 (2s) · wave 1, no waves · enemies 2
+   core 97% · copper 8725 (+15) · lead 2358 (+2) · graphite 34 (+2) · sand 1828 (+4 −16) · coal 608 (+22 −55) · titanium 1497 (+6 −3) · silicon 213 (+6 −2)
+   killed flare×1 · made flare×1 · doing put into silicon-smelter@68,30
+85,38: floor ice
+sharded silicon-smelter@85,38 2x2 hp 160/160
+  needs coal, sand, power · power 0%
+85,36: floor ice
+sharded silicon-smelter@85,36 2x2 hp 160/160
+  needs coal, sand, power · power 0%
+power grid near 72,18: makes 540/s, needs 60/s, satisfied 100%, battery 7423/8000 · combustion-generator×10 power-node×7 silicon-smelter×3 battery×2 additive-reconstructor×2 ground-factory×1 air-factory×1 power-node-large×1
+power grid near 85,36: makes 0/s, needs 0/s, satisfied 0% · silicon-smelter×2 power-node×1
+
+>>> build power-node 87,29
+until built max=10s !
+link 87,29 88,24 87,34
+link 87,29 87,36
+at 87,29
+builds node
+step 60s !
+status
+units horizon
++ power-node×1 · costs copper 2, lead 6
+▶ t90871→90872 (0s) · wave 1, no waves · enemies 2
+   core 97% · copper 8724 (−1) · lead 2352 (−6) · sand 1829 (+1)
+   built power-node×1 · doing put into silicon-smelter@68,30
+   ■ reached: built
+linked power-node@87,29 – power-node@88,24
+✗ link 87,29 88,24 87,34
+   no building of yours at 87,34
+✗ link 87,29 87,36
+   power-node reaches 6.0 tiles, power-node is too far
+87,29: floor stone
+sharded power-node@87,29 1x1 hp 40/40
+  working or ready · linked to 86,24 88,24
+  power-node×9 @ 81,20 78,21 92,21 74,22 86,24 88,24 71,25 87,36 87,29
+  power-node-large×1 @ 102,33
+▶ t90872→94472 (60s) · wave 1, no waves · enemies 3
+   core 97% · copper 9237 (+513) · lead 2416 (+70 −6) · graphite 105 (+231 −160) · sand 1620 (+157 −366) · coal 378 (+609 −839) · titanium 1576 (+199 −120) · silicon 242 (+287 −258)
+   killed flare×3 · made horizon×4 flare×3 · doing put into graphite-press@85,34
+map Glacier 150x250 · attack · t94472 (26m14s) paused
+wave 1, no waves · enemies 3
+core core-nucleus@81,26 hp 5865/6000 cap 13000
+  copper 9237 (+513/min) · lead 2416 (+70/min) · graphite 105 (+234/min) · sand 1620 (+156/min) · coal 378 (+609/min) · titanium 1576 (+199/min) · silicon 242 (+289/min)
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@85,24 hp 220/220 carrying coal 6 digging lead · doing put into graphite-press@85,34
+power grid near 72,18: makes 480/s, needs 162/s, satisfied 100%, battery 8000/8000
+power grid near 85,36: makes 0/s, needs 60/s, satisfied 0%
+units: atrax×24 horizon×6 flare×1
+not working:
+  duo×11
+     2 no ammo, takes copper/graphite/silicon @ 101,40 99,41
+  mechanical-drill×80
+     22 full, nothing takes its sand @ 81,51 75,54 77,54 79,54 81,54 53,65 53,67 56,67 … +14
+  combustion-generator×10
+     2 needs coal/spore-pod/blast-compound/pyratite @ 72,20 99,35
+  silicon-smelter×5
+     2 needs power @ 85,36 85,38
+  ground-factory×1
+     1 finished unit can't get out @ 95,18
+yours (limit 24 per type):
+  horizon×6 move, no orders · hp 100%: #68871@99,33 #72653@97,36 #73430@95,34 #74164@98,35 #74976@98,32 #75729@97,33
+enemies: 0
+
+>>> build power-node 87,33
+build air-factory 95,18 ^ set=flare
+rebuild
+until built max=30s !
+link 87,33 87,29 87,36
+supply 95,18 silicon
+supply 95,21 silicon graphite
+step 90s !
+status
+units horizon
+threat 140,60 140,236
+threat 140,236 81,224
+threat 10,60 10,226
+threat 10,226 81,224
++ power-node×1 · costs copper 2, lead 6
++ air-factory×1 · costs copper 60, lead 70, silicon 60 · covers x94..96 y17..19 · replaces your ground-factory×1
+✗ rebuild
+   nothing was destroyed
+▶ t94472→94599 (2.1s) · wave 1, no waves · enemies 2
+   core 97% · copper 9194 (+10 −53) · lead 2342 (−74) · graphite 113 (+8) · sand 1618 (+3 −5) · coal 386 (+23 −15) · titanium 1577 (+6 −5) · silicon 191 (+6 −57)
+   built air-factory×1 power-node×1 · killed flare×1 · made flare×1
+   ■ reached: built
+already linked
+already linked
+keeping air-factory@95,18 stocked by hand with silicon
+keeping additive-reconstructor@95,21 stocked by hand with silicon, graphite
+▶ t94599→99999 (90s) · wave 1, no waves · enemies 3
+   core 97% · copper 9954 (+772 −12) · lead 2418 (+76) · graphite 372 (+329 −70) · sand 950 (+239 −907) · coal 1 (+911 −1296) · titanium 1683 (+288 −182) · silicon 531 (+619 −279)
+   LOST 6: pneumatic-drill@96,47 combustion-generator@99,38 conveyor@100,39 conveyor@100,36 combustion-generator@101,38 router@100,38 · killed flare×5 · made flare×5 horizon×3 · doing put into silicon-smelter@85,21
+map Glacier 150x250 · attack · t99999 (27m46s) paused
+wave 1, no waves · enemies 3
+core core-nucleus@81,26 hp 5865/6000 cap 13000
+  copper 9954 (+514/min) · lead 2418 (+49/min) · graphite 372 (+210/min) · sand 950 (+158/min) · coal 1 (+610/min) · titanium 1683 (+188/min) · silicon 531 (+421/min)
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@85,24 hp 220/220 carrying coal 1 digging lead · doing put into silicon-smelter@85,21
+power grid near 101,35: makes 240/s, needs 120/s, satisfied 100%, battery 8000/8000
+units: atrax×24 horizon×9 flare×1
+not working:
+  duo×11
+     2 no ammo, takes copper/graphite/silicon @ 101,40 99,41
+  mechanical-drill×80
+     22 full, nothing takes its sand @ 81,51 75,54 77,54 79,54 81,54 53,65 53,67 56,67 … +14
+  combustion-generator×8
+     4 needs coal/spore-pod/blast-compound/pyratite @ 72,20 74,20 101,35 99,35
+  graphite-press×6
+     4 needs coal @ 85,30 85,32 80,33 85,34
+  silicon-smelter×5
+     1 needs coal @ 85,38
+  air-factory×2
+     2 finished unit can't get out @ 97,30 95,18
+  additive-reconstructor×2
+     1 needs graphite @ 97,33
+6 destroyed buildings can be put back with: rebuild
+yours (limit 24 per type):
+  horizon×9 move, no orders · hp 99%: #68871@100,34 #72653@97,37 #73430@94,34 #74164@99,36 #74976@98,31 #75729@96,33 #76503@96,35 #77254@98,32 #78090@98,34
+enemies: 0
+no enemy turret reaches air units on that way
+enemy turrets that reach air units on the way, every 10 tiles:
+  nothing until
+  120,232: duo×2 duo(no ammo)×1
+  111,230: duo×4 duo(no ammo)×2
+  101,228: duo×8 duo(no ammo)×2
+  91,226: duo×12 salvo×5 duo(no ammo)×3 spectre×1
+  81,224: duo×16 salvo×5 duo(no ammo)×4 spectre×1
+enemy turrets that reach air units on the way, every 10 tiles:
+  nothing until
+  10,128: duo×4
+  10,138: duo×3
+  10,148: none
+  10,158: none
+  10,167: none
+  10,177: none
+  10,187: none
+  10,197: none
+  10,206: none
+  10,216: none
+  10,226: none
+enemy turrets that reach air units on the way, every 10 tiles:
+  nothing until
+  40,225: salvo×4 duo×2
+  51,225: duo×6 salvo×4
+  61,225: duo×13 salvo×4 duo(no ammo)×4
+  71,224: duo×13 salvo×4 duo(no ammo)×4
+  81,224: duo×16 salvo×5 duo(no ammo)×4 spectre×1
+
+>>> supply 85,30 85,32 85,34 80,33 85,36 85,38 85,21 68,30 off
+supply
+rebuild
+step 60s !
+units horizon
+status
+stopped supplying graphite-press, graphite-press, graphite-press, graphite-press, silicon-smelter, silicon-smelter, silicon-smelter, silicon-smelter
+  scatter@103,38: lead
+  duo@102,36: copper
+  duo@98,37: copper
+  duo@102,40: copper
+  additive-reconstructor@97,33: silicon graphite
+  air-factory@97,30: silicon
+  air-factory@95,18: silicon
+  additive-reconstructor@95,21: silicon graphite
++ conveyor×2 combustion-generator×2 router×1 pneumatic-drill×1 · costs copper 73, lead 30, graphite 10
+▶ t99999→103599 (60s) · wave 1, no waves · enemies 3
+   core 97% · copper 10375 (+508 −87) · lead 2787 (+403 −34) · graphite 231 (+79 −220) · sand 938 (+160 −172) · coal 229 (+653 −425) · titanium 1753 (+193 −123) · silicon 430 (+158 −259)
+   built conveyor×2 combustion-generator×2 router×1 pneumatic-drill×1 · LOST 1: conveyor@100,40 · killed flare×4 · made horizon×4 flare×3
+yours (limit 24 per type):
+  horizon×13 move, no orders · hp 100%: #68871@101,33 #72653@96,37 #73430@93,34 #74164@100,37 #74976@98,31 #75729@96,32 #76503@95,36 #77254@99,32 #78090@99,34 #81594@98,33 #82189@98,36 #83013@95,34 #83815@97,34
+enemies: 0
+map Glacier 150x250 · attack · t103599 (28m46s) paused
+wave 1, no waves · enemies 3
+core core-nucleus@81,26 hp 5865/6000 cap 13000
+  copper 10375 (+513/min) · lead 2787 (+408/min) · graphite 231 (+80/min) · sand 938 (+159/min) · coal 229 (+652/min) · titanium 1753 (+194/min) · silicon 430 (+158/min)
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@101,21 hp 220/220 digging lead · idle
+power grid near 101,35: makes 60/s, needs 282/s, satisfied 100%, battery 7697/8000
+units: atrax×24 horizon×13 flare×1
+not working:
+  duo×11
+     2 no ammo, takes copper/graphite/silicon @ 101,40 99,41
+  mechanical-drill×80
+     3 full, nothing takes its coal @ 87,20 87,22 105,57
+     26 full, nothing takes its sand @ 81,51 73,54 75,54 77,54 79,54 81,54 75,56 77,56 … +18
+  combustion-generator×10
+     9 needs coal/spore-pod/blast-compound/pyratite @ 72,18 72,20 74,20 91,21 91,22 101,35 99,35 101,38 … +1
+  graphite-press×6
+     4 needs coal @ 85,30 85,32 80,33 85,34
+  silicon-smelter×5
+     1 needs sand @ 85,21
+     2 needs coal @ 68,30 85,38
+     1 needs coal, sand @ 85,36
+  air-factory×2
+     1 finished unit can't get out @ 95,18
+1 destroyed buildings can be put back with: rebuild
+
+>>> at 95,21
+remove 95,21
+until built max=20s !
+build additive-reconstructor 95,21 ^
+until built max=30s !
+supply 95,21 silicon graphite
+supply 85,30 85,32 80,33 coal
+supply 85,36 coal sand
+rebuild
+step 60s !
+units horizon
+step 45s !
+status
+at 95,21
+save glacier
+95,21: floor stone
+sharded additive-reconstructor@95,21 3x3 facing ^ hp 360/360
+  working or ready · holds graphite 80 silicon 80 · power 100%
+queued for removal: 1 (additive-reconstructor×1)
+▶ t103599→103847 (4.1s) · wave 1, no waves · enemies 3
+   core 97% · copper 10510 (+135) · lead 2850 (+63) · graphite 238 (+7) · sand 938 (+12 −12) · coal 241 (+42 −30) · titanium 1759 (+14 −8) · silicon 481 (+51)
+   removed 1
+   ■ reached: built
++ additive-reconstructor×1 · costs copper 200, lead 120, silicon 90 · covers x94..96 y20..22
+▶ t103847→104103 (4.2s) · wave 1, no waves · enemies 2
+   core 97% · copper 10347 (+11 −174) · lead 2734 (+1 −117) · graphite 244 (+6) · sand 937 (+12 −13) · coal 255 (+45 −31) · titanium 1765 (+14 −8) · silicon 397 (+6 −90)
+   built additive-reconstructor×1 · killed flare×1 · made horizon×1
+   ■ reached: built
+keeping additive-reconstructor@95,21 stocked by hand with silicon, graphite
+keeping graphite-press@85,30 stocked by hand with coal
+keeping graphite-press@85,32 stocked by hand with coal
+keeping graphite-press@80,33 stocked by hand with coal
+keeping silicon-smelter@85,36 stocked by hand with coal, sand
++ conveyor×1 · costs copper 1
+▶ t104103→107703 (60s) · wave 1, no waves · enemies 3
+   core 97% · copper 10863 (+517 −1) · lead 2916 (+188 −6) · graphite 73 (+189 −360) · sand 743 (+158 −352) · coal 186 (+644 −713) · titanium 1844 (+199 −120) · silicon 87 (+209 −519)
+   built conveyor×1 · killed flare×3 · made flare×8 horizon×6
+yours (limit 24 per type):
+  horizon×20 move, no orders · hp 100%: #68871@101,33 #72653@96,39 #73430@93,34 #74164@101,37 #74976@98,30 #75729@95,31 #76503@94,37 #77254@99,31 #78090@100,35 #81594@98,33 #82189@99,36 #83013@94,34 #83815@97,32 #84373@97,37 #84975@98,34 #85185@97,23 #85518@96,36 #85705@94,21 #86032@96,34 #86262@94,24
+enemies: 0
+▶ t107703→110403 (45s) · wave 1, no waves · enemies 3
+   core 97% · copper 11233 (+381 −11) · lead 3025 (+109) · graphite 7 (+149 −215) · sand 609 (+120 −254) · coal 112 (+483 −557) · titanium 1888 (+137 −93) · silicon 3 (+161 −245)
+   LOST 3: pneumatic-drill@96,43 combustion-generator@99,38 conveyor@100,37 · killed flare×3 · made flare×6 horizon×6 · doing put into graphite-press@85,32
+map Glacier 150x250 · attack · t110403 (30m40s) paused
+wave 1, no waves · enemies 3
+core core-nucleus@81,26 hp 5865/6000 cap 13000
+  copper 11233 (+512/min) · lead 3025 (+167/min) · graphite 7 (+200/min) · sand 609 (+160/min) · coal 112 (+635/min) · titanium 1888 (+188/min) · silicon 3 (+215/min)
+enemy crux cores: core-nucleus@81,224 hp6000
+you: gamma@101,21 hp 220/220 carrying coal 6 digging lead · doing put into graphite-press@85,32
+power grid near 101,35: makes 300/s, needs 60/s, satisfied 100%, battery 8000/8000
+units: horizon×24 atrax×24 flare×2
+not working:
+  duo×11
+     2 no ammo, takes copper/graphite/silicon @ 101,40 99,41
+  mechanical-drill×80
+     3 full, nothing takes its coal @ 85,19 87,20 87,22
+     28 full, nothing takes its sand @ 81,51 73,54 75,54 77,54 79,54 81,54 75,56 77,56 … +20
+  combustion-generator×9
+     4 needs coal/spore-pod/blast-compound/pyratite @ 72,20 74,20 101,35 99,35
+  graphite-press×6
+     1 needs coal @ 85,34
+  silicon-smelter×5
+     1 needs sand @ 85,21
+     2 needs coal @ 68,30 85,38
+  air-factory×2
+     2 finished unit can't get out @ 97,30 95,18
+  additive-reconstructor×2
+     1 needs silicon @ 95,21
+3 destroyed buildings can be put back with: rebuild
+95,21: floor stone
+sharded additive-reconstructor@95,21 3x3 facing ^ hp 360/360
+  needs silicon · holds graphite 66 silicon 37 · power 100%
+saved as glacier
+
+>>> builds enemy turrets 81,224 60
+threat 140,60 140,240
+threat 140,240 81,224
+threat 100,247 81,224
+threat 81,247 81,224
+units enemy
+  duo×43 (range 20, air+ground) @ 84,171 34,182 36,182 113,182 115,182 114,187 116,187 70,197 71,197 70,200 71,200 66,202 68,202 71,208 72,212 74,212 73,213 73,215 59,217 92,217 94,217 59,219 69,226 71,226 69,228 71,228 69,232 71,232 73,232 103,233 73,234 73,235 103,236 73,237 99,237 101,237 94,238 90,240 94,240 90,242 … +3 · 6 can't fire right now
+  scorch×4 (range 8, ground only) @ 80,230 82,230 80,232 82,232
+  hail×4 (range 29, ground only) @ 37,173 40,173 37,174 40,174
+  arc×15 (range 11, ground only) @ 47,172 47,180 98,198 98,206 86,207 89,207 84,209 91,209 71,211 53,212 84,212 91,212 86,214 89,214 54,219
+  salvo×5 (range 24, air+ground) @ 89,201 65,228 67,228 64,230 68,230
+  fuse×2 (range 11, air+ground) @ 54,181 91,197
+  spectre×1 (range 33, air+ground) @ 94,193
+no enemy turret reaches air units on that way
+enemy turrets that reach air units on the way, every 10 tiles:
+  nothing until
+  120,235: duo×2 duo(no ammo)×1
+  111,232: duo×4 duo(no ammo)×2
+  101,229: duo×10 duo(no ammo)×2
+  91,227: duo×14 salvo×4 duo(no ammo)×3 spectre×1
+  81,224: duo×18 salvo×5 duo(no ammo)×4 spectre×1
+enemy turrets that reach air units on the way, every 10 tiles:
+  100,247: duo×6 duo(no ammo)×2
+  94,239: duo×6 salvo×2 duo(no ammo)×2
+  87,232: duo×18 salvo×4 duo(no ammo)×4
+  81,224: duo×18 salvo×5 duo(no ammo)×4 spectre×1
+enemy turrets that reach air units on the way, every 10 tiles:
+  81,247: duo×8 salvo×4 duo(no ammo)×2
+  81,236: duo×12 salvo×4 duo(no ammo)×4
+  81,224: duo×18 salvo×5 duo(no ammo)×4 spectre×1
+enemies: 3
+  #87930 flare@89,103 hp 70 air, 77 from core
+  #1181 gamma@98,185 hp 220 air, 160 from core
+  #1709 gamma@103,187 hp 220 air, 162 from core
+
+>>> cmd horizon move 140,60 140,226
+until arrived=horizon max=60s !
+units horizon
+24 units → 140,60 → 140,226
+▶ t110403→111787 (23s) · wave 1, no waves · enemies 2
+   core 97% · copper 11424 (+202 −11) · lead 3087 (+62) · graphite 82 (+75) · sand 531 (+60 −138) · coal 61 (+240 −291) · titanium 1909 (+66 −45) · silicon 35 (+81 −49)
+   LOST 2: conveyor@100,44 conveyor@100,45 · killed flare×2 · doing put into graphite-press@80,33
+   ■ reached: arrived=horizon
+yours (limit 24 per type):
+  horizon×24 move, no orders · hp 99%: #68871@144,228 #72653@139,233 #73430@138,225 #74164@144,231 #74976@142,226 #75729@140,225 #76503@139,227 #77254@143,226 #78090@144,229 #81594@142,227 #82189@142,231 #83013@141,227 #83815@142,229 #84373@140,232 #84975@143,230 #85185@142,224 #85518@138,228 #85705@140,221 #86032@140,228 #86262@140,223 #86633@140,230 #86824@141,222 #87179@138,231 #87411@138,223
+enemies: 0
+
+>>> save strike
+cmd horizon attack enemy
+step 4s !
+shot strike enemy zoom=10
+at enemy
+units horizon
+step 3s !
+at enemy
+shot strike2 enemy zoom=10
+units horizon
+step 3s !
+status
+saved as strike
+24 units attack core-nucleus@81,224
+▶ t111787→112027 (4s) · wave 1, no waves · enemies 3
+   core 97% · copper 11460 (+36) · lead 3104 (+17) · graphite 98 (+16) · sand 517 (+10 −24) · coal 55 (+40 −46) · titanium 1913 (+13 −9) · silicon 47 (+15 −3)
+   doing put into graphite-press@85,32
+screenshot /home/user/mindustry/data4/claude-control/shots/strike.png · centre 81,224 · 88x68 tiles
+81,224: floor ice
+crux core-nucleus@81,224 5x5 hp 6000/6000
+yours (limit 24 per type):
+  horizon×24 move attacking 81,224 · hp 89%: #68871@98,225 #72653@94,227 #73430@91,224 #74164@98,228 #74976@96,224 #75729@93,224(55%) #76503@92,225 #77254@98,224 #78090@99,226 #81594@96,225 #82189@96,228 #83013@95,225(77%) #83815@95,226 #84373@92,227 #84975@97,227 #85185@94,223(77%) #85518@89,224(75%) #85705@93,222(53%) #86032@94,226 #86262@92,223(74%) #86633@91,226 #86824@97,222 #87179@89,226(76%) #87411@95,222(77%)
+enemies: 0
+▶ t112027→112207 (3s) · wave 1, no waves · enemies 3
+   core 97% · copper 11486 (+26) · lead 3116 (+12) · graphite 108 (+10) · sand 506 (+9 −20) · coal 56 (+31 −30) · titanium 1914 (+6 −5) · silicon 56 (+11 −2)
+   razed solar-panel-large×6 surge-tower×5 conveyor×3 combustion-generator×3 mechanical-drill×1 power-node-large×1 · units lost horizon×13 · doing put into silicon-smelter@85,36
+81,224: floor ice
+crux core-nucleus@81,224 5x5 hp 2589/6000
+screenshot /home/user/mindustry/data4/claude-control/shots/strike2.png · centre 81,224 · 90x70 tiles
+yours (limit 24 per type):
+  horizon×11 move attacking 81,224 · hp 61%: #68871@80,227 #74164@78,217(79%) #77254@82,223(37%) #78090@82,224 #81594@76,232(0%) #82189@81,226(86%) #83815@79,221(65%) #84373@81,225(58%) #84975@82,219(62%) #86032@80,225(7%) #86633@80,223(85%)
+  horizon×2 move, no orders · hp 100%: #87729@96,34 #87965@94,21
+enemies: 0
+▶ t112207→112387 (3s) · wave 1, no waves · enemies 3
+   core 97% · copper 11509 (+23) · lead 3134 (+18) · graphite 118 (+10) · sand 499 (+8 −15) · coal 38 (+26 −44) · titanium 1917 (+10 −7) · silicon 66 (+12 −2)
+   razed conveyor×4 solar-panel-large×1 power-node-large×1 · units lost horizon×11
+map Glacier 150x250 · attack · t112387 (31m13s) paused
+wave 1, no waves · enemies 3
+core core-nucleus@81,26 hp 5865/6000 cap 13000
+  copper 11509 (+516/min) · lead 3134 (+174/min) · graphite 118 (+203/min) · sand 499 (+159/min) · coal 38 (+634/min) · titanium 1917 (+174/min) · silicon 66 (+214/min)
+enemy crux cores: core-nucleus@81,224 hp700
+you: gamma@101,21 hp 220/220 digging lead · idle
+power grid near 101,35: makes 180/s, needs 564/s, satisfied 100%, battery 6314/8000
+units: atrax×24 flare×2 horizon×2
+not working:
+  duo×11
+     2 no ammo, takes copper/graphite/silicon @ 101,40 99,41
+  mechanical-drill×80
+     3 full, nothing takes its coal @ 85,19 87,20 87,22
+     28 full, nothing takes its sand @ 81,51 73,54 75,54 77,54 79,54 81,54 75,56 77,56 … +20
+  combustion-generator×9
+     6 needs coal/spore-pod/blast-compound/pyratite @ 74,18 72,20 74,20 91,22 101,35 99,35
+  graphite-press×6
+     1 needs coal @ 85,34
+  silicon-smelter×5
+     1 needs sand @ 85,21
+     2 needs coal @ 68,30 85,38
+5 destroyed buildings can be put back with: rebuild
+
+>>> supply 85,30 85,32 80,33 85,36 off
+supply 85,36 coal sand
+rebuild
+step 20s !
+at enemy
+builds enemy mend
+units horizon
+step 40s !
+at enemy
+units horizon
+stopped supplying graphite-press, graphite-press, graphite-press, silicon-smelter
+keeping silicon-smelter@85,36 stocked by hand with coal, sand
++ conveyor×3 combustion-generator×1 pneumatic-drill×1 · costs copper 46, lead 15, graphite 10
+▶ t112387→113587 (20s) · wave 1, no waves · enemies 2
+   core 97% · copper 11624 (+169 −54) · lead 3156 (+43 −21) · graphite 46 (+43 −115) · sand 435 (+53 −117) · coal 88 (+222 −172) · titanium 1936 (+58 −39) · silicon 4 (+67 −129)
+   built conveyor×3 combustion-generator×1 pneumatic-drill×1 · killed flare×2 · razed conveyor×2 pneumatic-drill×2 · made horizon×3 flare×2 · doing put into duo@102,36
+81,224: floor ice
+crux core-nucleus@81,224 5x5 hp 232/6000
+  mender×3 @ 82,146 38,156 85,147
+yours (limit 24 per type):
+  horizon×4 move, no orders · hp 100%: #87729@96,34 #87965@94,20 #93803@96,22 #93820@99,35
+enemies: 0
+▶ t113587→113796 (3.4s) · wave 1, no waves · enemies 2
+   core 97% · copper 11654 (+30) · lead 3158 (+2) · graphite 10 (+4 −40) · sand 422 (+9 −22) · coal 98 (+37 −27) · titanium 1941 (+11 −6) · silicon 4 (+14 −14)
+   razed conveyor×1 core-nucleus×1 · doing put into silicon-smelter@85,36
+   ■ GAME OVER: YOU WON (winner sharded, wave 1)
+✗ at enemy
+   there is no enemy core
+yours (limit 24 per type):
+  horizon×5 move, no orders · hp 100%: #87729@96,34 #87965@94,21 #93803@96,22 #93820@99,35 #95683@95,24
+enemies: 0
+
+>>> status
+shot won enemy zoom=10
+log 12
+map Glacier 150x250 · attack · t113796 (31m36s) paused
+wave 1, no waves · enemies 2 · GAME OVER, won
+core core-nucleus@81,26 hp 5865/6000 cap 13000
+  copper 11654 (+511/min) · lead 3158 (+159/min) · graphite 10 (+169/min) · sand 422 (+158/min) · coal 98 (+636/min) · titanium 1941 (+173/min) · silicon 4 (+210/min)
+you: gamma@101,21 hp 220/220 carrying sand 6 digging lead · doing put into silicon-smelter@85,36
+power grid near 101,35: makes 480/s, needs 384/s, satisfied 100%, battery 6589/8000
+units: atrax×24 horizon×5 flare×2
+not working:
+  duo×11
+     2 no ammo, takes copper/graphite/silicon @ 101,40 99,41
+  mechanical-drill×80
+     3 full, nothing takes its coal @ 85,19 87,20 87,22
+     28 full, nothing takes its sand @ 81,51 73,54 75,54 77,54 79,54 81,54 75,56 77,56 … +20
+  combustion-generator×10
+     2 needs coal/spore-pod/blast-compound/pyratite @ 72,18 72,20
+  graphite-press×6
+     4 needs coal @ 85,30 85,32 80,33 85,34
+  silicon-smelter×5
+     1 needs sand @ 85,21
+     2 needs coal @ 68,30 85,38
+✗ shot won enemy zoom=10
+   there is no enemy core
+t112351 w1 lost unit horizon
+t112354 w1 lost unit horizon
+t112362 w1 lost unit horizon
+t112368 w1 lost unit horizon
+t112393 w1 lost unit horizon
+t112433 w1 destroyed enemy pneumatic-drill@87,229
+t112641 w1 destroyed enemy pneumatic-drill@85,229
+t112929 w1 destroyed enemy conveyor@82,228
+t113100 w1 destroyed enemy conveyor@81,228
+t113669 w1 destroyed enemy conveyor@84,228
+t113804 w1 destroyed enemy core-nucleus@81,224
+t113796 w1 GAME OVER, winner sharded
+
+>>> load glacier-won
+shot base 84,33 zoom=14
+shot rubble 81,224 zoom=10
+shot army2 90,40 zoom=14
+loaded glacier-won
+map Glacier 150x250 · attack · t113796 (31m36s) paused
+wave 1, no waves · enemies 2 · GAME OVER, won
+core core-nucleus@81,26 hp 5865/6000 cap 13000
+  copper 11654 · lead 3158 · graphite 10 · sand 422 · coal 98 · titanium 1941 · silicon 4
+you: gamma@101,21 hp 220/220 carrying sand 6 digging lead · idle
+power grid near 72,18: makes 480/s, needs 0/s, satisfied 0%, battery 6589/8000
+units: atrax×24 horizon×5 flare×2
+not working:
+  duo×11
+     11 no ammo, takes copper/graphite/silicon @ 93,19 92,24 88,26 91,26 75,30 77,31 102,36 98,37 … +3
+  scatter×1
+     1 no ammo, takes scrap/lead/metaglass @ 103,38
+  mechanical-drill×80
+     3 full, nothing takes its coal @ 85,19 87,20 87,22
+     28 full, nothing takes its sand @ 81,51 73,54 75,54 77,54 79,54 81,54 75,56 77,56 … +20
+  combustion-generator×10
+     2 needs coal/spore-pod/blast-compound/pyratite @ 72,18 72,20
+  graphite-press×6
+     4 needs coal @ 85,30 85,32 80,33 85,34
+  silicon-smelter×5
+     1 needs sand @ 85,21
+     2 needs coal @ 68,30 85,38
+standing orders taken up again: dig lead, supply 103,38 lead, supply 102,36 copper, supply 98,37 copper, supply 102,40 copper, supply 97,33 silicon graphite, supply 97,30 silicon, supply 95,18 silicon, supply 95,21 silicon graphite, supply 85,36 coal sand
+screenshot /home/user/mindustry/data4/claude-control/shots/base.png · centre 84,33 · 64x50 tiles
+screenshot /home/user/mindustry/data4/claude-control/shots/rubble.png · centre 81,224 · 87x67 tiles
+screenshot /home/user/mindustry/data4/claude-control/shots/army2.png · centre 90,40 · 64x50 tiles

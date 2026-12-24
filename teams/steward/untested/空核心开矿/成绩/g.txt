@@ -1,0 +1,12 @@
+sheet=/tmp/grow/g1.csv who=grow map=/root/w/pool/maps/default/glacier.msav
+sheet=/tmp/grow/g1.csv who=grow map=/root/w/pool/maps/serpulo/frozenForest.msav
+sheet=/tmp/grow/g1.csv who=grow map=/root/w/pool/maps/default/veins.msav
+sheet=/tmp/grow/g1.csv who=grow map=/root/w/pool/maps/serpulo/stainedMountains.msav
+sheet=/tmp/grow/g1.csv who=grow map=/root/w/pool/maps/default/islands.msav
+sheet=/tmp/grow/g1.csv who=grow map=/root/w/pool/maps/serpulo/overgrowth.msav
+sheet=/tmp/grow/g1.csv who=grow map=/root/w/pool/maps/serpulo/saltFlats.msav
+sheet=/tmp/grow/g1.csv who=grow map=/root/w/pool/maps/serpulo/tarFields.msav
+sheet=/tmp/grow/g1.csv who=grow map=/root/w/pool/com/Spore_canyon.msav
+sheet=/tmp/grow/g1.csv who=grow map=/root/w/pool/com/Unity_Coast_Outpost.msav
+sheet=/tmp/grow/g1.csv who=grow map=/root/w/pool/com/Cruxscape_official.msav
+sheet=/tmp/grow/g1.csv who=grow map=/root/w/pool/maps/erekir/onset.msav

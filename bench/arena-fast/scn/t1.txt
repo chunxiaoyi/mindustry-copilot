@@ -1,0 +1,14 @@
+size 150 80
+core foundation 18 40
+spawn 138 40
+rock 0 0 149 9
+rock 0 70 149 79
+row titanium-wall-large 66 20 0 2 20
+row ripple 55 28 0 8 4 ammo=graphite
+row cyclone 60 25 0 10 4 ammo=metaglass
+wave 1 dagger 30
+wave 3 mace 12
+wave 5 fortress 5
+wave 2 horizon 12
+wave 6 zenith 6
+limit 150

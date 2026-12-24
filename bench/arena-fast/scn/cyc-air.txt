@@ -1,0 +1,7 @@
+include base.inc
+set k 0.7
+row titanium-wall-large 50 20 0 2 20
+row cyclone 38 22 0 9 5 ammo=metaglass
+wave 1 flare 30*$k
+wave 2 horizon 24*$k
+wave 4 zenith 10*$k

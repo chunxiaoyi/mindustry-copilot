@@ -1,0 +1,17 @@
+comm/Bipolar_Disorder.msav
+comm/Freight_Train_Station.msav
+comm/Shale_fortress.msav
+comm/Spore_River.msav
+comm/Spore_canyon.msav
+comm/Unity_Coast_Outpost.msav
+maps/serpulo/fungalPass.msav
+maps/serpulo/hidden/185.msav
+maps/serpulo/hidden/20.msav
+maps/serpulo/hidden/200.msav
+maps/serpulo/hidden/240.msav
+maps/serpulo/hidden/246.msav
+maps/serpulo/hidden/47.msav
+maps/serpulo/hidden/69.msav
+maps/serpulo/navalFortress.msav
+maps/serpulo/overgrowth.msav
+maps/serpulo/saltFlats.msav

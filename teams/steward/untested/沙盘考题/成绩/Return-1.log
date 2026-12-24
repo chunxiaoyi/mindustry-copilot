@@ -1,0 +1,1140 @@
+t=0
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [gate] strict]
+ hand {} WAITING
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+t=90
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.990 | 1.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 0.090 NO | 0.00 0.00 claimed by somebody else
+ works until 450
+ -> [0] at 180
+t=135
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.990 | 1.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 0.090 NO | 0.00 0.00 claimed by somebody else
+ works until 375
+ -> [0] at 195
+t=195
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.990 | 1.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 0.090 NO | 0.00 0.00 claimed by somebody else
+ -> [0] at 195
+t=210
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.990 | 1.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 1.00 0.00 claimed by somebody else
+ -> idle
+t=330
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.250 | 0.25 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.340 | 0.25 1.00
+  Way[picks=[1], delay=0] all 0.00 value 1.090 NO | 0.25 0.75 claimed by somebody else
+ works until 570
+ -> [0] at 390
+t=390
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ -> [0] at 390
+t=405
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 645
+ -> [0] at 465
+t=465
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ -> [0] at 465
+t=480
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 660
+ -> [0] at 525
+t=525
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ -> [0] at 525
+t=540
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 660
+ -> [0] at 570
+t=570
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ -> [0] at 570
+t=585
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 645
+ -> [0] at 600
+t=600
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ -> [0] at 600
+t=615
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 675
+ -> [0] at 630
+t=630
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ -> [0] at 630
+t=645
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 675
+ -> [0] at 645
+t=660
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 675
+ -> [0] at 660
+t=675
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 675
+ -> [0] at 675
+{"scene":"exam.scenes.Return","answer":"exam.answers.Chief","seed":1,"pass":true,"why":"both deliveries","v":1,"x":46,"y":20,"requests":10,"denied":9,"stored":4,"delivered":4,"overrides":0}
+t=0
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [gate] strict]
+ hand {} WAITING
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+t=90
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.990 | 1.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 0.090 NO | 0.00 0.00 claimed by somebody else
+ works until 450
+ -> [0] at 180
+t=135
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.990 | 1.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 0.090 NO | 0.00 0.00 claimed by somebody else
+ works until 375
+ -> [0] at 195
+t=195
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.990 | 1.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 0.090 NO | 0.00 0.00 claimed by somebody else
+ -> [0] at 195
+t=210
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.990 | 1.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 1.00 0.00 claimed by somebody else
+ -> idle
+t=330
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.250 | 0.25 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.340 | 0.25 1.00
+  Way[picks=[1], delay=0] all 0.00 value 1.090 NO | 0.25 0.75 claimed by somebody else
+ works until 570
+ -> [0] at 390
+t=390
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ -> [0] at 390
+t=405
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 645
+ -> [0] at 465
+t=465
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ -> [0] at 465
+t=480
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 660
+ -> [0] at 525
+t=525
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ -> [0] at 525
+t=540
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 660
+ -> [0] at 570
+t=570
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ -> [0] at 570
+t=585
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 645
+ -> [0] at 600
+t=600
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ -> [0] at 600
+t=615
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 675
+ -> [0] at 630
+t=630
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ -> [0] at 630
+t=645
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 675
+ -> [0] at 645
+t=660
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 675
+ -> [0] at 660
+t=675
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 675
+ -> [0] at 675
+{"scene":"exam.scenes.Return","answer":"exam.answers.Chief","seed":2,"pass":true,"why":"both deliveries","v":1,"x":44,"y":28,"requests":10,"denied":9,"stored":4,"delivered":4,"overrides":0}
+t=0
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [gate] strict]
+ hand {} WAITING
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+t=90
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.990 | 1.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 0.090 NO | 0.00 0.00 claimed by somebody else
+ works until 450
+ -> [0] at 180
+t=135
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.990 | 1.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 0.090 NO | 0.00 0.00 claimed by somebody else
+ works until 375
+ -> [0] at 195
+t=195
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.990 | 1.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 0.090 NO | 0.00 0.00 claimed by somebody else
+ -> [0] at 195
+t=210
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.990 | 1.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 1.00 0.00 claimed by somebody else
+ -> idle
+t=330
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.250 | 0.25 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.340 | 0.25 1.00
+  Way[picks=[1], delay=0] all 0.00 value 1.090 NO | 0.25 0.75 claimed by somebody else
+ works until 570
+ -> [0] at 390
+t=390
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ -> [0] at 390
+t=405
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 645
+ -> [0] at 465
+t=465
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ -> [0] at 465
+t=480
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 660
+ -> [0] at 525
+t=525
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ -> [0] at 525
+t=540
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 660
+ -> [0] at 570
+t=570
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ -> [0] at 570
+t=585
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 645
+ -> [0] at 600
+t=600
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ -> [0] at 600
+t=615
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 675
+ -> [0] at 630
+t=630
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ -> [0] at 630
+t=645
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 675
+ -> [0] at 645
+t=660
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 675
+ -> [0] at 660
+t=675
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 675
+ -> [0] at 675
+{"scene":"exam.scenes.Return","answer":"exam.answers.Chief","seed":3,"pass":true,"why":"both deliveries","v":1,"x":37,"y":23,"requests":10,"denied":9,"stored":4,"delivered":4,"overrides":0}
+t=0
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [gate] strict]
+ hand {} WAITING
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+t=90
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.990 | 1.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 0.090 NO | 0.00 0.00 claimed by somebody else
+ works until 450
+ -> [0] at 180
+t=135
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.990 | 1.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 0.090 NO | 0.00 0.00 claimed by somebody else
+ works until 375
+ -> [0] at 195
+t=195
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.990 | 1.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 0.090 NO | 0.00 0.00 claimed by somebody else
+ -> [0] at 195
+t=210
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.990 | 1.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 1.00 0.00 claimed by somebody else
+ -> idle
+t=330
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.250 | 0.25 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.340 | 0.25 1.00
+  Way[picks=[1], delay=0] all 0.00 value 1.090 NO | 0.25 0.75 claimed by somebody else
+ works until 570
+ -> [0] at 390
+t=390
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ -> [0] at 390
+t=405
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 645
+ -> [0] at 465
+t=465
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ -> [0] at 465
+t=480
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 660
+ -> [0] at 525
+t=525
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ -> [0] at 525
+t=540
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 660
+ -> [0] at 570
+t=570
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ -> [0] at 570
+t=585
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 645
+ -> [0] at 600
+t=600
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ -> [0] at 600
+t=615
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 675
+ -> [0] at 630
+t=630
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ -> [0] at 630
+t=645
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 675
+ -> [0] at 645
+t=660
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 675
+ -> [0] at 660
+t=675
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 675
+ -> [0] at 675
+{"scene":"exam.scenes.Return","answer":"exam.answers.Chief","seed":4,"pass":true,"why":"both deliveries","v":1,"x":38,"y":26,"requests":10,"denied":9,"stored":4,"delivered":4,"overrides":0}
+t=0
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [gate] strict]
+ hand {} WAITING
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+t=90
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.990 | 1.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 0.090 NO | 0.00 0.00 claimed by somebody else
+ works until 450
+ -> [0] at 180
+t=135
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.990 | 1.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 0.090 NO | 0.00 0.00 claimed by somebody else
+ works until 375
+ -> [0] at 195
+t=195
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.990 | 1.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 0.090 NO | 0.00 0.00 claimed by somebody else
+ -> [0] at 195
+t=210
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.990 | 1.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 1.00 0.00 claimed by somebody else
+ -> idle
+t=330
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.250 | 0.25 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.340 | 0.25 1.00
+  Way[picks=[1], delay=0] all 0.00 value 1.090 NO | 0.25 0.75 claimed by somebody else
+ works until 570
+ -> [0] at 390
+t=390
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ -> [0] at 390
+t=405
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 645
+ -> [0] at 465
+t=465
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ -> [0] at 465
+t=480
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 660
+ -> [0] at 525
+t=525
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ -> [0] at 525
+t=540
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 660
+ -> [0] at 570
+t=570
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ -> [0] at 570
+t=585
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 645
+ -> [0] at 600
+t=600
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ -> [0] at 600
+t=615
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 675
+ -> [0] at 630
+t=630
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ -> [0] at 630
+t=645
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 675
+ -> [0] at 645
+t=660
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 675
+ -> [0] at 660
+t=675
+ wants [flow  1.0 by 690 [free lane], flow  1.0 by 690 [theirs container]]
+ facts []
+ news []
+ claims [[theirs container], [marked gate] strict, [marked theirs store]]
+ hand {}
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 3.000 | 0.00 1.00
+  Way[picks=[0], delay=0] all 0.00 value 3.090 | 0.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 3.090 NO | 0.00 1.00 claimed by somebody else
+ works until 675
+ -> [0] at 675
+{"scene":"exam.scenes.Return","answer":"exam.answers.Chief","seed":5,"pass":true,"why":"both deliveries","v":1,"x":44,"y":27,"requests":10,"denied":9,"stored":4,"delivered":4,"overrides":0}

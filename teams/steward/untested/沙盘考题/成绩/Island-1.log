@@ -1,0 +1,120 @@
+t=0
+ wants [made metaglass 9.0 by 300 [first kiln], made metaglass 7.0 from 300 by 570 [second ] more]
+ facts []
+ news [lost  1.0 at [105] [marked gate], power  2.0 at [300] [null]]
+ claims []
+ hand {} mute 60
+ ghosts 2 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 1.269 | 0.55 0.71
+  Way[picks=[0], delay=0] all 1.00 value 15.990 | 1.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 2.156 | 0.66 1.00
+ works until 30
+ -> [0] at 0
+t=15
+ wants [made metaglass 9.0 by 300 [first kiln], made metaglass 7.0 from 300 by 570 [second ] more]
+ facts []
+ news [lost  1.0 at [105] [marked gate], power  2.0 at [300] [null]]
+ claims []
+ hand {} mute 60
+ ghosts 2 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.990 | 1.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 2.156 | 0.66 1.00
+ -> idle
+{"scene":"exam.scenes.Island","answer":"exam.answers.Chief","seed":1,"pass":true,"why":"two deadlines met","v":1,"x":46,"y":20,"requests":1,"denied":0,"main":9,"shedBefore":1,"enabledAfterHit":0,"secondaryGain":8,"running":true}
+t=0
+ wants [made metaglass 9.0 by 300 [first kiln], made metaglass 7.0 from 300 by 570 [second ] more]
+ facts []
+ news [lost  1.0 at [105] [marked gate], power  2.0 at [300] [null]]
+ claims []
+ hand {} mute 60
+ ghosts 2 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 1.269 | 0.55 0.71
+  Way[picks=[0], delay=0] all 1.00 value 15.990 | 1.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 2.156 | 0.66 1.00
+ works until 30
+ -> [0] at 0
+t=15
+ wants [made metaglass 9.0 by 300 [first kiln], made metaglass 7.0 from 300 by 570 [second ] more]
+ facts []
+ news [lost  1.0 at [105] [marked gate], power  2.0 at [300] [null]]
+ claims []
+ hand {} mute 60
+ ghosts 2 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.990 | 1.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 2.156 | 0.66 1.00
+ -> idle
+{"scene":"exam.scenes.Island","answer":"exam.answers.Chief","seed":2,"pass":true,"why":"two deadlines met","v":1,"x":44,"y":28,"requests":1,"denied":0,"main":9,"shedBefore":1,"enabledAfterHit":0,"secondaryGain":8,"running":true}
+t=0
+ wants [made metaglass 9.0 by 300 [first kiln], made metaglass 7.0 from 300 by 570 [second ] more]
+ facts []
+ news [lost  1.0 at [105] [marked gate], power  2.0 at [300] [null]]
+ claims []
+ hand {} mute 60
+ ghosts 2 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 1.269 | 0.55 0.71
+  Way[picks=[0], delay=0] all 1.00 value 15.990 | 1.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 2.156 | 0.66 1.00
+ works until 30
+ -> [0] at 0
+t=15
+ wants [made metaglass 9.0 by 300 [first kiln], made metaglass 7.0 from 300 by 570 [second ] more]
+ facts []
+ news [lost  1.0 at [105] [marked gate], power  2.0 at [300] [null]]
+ claims []
+ hand {} mute 60
+ ghosts 2 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.990 | 1.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 2.156 | 0.66 1.00
+ -> idle
+{"scene":"exam.scenes.Island","answer":"exam.answers.Chief","seed":3,"pass":true,"why":"two deadlines met","v":1,"x":37,"y":23,"requests":1,"denied":0,"main":9,"shedBefore":1,"enabledAfterHit":0,"secondaryGain":8,"running":true}
+t=0
+ wants [made metaglass 9.0 by 300 [first kiln], made metaglass 7.0 from 300 by 570 [second ] more]
+ facts []
+ news [lost  1.0 at [105] [marked gate], power  2.0 at [300] [null]]
+ claims []
+ hand {} mute 60
+ ghosts 2 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 1.269 | 0.55 0.71
+  Way[picks=[0], delay=0] all 1.00 value 15.990 | 1.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 2.156 | 0.66 1.00
+ works until 30
+ -> [0] at 0
+t=15
+ wants [made metaglass 9.0 by 300 [first kiln], made metaglass 7.0 from 300 by 570 [second ] more]
+ facts []
+ news [lost  1.0 at [105] [marked gate], power  2.0 at [300] [null]]
+ claims []
+ hand {} mute 60
+ ghosts 2 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.990 | 1.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 2.156 | 0.66 1.00
+ -> idle
+{"scene":"exam.scenes.Island","answer":"exam.answers.Chief","seed":4,"pass":true,"why":"two deadlines met","v":1,"x":38,"y":26,"requests":1,"denied":0,"main":9,"shedBefore":1,"enabledAfterHit":0,"secondaryGain":8,"running":true}
+t=0
+ wants [made metaglass 9.0 by 300 [first kiln], made metaglass 7.0 from 300 by 570 [second ] more]
+ facts []
+ news [lost  1.0 at [105] [marked gate], power  2.0 at [300] [null]]
+ claims []
+ hand {} mute 60
+ ghosts 2 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 1.269 | 0.55 0.71
+  Way[picks=[0], delay=0] all 1.00 value 15.990 | 1.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 2.156 | 0.66 1.00
+ works until 30
+ -> [0] at 0
+t=15
+ wants [made metaglass 9.0 by 300 [first kiln], made metaglass 7.0 from 300 by 570 [second ] more]
+ facts []
+ news [lost  1.0 at [105] [marked gate], power  2.0 at [300] [null]]
+ claims []
+ hand {} mute 60
+ ghosts 2 guesses [Guess[fed=true, walk=false, loaded=true]]
+  Way[picks=[], delay=0] all 1.00 value 16.000 | 1.00 1.00
+  Way[picks=[0], delay=0] all 1.00 value 15.990 | 1.00 1.00
+  Way[picks=[1], delay=0] all 0.00 value 2.156 | 0.66 1.00
+ -> idle
+{"scene":"exam.scenes.Island","answer":"exam.answers.Chief","seed":5,"pass":true,"why":"two deadlines met","v":1,"x":44,"y":27,"requests":1,"denied":0,"main":9,"shedBefore":1,"enabledAfterHit":0,"secondaryGain":8,"running":true}

@@ -1,0 +1,18 @@
+#!/bin/sh
+# disturb <case…>: one plant each, disturbed while it is being built. Answers go to runs/<case>.log
+cd "$(dirname "$0")"; P="plant 塑钢12 oil=462,318 near=474,305"
+one(){ rm -f runs/$1.log; printf "load squad-base\n$P\nstep 15s\n" | ./r $1 >/dev/null; }
+b(){ printf "$2\n" | ./r $1 >/dev/null; }
+for c in "$@"; do case $c in
+  short) one $c; b $c "cheat give graphite -14000\nstep 60s !\nplant status\nqueue\ncheat give graphite 6000\nuntil planted max=6m !\nstep 30s\nplant status";;
+  wall) rm -f runs/$c.log; printf "load squad-base\n$P\ncheat set thorium-wall-large 460,306 enemy\ncheat set scrap-wall 452,306 derelict\nstep 60s !\nplant status\nuntil planted max=6m !\nplant status\ncheat set thorium-wall-large 460,306 me\nremove 460,306\n" | ./r $c >/dev/null; b $c "step 5s\nuntil planted max=5m !\nplant status";;
+  taken) one $c; b $c "step 40s\nremove 459,306\nremove 461,310 465,310\nuntil planted max=6m !\nplant status";;
+  unit) rm -f runs/$c.log; printf "load squad-base\n$P\ncheat spawn dagger 1 460,305 me\ncheat spawn scepter 1 457,309 me\nstep 60s !\nplant status\nuntil planted max=6m !\nplant status\ncmd all move 440,330\nuntil planted max=5m !\nstep 3m\nplant status\n" | ./r $c >/dev/null;;
+  lost) one $c; b $c "until built,planted max=90s !\ncheat spawn dagger 6 470,304\nstep 60s !\nplant status\ncheat kill\nstep 60s !\nplant status";;
+  raid) one $c; b $c "cheat spawn dagger 8 470,304\nuntil planted max=6m !\ncheat kill\nplant status\nstep 60s !\nplant status";;
+  hand) one $c; b $c "build silicon-smelter 440,322\nbuild silicon-smelter 444,322\nqueue\nstep 6s\nbuilds silicon-smelter\nqueue\nuntil planted max=6m !\nplant status";;
+  stop) one $c; b $c "plant stop\nqueue\nstep 20s\nqueue\nplant status\nplant go\nuntil planted max=6m !\nplant status";;
+  cancel) one $c; b $c "cancel all\nqueue\nstep 20s\nqueue\nplant status";;
+  save) one $c; b $c "save mid\nstep 3s\nload mid\nqueue\nplant status\nuntil planted max=3m !\nplant status\nbuilds plastanium-compressor";;
+  dies) one $c; b $c "retreat off\ngo 485,345\nstep 5s\ncheat spawn zenith 5 485,345\nstep 5s !\nstatus\nlog 5\ncheat kill\nqueue\nuntil planted max=6m !\nplant status";;
+esac; echo "######## $c"; awk '/^=== batch/{n++} n>1' runs/$c.log; done

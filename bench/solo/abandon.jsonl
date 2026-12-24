@@ -1,0 +1,2 @@
+{"pass": true, "change": "turn", "waves": [2799, 5399], "killed": 2, "coreHP": 578.0, "spentCopper": 50, "ammoBeforeFirst": 30, "freshAmmo": 10, "orders": 5, "lastTick": 7400, "layout": "east", "seed": 137, "mode": 0}
+{"pass": false, "change": "cut", "waves": [2799, 5399], "killed": 2, "coreHP": 578.0, "spentCopper": 50, "ammoBeforeFirst": 30, "freshAmmo": 0, "orders": 5, "lastTick": 7400, "layout": "east", "seed": 137, "mode": 1}

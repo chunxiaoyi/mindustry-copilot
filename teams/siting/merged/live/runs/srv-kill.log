@@ -1,0 +1,39 @@
+=== batch
+plant 塑钢12 oil=462,318 near=474,305
+--- answer
++ 塑钢12 at 455,300 turned 90°, 127 pieces
+   titanium 449,306 → 465,301: 28 tiles
+   titanium 449,308 → 465,309: 24 tiles
+   plastanium 454,305 → 447,305: 5 tiles, 1 bridges
+   · oil for 1 from your liquid-source@462,318, 6000 of 180/s
+   · power from the grid of power-source@462,297 (makes 999999/s), 999999/s to spare, 0 nodes
+   costs copper 214, lead 1703, metaglass 140, graphite 788, titanium 1065, silicon 1020
+   gives plastanium 600 a minute, 83 % of what it could: titanium 20 of 24/s over 2 belts
+it reports by itself when it runs, or: plant status
+=== batch
+until planted max=5m
+plant status
+log 5
+--- answer
+▶ last 125.7s · wave 1, no waves · enemies 0
+   core 100% · copper 13786 (−214) · lead 12067 (−1933) · metaglass 13860 (−140) · graphite 13092 (+11 −919) · titanium 11756 (+3 −2247) · silicon 12820 (−1180) · plastanium 1344 (+344)
+   built titanium-conveyor×55 bridge-conveyor×18 bridge-conduit×16 plastanium-compressor×14 conduit×10 battery×7 sorter×2 unloader×2 overflow-gate×2 power-node×2 liquid-router×1 · LOST 2: plastanium-compressor@462,300 plastanium-compressor@459,306 (by unknown×2)
+   ✓ plant 塑钢12 at 455,300: 5 of 12 run
+      plastanium-compressor@462,300 was lost 1× (unknown) and built again
+      plastanium-compressor@459,306 was lost 1× (unknown) and built again
+      plastanium-compressor×7 @ 459,300 456,300 459,303 456,303 … (7) run 46% of the time: too little titanium: about 16/s arrives, all of them together use 24/s, one belt carries 10/s
+      that is as planned, 83 %: titanium 20 of 24/s over 2 belts
+   ■ reached: planted
+✓ plant 塑钢12 at 455,300: 5 of 12 run
+   plastanium-compressor@462,300 was lost 1× (unknown) and built again
+   plastanium-compressor@459,306 was lost 1× (unknown) and built again
+   plastanium-compressor×7 @ 459,300 456,300 459,303 456,303 … (7) run 46% of the time: too little titanium: about 16/s arrives, all of them together use 24/s, one belt carries 10/s
+   that is as planned, 83 %: titanium 20 of 24/s over 2 belts (2 pieces ordered again)
+t3026 w1 lost plastanium-compressor@462,300 (unknown)
+t3026 w1 lost plastanium-compressor@459,306 (unknown)
+t5509 w1 plant 塑钢12 at 455,300: 127 of 127 pieces stand, waiting for the first goods to arrive, up to 43 s
+t7919 w1 ✓ plant 塑钢12 at 455,300: 5 of 12 run
+   plastanium-compressor@462,300 was lost 1× (unknown) and built again
+   plastanium-compressor@459,306 was lost 1× (unknown) and built again
+   plastanium-compressor×7 @ 459,300 456,300 459,303 456,303 … (7) run 46% of the time: too little titanium: about 16/s arrives, all of them together use 24/s, one belt carries 10/s
+   that is as planned, 83 %: titanium 20 of 24/s over 2 belts

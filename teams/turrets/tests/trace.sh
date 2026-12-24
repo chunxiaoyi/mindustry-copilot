@@ -1,0 +1,2 @@
+#!/bin/sh
+W=${2:-9} C=420 ~/net/srv.sh "js Timer.schedule(run(()=>{try{var s='';Groups.build.each(b=>b instanceof Turret.TurretBuild,b=>{s+=b.block.name.substring(0,3)+(b.logicControlTime>0?'L':'-')+(b.logicShooting?'*':'.')+Math.round(b.targetPos.x/8)+','+Math.round(b.targetPos.y/8)+' am'+b.totalAmmo+' '});var e=0;var h=0;Groups.unit.each(u=>u.team==Team.crux,u=>{e++;h+=u.health});Log.info(s+' foes '+e+' hp '+Math.round(h))}catch(x){Log.info('ERR '+x)}}),0,0.7,${1:-11})"

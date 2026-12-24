@@ -1,0 +1,4 @@
+swarmer|dagger:66,mace:26,fortress:13,horizon:31,zenith:13|blast-compound:18.4,pyratite:31.7,surge-alloy:13.7
+hail|dagger:14,mace:6,crawler:10|graphite:8,silicon:4.7,pyratite:5.9
+duo|dagger:15,mace:6,fortress:3,horizon:7,zenith:3|copper:36.8,graphite:14.0,silicon:14.7
+duo|flare:10,horizon:8,zenith:4|copper:9.7,graphite:4.6,silicon:4.4

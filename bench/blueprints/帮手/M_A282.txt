@@ -1,0 +1,78 @@
+size 26 12
+tag name 核心入水15氧化
+tag description 
+label 
+conduit 3 8 2 
+bridge-conduit 4 8 0 to:-191,-189
+bridge-conduit 8 8 0 to:-195,-189
+bridge-conduit 12 8 0 to:-4,0
+power-node 16 8 0 links:-2,-4:6,-4
+bridge-conduit 20 8 0 to:-177,-94
+oxidation-chamber 1 7 1 
+duct-bridge 3 7 3 
+underflow-gate 4 7 8 
+oxidation-chamber 6 7 1 
+unloader 8 7 0 
+oxidation-chamber 10 7 1 
+bridge-conduit 12 7 0 to:-199,-188
+oxidation-chamber 14 7 1 
+unloader 16 7 0 
+oxidation-chamber 18 7 1 
+unloader 20 7 0 
+oxidation-chamber 22 7 1 
+unloader 3 6 0 
+duct-bridge 4 6 1 
+duct-bridge 8 6 2 
+duct-bridge 12 6 2 
+duct-bridge 16 6 2 
+duct-bridge 20 6 2 
+underflow-gate 3 5 0 
+bridge-conduit 4 5 0 to:0,3
+unloader 8 5 0 item:beryllium
+message 12 5 0 str:核心入水15氧化\n\nby 红黄\n\n2024.9.22
+unloader 16 5 0 item:beryllium
+unloader 20 5 0 
+oxidation-chamber 1 4 1 
+duct-bridge 3 4 3 
+liquid-router 4 4 0 
+oxidation-chamber 6 4 1 
+power-node 8 4 0 links:-2,3:2,3:-3,-3:-7,0:-7,-3:-7,3:-2,6
+oxidation-chamber 10 4 1 
+bridge-conduit 12 4 0 to:0,3
+oxidation-chamber 14 4 1 
+power-node 16 4 0 links:6,3
+oxidation-chamber 18 4 1 
+bridge-conduit 20 4 0 to:0,4
+oxidation-chamber 22 4 1 
+liquid-router 3 3 0 
+bridge-conduit 4 3 0 to:-191,-184
+bridge-conduit 8 3 0 to:-4,0
+liquid-router 12 3 0 
+bridge-conduit 16 3 0 to:4,0
+bridge-conduit 20 3 0 to:-177,-89
+liquid-router 3 2 0 
+bridge-conveyor 7 2 0 to:4,0
+bridge-conveyor 11 2 0 to:4,0
+bridge-conveyor 15 2 0 to:4,0
+bridge-conveyor 19 2 0 to:-206,-183
+inverted-sorter 23 2 0 
+oxidation-chamber 1 1 1 
+unloader 3 1 0 item:beryllium
+oxidation-chamber 5 1 1 
+unloader 7 1 0 
+electrolyzer 9 1 0 
+reinforced-bridge-conduit 11 1 0 
+electrolyzer 13 1 0 
+reinforced-bridge-conduit 15 1 0 
+electrolyzer 17 1 0 
+underflow-gate 19 1 0 
+oxidation-chamber 21 1 1 
+unloader 23 1 0 item:beryllium
+duct-bridge 3 0 0 
+duct-bridge 7 0 1 
+reinforced-liquid-router 11 0 0 
+power-node 15 0 0 links:-6,1:-5,4:-1,4:3,4:6,1:3,-5
+duct-bridge 19 0 0 
+duct-bridge 23 0 0 
+container 24 0 0 
+overdrive-dome 12 10 0 

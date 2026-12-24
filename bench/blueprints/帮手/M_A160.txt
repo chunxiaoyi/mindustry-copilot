@@ -1,0 +1,133 @@
+size 11 21
+tag name [#cbd97f]plast-26-MD
+tag description 
+label [sky]produce(生产)
+label 
+label 
+liquid-junction 0 19 0 
+liquid-junction 1 19 0 
+liquid-junction 9 19 0 
+liquid-junction 10 19 0 
+liquid-container 2 18 1 
+liquid-junction 4 18 2 
+liquid-junction 5 18 2 
+liquid-junction 6 18 2 
+liquid-container 7 18 1 
+plastanium-compressor 0 17 1 
+bridge-conduit 2 17 3 to:0,-2
+power-node 5 17 3 links:-5,0:4,0:-5,-3:0,-5
+bridge-conduit 8 17 3 to:0,-2
+plastanium-compressor 9 17 1 
+bridge-conveyor 0 16 3 to:0,-3
+inverted-sorter 1 16 5 item:titanium
+unloader 2 16 1 
+plastanium-compressor 3 16 1 
+sorter 5 16 1 
+plastanium-compressor 6 16 1 
+unloader 8 16 1 
+inverted-sorter 9 16 0 item:titanium
+bridge-conveyor 10 16 3 to:0,-3
+bridge-conduit 2 15 3 to:-273,-156
+unloader 5 15 1 
+bridge-conduit 8 15 3 to:-279,-156
+plastanium-compressor 0 14 1 
+bridge-conduit 2 14 3 to:0,-2
+plastanium-compressor 3 14 1 
+bridge-conveyor 5 14 1 to:0,4
+plastanium-compressor 6 14 1 
+bridge-conduit 8 14 3 to:0,-2
+plastanium-compressor 9 14 1 
+bridge-conveyor 0 13 3 to:0,-3
+inverted-sorter 1 13 0 item:titanium
+inverted-sorter 2 13 3 
+unloader 3 13 1 
+bridge-conveyor 4 13 1 to:-184,-41
+message 5 13 1 str:[#7bacf3]二十六塑钢-光传[#e799b0] v1.6.2\n[lightgray]Designed by[#8da1e3] .ran
+bridge-conveyor 6 13 1 to:-186,-41
+unloader 7 13 1 
+inverted-sorter 8 13 3 
+inverted-sorter 9 13 0 item:titanium
+bridge-conveyor 10 13 3 to:0,-3
+bridge-conduit 2 12 3 to:-273,-153
+battery 5 12 0 
+bridge-conduit 8 12 3 to:-279,-153
+plastanium-compressor 0 11 1 
+bridge-conduit 2 11 3 to:0,-4
+plastanium-compressor 3 11 1 
+power-node 5 11 3 links:-5,0:4,0:-5,-3:0,-3:-2,3:1,3:4,3
+plastanium-compressor 6 11 1 
+bridge-conduit 8 11 3 to:0,-4
+plastanium-compressor 9 11 1 
+bridge-conveyor 0 10 3 to:0,-3
+inverted-sorter 1 10 3 item:titanium
+unloader 2 10 3 
+battery 3 10 0 
+bridge-conveyor 4 10 1 to:0,3
+bridge-conveyor 5 10 1 to:0,4
+bridge-conveyor 6 10 1 to:0,3
+battery 7 10 0 
+unloader 8 10 3 
+inverted-sorter 9 10 3 item:titanium
+bridge-conveyor 10 10 3 to:0,-3
+plastanium-compressor 0 8 1 
+plastanium-compressor 2 8 1 
+mass-driver 5 8 1 to:-12,-1
+plastanium-compressor 7 8 1 
+plastanium-compressor 9 8 1 
+bridge-conveyor 0 7 3 to:0,-3
+liquid-router 1 7 3 
+bridge-conduit 2 7 3 to:-267,-33
+liquid-router 3 7 3 
+liquid-router 7 7 3 
+bridge-conduit 8 7 3 to:-273,-33
+liquid-router 9 7 3 
+bridge-conveyor 10 7 3 to:0,-3
+bridge-conduit 2 6 3 to:0,-4
+liquid-junction 3 6 3 
+inverted-sorter 4 6 3 
+bridge-conveyor 5 6 3 to:0,-4
+inverted-sorter 6 6 3 
+liquid-junction 7 6 3 
+bridge-conduit 8 6 3 to:0,-4
+plastanium-compressor 0 5 1 
+unloader 2 5 3 item:titanium
+battery 5 5 1 
+unloader 8 5 3 item:titanium
+plastanium-compressor 9 5 1 
+bridge-conveyor 0 4 3 to:0,-3
+inverted-sorter 1 4 0 item:titanium
+sorter 2 4 11 
+plastanium-compressor 3 4 1 
+power-node 5 4 1 links:-2,-2:1,-2:-2,-4:1,-4:-5,-2:-5,1:4,-2:4,1:-5,4:4,4
+plastanium-compressor 6 4 1 
+sorter 8 4 3 
+inverted-sorter 9 4 1 item:titanium
+bridge-conveyor 10 4 3 to:0,-3
+bridge-conveyor 2 3 3 to:0,-3
+battery 5 3 1 
+bridge-conveyor 8 3 3 to:0,-3
+plastanium-compressor 0 2 1 
+bridge-conduit 2 2 3 to:-273,-142
+plastanium-compressor 3 2 1 
+bridge-conveyor 5 2 3 to:-242,-134
+plastanium-compressor 6 2 1 
+bridge-conduit 8 2 3 to:0,-4
+plastanium-compressor 9 2 1 
+bridge-conveyor 0 1 3 to:0,-1
+battery 1 1 1 
+liquid-router 2 1 3 
+sorter 5 1 1 
+liquid-router 8 1 3 
+battery 9 1 1 
+bridge-conveyor 10 1 3 to:0,-1
+plastanium-conveyor 0 0 3 
+bridge-conveyor 1 0 3 to:-239,-132
+bridge-conveyor 2 0 3 to:-1,0
+plastanium-compressor 3 0 1 
+battery 5 0 1 
+plastanium-compressor 6 0 1 
+bridge-conveyor 8 0 3 to:1,0
+bridge-conveyor 9 0 3 to:-245,-132
+plastanium-conveyor 10 0 3 
+plastanium-conveyor 0 -1 3 
+plastanium-conveyor 10 -1 3 

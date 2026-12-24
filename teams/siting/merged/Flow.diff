@@ -1,0 +1,283 @@
+--- Flow.java
++++ Flow.java
+@@ -14,6 +14,7 @@
+ import mindustry.world.blocks.campaign.*;
+ import mindustry.world.blocks.defense.turrets.*;
+ import mindustry.world.blocks.distribution.*;
++import mindustry.world.blocks.logic.*;
+ import mindustry.world.blocks.distribution.Conveyor.*;
+ import mindustry.world.blocks.distribution.Duct.*;
+ import mindustry.world.blocks.distribution.ItemBridge.*;
+@@ -46,11 +47,17 @@
+         /** where they come in from */
+         final Seq<Node> from = new Seq<>(false, 2);
+         final LongSeq fromItems = new LongSeq(2);
++        /** what a processor's program sets this unloader to, one after the other; 0 when none does */
++        long set;
++        /** a program keeps it switched off because it has no item set */
++        boolean shut;
+         /** absolute position a bridge or driver points at, -1 for none */
+         int link = -1;
+         Seq<Node> incoming;
+         Seq<Node> near;
+         boolean queued;
++        /** a driver of a blueprint that shoots at something outside of it */
++        boolean outward;
+ 
+         Node(Block block, int x, int y, int rot, Object config, Building build, boolean fresh){
+             this.block = block;
+@@ -68,14 +75,19 @@
+         }
+     }
+ 
+-    final int w = world.width(), h = world.height();
+-    final Node[] grid = new Node[w * h];
++    final int w, h;
++    final Node[] grid;
+     final Seq<Node> nodes = new Seq<>();
++    /** what drills bring up where the ground isn't known yet, for a blueprint that lies nowhere */
++    private @Nullable IntMap<Item> assumed;
+     private final ArrayDeque<Object[]> work = new ArrayDeque<>();
+     private static ObjectMap<Block, Long> filters = new ObjectMap<>();
+ 
+     /** @param plans what to assume built on top of everything that stands and is queued */
+     Flow(@Nullable Seq<BuildPlan> plans, @Nullable Seq<BuildPlan> without){
++        w = world.width();
++        h = world.height();
++        grid = new Node[w * h];
+         Seq<BuildPlan> queue = new Seq<>(Pilot.waiting);
+         for(var hold : Pilot.held) queue.add(hold);
+         if(!player.dead()) for(BuildPlan p : player.unit().plans) queue.add(p);
+@@ -87,15 +99,29 @@
+             if(b instanceof ConstructBuild c){
+                 if(c.current == null || c.activeDeconstruct) continue;
+                 put(new Node(c.current, c.tile.x, c.tile.y, c.rotation, c.lastConfig, null, false));
+-            }else if(!going.contains(b.tile) && moves(b.block)) put(new Node(b.block, b.tile.x, b.tile.y, b.rotation, b.config(), b, false));
++            }else if(!going.contains(b.tile) && (moves(b.block) || b.block instanceof LogicBlock)) put(new Node(b.block, b.tile.x, b.tile.y, b.rotation, b.block instanceof LogicBlock ? null : b.config(), b, false));
+         }
+         for(BuildPlan p : queue){
+             if(p.breaking || p.block == null || without != null && without.contains(q -> same(q, p))) continue;
+             put(new Node(p.block, p.x, p.y, p.rotation, p.config, null, false));
+         }
+         if(plans != null) for(BuildPlan p : plans) if(!p.breaking && p.block != null) put(new Node(p.block, p.x, p.y, p.rotation, p.config, null, true));
++        settle();
++    }
++
++    /** Only these, on an empty field of this size. @param drills what the drill at a place digs */
++    Flow(Seq<BuildPlan> only, int w, int h, @Nullable IntMap<Item> drills){
++        this.w = w;
++        this.h = h;
++        grid = new Node[w * h];
++        assumed = drills == null ? new IntMap<>() : drills;
++        for(BuildPlan p : only) if(!p.breaking && p.block != null) put(new Node(p.block, p.x, p.y, p.rotation, p.config, null, true));
++        settle();
++    }
+ 
++    private void settle(){
+         nodes.removeAll(n -> grid[n.x + n.y * w] != n);
++        wits();
+         for(Node n : nodes) link(n);
+         Slice.breathe();
+         //a bridge placed without a target gets the last unlinked one in reach pointed at it, as the game does
+@@ -103,7 +129,7 @@
+         for(Node n : nodes) if(n.block instanceof ItemBridge ib && n.build != null && n.build == ib.lastBuild) last.put(n.block, n);
+         for(Node n : nodes) if(n.block instanceof ItemBridge ib && n.build == null){
+             Node l = last.get(n.block);
+-            if(l != null && l.link < 0 && n.link != Point2.pack(l.x, l.y) && ib.positionsValid(l.x, l.y, n.x, n.y) && Math.abs(l.x - n.x) + Math.abs(l.y - n.y) > 1) l.link = Point2.pack(n.x, n.y);
++            if(l != null && l.link < 0 && unaimed(l) && n.link != Point2.pack(l.x, l.y) && ib.positionsValid(l.x, l.y, n.x, n.y) && Math.abs(l.x - n.x) + Math.abs(l.y - n.y) > 1) l.link = Point2.pack(n.x, n.y);
+             last.put(n.block, n);
+         }
+         for(Node n : nodes) if(n.link >= 0){
+@@ -118,6 +144,11 @@
+         run();
+     }
+ 
++    /** Blueprints save bridge ends with a target far off the map. The game keeps that, so it never points such an end at the next bridge. */
++    private static boolean unaimed(Node n){
++        return n.build instanceof ItemBridgeBuild b ? b.link == -1 : !(n.config instanceof Point2) && !(n.config instanceof Integer i && i != -1);
++    }
++
+     static final String JAM = "⚠ will jam";
+ 
+     static boolean same(BuildPlan a, BuildPlan b){
+@@ -151,7 +182,7 @@
+             if(old != null) clear(old);
+             grid[at] = n;
+         }
+-        if(moves(n.block)) nodes.add(n);
++        if(moves(n.block) || n.block instanceof LogicBlock) nodes.add(n);
+         else clear(n);
+     }
+ 
+@@ -173,6 +204,11 @@
+             : n.config instanceof Point2 p ? Point2.pack(n.x + p.x, n.y + p.y) : n.config instanceof Integer i ? i : -1;
+         if(to == -1) return;
+         Node t = at(Point2.x(to), Point2.y(to));
++        if(assumed != null && t == null && n.block instanceof MassDriver){
++            //aimed at a driver that isn't part of this; what lies further than it can shoot is how "aimed at nothing" gets saved
++            n.outward = Mathf.dst(n.x, n.y, Point2.x(to), Point2.y(to)) * 8 <= ((MassDriver)n.block).range;
++            return;
++        }
+         if(t == null || t == n || t.block != n.block) return;
+         if(n.block instanceof ItemBridge ib ? ib.positionsValid(n.x, n.y, t.x, t.y) : Mathf.dst(n.x, n.y, t.x, t.y) * 8 <= ((MassDriver)n.block).range) n.link = Point2.pack(t.x, t.y);
+     }
+@@ -270,7 +306,7 @@
+             int out = b.x == Point2.x(b.link) ? (Point2.y(b.link) > b.y ? 1 : 3) : Point2.x(b.link) > b.x ? 0 : 2;
+             return (d + 2) % 4 == out ? 0 : items;
+         }
+-        if(k instanceof MassDriver) return linked || b.link >= 0 ? items : 0;
++        if(k instanceof MassDriver) return linked || b.link >= 0 || b.outward ? items : 0;
+         if(k instanceof StorageBlock || k instanceof ItemVoid || k instanceof Incinerator || k instanceof ItemIncinerator || k instanceof LaunchPad) return items;
+         if(k instanceof Unloader || k instanceof LandingPad) return 0;
+         if(k instanceof ItemTurret t){
+@@ -298,7 +334,7 @@
+         return filter(n.block);
+     }
+ 
+-    private void hand(Node a, @Nullable Node b, long items){
++    void hand(Node a, @Nullable Node b, long items){
+         if(b == null || items == 0) return;
+         long m = accepts(a, b, items);
+         if(m == 0) return;
+@@ -319,7 +355,7 @@
+         Block k = n.block;
+         long out = 0;
+         if(k instanceof Drill d){
+-            Item i = n.build instanceof Drill.DrillBuild b ? b.dominantItem : digs(d, n.x, n.y);
++            Item i = n.build instanceof Drill.DrillBuild b ? b.dominantItem : assumed != null ? assumed.get(Point2.pack(n.x, n.y)) : digs(d, n.x, n.y);
+             if(i != null) out = bit(i);
+         }else if(k instanceof GenericCrafter g && g.outputItems != null) for(ItemStack s : g.outputItems) out |= bit(s.item);
+         else if(k instanceof Separator s) for(ItemStack r : s.results) out |= bit(r.item);
+@@ -329,8 +365,11 @@
+         //what lies in there now can be taken out again
+         long has = out;
+         if(n.build != null && n.build.items != null && !carrier(k)) for(Item i : content.items()) if(n.build.items.has(i)) has |= bit(i);
++        //a store that will stand against the core hands out what the core has
++        if(n.build == null && assumed == null && k instanceof StorageBlock b && b.coreMerge && !(k instanceof CoreBlock)) for(Node c : near(n)) if(c.block instanceof CoreBlock && c.build != null && c.build.items != null)
++            for(Item i : content.items()) if(c.build.items.has(i)) has |= bit(i);
+         //a new machine will hold what it runs on, even when its supply isn't part of the plan
+-        if(n.build == null && !(k instanceof StorageBlock) && !(k instanceof Turret) && !carrier(k)) has |= filter(k);
++        if(n.build == null && assumed == null && !(k instanceof StorageBlock) && !(k instanceof Turret) && !carrier(k)) has |= filter(k);
+         if(has != 0) hold(n, has);
+         if(carrier(k) && n.build != null){
+             long now = present(n.build);
+@@ -364,14 +403,18 @@
+     }
+ 
+     /** Lets unloaders beside a machine or container take from it. */
+-    private void hold(Node n, long items){
++    void hold(Node n, long items){
+         items &= ~n.holds;
+         if(items == 0) return;
+         n.holds |= items;
+-        if(!n.block.unloadable || carrier(n.block)) return;
++        emptied(n, items);
++    }
++
++    /** What unloaders make of it. They take from everything the game lets them, from plastanium belts and mass drivers too. */
++    private void emptied(Node n, long items){
++        if(!n.block.unloadable) return;
+         for(Node u : near(n)) if(u.block instanceof Unloader){
+-            Item only = unloads(u);
+-            long take = only == null ? items : items & bit(only);
++            long take = items & hands(u);
+             if(take == 0) continue;
+             u.items |= take;
+             for(Node o : near(u)) if(o != n && !(o.block instanceof StorageBlock)) hand(u, o, take);
+@@ -382,7 +425,31 @@
+         return u.config instanceof Item i ? i : null;
+     }
+ 
+-    private void run(){
++    /** The same as bits, all of them when nothing is set. For one that a program sets, everything it may be set to. */
++    static long hands(Node u){
++        return (u.config instanceof Item i ? bit(i) : u.set == 0 && !u.shut ? -1L : 0) | u.set;
++    }
++
++    /** Programs that switch unloaders from one item to the next. */
++    private void wits(){
++        for(Node n : nodes) if(n.block instanceof LogicBlock){
++            Wits w = n.build instanceof LogicBlock.LogicBuild b ? Wits.of(b) : n.config instanceof byte[] c ? Wits.of(c) : null;
++            if(w == null) continue;
++            for(var l : w.links){
++                Node u = at(n.x + l.value.x, n.y + l.value.y);
++                if(u == null || !(u.block instanceof Unloader)) continue;
++                if(w.sets(l.key)) u.set |= w.items;
++                if(!(u.config instanceof Item) && w.shuts(l.key)) u.shut = true;
++            }
++        }
++        nodes.removeAll(n -> {
++            if(!(n.block instanceof LogicBlock)) return false;
++            clear(n);
++            return true;
++        });
++    }
++
++    void run(){
+         while(!work.isEmpty()){
+             Slice.breathe();
+             Object[] j = work.poll();
+@@ -392,13 +459,16 @@
+                 boolean through = n.block instanceof Junction || n.block instanceof Sorter || n.block instanceof OverflowGate;
+                 long fresh = through ? items : items & ~n.items;
+                 n.items |= items;
+-                if(fresh != 0) pass(n, from, fresh);
++                if(fresh != 0){
++                    pass(n, from, fresh);
++                    emptied(n, fresh);
++                }
+             }else hold(n, items);
+         }
+     }
+ 
+     /** Where a carrier sends items on to. */
+-    private void pass(Node n, @Nullable Node from, long items){
++    void pass(Node n, @Nullable Node from, long items){
+         Block k = n.block;
+         if(k instanceof Conveyor || k instanceof Duct) hand(n, next(n, n.rot), items);
+         else if(k instanceof StackConveyor s){
+@@ -407,7 +477,7 @@
+         }else if(k instanceof Router) for(Node o : near(n)) hand(n, o, items);
+         else if(k instanceof ItemBridge || k instanceof MassDriver){
+             if(n.link >= 0) hand(n, at(Point2.x(n.link), Point2.y(n.link)), items);
+-            if(n.link < 0 || k instanceof MassDriver && n.incoming != null) for(Node o : near(n)) if(spills(n, o)) hand(n, o, items);
++            if(n.link < 0 && !n.outward || k instanceof MassDriver && n.incoming != null) for(Node o : near(n)) if(spills(n, o)) hand(n, o, items);
+         }else{
+             if(from == null) return;
+             int d = dir(from, n);
+@@ -430,7 +500,7 @@
+     }
+ 
+     /** A bridge end gives to every side but the ones its bridges come from. */
+-    private boolean spills(Node n, Node to){
++    boolean spills(Node n, Node to){
+         if(!(n.block instanceof ItemBridge) || n.incoming == null) return true;
+         int d = dir(n, to);
+         for(Node i : n.incoming){
+@@ -541,7 +611,7 @@
+     }
+ 
+     /** Which of these items get past this neighbour, looking through sorters and gates. */
+-    private long through(Node from, @Nullable Node n, long items, int depth){
++    long through(Node from, @Nullable Node n, long items, int depth){
+         if(n == null || items == 0) return 0;
+         long in = accepts(from, n, items);
+         if(in == 0 || depth > 6 || !(n.block instanceof Sorter || n.block instanceof OverflowGate)) return in;
+@@ -684,7 +754,7 @@
+         for(Consume c : n.block.consumers){
+             if(c.optional || c.booster) continue;
+             if(c instanceof ConsumeItems i) for(ItemStack s : i.items) miss |= bit(s.item) & ~got;
+-            else if(c instanceof ConsumeItemFilter f){
++            else if(c instanceof ConsumeItemFilter f && !(c instanceof ConsumeItemExplode)){
+                 long any = 0;
+                 for(Item i : content.items()) if(f.filter.get(i)) any |= bit(i);
+                 if((any & got) == 0) miss |= any;
+@@ -699,7 +769,7 @@
+         for(Node n : nodes){
+             if(!which.get(n)) continue;
+             if(n.block instanceof Unloader){
+-                if(n.items == 0) s.append("⚠ ").append(n).append(" has nothing to take").append(unloads(n) == null ? "" : " " + unloads(n).name).append(" from, it must touch the core, a container or a machine that holds some\n");
++                if(n.items == 0 && !n.shut) s.append("⚠ ").append(n).append(" has nothing to take").append(unloads(n) == null ? "" : " " + unloads(n).name).append(" from, it must touch the core, a container or a machine that holds some\n");
+                 continue;
+             }
+             if(n.build != null && Pilot.supplies.containsKey(n.build)) continue;

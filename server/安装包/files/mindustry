@@ -1,0 +1,249 @@
+#!/bin/bash
+# mindustry：管这台测试服。直接打 mindustry 看用法。
+set -u; umask 022
+export LC_ALL=C.UTF-8
+DATA=/var/lib/mindustry; SAVES=$DATA/config/saves; MAPS=$DATA/config/maps
+CONF=/etc/mindustry; FIFO=/run/mindustry/console; UNIT=mindustry.service; PORT=6567
+PENDING=/run/mindustry-pending; TRIES=$DATA/.tries; OPT=/opt/mindustry; BENCH=$DATA/config/claude-control/bench; WEB=$DATA/web
+
+die(){ echo "✗ $*" >&2; exit 1; }
+port_open(){ cat /proc/net/tcp /proc/net/tcp6 2>/dev/null | awk -v p=":$(printf %04X $PORT)\$" '$4=="0A" && $2 ~ p {f=1} END{exit !f}'; }  # 关了 IPv6 的机器没有 tcp6
+wait_port(){ local i; for ((i=0; i<$2*5; i++)); do if port_open; then [ "$1" = open ] && return 0; else [ "$1" = closed ] && return 0; fi; sleep 0.2; done; return 1; }
+running(){ systemctl is-active --quiet $UNIT; }
+send(){ # 用服务器自己的账号写，不用 root 去碰它的文件夹
+  local l="${1//[$'\n\r']/ }"; [ -p $FIFO ] || return 1
+  if [ $EUID = 0 ]; then as_server sh -c 'printf "%s\n" "$1" > "$2"' _ "$l" $FIFO; else printf '%s\n' "$l" > $FIFO; fi
+}
+plain(){ sed -u -e 's/\x1b\[[0-9;]*[A-Za-z]//g' -e 's/^\[[0-9-]* [0-9:]*\] \[\([A-Z]\)\] */[\1] /' -e 's/^\[I\] //'; }
+timed(){ sed -u -e 's/\x1b\[[0-9;]*[A-Za-z]//g'; }
+# 给别人看的日志：去掉 IP 和玩家 ID
+mask(){ sed -E -e 's/[0-9]{1,3}(\.[0-9]{1,3}){3}/<IP>/g' -e 's/([0-9a-fA-F]{0,4}:){4,}[0-9a-fA-F]{0,4}/<IP>/g' -e 's#[A-Za-z0-9+/]{16,}={1,2}#<ID>#g'; }
+cursor(){ journalctl -u $UNIT -n 1 --show-cursor -o cat --no-pager 2>/dev/null | sed -n 's/^-- cursor: //p'; }
+since(){ journalctl -a -u $UNIT -o cat --no-pager ${1:+--after-cursor="$1"} 2>/dev/null | plain; }
+# 发一条控制台命令，把它的回答打印出来
+ask(){
+  local cur out="" prev=x i
+  [ "$(systemctl show $UNIT -p SubState --value)" != auto-restart ] || die "它刚崩过，等一会儿会自己重开。不想等：mindustry start；看原因：mindustry report"
+  running || die "服务器没开。$(systemctl show $UNIT -p Result --value | grep -q exit-code && echo "它连着出错自己停了，看：mindustry report。")开：mindustry start"
+  cur=$(cursor); send "$1" || die "控制台口不在，试试 mindustry restart"
+  for ((i=0; i<25; i++)); do sleep 0.2; out=$(since "$cur"); [ -n "$out" ] && [ "$out" = "$prev" ] && break; prev=$out; done
+  [ -n "$out" ] && printf '%s\n' "$out" | uniq
+}
+as_server(){ runuser -u mindustry -- "$@"; }
+slug(){ local s; s=$(basename "$1" .msav); s=${s//[^[:alnum:]_-]/_}; s=${s:0:40}; [[ $s =~ [[:alnum:]] ]] || s="upload_$(date +%m%d_%H%M%S)"; echo "$s"; }
+copy_in(){ # 外面的文件 → 服务器的文件夹，用服务器自己的账号写
+  as_server mkdir -p "$2" && as_server tee "$2/$3.msav" < "$1" > /dev/null || die "拷不进去：$1"
+}
+
+cmd_status(){ local h; h=$(halted); [ -z "$h" ] || echo "擂台自己停手了：$h。重新开：mindustry bench on"; ask status; echo; systemctl show $UNIT -p MemoryCurrent --value | awk '{printf "进程占内存 %d MB\n", $1/1048576}'; }
+cmd_log(){ if [ "${1:-}" = -f ]; then journalctl -a -u $UNIT -o cat -n 30 -f | timed; else journalctl -a -u $UNIT -o cat -n "${1:-60}" --no-pager | timed; fi; }
+cmd_cmd(){ [ $# -gt 0 ] || die "后面写控制台命令，比如：mindustry cmd say 你好"; ask "$*"; }
+
+rejected(){ # 编号 时间 ID 名字，最近的在前；已经放进来的不列
+  local ok; ok=$(ask whitelist | grep -oE 'UUID: [A-Za-z0-9+/=]+' | cut -c7-)
+  journalctl -a -u $UNIT -o short-iso --no-pager --since -30d 2>/dev/null | sed 's/\x1b\[[0-9;]*[A-Za-z]//g' |
+    sed -nE "s#^([0-9]{4})-([0-9-]+)T([0-9:]{5}).*Do whitelist add ([A-Za-z0-9+/]{16,}={0,2}) to whitelist the player '(.*)'.*#\2 \3\t\4\t\5#p" |
+    sed -E 's/\[[^]]*\]//g' | tr -d '\000-\010\013-\037' | tac |
+    awk -F'\t' -v ok="$ok" 'BEGIN{n=split(ok,a,"\n"); for(i=1;i<=n;i++) w[a[i]]=1} !($2 in w) && !seen[$2]++ {print ++k "\t" $0}' | head -20
+}
+keep_list(){ ask 'js Vars.netServer.admins.forceSave(); Core.settings.forceSave()' >/dev/null; }  # 名单马上落盘，不等它一分钟一次的保存
+cmd_allow(){
+  local pick="${1:-}" line id name same
+  if [ -z "$pick" ]; then
+    rejected > $PENDING; chmod 600 $PENDING
+    [ -s $PENDING ] || { echo "最近没有人被挡在外面。让他先在游戏里连一次这台服务器，再打这条命令。"; return; }
+    echo "想进来、还没放行的人（最近的在前）："
+    awk -F'\t' '{printf "  %s. %s  （%s 来的，ID 开头 %s）\n", $1, $4, $2, substr($3,1,6)}' $PENDING
+    [ "$(cut -f4 $PENDING | sort | uniq -d | wc -l)" = 0 ] || echo "  注意：有重名的，名字谁都能起，看时间认人。"
+    read -rp "放谁进来？打编号，直接回车就不放：" pick; [ -n "$pick" ] || return
+  fi
+  if [[ $pick =~ ^[0-9]{1,2}$ ]]; then
+    line=$(awk -F'\t' -v k="$pick" '$1==k' $PENDING 2>/dev/null); [ -n "$line" ] || die "没有这个编号，先打 mindustry allow 看单子"
+    id=$(cut -f3 <<<"$line")
+  else id=$pick; fi
+  [[ $id =~ ^[A-Za-z0-9+/]{16,}={0,2}$ ]] || die "这不像玩家 ID：$id"
+  ask "whitelist add $id"; keep_list; echo "让他再连一次就能进了。"
+}
+cmd_deny(){
+  local id="${1:-}"
+  if [ -z "$id" ]; then ask whitelist; echo; echo "移出名单：mindustry deny <UUID>"; return; fi
+  [[ $id =~ ^[A-Za-z0-9+/]{16,}={0,2}$ ]] || die "这不像玩家 ID：$id"
+  ask "whitelist remove $id"; keep_list; echo "已经在里面的人不会马上掉线，要踢：mindustry cmd kick <名字>"
+}
+
+switch_to(){ # 先存一份，关掉现在这局，再开新的；开不起来就退回去
+  local cur keep=before-switch
+  [ "$1" = "load before-switch" ] && keep=before-back   # 正要读的那份不能先被盖掉
+  running || die "服务器没开。开：mindustry start"
+  if port_open; then ask "save $keep" >/dev/null; send stop; wait_port closed 15 || die "现在这局关不掉，看 mindustry log"; fi
+  cur=$(cursor); send "$1"
+  if wait_port open "${WAIT:-60}"; then sleep 1; send "save current"; since "$cur" | tail -n 4; echo "✓ 开好了。原来那局存成了 $keep，要回去：mindustry load $keep"; return; fi
+  since "$cur" | tail -n 15; echo "✗ 没开起来，退回原来那局。"
+  send "load $keep"; wait_port open "${WAIT:-60}" && echo "已经退回去了。"; exit 1
+}
+cmd_maps(){ ask "maps all"; echo; echo "换图：mindustry map <图名> [survival|attack|sandbox|pvp]，不写模式就是 survival"; }
+cmd_map(){
+  local m="${1:-}" mode="${2:-survival}" list n
+  [ -n "$m" ] || { cmd_maps; return; }
+  [[ $mode =~ ^(survival|attack|sandbox|pvp)$ ]] || die "模式只有 survival、attack、sandbox、pvp"
+  if [ -f "$m" ]; then
+    n=$(slug "$m"); copy_in "$m" $MAPS "$n"; ask reloadmaps >/dev/null
+    m=$(ask "maps custom" | sed -n "s/^ *\(.*\) ($n\.msav): .*/\1/p" | head -1); [ -n "$m" ] || die "这个文件不是能用的地图"
+  fi
+  m=${m// /_}; list=$(ask "maps all")
+  grep -qiE "^ *$(sed 's/[][\.*^$+?(){}|/]/\\&/g' <<<"$m")( \(.*\))?: " <<<"$list" || die "没有叫 $m 的图，看有哪些：mindustry maps"
+  switch_to "host $m $mode"
+}
+cmd_saves(){ echo "存档（新的在前）："; ls -t $SAVES/*.msav 2>/dev/null | grep -v -- '-backup.msav$' | while read -r f; do printf '  %s  %6s KB  %s\n' "$(date -r "$f" '+%m-%d %H:%M')" "$(($(stat -c %s "$f")/1024))" "$(basename "$f" .msav)"; done; echo "读档：mindustry load <名字>"; }
+cmd_load(){
+  local s="${1:-}" n
+  [ -n "$s" ] || { cmd_saves; return; }
+  if [ -f "$s" ]; then n=$(slug "$s"); copy_in "$s" $SAVES "$n"; s=$n; fi
+  s=$(basename "$s" .msav); [ -f "$SAVES/$s.msav" ] || die "没有叫 $s 的存档，看有哪些：mindustry saves"
+  [[ $s != *" "* ]] || die "存档名里有空格，先改名"
+  switch_to "load $s"
+}
+cmd_save(){ local s; s=$(slug "${1:-save_$(date +%m%d_%H%M)}"); ask "save $s"; }
+
+# 连着重复的同一句只留一行，后面写几遍
+squeeze(){ awk '{k=$0; sub(/^[^ ]+ [^ ]+ (\[[^]]*\] )?/,"",k); if(k==p){n++; next} if(NR>1) print l (n>1 ? "  （连着 " n " 遍）" : ""); l=$0; p=k; n=1} END{if(NR) print l (n>1 ? "  （连着 " n " 遍）" : "")}'; }
+cmd_report(){ # 出错时贴给 Claude 的一段，去掉了 IP 和玩家 ID
+  echo "----- 从这里开始复制 -----"
+  { . /etc/os-release; echo "$PRETTY_NAME · 内核 $(uname -r) · $(nproc) 核 · systemd $(systemctl --version | awk 'NR==1{print $2}')"
+    free -m | awk '/Mem/{printf "内存 %d MB，可用 %d MB", $2, $7} /Swap/{printf "；交换区 %d MB，用了 %d MB\n", $2, $3}'
+    df -m --output=avail /var | awk 'NR==2{print "磁盘剩 " $1 " MB"}'
+    systemctl show $UNIT -p ActiveState -p SubState -p Result -p NRestarts -p ExecMainStatus -p MemoryCurrent -p MemoryPeak 2>/dev/null | paste -sd' '
+    if port_open; then echo "6567 开着"; else echo "6567 没开"; fi
+    as_server cat $WEB/now.json 2>/dev/null
+    as_server ls -l $SAVES 2>/dev/null | awk 'NR>1{print $5, $NF}' | tail -n 5
+    journalctl -a -u mindustry.service -o short-iso -n 1500 --no-pager --no-hostname 2>/dev/null | timed | squeeze | tail -n 45
+  } 2>&1 | mask
+  echo "----- 到这里 -----"
+}
+
+# 算法和擂台
+has_plugin(){ [ -f $OPT/claude-control.jar ] || die "这份安装包里没有算法"; }
+cmd_claude(){ has_plugin; [ $# -gt 0 ] || die "后面写命令，比如：mindustry claude status"; ask "claude $*"; }
+cmd_bench(){ has_plugin; ask "claude bench ${1:-status}"; }
+cmd_results(){ has_plugin; echo "----- 从这里开始复制 -----"; ask "claude results ${1:-20}" | mask; echo "----- 到这里 -----"; }
+halted(){ as_server cat $WEB/now.json 2>/dev/null | sed -n 's/.*"halted":"\([^"]*\)".*/\1/p'; }
+
+cmd_update(){
+  local t z="${1:-}"
+  if [ "$z" = back ]; then [ -f $OPT/prev/install.sh ] || die "这是第一份带算法的，没有上一版可以退。只想让算法停下：sudo mindustry bench off"; exec bash $OPT/prev/install.sh; fi
+  [ -f "$z" ] || die "后面写 zip 文件，比如：mindustry update mindustry-server.zip；退回上一版：mindustry update back"
+  t=$(mktemp -d /tmp/mindustry-update.XXXXXX); python3 -m zipfile -e "$z" "$t" || die "这个 zip 打不开"
+  [ -f "$t/mindustry-server/install.sh" ] || die "这个 zip 不是测试服的安装包"
+  bash "$t/mindustry-server/install.sh"; local rc=$?; rm -rf "$t"; return $rc
+}
+
+# 成绩页：在现有的 https 网站上加一个只读的 /mindustry/
+web_by_hand(){ echo "$1"; echo "要自己加的话，把这几行放进那个网站的 server { } 里，再跑 sudo nginx -t && sudo systemctl reload nginx："; echo; python3 $OPT/nginx_add.py lines; }
+cmd_web(){
+  local list n line file at names name bak yes said
+  if [ "${1:-on}" = off ]; then
+    command -v nginx >/dev/null || return 0
+    for file in $(grep -rlE '# mindustry begin' /etc/nginx 2>/dev/null | xargs -r realpath | sort -u); do
+      install -d -m 700 $OPT/nginx-backup; bak=$OPT/nginx-backup/$(basename "$file").$(date +%m%d%H%M%S); cp -p "$file" "$bak"
+      python3 $OPT/nginx_add.py strip "$file"
+      if nginx -t >/dev/null 2>&1; then systemctl reload nginx; echo "✓ 成绩页从 $file 里去掉了"; else cat "$bak" > "$file"; echo "✗ 去掉以后 nginx 检查不过，已经还原 $file"; fi
+    done; return 0
+  fi
+  command -v nginx >/dev/null || { web_by_hand "这台机器上没找到 nginx 命令，没动任何东西。"; return 1; }
+  nginx -t >/dev/null 2>&1 || { web_by_hand "nginx 现在的配置自己就没通过 nginx -t，不敢动它。"; return 1; }
+  list=$(python3 $OPT/nginx_add.py find) || { web_by_hand "看不懂现在的 nginx 配置，没动它。"; return 1; }
+  [ -n "$list" ] || { web_by_hand "没找到带域名的 https 网站，没动任何东西。"; return 1; }
+  if line=$(grep '有了' <<<"$list" | sed -n 1p) && [ -n "$line" ]; then echo "成绩页已经挂着了：https://$(cut -f4 <<<"$line" | tr ' ' '\n' | grep -v '\*' | sed -n 1p)/mindustry/"; return 0; fi
+  n=1
+  if [ "$(wc -l <<<"$list")" -gt 1 ]; then echo "有好几个 https 网站，挂到哪个上？"; awk -F'\t' '{printf "  %s. %s  （%s 第 %s 行）\n", $1, $4, $2, $3}' <<<"$list"; read -rp "打编号，直接回车就不挂：" n; fi
+  line=$(awk -F'\t' -v k="$n" '$1==k' <<<"$list"); [ -n "$line" ] || { echo "没挂。以后想挂：sudo mindustry web on"; return 1; }
+  file=$(cut -f2 <<<"$line"); at=$(cut -f3 <<<"$line"); names=$(cut -f4 <<<"$line"); name=$(tr ' ' '\n' <<<"$names" | grep -v '\*' | sed -n 1p)
+  echo; echo "要在 $file 第 $at 行的网站（$names）里加这几行："; echo; python3 $OPT/nginx_add.py lines; echo
+  echo "只读，只给看成绩，网站原来的东西不动。先备份，检查不过就自动还原。"
+  read -rp "加吗？打 y：" yes; [[ $yes =~ ^[yY]$ ]] || { echo "没加。以后想加：sudo mindustry web on"; return 1; }
+  install -d -m 700 $OPT/nginx-backup; bak=$OPT/nginx-backup/$(basename "$file").$(date +%m%d%H%M%S); cp -p "$file" "$bak"
+  if ! python3 $OPT/nginx_add.py add "$file" "$at"; then cat "$bak" > "$file"; web_by_hand "没加成，文件已经还原。"; return 1; fi
+  if ! said=$(nginx -t 2>&1); then cat "$bak" > "$file"; echo "✗ 加完 nginx 检查不过，已经自动还原，网站没受影响："; tail -n 5 <<<"$said" | mask; return 1; fi
+  systemctl reload nginx; sleep 1
+  if curl -fsk --max-time 10 --resolve "$name:443:127.0.0.1" "https://$name/mindustry/index.html" | grep -q 'Mindustry'; then echo "✓ 挂好了：https://$name/mindustry/"; echo "  备份在 $bak；想去掉：sudo mindustry web off"
+  else cat "$bak" > "$file"; nginx -t >/dev/null 2>&1 && systemctl reload nginx; echo "✗ 加上了却打不开，已经自动还原。"; return 1; fi
+}
+
+# 下面几个由 systemd 调用
+heap(){ local a; a=$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo); if ((a>=2600)); then echo 1024; elif ((a>=1300)); then echo 640; elif ((a>=560)); then echo 320; elif ((a>=430)); then echo 256; else echo 176; fi; }
+falls(){ awk -v t="$1" '$1 > t - 3600' $DATA/.starts 2>/dev/null | wc -l; }
+cmd__run(){
+  local h="${HEAP:-auto}"; [ "$h" = auto ] && h=$(heap)
+  # 一小时里崩了 6 次：这次不带算法；9 次：彻底停，不再重开。正常关和重启不算
+  local t n more=(); t=$(date +%s); echo "$t" >> $DATA/.starts; n=$(falls "$t")
+  if ((n > 9)); then echo "一小时里崩了 $((n-1)) 次，停手，不再自动重开。看原因：mindustry report"; exit 99; fi
+  if ((n > 6)); then echo "一小时里崩了 $((n-1)) 次，这次不带算法开"; more=(-Dclaude.off=true); fi
+  tail -n 30 $DATA/.starts > $DATA/.starts.new && mv $DATA/.starts.new $DATA/.starts
+  echo "堆内存 ${h} MB"
+  # 控制台口：一根只有它自己和 root 能碰的管道。读写都开着，没人写的时候才不会断
+  umask 0027; rm -f $FIFO; mkfifo -m 600 $FIFO || exit 1; exec 3<>$FIFO
+  exec "$JAVA" "${more[@]}" -XX:ErrorFile=$DATA/hs_err.log -Xms48m "-Xmx${h}m" -XX:+UseSerialGC -XX:MaxMetaspaceSize=96m -XX:ReservedCodeCacheSize=48m -Xss512k -XX:+ExitOnOutOfMemoryError -XX:-UsePerfData \
+    -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -Djava.awt.headless=true -Dorg.jline.terminal.dumb=true -jar /opt/mindustry/server-release.jar <&3 3<&-
+}
+# 等服务器把前面的命令都做完：config 会让它重写 settings.bin，看到文件变新就是做到这儿了
+alive(){ [ -z "${MAINPID:-}" ] || kill -0 "$MAINPID" 2>/dev/null || [[ $(kill -0 "$MAINPID" 2>&1) != *"No such"* ]]; }  # 刚起来那一瞬间它还是 root 的，不许碰不等于不在
+caught_up(){ local i; touch $DATA/.mark; sleep 0.1; send "config port $PORT"; for ((i=0; i<$1*5; i++)); do [ $DATA/config/settings.bin -nt $DATA/.mark ] && return 0; alive || return 1; sleep 0.2; done; return 1; }
+try_open(){ send "$1"; sleep 1; port_open && return 0; caught_up 120; sleep 0.5; port_open; }
+cmd__resume(){ # 开机、崩溃后：先照 startup.txt 设置，再接着最近的存档打；都读不了就开默认图
+  local f s now i; now=$(date +%s); umask 0027
+  for ((i=0; i<100; i++)); do [ -p $FIFO ] && break; alive || return 0; sleep 0.1; done
+  grep -vE '^\s*(#|$)' $CONF/startup.txt | while IFS= read -r l; do send "$l"; done
+  caught_up 600 || { alive || return 0; echo "等了十分钟还没起来"; return 1; }   # 先等它真的起来再叫它读档，不然机器慢时两份存档会一起读
+  # 擂台开着就让它自己开局
+  if grep -qs '^on=true' $BENCH/state && [ -f $OPT/claude-control.jar ] && [ "$(falls "$now")" -le 6 ]; then wait_port open 120 && { echo "擂台开着，它自己开局"; return 0; }; fi
+  touch $TRIES
+  for f in $(ls -t $SAVES/auto_*.msav $SAVES/current.msav 2>/dev/null | grep -v -- '-backup.msav$' | head -8); do
+    s=$(basename "$f" .msav); [ -s "$f" ] || continue
+    # 半小时里读它开服三次都没撑住，就换更早的一份
+    [ "$(awk -v n="$s" -v t=$((now-1800)) '$1>t && $2==n' $TRIES | wc -l)" -ge 3 ] && { echo "跳过 $s：读它开服已经连着出事三次"; continue; }
+    echo "$now $s" >> $TRIES; echo "接着打：$s"
+    try_open "load $s" && return 0
+    alive || return 0
+    echo "$s 读不了，换更早的一份"
+  done
+  echo "开默认图：$DEFAULT_MAP"; try_open "host $DEFAULT_MAP" || { echo "默认图也没开起来"; return 1; }
+}
+cmd__stop(){ # 关之前先存一份
+  local i; port_open || { : > $DATA/.starts; return 0; }
+  : > $TRIES; : > $DATA/.starts; printf 'save current\nexit\n' > $FIFO
+  for ((i=0; i<200; i++)); do kill -0 "${MAINPID:-0}" 2>/dev/null || return 0; sleep 0.2; done
+}
+
+usage(){ cat <<'U'
+mindustry status              现在什么图、第几波、谁在线
+mindustry allow               放人进来：列出刚被挡下的人，挑一个
+mindustry deny                看名单，把人移出去
+mindustry maps                有哪些图
+mindustry map <图名> [模式]    换图（也可以给一个 .msav 地图文件）
+mindustry saves               有哪些存档
+mindustry load <存档名>        读档（也可以给一个 .msav 文件）
+mindustry save [名字]          现在就存一份
+mindustry cmd <控制台命令>     比如 mindustry cmd say 你好
+mindustry log [-f]            看日志，-f 一直看
+mindustry bench [on|off]      擂台：算法一局接一局自己打；不写就看现在打到哪
+mindustry results [几局]      最近的成绩，可以直接复制
+mindustry claude <命令>       跟算法说话，比如 mindustry claude status
+mindustry web [on|off]        把成绩页挂到这台机器的 https 网站上，或去掉
+mindustry update <zip>        换新版；mindustry update back 退回上一版
+mindustry start|stop|restart  开、关、重开（关之前自动存）
+mindustry report              出错时贴给 Claude 的一段（已去掉 IP 和玩家 ID）
+mindustry uninstall           卸载（存档默认留着）
+U
+}
+c="${1:-help}"; [ $# -gt 0 ] && shift
+case "$c" in
+  help|-h|--help) usage; exit;;
+  _run|_resume|_stop) "cmd_$c" "$@"; exit;;
+esac
+[ "$(id -u)" = 0 ] || exec sudo /opt/mindustry/mindustry "$c" "$@"
+case "$c" in
+  status|allow|deny|maps|map|saves|load|save|cmd|log|report|claude|bench|results|web|update) "cmd_$c" "$@";;
+  start|stop|restart) [ "$c" = stop ] || { as_server sh -c ": > $DATA/.starts"; systemctl reset-failed $UNIT 2>/dev/null; }; systemctl "$c" $UNIT && { [ "$c" = stop ] && echo "关了，存档已存。" || cmd_status; };;
+  uninstall) exec bash /opt/mindustry/uninstall.sh;;
+  *) usage; exit 1;;
+esac

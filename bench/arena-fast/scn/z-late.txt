@@ -1,0 +1,22 @@
+# 后期混编防线：幽灵 2、厄兆 2、气旋 4、浪涌 4
+include base-n.inc
+set f 10
+set sc 2
+set ca metaglass
+set ra graphite
+set pa graphite
+set cw none
+set rw none
+set pw none
+set fw none
+row titanium-wall-large 66 20 0 2 20
+row spectre 60 34 0 12 2 ammo=$pa coolant=$pw
+row cyclone 60 22 0 6 2 ammo=$ca coolant=$cw
+row cyclone 60 52 0 6 2 ammo=$ca coolant=$cw
+row ripple 52 28 0 8 4 ammo=$ra coolant=$rw
+row foreshadow 45 34 0 12 2 ammo=surge-alloy coolant=$fw
+row scatter 22 36 0 8 2 ammo=metaglass
+include e-heavy.inc
+wave 1 dagger 30
+wave 3 horizon 12
+wave 5 zenith 8

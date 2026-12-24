@@ -1,0 +1,14 @@
+# small questions, filling times, exploding boxes
+kind=facts min=0
+kind=fill unit=mega lanes=1 min=2 warm=0
+kind=fill unit=mega lanes=2 min=2 warm=0
+kind=fill unit=mega lanes=3 min=2 warm=0
+kind=fill unit=quad lanes=1 min=2 warm=0
+kind=fill unit=quad lanes=2 min=2 warm=0
+kind=fill unit=quad lanes=3 min=2 warm=0
+kind=fill unit=quad lanes=4 min=2 warm=0
+kind=fill unit=mega lanes=3 items=graphite,silicon,plastanium min=2 warm=0
+kind=carrier unit=mega d=80 depot=ripples items=blast-compound low=150 min=8 warm=4 at=300:killfront
+kind=carrier unit=mega d=80 depot=ripples items=pyratite low=150 min=8 warm=4 at=300:killfront
+kind=carrier unit=mega d=80 depot=ripples items=graphite low=150 min=8 warm=4 at=300:killfront
+kind=carrier unit=mega d=80 bay=ideal lines=2 min=20 warm=5

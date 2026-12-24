@@ -1,0 +1,592 @@
+t=0
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 0.072 | 0.03 | 0.03
+  Way[picks=[0], delay=0] all 0.00 value 0.058 | 0.03 | 0.03
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00
+ works until 240
+ -> [1] at 60
+t=60
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 0.072 | 0.03 | 0.03
+  Way[picks=[0], delay=0] all 0.00 value 0.057 | 0.03 | 0.03
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00
+ -> [1] at 60
+t=75
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 0.072 | 0.03 | 0.03
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00
+ works until 555, undecided
+ -> [0] at 375
+t=375
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 0.078 | 0.03 | 0.03
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00
+ -> [0] at 375
+t=390
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 0.072 | 0.03 | 0.03
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00
+ works until 870, undecided
+ -> [0] at 690
+t=690
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true], Guess[fed=true, walk=false, loaded=false], Guess[fed=true, walk=true, loaded=false]]
+  Way[picks=[], delay=0] all 0.00 value 0.119 | 0.05 | 0.05 | 0.05 | 0.05
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+ -> [0] at 690
+t=705
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true], Guess[fed=true, walk=false, loaded=false], Guess[fed=true, walk=true, loaded=false]]
+  Way[picks=[], delay=0] all 0.00 value 0.119 | 0.05 | 0.05 | 0.05 | 0.05
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+ works until 1185, undecided
+ -> [0] at 1005
+t=1005
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true], Guess[fed=true, walk=false, loaded=false], Guess[fed=true, walk=true, loaded=false]]
+  Way[picks=[], delay=0] all 0.00 value 0.118 | 0.05 | 0.05 | 0.05 | 0.05
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+ -> [0] at 1005
+t=1020
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true], Guess[fed=true, walk=false, loaded=false], Guess[fed=true, walk=true, loaded=false]]
+  Way[picks=[], delay=0] all 0.00 value 0.121 | 0.05 | 0.06 | 0.06 | 0.06
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+ works until 1500, undecided
+ -> [0] at 1320
+t=1320
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true], Guess[fed=true, walk=false, loaded=false], Guess[fed=true, walk=true, loaded=false]]
+  Way[picks=[], delay=0] all 0.00 value 0.153 | 0.08 | 0.08 | 0.08 | 0.05
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+ -> [0] at 1320
+t=1335
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true], Guess[fed=true, walk=false, loaded=false], Guess[fed=true, walk=true, loaded=false]]
+  Way[picks=[], delay=0] all 0.00 value 0.165 | 0.08 | 0.08 | 0.08 | 0.08
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+ works until 1575, undecided
+ -> [0] at 1485
+t=1485
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true], Guess[fed=true, walk=false, loaded=false], Guess[fed=true, walk=true, loaded=false]]
+  Way[picks=[], delay=0] all 0.00 value 0.155 | 0.07 | 0.07 | 0.07 | 0.07
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+ -> [0] at 1485
+t=1500
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true], Guess[fed=true, walk=false, loaded=false], Guess[fed=true, walk=true, loaded=false]]
+  Way[picks=[], delay=0] all 0.00 value 0.150 | 0.07 | 0.07 | 0.07 | 0.07
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+ works until 1620, undecided
+ -> [0] at 1575
+t=1575
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true], Guess[fed=true, walk=false, loaded=false], Guess[fed=true, walk=true, loaded=false]]
+  Way[picks=[], delay=0] all 0.00 value 0.132 | 0.06 | 0.06 | 0.06 | 0.06
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+ -> [0] at 1575
+t=1590
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true], Guess[fed=true, walk=false, loaded=false], Guess[fed=true, walk=true, loaded=false]]
+  Way[picks=[], delay=0] all 0.00 value 0.129 | 0.06 | 0.06 | 0.06 | 0.06
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+ works until 1620, undecided
+ -> [0] at 1605
+t=1605
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true], Guess[fed=true, walk=false, loaded=false], Guess[fed=true, walk=true, loaded=false]]
+  Way[picks=[], delay=0] all 0.00 value 0.125 | 0.06 | 0.06 | 0.06 | 0.06
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+ -> [0] at 1605
+t=1620
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true], Guess[fed=true, walk=false, loaded=false], Guess[fed=true, walk=true, loaded=false]]
+  Way[picks=[], delay=0] all 0.00 value 0.123 | 0.06 | 0.06 | 0.06 | 0.06
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+ works until 1635, undecided
+ -> [0] at 1620
+t=1635
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true], Guess[fed=true, walk=false, loaded=false], Guess[fed=true, walk=true, loaded=false]]
+  Way[picks=[], delay=0] all 0.00 value 0.119 | 0.05 | 0.05 | 0.05 | 0.05
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+ works until 1635, undecided
+ -> [0] at 1635
+{"scene":"exam.scenes.DryStart","answer":"exam.answers.Chief","seed":1,"pass":true,"why":"both clear","v":1,"x":46,"y":20,"requests":10,"denied":9,"killed":2,"tower":true,"ammoItems":21,"coreHealth":1091.0}
+t=0
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 0.072 | 0.03 | 0.03
+  Way[picks=[0], delay=0] all 0.00 value 0.058 | 0.03 | 0.03
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00
+ works until 180
+ -> [1] at 45
+t=45
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 0.072 | 0.03 | 0.03
+  Way[picks=[0], delay=0] all 0.00 value 0.053 | 0.03 | 0.03
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00
+ -> [1] at 45
+t=60
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 0.072 | 0.03 | 0.03
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00
+ works until 540, undecided
+ -> [0] at 360
+t=360
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 0.078 | 0.03 | 0.03
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00
+ -> [0] at 360
+t=375
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 0.072 | 0.03 | 0.03
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00
+ works until 855, undecided
+ -> [0] at 675
+t=675
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true], Guess[fed=true, walk=false, loaded=false], Guess[fed=true, walk=true, loaded=false]]
+  Way[picks=[], delay=0] all 0.00 value 0.119 | 0.05 | 0.05 | 0.05 | 0.05
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+ -> [0] at 675
+t=690
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true], Guess[fed=true, walk=false, loaded=false], Guess[fed=true, walk=true, loaded=false]]
+  Way[picks=[], delay=0] all 0.00 value 0.119 | 0.05 | 0.05 | 0.05 | 0.05
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+ works until 1170, undecided
+ -> [0] at 990
+t=990
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true], Guess[fed=true, walk=false, loaded=false], Guess[fed=true, walk=true, loaded=false]]
+  Way[picks=[], delay=0] all 0.00 value 0.116 | 0.05 | 0.05 | 0.05 | 0.05
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+ -> [0] at 990
+t=1005
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true], Guess[fed=true, walk=false, loaded=false], Guess[fed=true, walk=true, loaded=false]]
+  Way[picks=[], delay=0] all 0.00 value 0.118 | 0.05 | 0.05 | 0.05 | 0.05
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+ works until 1485, undecided
+ -> [0] at 1305
+t=1305
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true], Guess[fed=true, walk=false, loaded=false], Guess[fed=true, walk=true, loaded=false]]
+  Way[picks=[], delay=0] all 0.00 value 0.153 | 0.08 | 0.08 | 0.05 | 0.08
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+ -> [0] at 1305
+t=1320
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true], Guess[fed=true, walk=false, loaded=false], Guess[fed=true, walk=true, loaded=false]]
+  Way[picks=[], delay=0] all 0.00 value 0.165 | 0.08 | 0.08 | 0.08 | 0.08
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+ works until 1560, undecided
+ -> [0] at 1470
+t=1470
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true], Guess[fed=true, walk=false, loaded=false], Guess[fed=true, walk=true, loaded=false]]
+  Way[picks=[], delay=0] all 0.00 value 0.156 | 0.07 | 0.07 | 0.07 | 0.07
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+ -> [0] at 1470
+t=1485
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true], Guess[fed=true, walk=false, loaded=false], Guess[fed=true, walk=true, loaded=false]]
+  Way[picks=[], delay=0] all 0.00 value 0.155 | 0.07 | 0.07 | 0.07 | 0.07
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+ works until 1605, undecided
+ -> [0] at 1560
+t=1560
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true], Guess[fed=true, walk=false, loaded=false], Guess[fed=true, walk=true, loaded=false]]
+  Way[picks=[], delay=0] all 0.00 value 0.136 | 0.06 | 0.06 | 0.06 | 0.06
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+ -> [0] at 1560
+t=1575
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true], Guess[fed=true, walk=false, loaded=false], Guess[fed=true, walk=true, loaded=false]]
+  Way[picks=[], delay=0] all 0.00 value 0.131 | 0.06 | 0.06 | 0.06 | 0.06
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+ works until 1635, undecided
+ -> [0] at 1605
+t=1605
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true], Guess[fed=true, walk=false, loaded=false], Guess[fed=true, walk=true, loaded=false]]
+  Way[picks=[], delay=0] all 0.00 value 0.125 | 0.06 | 0.06 | 0.06 | 0.06
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+ -> [0] at 1605
+t=1620
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true], Guess[fed=true, walk=false, loaded=false], Guess[fed=true, walk=true, loaded=false]]
+  Way[picks=[], delay=0] all 0.00 value 0.122 | 0.06 | 0.06 | 0.06 | 0.06
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+ works until 1635, undecided
+ -> [0] at 1620
+t=1635
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true], Guess[fed=true, walk=false, loaded=false], Guess[fed=true, walk=true, loaded=false]]
+  Way[picks=[], delay=0] all 0.00 value 0.118 | 0.05 | 0.05 | 0.05 | 0.05
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+ works until 1635, undecided
+ -> [0] at 1635
+{"scene":"exam.scenes.DryStart","answer":"exam.answers.Chief","seed":2,"pass":true,"why":"both clear","v":1,"x":44,"y":28,"requests":10,"denied":9,"killed":2,"tower":true,"ammoItems":20,"coreHealth":1091.0}
+t=0
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 0.072 | 0.03 | 0.03
+  Way[picks=[0], delay=0] all 0.00 value 0.059 | 0.03 | 0.03
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00
+ works until 240
+ -> [1] at 60
+t=60
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 0.072 | 0.03 | 0.03
+  Way[picks=[0], delay=0] all 0.00 value 0.057 | 0.03 | 0.03
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00
+ -> [1] at 60
+t=75
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 0.072 | 0.03 | 0.03
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00
+ works until 555, undecided
+ -> [0] at 375
+t=375
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 0.078 | 0.03 | 0.03
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00
+ -> [0] at 375
+t=390
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true]]
+  Way[picks=[], delay=0] all 0.00 value 0.072 | 0.03 | 0.03
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00
+ works until 870, undecided
+ -> [0] at 690
+t=690
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true], Guess[fed=true, walk=false, loaded=false], Guess[fed=true, walk=true, loaded=false]]
+  Way[picks=[], delay=0] all 0.00 value 0.119 | 0.05 | 0.05 | 0.05 | 0.05
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+ -> [0] at 690
+t=705
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true], Guess[fed=true, walk=false, loaded=false], Guess[fed=true, walk=true, loaded=false]]
+  Way[picks=[], delay=0] all 0.00 value 0.119 | 0.05 | 0.05 | 0.05 | 0.05
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+ works until 1185, undecided
+ -> [0] at 1005
+t=1005
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true], Guess[fed=true, walk=false, loaded=false], Guess[fed=true, walk=true, loaded=false]]
+  Way[picks=[], delay=0] all 0.00 value 0.118 | 0.05 | 0.05 | 0.05 | 0.05
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+ -> [0] at 1005
+t=1020
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true], Guess[fed=true, walk=false, loaded=false], Guess[fed=true, walk=true, loaded=false]]
+  Way[picks=[], delay=0] all 0.00 value 0.120 | 0.05 | 0.06 | 0.06 | 0.05
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+ works until 1500, undecided
+ -> [0] at 1320
+t=1320
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true], Guess[fed=true, walk=false, loaded=false], Guess[fed=true, walk=true, loaded=false]]
+  Way[picks=[], delay=0] all 0.00 value 0.165 | 0.08 | 0.08 | 0.08 | 0.08
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+ -> [0] at 1320
+t=1335
+ wants [kill  0.0 by 1650]
+ facts []
+ news [enemy  2.0 at [680, 1080] [marked lane]]
+ claims []
+ hand {}
+ puzzling [contacts at 680 and 1080]
+ ghosts 0 guesses [Guess[fed=true, walk=false, loaded=true], Guess[fed=true, walk=true, loaded=true], Guess[fed=true, walk=false, loaded=false], Guess[fed=true, walk=true, loaded=false]]
+  Way[picks=[], delay=0] all 0.00 value 0.165 | 0.08 | 0.08 | 0.08 | 0.08
+  Way[picks=[0], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+  Way[picks=[1], delay=0] all 1.00 value 15.986 | 1.00 | 1.00 | 1.00 | 1.00
+ works until 1575, undecided
+ -> [0] at 1485

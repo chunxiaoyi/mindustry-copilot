@@ -1,0 +1,83 @@
+=== batch
+load squad-base
+plant 塑钢12 oil=462,318 near=474,305
+step 15s
+--- answer
+loaded squad-base
+map Littoral Shipyard 600x600 · survival · t120 (2s) paused
+wave 1, no waves · enemies 0 · CHEATS USED 7×
+core core-nucleus@442,307 hp 6000/6000 cap 14000
+  copper 14000 · lead 14000 · metaglass 14000 · graphite 14000 · sand 14000 · coal 14000 · titanium 14000 · thorium 14000 · scrap 14000 · silicon 14000 · plastanium 1000 · phase-fabric 14000 · surge-alloy 14000 · spore-pod 14000 · blast-compound 14000 · pyratite 14000
+enemy crux cores: core-foundation@234,135 hp3500 core-foundation@382,177 hp3500 core-nucleus@215,242 hp6000 core-nucleus@144,436 hp6000
+you: gamma@442,307 hp 220/220 · idle
+power grid near 462,297: makes 999999.9/s, needs 0/s, satisfied 0%
+more: status all
++ 塑钢12 at 455,300 turned 90°, 127 pieces
+   titanium 449,306 → 465,301: 28 tiles
+   titanium 449,308 → 465,309: 24 tiles
+   plastanium 454,305 → 447,305: 5 tiles, 1 bridges
+   · oil for 1 from your liquid-source@462,318, 6000 of 180/s
+   · power from the grid of power-source@462,297 (makes 999999/s), 999999/s to spare, 0 nodes
+   costs copper 214, lead 1703, metaglass 140, graphite 788, titanium 1065, silicon 1020
+   gives plastanium 600 a minute, 83 % of what it could: titanium 20 of 24/s over 2 belts
+it reports by itself when it runs, or: plant status
+▶ t120→1020 (15s) · wave 1, no waves · enemies 0
+   core 100% · lead 13637 (−363) · graphite 13811 (−189) · titanium 13748 (−252) · silicon 13748 (−252)
+   built plastanium-compressor×3 · queue 124 left
+=== batch
+cheat give graphite -14000
+step 60s !
+plant status
+queue
+cheat give graphite 6000
+until planted max=6m !
+step 30s
+plant status
+--- answer
+[CHEAT] gave -13811 graphite, core has 0/14000
+▶ t1020→4620 (60s) · wave 1, no waves · enemies 0
+   core 100% · copper 13786 (−214) · lead 13314 (−323) · metaglass 13990 (−10) · titanium 13347 (−401) · silicon 13688 (−60)
+   built titanium-conveyor×55 bridge-conveyor×18 conduit×10 battery×7 sorter×2 unloader×2 overflow-gate×2 power-node×2 · queue 26 left (still short of graphite 599), saving up
+   ⚠ plant 塑钢12 at 455,300: 101 of 127 pieces stand
+      missing plastanium-compressor@462,303 plastanium-compressor@459,303 plastanium-compressor@456,303 plastanium-compressor@462,306 plastanium-compressor@459,306 … (26): short of graphite
+      planned for 83 %: titanium 20 of 24/s over 2 belts
+      the rest is built by itself as soon as that changes
+⚠ plant 塑钢12 at 455,300: 101 of 127 pieces stand
+   missing plastanium-compressor@462,303 plastanium-compressor@459,303 plastanium-compressor@456,303 plastanium-compressor@462,306 plastanium-compressor@459,306 … (26): short of graphite
+   planned for 83 %: titanium 20 of 24/s over 2 belts
+   the rest is built by itself as soon as that changes
+  plastanium-compressor@462,303 15% waiting for materials
+  plastanium-compressor@459,303 waiting for materials
+  plastanium-compressor@456,303 waiting for materials
+  plastanium-compressor@462,306 waiting for materials
+  plastanium-compressor@459,306 waiting for materials
+  plastanium-compressor@456,306 waiting for materials
+  plastanium-compressor@462,309 waiting for materials
+  plastanium-compressor@459,309 waiting for materials
+  plastanium-compressor@456,309 waiting for materials
+  bridge-conduit@461,300 waiting for materials
+  bridge-conduit@458,300 waiting for materials
+  bridge-conduit@458,301 waiting for materials
+  bridge-conduit@458,304 waiting for materials
+  bridge-conduit@465,305 waiting for materials
+  bridge-conduit@462,305 waiting for materials
+  bridge-conduit@461,305 waiting for materials
+  bridge-conduit@460,305 waiting for materials
+  bridge-conduit@459,305 waiting for materials
+  bridge-conduit@458,305 waiting for materials
+  liquid-router@457,305 waiting for materials
+  bridge-conduit@458,306 waiting for materials
+  bridge-conduit@458,309 waiting for materials
+  bridge-conduit@461,310 waiting for materials
+  bridge-conduit@458,310 waiting for materials
+  bridge-conduit@464,311 waiting for materials
+  bridge-conduit@464,315 waiting for materials
+[CHEAT] gave 6000 graphite, core has 6000/14000
+▶ t4620→8550 (65.5s) · wave 1, no waves · enemies 0
+   core 100% · lead 12297 (−1017) · metaglass 13860 (−130) · graphite 5401 (−599) · titanium 12169 (−1178) · silicon 12980 (−708) · plastanium 1141 (+141)
+   built bridge-conduit×16 plastanium-compressor×9 liquid-router×1
+   ✓ plant 塑钢12 at 455,300: all 12 run, 100% of the time
+   ■ reached: planted
+▶ t8550→10350 (30s) · wave 1, no waves · enemies 0
+   core 100% · titanium 11509 (−660) · plastanium 1473 (+332)
+✓ plant 塑钢12 at 455,300: all 12 run, 100% of the time

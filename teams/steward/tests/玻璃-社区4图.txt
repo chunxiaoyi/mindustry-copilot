@@ -1,0 +1,4 @@
+OK   Unity_Coast_Outpost 缺玻璃了 stage 1: first after 63 s, 72/min, done at 111 s, jams 0, worst step 150 ms, search 2876 ms, longest bite 77.4 at Flow.carrier:133
+OK   Spore_canyon 缺玻璃了 stage 1: first after 143 s, 55/min, done at 184 s, jams 0, worst step 112 ms, search 13744 ms, longest bite 75.4 at Lane.breathe:105
+OK   Oil_Field 缺玻璃了 stage 1: first after 79 s, 229/min, done at 134 s, jams 0, worst step 119 ms, search 8881 ms, longest bite 78.6 at Plan$1S.push:496
+OK   Black_Sand_Fortress 缺玻璃了 stage 1: first after 59 s, 230/min, done at 115 s, jams 0, worst step 132 ms, search 4349 ms, longest bite 77.2 at Plan.route:540

@@ -1,0 +1,109 @@
+size 15 17
+tag name 瘤变通量
+tag description 
+label 瘤变
+payload-mass-driver 1 15 0 to:12,0
+payload-loader 4 15 2 
+constructor 7 15 2 block:reinforced-liquid-container
+small-deconstructor 10 15 0 
+payload-mass-driver 13 15 2 to:-169,-149
+beam-node 0 13 0 
+beam-node 1 13 0 
+reinforced-bridge-conduit 4 13 1 
+reinforced-bridge-conduit 7 13 2 
+reinforced-bridge-conduit 10 13 2 
+beam-node 13 13 0 
+beam-node 14 13 0 
+beam-node 0 12 0 
+beam-node 1 12 0 
+reinforced-liquid-container 2 12 0 
+beam-node 4 12 0 
+electric-heater 5 12 3 
+beam-node 7 12 0 
+electric-heater 8 12 3 
+beam-node 10 12 0 
+reinforced-liquid-container 11 12 0 
+beam-node 13 12 0 
+beam-node 14 12 0 
+neoplasia-reactor 2 9 0 
+neoplasia-reactor 12 9 2 
+reinforced-bridge-conduit 0 6 1 
+overflow-duct 1 6 1 
+duct-bridge 2 6 0 
+reinforced-conduit 3 6 1 
+duct-bridge 4 6 0 
+reinforced-bridge-conduit 12 6 1 
+reinforced-bridge-conduit 13 6 1 
+duct 14 6 1 
+duct 0 5 0 
+underflow-duct 1 5 0 
+duct-bridge 2 5 3 
+reinforced-conduit 3 5 1 
+beam-node 4 5 0 
+phase-heater 5 5 1 
+cyanogen-synthesizer 8 5 0 
+phase-heater 10 5 2 
+duct-bridge 12 5 2 
+duct-unloader 13 5 0 item:phase-fabric
+overflow-duct 14 5 0 
+reinforced-bridge-conduit 0 4 1 
+reinforced-conduit 3 4 1 
+beam-node 4 4 0 
+beam-node 5 4 0 
+beam-node 6 4 0 
+duct-bridge 10 4 2 
+reinforced-liquid-router 11 4 0 
+reinforced-bridge-conduit 12 4 1 
+reinforced-bridge-conduit 13 4 1 
+beam-node 14 4 0 
+reinforced-liquid-junction 0 3 0 
+reinforced-liquid-container 1 3 0 
+reinforced-liquid-junction 3 3 0 
+reinforced-liquid-junction 4 3 0 
+reinforced-liquid-junction 5 3 0 
+reinforced-liquid-junction 6 3 0 
+reinforced-liquid-junction 7 3 0 
+reinforced-liquid-junction 8 3 0 
+reinforced-liquid-junction 9 3 0 
+reinforced-liquid-junction 12 3 0 
+reinforced-liquid-junction 13 3 0 
+reinforced-liquid-junction 14 3 0 
+beam-node 0 2 0 
+reinforced-message 1 2 0 str:瘤变通量 by废\n外侧芳油内侧水\n记得排瘤液 接石墨
+duct-bridge 2 2 0 
+reinforced-bridge-conduit 5 2 0 
+duct-bridge 6 2 0 
+beam-node 7 2 0 
+reinforced-bridge-conduit 8 2 1 
+duct-bridge 9 2 0 
+reinforced-liquid-container 10 2 0 
+duct-bridge 12 2 1 
+reinforced-liquid-junction 0 1 0 
+reinforced-liquid-junction 1 1 0 
+reinforced-liquid-junction 2 1 0 
+reinforced-liquid-container 3 1 0 
+reinforced-liquid-junction 5 1 0 
+reinforced-liquid-junction 6 1 0 
+reinforced-liquid-junction 7 1 0 
+reinforced-liquid-junction 8 1 0 
+reinforced-liquid-junction 9 1 0 
+reinforced-liquid-junction 10 1 0 
+reinforced-liquid-junction 11 1 0 
+reinforced-liquid-junction 12 1 0 
+reinforced-liquid-container 13 1 0 
+duct 0 0 0 
+duct 1 0 0 
+duct 2 0 0 
+duct 3 0 0 
+duct 4 0 0 
+duct 5 0 0 
+duct 6 0 0 
+duct 7 0 0 
+duct 8 0 0 
+duct 9 0 0 
+duct-bridge 10 0 1 
+duct-unloader 11 0 0 item:graphite
+duct 12 0 0 
+duct 13 0 0 
+duct 14 0 0 
+

@@ -1,0 +1,3 @@
+#!/bin/sh
+export MDT_DATA=${MDT_DATA:-/root/w/run/live}
+exec python3 /root/w/mg-live/mdt "$@"

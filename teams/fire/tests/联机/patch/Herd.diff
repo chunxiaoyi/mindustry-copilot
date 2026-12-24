@@ -1,0 +1,20 @@
+--- orig/Herd.java	2026-12-24 15:48:17.726000817 +0000
++++ src/claudectl/Herd.java	2026-12-24 16:21:17.924968329 +0000
+@@ -48,14 +48,14 @@
+ 
+     /** Notices orders that people gave, forgets units that are gone. */
+     static void tick(){
+-        if(++round % 10 != 0) return;
++        //every frame: an algorithm that runs before this has seen a person's order takes the unit straight back
+         for(Unit u : player.team().data().units){
+-            if(u.lastCommanded == null || u.lastCommanded.equals(mark)) continue;
++            if(u.lastCommanded == null || u.lastCommanded == mark) continue;
+             boolean own = net.active() && player != null && u.lastCommanded.equals(player.coloredName());
+             if(!own) taken(u, NetCtl.clean(u.lastCommanded));
+             u.lastCommanded = mark;
+         }
+-        if(round % 600 == 0){
++        if(++round % 600 == 0){
+             IntSeq gone = new IntSeq();
+             for(var e : holds.entries()) if(Groups.unit.getByID(e.key) == null) gone.add(e.key);
+             for(int i = 0; i < gone.size; i++) holds.remove(gone.get(i));

@@ -1,0 +1,101 @@
+{
+  "maps": [
+    {
+      "map": 0,
+      "type": "dagger",
+      "held": 3,
+      "cheap": 0.11995553317410991,
+      "model": 0.0002610671232060515
+    },
+    {
+      "map": 1,
+      "type": "flare",
+      "held": 3,
+      "cheap": 0.19813819061862506,
+      "model": 0.11768954551666247
+    },
+    {
+      "map": 2,
+      "type": "stell",
+      "held": 2,
+      "cheap": 0.11105260089714898,
+      "model": 0.006419274314979
+    },
+    {
+      "map": 3,
+      "type": "risso",
+      "held": 1,
+      "cheap": 0.12440849006854901,
+      "model": 0.11574261960863018
+    },
+    {
+      "map": 4,
+      "type": "mace",
+      "held": 1,
+      "cheap": 0.14260193432465537,
+      "model": 0.09723854442639156
+    },
+    {
+      "map": 5,
+      "type": "dagger",
+      "held": 3,
+      "cheap": 0.11766271256287089,
+      "model": 0.001705338799367635
+    },
+    {
+      "map": 6,
+      "type": "flare",
+      "held": 3,
+      "cheap": 0.18046299110124714,
+      "model": 0.0891109793668228
+    },
+    {
+      "map": 7,
+      "type": "merui",
+      "held": 2,
+      "cheap": 0.11250787598110161,
+      "model": 0.007888788486606598
+    }
+  ],
+  "wins": 8,
+  "select": "model",
+  "cheap": 0.1383487910910385,
+  "model": 0.05450701970533329,
+  "spawnChecks": 45,
+  "units": 386,
+  "errors": 0,
+  "lostMAE": 117.18033553661901,
+  "baseLosses": 22,
+  "attempted": 21,
+  "fullHeld": 18,
+  "halfLost": 17,
+  "halfNonzero": 20,
+  "halfNonzeroLost": 16,
+  "censored": 0,
+  "speed": [
+    {
+      "kind": "speed",
+      "map": 5,
+      "seed": 589332019,
+      "calls": 62,
+      "medianMs": 0.9035,
+      "maxMs": 0.9122
+    },
+    {
+      "kind": "speed",
+      "map": 5,
+      "seed": 589332020,
+      "calls": 48,
+      "medianMs": 0.9018,
+      "maxMs": 0.9243
+    },
+    {
+      "kind": "speed",
+      "map": 5,
+      "seed": 589332021,
+      "calls": 103,
+      "medianMs": 0.9031,
+      "maxMs": 0.9295
+    }
+  ]
+}

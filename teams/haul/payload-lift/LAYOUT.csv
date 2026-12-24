@@ -1,0 +1,55 @@
+# Coordinates: x = 0 is the right-most column of a core-nucleus (5x5), y = 0 its middle row. x,y = the block's own tile
+# (3x3: the centre, 2x2: the lower-left tile). rotation 0 right, 1 up, 2 left, 3 down. For another core size keep x, shift y.
+# The front half can be moved anywhere: only the pad positions in the mlog settings change.
+layout,block,x,y,rotation,config
+# BOX: 1 mega + 3 containers -> 5 ripples, 150 tiles away. Pads: home (2,4) and (2,-5), front (153,0) and (156,0).
+# Settings in layout coordinates: hx 2.5 hy 4.5 hdx 0 hdy -9  fx 153.5 fy 0.5 fdx 3 fdy 0  (add your core's position).
+# The front pad at (156,0) starts empty. Vault (2,0) touches the core and only gives more edge for unloaders.
+box,vault,2,0,0,
+box,unloader,2,2,0,graphite
+box,inverted-sorter,2,3,0,
+box,unloader,3,2,0,graphite
+box,inverted-sorter,3,3,0,
+box,unloader,4,1,0,graphite
+box,titanium-conveyor,4,2,1,
+box,titanium-conveyor,4,3,1,
+box,titanium-conveyor,4,4,2,
+box,unloader,2,-2,0,graphite
+box,inverted-sorter,2,-3,0,
+box,unloader,3,-2,0,graphite
+box,inverted-sorter,3,-3,0,
+box,unloader,4,-1,0,graphite
+box,titanium-conveyor,4,-2,3,
+box,titanium-conveyor,4,-3,3,
+box,titanium-conveyor,4,-4,2,
+box,container,2,4,0,
+box,container,2,-5,0,
+box,container,153,0,0,
+box,micro-processor,10,0,0,mlog/carrier.mlog
+box,unloader,155,1,0,
+box,bridge-conveyor,155,2,0,link to 155;5
+box,bridge-conveyor,155,5,0,
+box,ripple,153,4,0,
+box,ripple,157,4,0,
+box,ripple,155,7,0,
+box,unloader,155,0,0,
+box,bridge-conveyor,155,-1,0,link to 155;-4
+box,bridge-conveyor,155,-4,0,
+box,ripple,153,-3,0,
+box,ripple,157,-3,0,
+# HAND: 5 flares, no boxes in the air, one container at the front -> the same 5 ripples.
+# Settings in layout coordinates: hx -2 hy 0 (core centre)  fx 151.5 fy 0.5 (container centre).
+hand,container,151,0,0,
+hand,unloader,153,1,0,
+hand,bridge-conveyor,153,2,0,link to 153;5
+hand,bridge-conveyor,153,5,0,
+hand,ripple,151,4,0,
+hand,ripple,155,4,0,
+hand,ripple,153,7,0,
+hand,unloader,153,0,0,
+hand,bridge-conveyor,153,-1,0,link to 153;-4
+hand,bridge-conveyor,153,-4,0,
+hand,ripple,151,-3,0,
+hand,ripple,155,-3,0,
+hand,micro-processor,1,6,0,mlog/hand.mlog
+# DIRECT: no container at all, one flare per ripple: fx fy = the ripple's centre. One micro-processor per ripple.

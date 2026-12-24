@@ -1,0 +1,10 @@
+# ammo eaten by depots that never stop firing
+kind=demand turret=ripple n=5 items=graphite min=4 warm=1
+kind=demand turret=ripple n=5 items=graphite min=4 warm=1 cool=water
+kind=demand turret=spectre n=7 items=thorium min=4 warm=1
+kind=demand turret=spectre n=7 items=thorium min=4 warm=1 cool=water
+kind=demand turret=spectre n=7 items=graphite min=4 warm=1
+kind=demand turret=cyclone n=6 items=plastanium min=4 warm=1
+kind=demand turret=cyclone n=6 items=metaglass min=4 warm=1
+kind=demand turret=salvo n=6 items=graphite min=4 warm=1
+kind=demand turret=fuse n=6 items=thorium min=4 warm=1

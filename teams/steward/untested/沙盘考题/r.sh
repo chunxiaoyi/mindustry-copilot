@@ -1,0 +1,3 @@
+#!/bin/sh
+# runs a test class: r.sh Class args…
+unset JAVA_TOOL_OPTIONS; export LC_ALL=C.UTF-8; cd "$(dirname "$0")"; exec java -Dfile.encoding=UTF-8 -Xmx1g -cp ../server.jar:$(readlink -f build) "$@"

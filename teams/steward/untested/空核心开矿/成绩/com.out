@@ -1,0 +1,363 @@
+/root/w/pool/com/247air.msav 512x512 core core-nucleus cap 13000 at 126,311 unit gamma build 1.0*1.0 costmul 1.0 mine 8.0 tier 2 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 51 tiles<28 0 <40 0 <60 52
+    lead low false hard 1 cost 0.7 base 1.4 closest 26 tiles<28 27 <40 72 <60 98
+    sand low true hard 0 cost 1.0 base 1.0 closest 10 tiles<28 1400 <40 2731 <60 3879
+    coal low false hard 2 cost 1.0 base 1.8 closest 24 tiles<28 14 <40 52 <60 154
+    titanium low false hard 3 cost 1.0 base 2.2 closest 46 tiles<28 0 <40 0 <60 48
+    thorium low false hard 4 cost 1.1 base 2.6 closest 36 tiles<28 0 <40 4 <60 50
+    scrap low false hard 0 cost 0.5 base 1.0 closest 10 tiles<28 104 <40 142 <60 291
+/root/w/pool/com/27.msav 600x600 core core-nucleus cap 13000 at 467,63 unit gamma build 1.0*1.0 costmul 1.0 mine 8.0 tier 2 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 26 tiles<28 22 <40 77 <60 80
+    lead low false hard 1 cost 0.7 base 1.4 closest 26 tiles<28 32 <40 48 <60 112
+    sand low true hard 0 cost 1.0 base 1.0 closest 31 tiles<28 24 <40 80 <60 209
+    titanium low false hard 3 cost 1.0 base 2.2 closest 37 tiles<28 0 <40 12 <60 16
+    thorium low false hard 4 cost 1.1 base 2.6 closest 28 tiles<28 2 <40 16 <60 48
+/root/w/pool/com/A_WW2_Attack_Map.msav 500x453 core core-nucleus cap 26000 at 194,126 unit gamma build 1.0*1.75 costmul 0.9 mine 8.0 tier 2 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 7 tiles<28 81 <40 106 <60 113
+    lead low false hard 1 cost 0.7 base 1.4 closest 19 tiles<28 38 <40 85 <60 85
+    sand low true hard 0 cost 1.0 base 1.0 closest 5 tiles<28 95 <40 130 <60 307
+    coal low false hard 2 cost 1.0 base 1.8 closest 38 tiles<28 0 <40 14 <60 117
+    titanium low false hard 3 cost 1.0 base 2.2 closest 59 tiles<28 0 <40 0 <60 3
+    thorium low false hard 4 cost 1.1 base 2.6 closest 76 tiles<28 0 <40 0 <60 0
+    scrap low false hard 0 cost 0.5 base 1.0 closest 39 tiles<28 0 <40 1 <60 22
+/root/w/pool/com/Attack-S001.msav 668x668 core core-nucleus cap 13000 at 599,244 unit gamma build 1.0*1.0 costmul 1.0 mine 8.0 tier 2 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 27 tiles<28 17 <40 78 <60 78
+    lead low false hard 1 cost 0.7 base 1.4 closest 38 tiles<28 0 <40 2 <60 80
+    sand low true hard 0 cost 1.0 base 1.0 closest 4 tiles<28 1622 <40 2389 <60 3633
+    coal low false hard 2 cost 1.0 base 1.8 closest 11 tiles<28 75 <40 75 <60 107
+    titanium low false hard 3 cost 1.0 base 2.2 closest 67 tiles<28 0 <40 0 <60 0
+    scrap low false hard 0 cost 0.5 base 1.0 closest 60 tiles<28 0 <40 0 <60 0
+/root/w/pool/com/Basalt_Citadel.msav 440x440 core core-nucleus cap 13000 at 365,385 unit gamma build 1.0*1.0 costmul 1.0 mine 8.0 tier 2 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 28 tiles<28 18 <40 110 <60 128
+    lead low false hard 1 cost 0.7 base 1.4 closest 19 tiles<28 119 <40 190 <60 234
+    sand low true hard 0 cost 1.0 base 1.0 closest 12 tiles<28 256 <40 567 <60 1447
+    coal low false hard 2 cost 1.0 base 1.8 closest 20 tiles<28 70 <40 222 <60 301
+    titanium low false hard 3 cost 1.0 base 2.2 closest 48 tiles<28 0 <40 39 <60 198
+    thorium low false hard 4 cost 1.1 base 2.6 closest 41 tiles<28 0 <40 31 <60 136
+    scrap low false hard 0 cost 0.5 base 1.0 closest 22 tiles<28 60 <40 105 <60 168
+/root/w/pool/com/Bipolar_Disorder.msav 725x125 core core-shard cap 17000 at 417,1 unit alpha build 0.5*1.0 costmul 1.0 mine 6.5 tier 1 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 14 tiles<28 12 <40 12 <60 12
+    lead low false hard 1 cost 0.7 base 1.4 closest 14 tiles<28 21 <40 21 <60 21
+    graphite low false hard 0 cost 1.0 base 1.5 closest 75 tiles<28 0 <40 0 <60 0
+    sand low true hard 0 cost 1.0 base 1.0 closest 3 tiles<28 272 <40 496 <60 933
+    coal low false hard 2 cost 1.0 base 1.8 closest 33 tiles<28 0 <40 61 <60 95
+    titanium low false hard 3 cost 1.0 base 2.2 closest 31 tiles<28 0 <40 3 <60 3
+    scrap low false hard 0 cost 0.5 base 1.0 closest 271 tiles<28 0 <40 0 <60 0
+/root/w/pool/com/Black_Sand_Fortress.msav 430x430 core core-nucleus cap 13000 at 247,65 unit gamma build 1.0*1.0 costmul 1.0 mine 8.0 tier 2 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 16 tiles<28 115 <40 115 <60 115
+    lead low false hard 1 cost 0.7 base 1.4 closest 26 tiles<28 139 <40 216 <60 216
+    sand low true hard 0 cost 1.0 base 1.0 closest 8 tiles<28 1628 <40 2230 <60 3792
+    coal low false hard 2 cost 1.0 base 1.8 closest 24 tiles<28 140 <40 147 <60 298
+    titanium low false hard 3 cost 1.0 base 2.2 closest 38 tiles<28 0 <40 49 <60 171
+    thorium low false hard 4 cost 1.1 base 2.6 closest 31 tiles<28 0 <40 113 <60 127
+/root/w/pool/com/Black_Sand_Fortress_2.msav 430x430 core core-nucleus cap 13000 at 342,179 unit gamma build 1.0*3.0 costmul 0.25 mine 8.0 tier 2 mr 70.0 br 220.0 unitMine 3.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 31 tiles<28 0 <40 81 <60 161
+    lead low false hard 1 cost 0.7 base 1.4 closest 31 tiles<28 0 <40 163 <60 175
+    sand low true hard 0 cost 1.0 base 1.0 closest 3 tiles<28 2251 <40 4046 <60 6312
+    coal low false hard 2 cost 1.0 base 1.8 closest 20 tiles<28 71 <40 121 <60 121
+    titanium low false hard 3 cost 1.0 base 2.2 closest 22 tiles<28 49 <40 122 <60 122
+    thorium low false hard 4 cost 1.1 base 2.6 closest 22 tiles<28 53 <40 131 <60 131
+/root/w/pool/com/Black_Sand_Fortress_b.msav 430x430 core core-nucleus cap 13000 at 247,65 unit gamma build 1.0*1.0 costmul 1.0 mine 8.0 tier 2 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 16 tiles<28 115 <40 115 <60 115
+    lead low false hard 1 cost 0.7 base 1.4 closest 26 tiles<28 139 <40 216 <60 216
+    sand low true hard 0 cost 1.0 base 1.0 closest 8 tiles<28 1628 <40 2230 <60 3792
+    coal low false hard 2 cost 1.0 base 1.8 closest 24 tiles<28 140 <40 147 <60 298
+    titanium low false hard 3 cost 1.0 base 2.2 closest 38 tiles<28 0 <40 49 <60 171
+    thorium low false hard 4 cost 1.1 base 2.6 closest 31 tiles<28 0 <40 113 <60 127
+/root/w/pool/com/Blacksite_Armament_Network.msav 415x440 core core-nucleus cap 13000 at 312,326 unit gamma build 1.0*1.0 costmul 1.0 mine 8.0 tier 2 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 35 tiles<28 0 <40 12 <60 12
+    lead low false hard 1 cost 0.7 base 1.4 closest 31 tiles<28 0 <40 36 <60 51
+    sand low true hard 0 cost 1.0 base 1.0 closest 10 tiles<28 453 <40 803 <60 1237
+    coal low false hard 2 cost 1.0 base 1.8 closest 35 tiles<28 0 <40 3 <60 9
+    titanium low false hard 3 cost 1.0 base 2.2 closest 17 tiles<28 8 <40 8 <60 8
+    thorium low false hard 4 cost 1.1 base 2.6 closest 84 tiles<28 0 <40 0 <60 0
+    scrap low false hard 0 cost 0.5 base 1.0 closest 13 tiles<28 64 <40 92 <60 105
+/root/w/pool/com/Cruxscape_official.msav 414x414 core core-nucleus cap 13000 at 193,56 unit gamma build 1.0*1.0 costmul 1.0 mine 8.0 tier 2 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 36 tiles<28 0 <40 76 <60 187
+    lead low false hard 1 cost 0.7 base 1.4 closest 21 tiles<28 40 <40 69 <60 152
+    sand low true hard 0 cost 1.0 base 1.0 closest 8 tiles<28 1128 <40 1736 <60 2389
+    coal low false hard 2 cost 1.0 base 1.8 closest 11 tiles<28 70 <40 142 <60 168
+    titanium low false hard 3 cost 1.0 base 2.2 closest 55 tiles<28 0 <40 0 <60 29
+    thorium low false hard 4 cost 1.1 base 2.6 closest 16 tiles<28 31 <40 44 <60 98
+/root/w/pool/com/Differential_Difficulty_v11.msav 200x500 core core-foundation cap 18000 at 97,14 unit beta build 0.75*2.0 costmul 0.3 mine 7.0 tier 1 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 5 tiles<28 4 <40 4 <60 4
+    sand low true hard 0 cost 1.0 base 1.0 closest 32 tiles<28 0 <40 94 <60 254
+/root/w/pool/com/Dilapidated_Megalopolis_campaign_version.msav 442x442 core core-nucleus cap 13000 at 233,235 unit gamma build 1.0*1.0 costmul 1.0 mine 8.0 tier 2 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 18 tiles<28 50 <40 50 <60 50
+    lead low false hard 1 cost 0.7 base 1.4 closest 11 tiles<28 68 <40 83 <60 122
+    sand low true hard 0 cost 1.0 base 1.0 closest 7 tiles<28 1118 <40 1903 <60 4111
+    coal low false hard 2 cost 1.0 base 1.8 closest 35 tiles<28 0 <40 57 <60 146
+    titanium low false hard 3 cost 1.0 base 2.2 closest 17 tiles<28 63 <40 65 <60 120
+    thorium low false hard 4 cost 1.1 base 2.6 closest 25 tiles<28 22 <40 23 <60 51
+    scrap low false hard 0 cost 0.5 base 1.0 closest 35 tiles<28 37 <40 139 <60 354
+/root/w/pool/com/Fear.msav 50x50 core core-shard cap 4000 at 4,25 unit alpha build 0.5*10.0 costmul 0.1 mine 6.5 tier 1 mr 70.0 br 220.0 unitMine 3.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 9 tiles<28 1 <40 1 <60 1
+    lead low false hard 1 cost 0.7 base 1.4 closest 9 tiles<28 1 <40 1 <60 1
+    sand low true hard 0 cost 1.0 base 1.0 closest 24 tiles<28 1 <40 1 <60 1
+    coal low false hard 2 cost 1.0 base 1.8 closest 14 tiles<28 1 <40 1 <60 1
+    titanium low false hard 3 cost 1.0 base 2.2 closest 19 tiles<28 1 <40 1 <60 1
+    thorium low false hard 4 cost 1.1 base 2.6 closest 19 tiles<28 1 <40 1 <60 1
+    scrap low false hard 0 cost 0.5 base 1.0 closest 14 tiles<28 1 <40 1 <60 1
+/root/w/pool/com/Forbidden_Zone-138.msav 450x450 core core-nucleus cap 13000 at 83,100 unit gamma build 1.0*1.0 costmul 1.0 mine 8.0 tier 2 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 44 tiles<28 0 <40 11 <60 52
+    lead low false hard 1 cost 0.7 base 1.4 closest 63 tiles<28 0 <40 0 <60 16
+    sand low true hard 0 cost 1.0 base 1.0 closest 24 tiles<28 71 <40 349 <60 1073
+    coal low false hard 2 cost 1.0 base 1.8 closest 33 tiles<28 0 <40 58 <60 109
+    titanium low false hard 3 cost 1.0 base 2.2 closest 29 tiles<28 0 <40 34 <60 97
+    thorium low false hard 4 cost 1.1 base 2.6 closest 44 tiles<28 0 <40 0 <60 86
+/root/w/pool/com/Fortress_Problem.msav 200x200 core core-nucleus cap 52000 at 97,97 unit gamma build 1.0*0.8 costmul 1.2 mine 8.0 tier 2 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 11 tiles<28 182 <40 240 <60 240
+    lead low false hard 1 cost 0.7 base 1.4 closest 18 tiles<28 160 <40 256 <60 256
+    sand low true hard 0 cost 1.0 base 1.0 closest 5 tiles<28 322 <40 468 <60 1222
+    coal low false hard 2 cost 1.0 base 1.8 closest 26 tiles<28 44 <40 193 <60 352
+    titanium low false hard 3 cost 1.0 base 2.2 closest 14 tiles<28 31 <40 155 <60 280
+    thorium low false hard 4 cost 1.1 base 2.6 closest 21 tiles<28 16 <40 16 <60 53
+/root/w/pool/com/Freight_Train_Station.msav 440x400 core core-nucleus cap 13000 at 96,340 unit gamma build 1.0*1.0 costmul 1.0 mine 8.0 tier 2 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 16 tiles<28 120 <40 120 <60 120
+    lead low false hard 1 cost 0.7 base 1.4 closest 17 tiles<28 100 <40 100 <60 100
+    sand low true hard 0 cost 1.0 base 1.0 closest 36 tiles<28 0 <40 32 <60 728
+    coal low false hard 2 cost 1.0 base 1.8 closest 53 tiles<28 0 <40 0 <60 155
+    titanium low false hard 3 cost 1.0 base 2.2 closest 36 tiles<28 0 <40 20 <60 93
+    thorium low false hard 4 cost 1.1 base 2.6 closest 171 tiles<28 0 <40 0 <60 0
+    scrap low false hard 0 cost 0.5 base 1.0 closest 19 tiles<28 24 <40 45 <60 99
+/root/w/pool/com/Front-line.msav 76x2000 core core-nucleus cap 52000 at 35,2 unit gamma build 1.0*2.075 costmul 0.75 mine 8.0 tier 2 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 6 tiles<28 50 <40 255 <60 290
+    lead low false hard 1 cost 0.7 base 1.4 closest 7 tiles<28 5 <40 153 <60 277
+    sand low true hard 0 cost 1.0 base 1.0 closest 11 tiles<28 980 <40 1780 <60 3017
+    coal low false hard 2 cost 1.0 base 1.8 closest 7 tiles<28 2 <40 14 <60 194
+    titanium low false hard 3 cost 1.0 base 2.2 closest 627 tiles<28 0 <40 0 <60 0
+    thorium low false hard 4 cost 1.1 base 2.6 closest 235 tiles<28 0 <40 0 <60 0
+    scrap low false hard 0 cost 0.5 base 1.0 closest 7 tiles<28 2 <40 2 <60 2
+/root/w/pool/com/GroundZeroZz.msav 256x256 core core-shard cap 4000 at 129,55 unit alpha build 0.5*1.0 costmul 1.0 mine 6.5 tier 1 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 11 tiles<28 117 <40 117 <60 162
+    lead low false hard 1 cost 0.7 base 1.4 closest 23 tiles<28 61 <40 61 <60 61
+    sand low true hard 0 cost 1.0 base 1.0 closest 75 tiles<28 0 <40 0 <60 0
+/root/w/pool/com/MeatGrinder.msav 200x200 core core-shard cap 108000 at 98,3 unit alpha build 0.5*5.0 costmul 0.7 mine 6.5 tier 1 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 65 tiles<28 0 <40 0 <60 0
+    lead low false hard 1 cost 0.7 base 1.4 closest 88 tiles<28 0 <40 0 <60 0
+    sand low true hard 0 cost 1.0 base 1.0 closest 10 tiles<28 520 <40 1180 <60 2329
+    coal low false hard 2 cost 1.0 base 1.8 closest 69 tiles<28 0 <40 0 <60 0
+    titanium low false hard 3 cost 1.0 base 2.2 closest 32 tiles<28 0 <40 174 <60 398
+    thorium low false hard 4 cost 1.1 base 2.6 closest 69 tiles<28 0 <40 0 <60 0
+    scrap low false hard 0 cost 0.5 base 1.0 closest 73 tiles<28 0 <40 0 <60 0
+/root/w/pool/com/MeatGrinder_b.msav 200x200 core core-shard cap 119000 at 98,3 unit alpha build 0.5*5.0 costmul 0.7 mine 6.5 tier 1 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 65 tiles<28 0 <40 0 <60 0
+    lead low false hard 1 cost 0.7 base 1.4 closest 88 tiles<28 0 <40 0 <60 0
+    sand low true hard 0 cost 1.0 base 1.0 closest 10 tiles<28 520 <40 1180 <60 2329
+    coal low false hard 2 cost 1.0 base 1.8 closest 69 tiles<28 0 <40 0 <60 0
+    titanium low false hard 3 cost 1.0 base 2.2 closest 32 tiles<28 0 <40 174 <60 398
+    thorium low false hard 4 cost 1.1 base 2.6 closest 69 tiles<28 0 <40 0 <60 0
+    scrap low false hard 0 cost 0.5 base 1.0 closest 73 tiles<28 0 <40 0 <60 0
+/root/w/pool/com/New_Fortified_Fortress.msav 432x432 core core-nucleus cap 13000 at 366,160 unit gamma build 1.0*1.0 costmul 1.0 mine 8.0 tier 2 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 46 tiles<28 0 <40 15 <60 75
+    lead low false hard 1 cost 0.7 base 1.4 closest 41 tiles<28 0 <40 1 <60 142
+    sand low true hard 0 cost 1.0 base 1.0 closest 5 tiles<28 926 <40 1247 <60 1462
+    coal low false hard 2 cost 1.0 base 1.8 closest 11 tiles<28 139 <40 141 <60 141
+    titanium low false hard 3 cost 1.0 base 2.2 closest 56 tiles<28 0 <40 0 <60 74
+    thorium low false hard 4 cost 1.1 base 2.6 closest 30 tiles<28 0 <40 46 <60 80
+/root/w/pool/com/Oil_Field.msav 400x400 core core-nucleus cap 13000 at 211,91 unit gamma build 1.0*2.0 costmul 0.5 mine 8.0 tier 2 mr 70.0 br 220.0 unitMine 2.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 30 tiles<28 34 <40 175 <60 175
+    lead low false hard 1 cost 0.7 base 1.4 closest 51 tiles<28 0 <40 0 <60 94
+    sand low true hard 0 cost 1.0 base 1.0 closest 14 tiles<28 562 <40 594 <60 973
+    coal low false hard 2 cost 1.0 base 1.8 closest 32 tiles<28 0 <40 51 <60 107
+    titanium low false hard 3 cost 1.0 base 2.2 closest 36 tiles<28 0 <40 41 <60 78
+    thorium low false hard 4 cost 1.1 base 2.6 closest 107 tiles<28 0 <40 0 <60 0
+/root/w/pool/com/Other_World_Domination.msav 500x500 core core-shard cap 4000 at 25,25 unit alpha build 0.5*1.0 costmul 1.0 mine 6.5 tier 1 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 25 tiles<28 28 <40 106 <60 112
+    lead low false hard 1 cost 0.7 base 1.4 closest 25 tiles<28 28 <40 106 <60 112
+    sand low true hard 0 cost 1.0 base 1.0 closest 32 tiles<28 34 <40 180 <60 192
+    coal low false hard 2 cost 1.0 base 1.8 closest 23 tiles<28 32 <40 32 <60 34
+    titanium low false hard 3 cost 1.0 base 2.2 closest 68 tiles<28 0 <40 0 <60 0
+    thorium low false hard 4 cost 1.1 base 2.6 closest 184 tiles<28 0 <40 0 <60 0
+FAILED map=/root/w/pool/com/Pugna.msav java.lang.RuntimeException: no core on /root/w/pool/com/Pugna.msav
+java.lang.RuntimeException: no core on /root/w/pool/com/Pugna.msav
+	at claudectl.Rig.open(Rig.java:161)
+	at claudectl.Probe.lambda$main$0(Probe.java:10)
+	at claudectl.Rig.loop(Rig.java:120)
+	at claudectl.Rig$2.update(Rig.java:52)
+	at arc.backend.headless.HeadlessApplication.mainLoop(HeadlessApplication.java:87)
+	at arc.backend.headless.HeadlessApplication$1.run(HeadlessApplication.java:52)
+/root/w/pool/com/Rainforest.msav 430x430 core core-nucleus cap 13000 at 192,70 unit gamma build 1.0*1.0 costmul 1.0 mine 8.0 tier 2 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 23 tiles<28 30 <40 47 <60 102
+    lead low false hard 1 cost 0.7 base 1.4 closest 21 tiles<28 30 <40 68 <60 89
+    sand low true hard 0 cost 1.0 base 1.0 closest 10 tiles<28 402 <40 737 <60 1389
+    coal low false hard 2 cost 1.0 base 1.8 closest 36 tiles<28 0 <40 24 <60 72
+    titanium low false hard 3 cost 1.0 base 2.2 closest 46 tiles<28 0 <40 2 <60 68
+    thorium low false hard 4 cost 1.1 base 2.6 closest 91 tiles<28 0 <40 0 <60 0
+/root/w/pool/com/Rampant_Field.msav 500x500 core core-bastion cap 2000 at 221,57 unit evoke build 1.2*2.0 costmul 1.0 mine 6.0 tier 3 mr 70.0 br 220.0 unitMine 1.0 env 105 planet sun sector null
+    sand low true hard 0 cost 1.0 base 1.0 closest 236 tiles<28 0 <40 0 <60 0
+    coal low false hard 2 cost 1.0 base 1.8 closest 76 tiles<28 0 <40 0 <60 0
+    titanium low false hard 3 cost 1.0 base 2.2 closest 145 tiles<28 0 <40 0 <60 0
+    thorium low false hard 4 cost 1.1 base 2.6 closest 96 tiles<28 0 <40 0 <60 0
+    scrap low false hard 0 cost 0.5 base 1.0 closest 56 tiles<28 0 <40 0 <60 24
+    beryllium low false hard 3 cost 1.2 base 2.2 closest 18 tiles<28 1 <40 1 <60 37
+    tungsten low false hard 5 cost 1.5 base 3.0 closest 49 tiles<28 0 <40 0 <60 64
+/root/w/pool/com/Relentless.msav 1000x1000 core core-bastion cap 2000 at 504,500 unit evoke build 1.2*1.0 costmul 1.0 mine 6.0 tier 3 mr 70.0 br 220.0 unitMine 1.0 env 17 planet erekir sector null
+    beryllium low false hard 3 cost 1.2 base 2.2 closest 248 tiles<28 0 <40 0 <60 0
+    tungsten low false hard 5 cost 1.5 base 3.0 closest 521 tiles<28 0 <40 0 <60 0
+/root/w/pool/com/Remnant_0066.msav 430x430 core core-nucleus cap 13000 at 341,92 unit gamma build 1.0*1.0 costmul 1.0 mine 8.0 tier 2 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 17 tiles<28 62 <40 70 <60 89
+    lead low false hard 1 cost 0.7 base 1.4 closest 23 tiles<28 46 <40 56 <60 103
+    sand low true hard 0 cost 1.0 base 1.0 closest 7 tiles<28 668 <40 1138 <60 2100
+    coal low false hard 2 cost 1.0 base 1.8 closest 33 tiles<28 0 <40 54 <60 77
+    titanium low false hard 3 cost 1.0 base 2.2 closest 37 tiles<28 0 <40 45 <60 133
+    thorium low false hard 4 cost 1.1 base 2.6 closest 36 tiles<28 0 <40 13 <60 48
+/root/w/pool/com/Revenge_of_Kyotaer.msav 400x600 core core-nucleus cap 364000 at 197,33 unit gamma build 1.0*1.0 costmul 1.0 mine 8.0 tier 2 mr 70.0 br 220.0 unitMine 1.0 env 233 planet sun sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 65 tiles<28 0 <40 0 <60 0
+    lead low false hard 1 cost 0.7 base 1.4 closest 65 tiles<28 0 <40 0 <60 0
+    sand low true hard 0 cost 1.0 base 1.0 closest 10 tiles<28 2208 <40 4288 <60 8367
+    coal low false hard 2 cost 1.0 base 1.8 closest 60 tiles<28 0 <40 0 <60 0
+    titanium low false hard 3 cost 1.0 base 2.2 closest 76 tiles<28 0 <40 0 <60 1
+    scrap low false hard 0 cost 0.5 base 1.0 closest 11 tiles<28 12 <40 16 <60 24
+/root/w/pool/com/Rhine.msav 600x600 core core-acropolis cap 4000 at 87,369 unit emanate build 1.5*1.0 costmul 1.0 mine 9.0 tier 3 mr 70.0 br 220.0 unitMine 1.0 env 17 planet erekir sector null
+    thorium low false hard 4 cost 1.1 base 2.6 closest 196 tiles<28 0 <40 0 <60 0
+    beryllium low false hard 3 cost 1.2 base 2.2 closest 188 tiles<28 0 <40 0 <60 0
+    tungsten low false hard 5 cost 1.5 base 3.0 closest 45 tiles<28 0 <40 0 <60 43
+/root/w/pool/com/River_of_separation.msav 494x494 core core-citadel cap 30000 at 50,145 unit incite build 1.4*0.8 costmul 1.0 mine 8.0 tier 3 mr 70.0 br 220.0 unitMine 1.0 env 233 planet erekir sector null
+    thorium low false hard 4 cost 1.1 base 2.6 closest 20 tiles<28 27 <40 27 <60 27
+    beryllium low false hard 3 cost 1.2 base 2.2 closest 55 tiles<28 0 <40 0 <60 31
+    tungsten low false hard 5 cost 1.5 base 3.0 closest 44 tiles<28 0 <40 0 <60 50
+/root/w/pool/com/Sector_30.msav 432x432 core core-nucleus cap 13000 at 206,363 unit gamma build 1.0*1.0 costmul 1.0 mine 8.0 tier 2 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 33 tiles<28 0 <40 32 <60 68
+    lead low false hard 1 cost 0.7 base 1.4 closest 25 tiles<28 63 <40 89 <60 96
+    sand low true hard 0 cost 1.0 base 1.0 closest 19 tiles<28 239 <40 807 <60 1937
+    coal low false hard 2 cost 1.0 base 1.8 closest 17 tiles<28 35 <40 39 <60 155
+    titanium low false hard 3 cost 1.0 base 2.2 closest 25 tiles<28 32 <40 52 <60 101
+    thorium low false hard 4 cost 1.1 base 2.6 closest 48 tiles<28 0 <40 1 <60 89
+/root/w/pool/com/Shale_fortress.msav 400x400 core core-nucleus cap 13000 at 198,119 unit gamma build 1.0*1.0 costmul 1.0 mine 8.0 tier 2 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 33 tiles<28 2 <40 86 <60 110
+    lead low false hard 1 cost 0.7 base 1.4 closest 53 tiles<28 0 <40 0 <60 68
+    sand low true hard 0 cost 1.0 base 1.0 closest 14 tiles<28 293 <40 962 <60 2172
+    coal low false hard 2 cost 1.0 base 1.8 closest 23 tiles<28 26 <40 64 <60 155
+    titanium low false hard 3 cost 1.0 base 2.2 closest 47 tiles<28 0 <40 0 <60 124
+    thorium low false hard 4 cost 1.1 base 2.6 closest 96 tiles<28 0 <40 0 <60 0
+/root/w/pool/com/Spore_River.msav 350x350 core core-nucleus cap 13000 at 161,152 unit gamma build 1.0*1.0 costmul 1.0 mine 8.0 tier 2 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 23 tiles<28 38 <40 38 <60 50
+    lead low false hard 1 cost 0.7 base 1.4 closest 14 tiles<28 60 <40 115 <60 130
+    sand low true hard 0 cost 1.0 base 1.0 closest 13 tiles<28 472 <40 1125 <60 2092
+    coal low false hard 2 cost 1.0 base 1.8 closest 18 tiles<28 50 <40 108 <60 139
+    titanium low false hard 3 cost 1.0 base 2.2 closest 85 tiles<28 0 <40 0 <60 0
+    thorium low false hard 4 cost 1.1 base 2.6 closest 113 tiles<28 0 <40 0 <60 0
+    scrap low false hard 0 cost 0.5 base 1.0 closest 43 tiles<28 0 <40 3 <60 45
+/root/w/pool/com/Spore_canyon.msav 300x300 core core-shard cap 4000 at 127,142 unit alpha build 0.5*1.0 costmul 1.0 mine 6.5 tier 1 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 18 tiles<28 61 <40 94 <60 126
+    lead low false hard 1 cost 0.7 base 1.4 closest 13 tiles<28 46 <40 56 <60 135
+    sand low true hard 0 cost 1.0 base 1.0 closest 10 tiles<28 282 <40 922 <60 1476
+    coal low false hard 2 cost 1.0 base 1.8 closest 24 tiles<28 18 <40 60 <60 64
+    titanium low false hard 3 cost 1.0 base 2.2 closest 64 tiles<28 0 <40 0 <60 0
+    scrap low false hard 0 cost 0.5 base 1.0 closest 62 tiles<28 0 <40 0 <60 0
+/root/w/pool/com/Star_Destroyer.msav 260x500 core core-shard cap 33000 at 41,407 unit alpha build 0.5*1.8 costmul 1.0 mine 6.5 tier 1 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 7 tiles<28 41 <40 41 <60 41
+    lead low false hard 1 cost 0.7 base 1.4 closest 80 tiles<28 0 <40 0 <60 0
+    sand low true hard 0 cost 1.0 base 1.0 closest 23 tiles<28 16 <40 16 <60 33
+    coal low false hard 2 cost 1.0 base 1.8 closest 24 tiles<28 32 <40 32 <60 32
+    titanium low false hard 3 cost 1.0 base 2.2 closest 25 tiles<28 16 <40 54 <60 70
+    thorium low false hard 4 cost 1.1 base 2.6 closest 59 tiles<28 0 <40 0 <60 3
+/root/w/pool/com/Stone_maze.msav 150x150 core core-shard cap 4000 at 2,2 unit alpha build 0.5*1.2 costmul 1.0 mine 6.5 tier 1 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 9 tiles<28 49 <40 49 <60 149
+    lead low false hard 1 cost 0.7 base 1.4 closest 11 tiles<28 49 <40 49 <60 94
+    sand low true hard 0 cost 1.0 base 1.0 closest 3 tiles<28 84 <40 84 <60 106
+    coal low false hard 2 cost 1.0 base 1.8 closest 17 tiles<28 49 <40 70 <60 121
+    titanium low false hard 3 cost 1.0 base 2.2 closest 32 tiles<28 0 <40 18 <60 21
+    thorium low false hard 4 cost 1.1 base 2.6 closest 65 tiles<28 0 <40 0 <60 0
+/root/w/pool/com/Survival_in_cave_base.msav 300x300 core core-nucleus cap 26000 at 147,12 unit gamma build 1.0*1.0 costmul 1.0 mine 8.0 tier 2 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 18 tiles<28 32 <40 32 <60 32
+    lead low false hard 1 cost 0.7 base 1.4 closest 18 tiles<28 31 <40 31 <60 31
+    sand low true hard 0 cost 1.0 base 1.0 closest 69 tiles<28 0 <40 0 <60 0
+    coal low false hard 2 cost 1.0 base 1.8 closest 19 tiles<28 48 <40 64 <60 64
+    titanium low false hard 3 cost 1.0 base 2.2 closest 21 tiles<28 32 <40 32 <60 32
+    thorium low false hard 4 cost 1.1 base 2.6 closest 20 tiles<28 63 <40 64 <60 64
+/root/w/pool/com/The_break_in.msav 500x200 core core-foundation cap 54000 at 488,93 unit beta build 0.75*1.0 costmul 1.0 mine 7.0 tier 1 mr 70.0 br 220.0 unitMine 1.0 env 233 planet sun sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 83 tiles<28 0 <40 0 <60 0
+    lead low false hard 1 cost 0.7 base 1.4 closest 89 tiles<28 0 <40 0 <60 0
+    sand low true hard 0 cost 1.0 base 1.0 closest 78 tiles<28 0 <40 0 <60 0
+    coal low false hard 2 cost 1.0 base 1.8 closest 128 tiles<28 0 <40 0 <60 0
+    titanium low false hard 3 cost 1.0 base 2.2 closest 128 tiles<28 0 <40 0 <60 0
+    thorium low false hard 4 cost 1.1 base 2.6 closest 124 tiles<28 0 <40 0 <60 0
+    scrap low false hard 0 cost 0.5 base 1.0 closest 123 tiles<28 0 <40 0 <60 0
+    beryllium low false hard 3 cost 1.2 base 2.2 closest 88 tiles<28 0 <40 0 <60 0
+    tungsten low false hard 5 cost 1.5 base 3.0 closest 83 tiles<28 0 <40 0 <60 0
+/root/w/pool/com/Tower_Defense_V1.0.msav 50x50 core core-shard cap 4000 at 22,34 unit alpha build 0.5*50.0 costmul 2.0 mine 6.5 tier 1 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+/root/w/pool/com/Unity_Coast_Outpost.msav 350x350 core core-shard cap 4000 at 291,102 unit alpha build 0.5*1.0 costmul 1.0 mine 6.5 tier 1 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 12 tiles<28 36 <40 69 <60 82
+    lead low false hard 1 cost 0.7 base 1.4 closest 14 tiles<28 17 <40 50 <60 87
+    sand low true hard 0 cost 1.0 base 1.0 closest 7 tiles<28 473 <40 932 <60 1497
+    coal low false hard 2 cost 1.0 base 1.8 closest 9 tiles<28 46 <40 103 <60 139
+    titanium low false hard 3 cost 1.0 base 2.2 closest 18 tiles<28 33 <40 44 <60 59
+    thorium low false hard 4 cost 1.1 base 2.6 closest 15 tiles<28 19 <40 68 <60 69
+/root/w/pool/com/UwU_v7.msav 497x400 core core-nucleus cap 203000 at 101,65 unit gamma build 1.0*2.5 costmul 0.8 mine 8.0 tier 2 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 7 tiles<28 2 <40 2 <60 99
+    lead low false hard 1 cost 0.7 base 1.4 closest 7 tiles<28 2 <40 2 <60 106
+    sand low true hard 0 cost 1.0 base 1.0 closest 5 tiles<28 2284 <40 4848 <60 9428
+    coal low false hard 2 cost 1.0 base 1.8 closest 64 tiles<28 0 <40 0 <60 126
+    titanium low false hard 3 cost 1.0 base 2.2 closest 65 tiles<28 0 <40 0 <60 87
+    thorium low false hard 4 cost 1.1 base 2.6 closest 62 tiles<28 0 <40 0 <60 103
+    scrap low false hard 0 cost 0.5 base 1.0 closest 89 tiles<28 0 <40 0 <60 0
+    beryllium low false hard 3 cost 1.2 base 2.2 closest 79 tiles<28 0 <40 0 <60 0
+    tungsten low false hard 5 cost 1.5 base 3.0 closest 68 tiles<28 0 <40 0 <60 37
+/root/w/pool/com/Velas_Plan.msav 55x405 core core-shard cap 4000 at 27,15 unit alpha build 0.5*1.5 costmul 0.5 mine 6.5 tier 1 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 12 tiles<28 16 <40 16 <60 16
+    lead low false hard 1 cost 0.7 base 1.4 closest 11 tiles<28 16 <40 16 <60 16
+    sand low true hard 0 cost 1.0 base 1.0 closest 18 tiles<28 32 <40 32 <60 32
+    coal low false hard 2 cost 1.0 base 1.8 closest 77 tiles<28 0 <40 0 <60 0
+    titanium low false hard 3 cost 1.0 base 2.2 closest 177 tiles<28 0 <40 0 <60 0
+    thorium low false hard 4 cost 1.1 base 2.6 closest 177 tiles<28 0 <40 0 <60 0
+    scrap low false hard 0 cost 0.5 base 1.0 closest 78 tiles<28 0 <40 0 <60 0
+/root/w/pool/com/Zombie_Source_Experimental_Center.msav 500x500 core core-shard cap 346000 at 288,2 unit alpha build 0.5*3.0 costmul 1.0 mine 6.5 tier 1 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 189 tiles<28 0 <40 0 <60 0
+    lead low false hard 1 cost 0.7 base 1.4 closest 138 tiles<28 0 <40 0 <60 0
+    sand low true hard 0 cost 1.0 base 1.0 closest 13 tiles<28 381 <40 747 <60 1415
+    coal low false hard 2 cost 1.0 base 1.8 closest 148 tiles<28 0 <40 0 <60 0
+    titanium low false hard 3 cost 1.0 base 2.2 closest 22 tiles<28 54 <40 341 <60 1087
+    thorium low false hard 4 cost 1.1 base 2.6 closest 92 tiles<28 0 <40 0 <60 0
+    scrap low false hard 0 cost 0.5 base 1.0 closest 88 tiles<28 0 <40 0 <60 0
+/root/w/pool/com/c.msav 75x200 core core-foundation cap 9000 at 37,169 unit beta build 0.75*1.0 costmul 1.0 mine 7.0 tier 1 mr 70.0 br 220.0 unitMine 1.0 env 233 planet sun sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 18 tiles<28 59 <40 59 <60 59
+    lead low false hard 1 cost 0.7 base 1.4 closest 19 tiles<28 65 <40 81 <60 81
+    sand low true hard 0 cost 1.0 base 1.0 closest 9 tiles<28 1401 <40 1785 <60 2150
+    coal low false hard 2 cost 1.0 base 1.8 closest 29 tiles<28 24 <40 63 <60 63
+    titanium low false hard 3 cost 1.0 base 2.2 closest 46 tiles<28 0 <40 26 <60 67
+    thorium low false hard 4 cost 1.1 base 2.6 closest 15 tiles<28 21 <40 21 <60 21
+    tungsten low false hard 5 cost 1.5 base 3.0 closest 109 tiles<28 0 <40 0 <60 0
+/root/w/pool/com/cave_canal_v1.9.msav 600x500 core core-shard cap 29000 at 291,6 unit alpha build 0.5*1.8000001 costmul 0.5 mine 6.5 tier 1 mr 70.0 br 220.0 unitMine 1.0 env 233 planet sun sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 63 tiles<28 0 <40 0 <60 0
+    lead low false hard 1 cost 0.7 base 1.4 closest 48 tiles<28 0 <40 0 <60 53
+    sand low true hard 0 cost 1.0 base 1.0 closest 12 tiles<28 149 <40 504 <60 1701
+    coal low false hard 2 cost 1.0 base 1.8 closest 8 tiles<28 50 <40 50 <60 50
+    titanium low false hard 3 cost 1.0 base 2.2 closest 10 tiles<28 18 <40 18 <60 18
+    thorium low false hard 4 cost 1.1 base 2.6 closest 30 tiles<28 0 <40 2 <60 2
+    scrap low false hard 0 cost 0.5 base 1.0 closest 7 tiles<28 24 <40 24 <60 24
+    beryllium low false hard 3 cost 1.2 base 2.2 closest 125 tiles<28 0 <40 0 <60 0
+    tungsten low false hard 5 cost 1.5 base 3.0 closest 78 tiles<28 0 <40 0 <60 0
+/root/w/pool/com/each_unit_each_way.msav 200x200 core core-bastion cap 401000 at 49,43 unit evoke build 1.2*1.0 costmul 1.0 mine 6.0 tier 3 mr 70.0 br 220.0 unitMine 1.0 env 233 planet sun sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 140 tiles<28 0 <40 0 <60 0
+    lead low false hard 1 cost 0.7 base 1.4 closest 126 tiles<28 0 <40 0 <60 0
+    sand low true hard 0 cost 1.0 base 1.0 closest 7 tiles<28 2117 <40 3934 <60 6689
+    coal low false hard 2 cost 1.0 base 1.8 closest 98 tiles<28 0 <40 0 <60 0
+    titanium low false hard 3 cost 1.0 base 2.2 closest 84 tiles<28 0 <40 0 <60 0
+    thorium low false hard 4 cost 1.1 base 2.6 closest 55 tiles<28 0 <40 0 <60 30
+    scrap low false hard 0 cost 0.5 base 1.0 closest 48 tiles<28 0 <40 0 <60 87
+    beryllium low false hard 3 cost 1.2 base 2.2 closest 112 tiles<28 0 <40 0 <60 0
+    tungsten low false hard 5 cost 1.5 base 3.0 closest 70 tiles<28 0 <40 0 <60 0
+/root/w/pool/com/frozenForestZz.msav 200x200 core core-shard cap 4000 at 138,33 unit alpha build 0.5*1.0 costmul 1.0 mine 6.5 tier 1 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 30 tiles<28 0 <40 12 <60 24
+    lead low false hard 1 cost 0.7 base 1.4 closest 15 tiles<28 23 <40 23 <60 23
+    coal low false hard 2 cost 1.0 base 1.8 closest 21 tiles<28 31 <40 40 <60 69
+/root/w/pool/com/hellish_tower_defense.msav 1200x100 core core-acropolis cap 88000 at 1170,38 unit emanate build 1.5*1.0 costmul 1.0 mine 9.0 tier 3 mr 70.0 br 220.0 unitMine 1.0 env 233 planet sun sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 74 tiles<28 0 <40 0 <60 0
+    lead low false hard 1 cost 0.7 base 1.4 closest 56 tiles<28 0 <40 0 <60 133
+    sand low true hard 0 cost 1.0 base 1.0 closest 134 tiles<28 0 <40 0 <60 0
+    coal low false hard 2 cost 1.0 base 1.8 closest 39 tiles<28 0 <40 43 <60 210
+    titanium low false hard 3 cost 1.0 base 2.2 closest 27 tiles<28 20 <40 200 <60 210
+    thorium low false hard 4 cost 1.1 base 2.6 closest 21 tiles<28 156 <40 156 <60 156
+    scrap low false hard 0 cost 0.5 base 1.0 closest 591 tiles<28 0 <40 0 <60 0
+    beryllium low false hard 3 cost 1.2 base 2.2 closest 72 tiles<28 0 <40 0 <60 0
+    tungsten low false hard 5 cost 1.5 base 3.0 closest 33 tiles<28 43 <40 144 <60 144
+/root/w/pool/com/sandbox_test_v3.1.msav 500x500 core core-shard cap 406000 at 5,96 unit alpha build 0.5*1.0 costmul 1.0 mine 6.5 tier 1 mr 70.0 br 220.0 unitMine 1.0 env 233 planet serpulo sector null
+    copper low false hard 1 cost 0.5 base 1.4 closest 70 tiles<28 0 <40 0 <60 0
+    lead low false hard 1 cost 0.7 base 1.4 closest 69 tiles<28 0 <40 0 <60 0
+    sand low true hard 0 cost 1.0 base 1.0 closest 5 tiles<28 970 <40 1860 <60 3917
+    coal low false hard 2 cost 1.0 base 1.8 closest 68 tiles<28 0 <40 0 <60 0
+    titanium low false hard 3 cost 1.0 base 2.2 closest 68 tiles<28 0 <40 0 <60 0
+    thorium low false hard 4 cost 1.1 base 2.6 closest 100 tiles<28 0 <40 0 <60 0
+    scrap low false hard 0 cost 0.5 base 1.0 closest 67 tiles<28 0 <40 0 <60 0

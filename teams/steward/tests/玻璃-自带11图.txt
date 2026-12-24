@@ -1,0 +1,11 @@
+FAIL frozenForest 缺玻璃了 stage 1: first after -1 s, 0/min, done at 20 s, jams 0, worst step 144 ms, search 1826 ms, longest bite 45.1 at Plan$1S.push:496
+OK   islands 缺玻璃了 stage 1: first after 45 s, 73/min, done at 95 s, jams 0, worst step 207 ms, search 529 ms, longest bite 70.1 at Plan.cost:244
+OK   fork 缺玻璃了 stage 1: first after 76 s, 56/min, done at 121 s, jams 0, worst step 132 ms, search 422 ms, longest bite 33.7 at Plan.whyNot:164
+OK   veins 缺玻璃了 stage 1: first after 36 s, 230/min, done at 90 s, jams 0, worst step 192 ms, search 850 ms, longest bite 83.6 at Plan.route:514
+OK   ruinousShores 缺玻璃了 stage 1: first after 39 s, 75/min, done at 90 s, jams 0, worst step 17 ms, search 78 ms, longest bite 14.3 at Plan.whyNot:164
+OK   windsweptIslands 缺玻璃了 stage 1: first after 36 s, 161/min, done at 86 s, jams 0, worst step 32 ms, search 711 ms, longest bite 32.2 at Lane.breathe:105
+OK   fungalPass 缺玻璃了 stage 1: first after 40 s, 138/min, done at 91 s, jams 0, worst step 15 ms, search 87 ms, longest bite 9.8 at Plan.asking:86
+OK   saltFlats 缺玻璃了 stage 1: first after 48 s, 115/min, done at 93 s, jams 0, worst step 32 ms, search 338 ms, longest bite 31.8 at Lane.breathe:105
+OK   stainedMountains 缺玻璃了 stage 1: first after 188 s, 49/min, done at 230 s, jams 0, worst step 23 ms, search 12321 ms, longest bite 23.3 at Plan.oreCount:609
+OK   overgrowth 缺玻璃了 stage 1: first after 208 s, 49/min, done at 254 s, jams 0, worst step 47 ms, search 6138 ms, longest bite 46.3 at Lane.breathe:105
+OK   tarFields 缺玻璃了 stage 1: first after 52 s, 143/min, done at 102 s, jams 0, worst step 9 ms, search 1155 ms, longest bite 9.2 at Plan$1S.push:496

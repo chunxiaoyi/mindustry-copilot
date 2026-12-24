@@ -1,0 +1,51 @@
+size 11 11
+tag name 核心单通量
+tag description 
+label 
+reinforced-message 0 10 0 str:核心通量\n\nby 红黄
+underflow-gate 1 10 0 
+bridge-conveyor 2 10 0 to:430,-317
+micro-processor 3 10 0 code64:eJyFkM0NwjAMRl2BCmIKj0B/Iq4MwQIhWK1QSVASDkzFegiBQiikcClWLn56tuLPGUB2caSdsajOUqMlqbyxBa5faBrSC2W0t6ZD0nLb0Q5bkp5ix/L9RnzJ+IrxNePF4PenwzEWHTm3aWOEPocYXbtg1v7vK8bXjBeDZ67ep1phY/ux32AAkMPsEweyEBKUMP1CBXl4JKgj3BKI2HaFefoTJuH+BDvyqKY=
+bridge-conveyor 6 10 0 to:-4,0
+overflow-gate 9 10 0 
+overflow-gate 10 10 0 
+phase-heater 4 9 3 
+bridge-conveyor 6 9 0 to:426,-316
+phase-heater 7 9 3 
+bridge-conveyor 9 9 0 to:-3,0
+bridge-conveyor 10 9 0 to:422,-316
+phase-heater 0 8 3 
+phase-heater 2 8 3 
+phase-heater 9 7 2 
+small-heat-redirector 0 6 0 
+small-heat-redirector 2 6 0 
+flux-reactor 6 6 0 
+unloader 9 6 0 item:phase-fabric
+bridge-conveyor 10 6 0 to:0,3
+phase-heater 0 4 1 
+phase-heater 2 4 1 
+phase-heater 9 4 2 
+reinforced-bridge-conduit 0 3 0 
+unloader 1 3 0 item:phase-fabric
+overflow-gate 2 3 0 
+reinforced-bridge-conduit 3 3 3 
+reinforced-liquid-router 4 3 0 
+duct 9 3 2 
+duct-router 10 3 1 
+phase-heater 5 2 1 
+phase-heater 7 2 1 
+power-node 9 2 0 links:-2,-2:-6,-1:-3,4
+sorter 10 2 0 item:phase-fabric
+phase-heater 0 1 0 
+cyanogen-synthesizer 3 1 0 
+duct-bridge 5 1 2 
+inverted-sorter 6 1 0 
+duct-bridge 9 1 2 
+inverted-sorter 10 1 0 
+micro-processor 0 0 0 code64:eJyFkMENwjAMRV0EJWIKj0CbRFwZggVCsVqhklRJOTAVK2IKqbgUK5f/9GzJPwVA8UzkU4jYPJzHSK4ZQ6zw+MbQkt81wY8x9EjenXu6YEduJJ7Yf96CrwWvBW8Eb2d/vd8GDj2ldOq4wtTDLp5dCWf/91rwRvB29sKvT60O2MZp7bcYAJSg8grnErbfcrCBVYaa4zqD5qUZDIPKYHlMvQCwjpza
+bridge-conveyor 1 0 0 to:431,-307
+bridge-conveyor 5 0 0 to:-4,0
+unloader 6 0 0 item:phase-fabric
+overdrive-projector 7 0 0 
+inverted-sorter 9 0 0 item:graphite
+unloader 10 0 0 

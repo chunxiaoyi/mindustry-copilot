@@ -1,0 +1,166 @@
+来源	文件	图名	宽	高	星球	类型	大小	水	地形	墙%	水%	出生点	敌核	敌炮	敌建筑	我核	我建筑	下载数	地上能挖的
+社区	社区/Rhine.msav	Rhine	600	600	埃里克尔	守波次	大	缺水	一般	68	0	3	0	0	0	1	700	303	beryllium thorium tungsten
+社区	社区/River_of_separation.msav	River of separation	494	494	埃里克尔	攻基地	大	缺水	一般	74	0	9	1	2	341	12	15063	1321	beryllium thorium tungsten
+社区	社区/Relentless.msav	Relentless	1000	1000	埃里克尔	攻基地	大	缺水	一般	58	0	0	34	391	89530	1	5	714	beryllium thorium tungsten
+社区	社区/Fear.msav	Fear	50	50	塞普罗	守波次	小	缺水	开阔	0	0.6	1	0	0	0	1	1	597	coal copper lead sand scrap thorium titanium
+社区	社区/Tower_Defense_V1.0.msav	Tower Defense V1.0	50	50	塞普罗	守波次	小	有水	开阔	0	8.5	1	0	0	0	1	3	1042	
+社区	社区/Velas_Plan.msav	--Velas  Plan--	55	405	塞普罗	守波次	小	大片水	开阔	0	22.2	3	0	0	0	1	1	642	coal copper lead sand scrap thorium titanium
+社区	社区/MeatGrinder.msav	绞肉机	200	200	塞普罗	守波次	小	有水	开阔	11	9.5	3	0	0	0	20	24	602	coal copper lead sand scrap thorium titanium
+社区	社区/Fortress_Problem.msav	Fortress  Problem	200	200	塞普罗	守波次	小	有水	开阔	0	8.8	4	0	0	0	4	4	624	coal copper lead sand thorium titanium
+社区	社区/frozenForestZz.msav	frozenForestZz	200	200	塞普罗	守波次	小	缺水	窄	79	0	1	0	0	0	1	1	206	coal copper lead
+社区	社区/each_unit_each_way.msav	each unit each way	200	200	塞普罗	守波次	小	有水	开阔	2	8.3	9	0	0	0	74	155	639	beryllium coal copper lead sand scrap thorium titanium tungsten
+社区	社区/MeatGrinder_b.msav	绞肉机	200	200	塞普罗	守波次	小	有水	开阔	11	9.3	3	0	0	0	19	23	953	coal copper lead sand scrap thorium titanium
+社区	社区/GroundZeroZz.msav	GroundZeroZz	256	256	塞普罗	守波次	小	缺水	窄	86	0.3	1	0	0	0	1	7	86	copper lead sand
+社区	社区/Survival_in_cave_base.msav	Survival in cave base	300	300	塞普罗	守波次	中	缺水	一般	53	0	10	0	0	0	2	2	402	coal copper lead sand thorium titanium
+社区	社区/The_break_in.msav	The break in	500	200	塞普罗	守波次	中	有水	开阔	6	15.9	10	0	0	1	8	1127	901	beryllium coal copper lead sand scrap thorium titanium tungsten
+社区	社区/Dilapidated_Megalopolis_campaign_version.msav	Dilapidated Megalopolis campaign version	442	442	塞普罗	守波次	大	有水	一般	69	18.4	16	0	0	14	1	1	182	coal copper lead sand scrap thorium titanium
+社区	社区/Spore_canyon.msav	Spore canyon	300	300	塞普罗	攻基地	中	缺水	窄	79	0.2	1	2	146	1768	1	48	576	coal copper lead sand scrap titanium
+社区	社区/Bipolar_Disorder.msav	双相情感障碍 Bipolar Disorder	725	125	塞普罗	攻基地	中	有水	开阔	4	8.7	0	6	555	7952	2	4	346	coal copper graphite lead sand scrap thorium titanium
+社区	社区/Differential_Difficulty_v11.msav	Differential_Difficulty_v11	200	500	塞普罗	攻基地	中	有水	开阔	2	16.3	0	152	2252	15052	2	21	612	coal copper lead sand scrap thorium titanium
+社区	社区/Spore_River.msav	Spore River	350	350	塞普罗	攻基地	中	有水	一般	63	4.8	1	4	215	3941	1	1	605	coal copper lead sand scrap thorium titanium
+社区	社区/Unity_Coast_Outpost.msav	Unity Coast Outpost	350	350	塞普罗	攻基地	中	有水	一般	60	19.3	2	7	312	4537	1	1	1057	coal copper lead sand thorium titanium
+社区	社区/Star_Destroyer.msav	Star_Destroyer	260	500	塞普罗	攻基地	中	缺水	开阔	3	0.5	0	8	762	6104	7	121	749	coal copper lead sand scrap thorium titanium
+社区	社区/Front-line.msav	Front-line	76	2000	塞普罗	攻基地	中	有水	开阔	3	6.4	2	24	1600	16747	6	522	915	coal copper lead sand scrap thorium titanium
+社区	社区/Oil_Field.msav	Oil Field	400	400	塞普罗	攻基地	中	缺水	一般	60	0.7	1	7	170	5088	1	59	549	coal copper lead sand thorium titanium
+社区	社区/Shale_fortress.msav	Shale fortress	400	400	塞普罗	攻基地	中	缺水	一般	63	1.1	1	3	213	6529	1	105	952	coal copper lead sand thorium titanium
+社区	社区/Cruxscape_official.msav	Cruxscape_official	414	414	塞普罗	攻基地	大	缺水	一般	58	0.8	1	5	825	5311	1	169	295	coal copper lead sand thorium titanium
+社区	社区/Freight_Train_Station.msav	Freight Train Station	440	400	塞普罗	攻基地	大	有水	一般	58	2.7	0	5	794	6152	1	374	335	coal copper lead sand scrap thorium titanium
+社区	社区/Blacksite_Armament_Network.msav	Blacksite Armament Network	415	440	塞普罗	攻基地	大	有水	一般	67	14.3	2	4	421	8019	1	5	555	coal copper lead sand scrap thorium titanium
+社区	社区/Black_Sand_Fortress.msav	Black Sand Fortress	430	430	塞普罗	攻基地	大	缺水	窄	78	0.5	0	3	453	7174	1	1	438	coal copper lead sand thorium titanium
+社区	社区/Black_Sand_Fortress_2.msav	Black Sand Fortress 2	430	430	塞普罗	攻基地	大	缺水	一般	63	0.5	2	6	405	8893	1	2	694	coal copper lead sand thorium titanium
+社区	社区/Black_Sand_Fortress_b.msav	Black Sand Fortress	430	430	塞普罗	攻基地	大	缺水	窄	78	0.5	0	3	453	7178	1	1	570	coal copper lead sand thorium titanium
+社区	社区/Rainforest.msav	Rainforest	430	430	塞普罗	攻基地	大	缺水	一般	66	0.3	1	5	708	7890	1	126	495	coal copper lead sand thorium titanium
+社区	社区/Remnant_0066.msav	Remnant 0066	430	430	塞普罗	攻基地	大	缺水	一般	58	0.3	1	3	513	8022	1	254	876	coal copper lead sand thorium titanium
+社区	社区/Sector_30.msav	Sector 30	432	432	塞普罗	攻基地	大	有水	一般	62	4.5	2	3	564	7501	1	94	221	coal copper lead sand thorium titanium
+社区	社区/New_Fortified_Fortress.msav	New Fortified Fortress	432	432	塞普罗	攻基地	大	有水	一般	57	4.9	2	3	764	8985	1	198	864	coal copper lead sand thorium titanium
+社区	社区/Basalt_Citadel.msav	Basalt Citadel	440	440	塞普罗	攻基地	大	缺水	开阔	30	0.8	2	25	1506	18063	1	897	717	coal copper lead sand scrap thorium titanium
+社区	社区/UwU_v7.msav	UwU_v7改版	497	400	塞普罗	攻基地	大	有水	开阔	5	3.4	0	11	1963	10414	27	37	5	beryllium coal copper lead sand scrap thorium titanium tungsten
+社区	社区/Forbidden_Zone-138.msav	Forbidden Zone-138	450	450	塞普罗	攻基地	大	缺水	一般	53	0.1	1	4	1079	10832	1	175	1040	coal copper lead sand thorium titanium
+社区	社区/A_WW2_Attack_Map.msav	A WW2 Attack Map	500	453	塞普罗	攻基地	大	大片水	开阔	1	38	0	5	367	16315	2	38	1128	coal copper lead sand scrap thorium titanium
+社区	社区/Revenge_of_Kyotaer.msav	Revenge of Kyotaer	400	600	塞普罗	攻基地	大	有水	开阔	26	2.8	0	21	1442	8504	28	2764	528	coal copper lead sand scrap titanium
+社区	社区/Other_World_Domination.msav	Other World Domination	500	500	塞普罗	攻基地	大	有水	开阔	9	5.6	0	96	1800	15845	1	1	1338	coal copper lead sand thorium titanium
+社区	社区/sandbox_test_v3.1.msav	sandbox测试地图v3.1	500	500	塞普罗	攻基地	大	有水	开阔	1	11.8	1	5	69	500	37	71	153	coal copper lead sand scrap thorium titanium
+社区	社区/Rampant_Field.msav	Rampant Field	500	500	塞普罗	攻基地	大	缺水	开阔	39	0	0	10	554	22291	1	295	796	beryllium coal sand scrap thorium titanium tungsten
+社区	社区/Zombie_Source_Experimental_Center.msav	Zombie_Source_Experimental_Center	500	500	塞普罗	攻基地	大	有水	开阔	31	2	0	50	1212	14512	28	38	716	coal copper lead sand scrap thorium titanium
+社区	社区/247air.msav	247air	512	512	塞普罗	攻基地	大	大片水	开阔	48	20.5	4	5	922	14055	1	286	409	coal copper lead sand scrap thorium titanium
+社区	社区/cave_canal_v1.9.msav	cave canal v1.9	600	500	塞普罗	攻基地	大	大片水	开阔	15	37.9	1	18	507	12060	5	236	1904	beryllium coal copper lead sand scrap thorium titanium tungsten
+社区	社区/27.msav	27	600	600	塞普罗	攻基地	大	缺水	开阔	37	0.4	6	28	3161	14176	1	657	479	coal copper lead sand thorium titanium
+社区	社区/Attack-S001.msav	Attack-S001 （综合生产区）	668	668	塞普罗	攻基地	大	有水	一般	72	6.2	2	5	1122	12988	1	190	1100	coal copper lead sand scrap titanium
+社区	社区/hellish_tower_defense.msav	hellish tower defense	1200	100	塞普罗	空图	中	缺水	开阔	18	0.4	1	0	0	0	11	40	636	beryllium coal copper lead sand scrap thorium titanium tungsten
+社区	社区/c.msav	c	75	200	塞普罗	空核心	小	有水	开阔	42	2.6	0	1	0	1	1	1	87	coal copper lead sand thorium titanium tungsten
+社区	社区/Stone_maze.msav	Stone maze	150	150	塞普罗	空核心	小	缺水	开阔	48	0.4	0	3	0	3	1	1	697	coal copper lead sand thorium titanium
+社区	社区/Pugna.msav	Pugna	350	350	塞普罗	空核心	中	大片水	开阔	3	21.3	0	5	0	5	0	0	733	coal copper lead sand thorium titanium
+自带	maps/erekir/crevice.msav	Crevice	494	494	埃里克尔	守波次	大	缺水	窄	83	0	1	0	0	0	1	403		beryllium thorium tungsten
+自带	maps/erekir/ravine.msav	Ravine	494	494	埃里克尔	守波次	大	缺水	窄	90	0	3	0	0	0	1	271		beryllium tungsten
+自带	maps/erekir/karst.msav	Karst	600	600	埃里克尔	守波次	大	缺水	窄	78	0	2	0	0	0	1	470		beryllium thorium tungsten
+自带	maps/erekir/lake.msav	Lake	320	320	埃里克尔	攻基地	中	缺水	开阔	1	0	0	1	8	256	1	170		
+自带	maps/erekir/peaks.msav	Peaks	310	390	埃里克尔	攻基地	中	缺水	窄	90	0	0	2	8	979	1	195		beryllium tungsten
+自带	maps/erekir/aegis.msav	Aegis	400	400	埃里克尔	攻基地	中	缺水	窄	91	0	0	1	3	354	1	179		tungsten
+自带	maps/erekir/caldera-erekir.msav	Caldera	450	450	埃里克尔	攻基地	大	缺水	开阔	42	0	0	1	23	1054	1	189		beryllium tungsten
+自带	maps/erekir/intersect.msav	Intersect	484	484	埃里克尔	攻基地	大	缺水	窄	82	0	3	1	2	116	1	34		tungsten
+自带	maps/erekir/siege.msav	Siege	400	600	埃里克尔	攻基地	大	缺水	窄	77	0	0	4	89	6509	1	222		beryllium thorium tungsten
+自带	maps/erekir/crossroads.msav	Crossroads	600	420	埃里克尔	攻基地	大	缺水	窄	76	0	0	3	50	4331	1	537		beryllium tungsten
+自带	maps/erekir/onset.msav	The Onset	512	512	埃里克尔	攻基地	大	缺水	窄	94	0	0	2	4	662	1	6		
+自带	maps/erekir/atlas.msav	Atlas	586	586	埃里克尔	攻基地	大	缺水	窄	91	0	1	4	23	1309	1	185		tungsten
+自带	maps/erekir/stronghold.msav	Stronghold	586	586	埃里克尔	攻基地	大	缺水	一般	71	0	0	10	106	8011	1	305		beryllium thorium tungsten
+自带	maps/erekir/marsh.msav	Marsh	586	586	埃里克尔	攻基地	大	缺水	窄	95	0	0	1	14	936	1	155		beryllium tungsten
+自带	maps/erekir/basin.msav	Basin	586	586	埃里克尔	攻基地	大	缺水	窄	75	0	0	6	38	4685	1	246		tungsten
+自带	maps/erekir/split.msav	Split	600	600	埃里克尔	攻基地	大	缺水	窄	97	0	0	1	1	87	1	393		tungsten
+自带	maps/erekir/origin.msav	Origin	600	600	埃里克尔	攻基地	大	缺水	一般	71	0	0	9	189	15806	1	545		beryllium thorium tungsten
+自带	maps/default/domain.msav	Domain	494	494	埃里克尔	空图	大	缺水	一般	63	0	1	0	0	0	1	1		thorium tungsten
+自带	maps/serpulo/frozenForest.msav	Frozen Forest	200	200	塞普罗	守波次	小	缺水	一般	66	0	1	0	0	0	1	3		coal copper lead
+自带	maps/default/labyrinth.msav	Labyrinth	200	200	塞普罗	守波次	小	有水	一般	52	2	1	0	0	0	1	1		coal copper lead sand thorium titanium
+自带	maps/serpulo/desolateRift.msav	Desolate Rift	110	400	塞普罗	守波次	小	缺水	一般	59	1	1	0	0	0	1	1		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/facility32m.msav	Facility 32 M	220	280	塞普罗	守波次	小	缺水	窄	75	1.6	2	0	0	0	1	1		coal copper lead sand scrap titanium
+自带	maps/serpulo/biomassFacility.msav	Biomass Synthesis Facility	250	250	塞普罗	守波次	小	缺水	窄	76	0.1	1	0	0	0	1	1		coal copper lead sand scrap
+自带	maps/serpulo/nuclearComplex.msav	Nuclear Production Complex	250	250	塞普罗	守波次	小	缺水	一般	56	0.6	1	0	0	0	1	1		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/crateredBattleground.msav	Cratered Battleground	256	256	塞普罗	守波次	小	缺水	窄	80	1	1	0	0	0	1	7		coal copper lead sand scrap
+自带	maps/serpulo/groundZero.msav	Ground Zero	256	256	塞普罗	守波次	小	缺水	窄	85	0.6	1	0	0	0	1	6		copper lead scrap
+自带	maps/default/maze.msav	Maze	256	256	塞普罗	守波次	小	缺水	窄	87	0.2	1	0	0	0	1	1		coal copper lead sand thorium titanium
+自带	maps/default/islands.msav	Islands	256	256	塞普罗	守波次	小	大片水	一般	61	22.1	2	0	0	0	1	1		coal copper lead sand thorium titanium
+自带	maps/serpulo/tarFields.msav	Tar Fields	260	260	塞普罗	守波次	小	有水	一般	60	2.5	1	0	0	0	1	1		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/hidden/202.msav	202	275	275	塞普罗	守波次	中	缺水	一般	69	0	1	0	0	0	1	1		coal copper lead sand scrap titanium
+自带	maps/serpulo/taintedWoods.msav	Tainted Woods	280	280	塞普罗	守波次	中	有水	一般	73	4	1	0	0	0	1	1		coal copper lead sand titanium
+自带	maps/serpulo/ruinousShores.msav	Ruinous Shores	298	298	塞普罗	守波次	中	大片水	开阔	46	25	2	0	0	0	1	1		coal copper lead sand scrap
+自带	maps/serpulo/testingGrounds.msav	Testing Grounds	300	300	塞普罗	守波次	中	缺水	一般	67	0	2	0	0	0	1	1		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/stainedMountains.msav	Stained Mountains	300	300	塞普罗	守波次	中	有水	一般	64	2.7	1	0	0	0	1	1		coal copper lead sand scrap titanium
+自带	maps/serpulo/impact0078.msav	Impact 0078	300	300	塞普罗	守波次	中	缺水	一般	66	0.1	1	0	0	0	1	1		coal copper lead scrap thorium titanium
+自带	maps/serpulo/windsweptIslands.msav	Windswept Islands	400	400	塞普罗	守波次	中	大片水	开阔	45	41.6	1	0	0	0	1	1		coal copper lead sand scrap titanium
+自带	maps/serpulo/coastline.msav	Humid Coastline	432	432	塞普罗	守波次	大	有水	一般	70	19.5	1	0	0	0	1	1		coal copper lead sand thorium titanium
+自带	maps/serpulo/sunkenPier.msav	Sunken Pier	450	450	塞普罗	守波次	大	大片水	开阔	42	51.3	4	0	0	0	1	1		coal copper lead sand thorium titanium
+自带	maps/serpulo/weatheredChannels.msav	Weathered Channels	500	500	塞普罗	守波次	大	大片水	一般	55	22.9	5	0	0	0	1	1		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/fallenVessel.msav	fallenVessel	597	597	塞普罗	守波次	大	大片水	开阔	35	46.5	4	0	0	0	1	7		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/fungalPass.msav	Fungal Pass	150	250	塞普罗	攻基地	小	有水	一般	72	3	0	2	37	330	1	91		coal copper lead sand
+自带	maps/serpulo/infestedCanyons.msav	Infested Canyons	200	265	塞普罗	攻基地	小	有水	一般	74	9.2	0	3	73	1463	1	64		coal copper lead sand scrap titanium
+自带	maps/serpulo/hidden/240.msav	240	300	300	塞普罗	攻基地	中	大片水	开阔	39	25	0	3	284	4188	1	32		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/hidden/69.msav	69	300	300	塞普罗	攻基地	中	有水	一般	62	7.7	1	4	164	1737	1	11		coal copper lead sand thorium titanium
+自带	maps/serpulo/mycelialBastion.msav	Mycelial Bastion	300	300	塞普罗	攻基地	中	缺水	一般	61	0.4	1	3	257	2873	1	1		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/saltFlats.msav	Salt Flats	300	300	塞普罗	攻基地	中	缺水	开阔	47	0	0	1	155	2498	1	160		coal copper lead sand scrap titanium
+自带	maps/serpulo/hidden/94.msav	94	320	320	塞普罗	攻基地	中	缺水	一般	57	0	1	2	400	5987	1	3		coal copper lead sand scrap titanium
+自带	maps/serpulo/frontier.msav	Frontier	320	320	塞普罗	攻基地	中	缺水	窄	75	0.1	0	1	138	1497	1	119		coal copper lead sand titanium
+自带	maps/serpulo/overgrowth.msav	Overgrowth	344	344	塞普罗	攻基地	中	有水	一般	71	3.7	0	1	131	2021	1	250		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/hidden/0.msav	0	350	350	塞普罗	攻基地	中	有水	一般	70	8.1	0	5	301	4689	1	1		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/hidden/185.msav	185	370	370	塞普罗	攻基地	中	缺水	一般	71	0.9	1	2	136	2359	1	3		coal copper lead sand thorium titanium
+自带	maps/serpulo/hidden/248.msav	248	375	375	塞普罗	攻基地	中	缺水	一般	71	0.9	0	2	152	3363	1	1		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/extractionOutpost.msav	Extraction Outpost	360	400	塞普罗	攻基地	中	有水	一般	71	6.4	2	3	121	2363	1	1		coal copper lead sand thorium titanium
+自带	maps/serpulo/perilousHarbor.msav	Perilous Harbor	380	380	塞普罗	攻基地	中	有水	一般	66	15.6	2	3	120	3203	1	1		coal copper lead sand scrap titanium
+自带	maps/serpulo/hidden/191.msav	191	390	390	塞普罗	攻基地	中	有水	窄	78	3	1	2	187	3696	1	1		coal copper lead sand thorium titanium
+自带	maps/serpulo/navalFortress.msav	Naval Fortress	400	400	塞普罗	攻基地	中	大片水	开阔	42	41.8	0	3	176	2860	1	1		coal copper lead sand thorium titanium
+自带	maps/serpulo/hidden/20.msav	20	413	413	塞普罗	攻基地	大	大片水	一般	61	21.9	3	4	301	6007	1	1		coal copper lead sand thorium titanium
+自带	maps/serpulo/hidden/161.msav	161	414	414	塞普罗	攻基地	大	缺水	窄	78	1.6	1	4	176	2678	1	2		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/hidden/19.msav	19	414	414	塞普罗	攻基地	大	有水	一般	72	8.4	1	4	421	4138	1	2		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/hidden/265.msav	265	414	414	塞普罗	攻基地	大	缺水	一般	57	0.6	0	2	227	6737	1	1		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/hidden/197.msav	197	414	414	塞普罗	攻基地	大	有水	窄	81	3.7	2	2	237	2838	1	2		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/hidden/116.msav	116	414	414	塞普罗	攻基地	大	有水	窄	85	3.7	0	3	108	1656	1	42		coal copper lead sand thorium titanium
+自带	maps/serpulo/hidden/259.msav	259	414	414	塞普罗	攻基地	大	缺水	窄	81	1.4	0	1	223	3976	1	1		coal copper lead sand thorium titanium
+自带	maps/serpulo/hidden/225.msav	225	414	414	塞普罗	攻基地	大	缺水	一般	71	0.1	1	5	689	6279	1	172		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/cruxscape.msav	cruxscape	414	414	塞普罗	攻基地	大	缺水	一般	58	0.8	1	5	820	5302	1	165		coal copper lead sand thorium titanium
+自带	maps/serpulo/hidden/127.msav	127	418	418	塞普罗	攻基地	大	缺水	窄	78	1.7	0	2	272	3609	1	1		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/hidden/133.msav	133	418	418	塞普罗	攻基地	大	有水	窄	76	2.2	1	8	1537	6570	1	10		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/hidden/6.msav	6	420	420	塞普罗	攻基地	大	缺水	窄	79	0.5	2	4	428	5259	1	152		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/hidden/162.msav	162	415	440	塞普罗	攻基地	大	有水	一般	67	14.4	2	4	410	8018	1	1		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/hidden/66.msav	66	430	430	塞普罗	攻基地	大	缺水	一般	69	0.5	1	3	278	5045	1	4		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/hidden/13.msav	13	430	430	塞普罗	攻基地	大	有水	一般	65	7.7	2	3	448	5716	1	60		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/hidden/254.msav	254	430	430	塞普罗	攻基地	大	有水	窄	81	2.2	1	5	985	6442	1	4		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/hidden/76.msav	76	430	430	塞普罗	攻基地	大	有水	一般	67	6.3	1	4	164	3207	1	195		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/atolls.msav	Atolls	432	432	塞普罗	攻基地	大	大片水	一般	64	26.3	2	4	261	2404	1	57		coal copper lead sand thorium titanium
+自带	maps/serpulo/hidden/30.msav	30	432	432	塞普罗	攻基地	大	有水	一般	62	4.5	2	3	564	7501	1	94		coal copper lead sand thorium titanium
+自带	maps/serpulo/hidden/16.msav	16	432	432	塞普罗	攻基地	大	有水	窄	77	2.8	0	2	116	2397	1	1		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/hidden/246.msav	246	432	432	塞普罗	攻基地	大	有水	开阔	49	16.3	4	6	568	8348	1	1		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/hidden/207.msav	207	434	434	塞普罗	攻基地	大	缺水	一般	62	0.3	1	3	336	7046	1	2		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/hidden/180.msav	180	440	440	塞普罗	攻基地	大	缺水	窄	82	0.5	2	4	362	4568	1	98		coal copper lead sand thorium titanium
+自带	maps/serpulo/hidden/24.msav	24	440	440	塞普罗	攻基地	大	缺水	一般	60	0.1	2	3	386	4265	1	1		coal copper lead sand thorium titanium
+自带	maps/serpulo/hidden/200.msav	200	440	440	塞普罗	攻基地	大	有水	窄	83	4.6	0	2	119	1725	1	1		coal copper lead sand scrap titanium
+自带	maps/serpulo/hidden/47.msav	47	440	440	塞普罗	攻基地	大	有水	窄	75	2.6	0	3	340	5789	1	1		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/hidden/176.msav	176	440	440	塞普罗	攻基地	大	有水	一般	69	3.1	1	8	1075	9694	1	136		coal copper lead sand thorium titanium
+自带	maps/serpulo/hidden/55.msav	55	400	500	塞普罗	攻基地	大	有水	一般	64	10.7	2	3	274	6867	1	102		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/hidden/92.msav	92	450	450	塞普罗	攻基地	大	有水	开阔	47	12.6	1	3	644	16165	1	266		coal copper lead sand thorium titanium
+自带	maps/serpulo/hidden/245.msav	245	350	600	塞普罗	攻基地	大	缺水	一般	56	0.9	1	21	916	16221	1	196		coal copper lead sand thorium titanium
+自带	maps/serpulo/hidden/192.msav	192	464	464	塞普罗	攻基地	大	有水	窄	76	3.2	4	3	371	3622	1	1		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/hidden/67.msav	67	470	470	塞普罗	攻基地	大	有水	一般	58	2.1	3	3	223	6176	1	1		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/geothermalStronghold.msav	geothermalStronghold	470	470	塞普罗	攻基地	大	缺水	一般	70	1.5	2	5	662	7845	1	227		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/hidden/263.msav	Polar Dome V1.4.5	480	480	塞普罗	攻基地	大	有水	一般	52	4.6	3	3	837	20237	1	254		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/hidden/230.msav	230	450	550	塞普罗	攻基地	大	有水	窄	84	5	2	4	228	3287	1	284		coal copper lead sand thorium titanium
+自带	maps/serpulo/hidden/247.msav	247	512	512	塞普罗	攻基地	大	大片水	开阔	48	20.5	4	5	922	14055	1	286		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/planetaryTerminal.msav	Planetary Launch Terminal	512	512	塞普罗	攻基地	大	大片水	开阔	44	26.9	2	2	514	9039	1	183		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/hidden/244.msav	244	520	520	塞普罗	攻基地	大	缺水	一般	59	1.9	2	4	1119	12239	1	80		coal copper lead sand thorium titanium
+自带	maps/serpulo/hidden/242.msav	242	600	600	塞普罗	攻基地	大	缺水	一般	72	0.3	1	9	1313	16507	1	1		coal copper lead sand thorium titanium
+自带	maps/serpulo/hidden/243.msav	243	600	600	塞普罗	攻基地	大	有水	一般	63	18.2	6	4	704	6873	1	1		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/hidden/111.msav	111	600	600	塞普罗	攻基地	大	有水	一般	61	17.6	1	5	738	13784	1	116		coal copper lead sand scrap thorium titanium
+自带	maps/serpulo/hidden/27.msav	27	600	600	塞普罗	攻基地	大	缺水	开阔	37	0.4	6	28	3161	14176	1	657		coal copper lead sand thorium titanium
+自带	maps/serpulo/littoralShipyard.msav	Littoral Shipyard	600	600	塞普罗	攻基地	大	有水	窄	75	14	2	4	420	6157	1	7		coal copper lead sand scrap thorium titanium
+自带	maps/default/triad.msav	Triad	200	200	塞普罗	空图	小	缺水	一般	71	0.4	3	0	0	0	1	1		coal copper lead sand scrap thorium titanium
+自带	maps/default/canyon.msav	Canyon	250	250	塞普罗	空图	小	缺水	窄	82	0	2	0	0	0	1	1		coal copper lead thorium titanium
+自带	maps/default/caldera.msav	Ancient Caldera	256	256	塞普罗	空图	小	有水	一般	61	12.2	2	0	0	0	1	1		coal copper lead sand thorium titanium
+自带	maps/default/fortress.msav	Fortress	256	256	塞普罗	空图	小	缺水	一般	57	0.7	2	0	0	0	1	4		coal copper lead sand scrap thorium titanium
+自带	maps/default/fork.msav	Fork	250	300	塞普罗	空图	中	缺水	窄	81	0	2	0	0	0	1	1		coal copper lead sand thorium titanium
+自带	maps/default/wasteland.msav	Wasteland	300	300	塞普罗	空图	中	有水	一般	58	4	2	0	0	0	1	1		coal copper lead sand thorium titanium
+自带	maps/default/tendrils.msav	Tendrils	300	300	塞普罗	空图	中	缺水	窄	80	0.4	1	0	0	0	1	1		coal copper lead sand thorium titanium
+自带	maps/default/shattered.msav	Shattered	350	350	塞普罗	空图	中	有水	一般	63	2.4	2	0	0	0	1	1		coal copper lead sand thorium titanium
+自带	maps/default/debrisField.msav	Debris Field	400	400	塞普罗	空图	中	缺水	开阔	0	0	1	0	0	0	1	3		coal copper lead scrap thorium titanium
+自带	maps/default/mudFlats.msav	Mud Flats	400	400	塞普罗	空图	中	缺水	一般	68	0.9	2	0	0	0	1	1		coal copper lead sand scrap thorium titanium
+自带	maps/default/moltenLake.msav	Molten Lake	400	400	塞普罗	空图	中	缺水	一般	65	0	2	0	0	0	1	1		coal copper lead sand scrap thorium titanium
+自带	maps/default/archipelago.msav	Archipelago	500	500	塞普罗	空图	大	大片水	开阔	50	45.9	1	0	0	0	1	80		coal copper lead sand scrap thorium titanium
+自带	maps/default/glacier.msav	Glacier	150	250	塞普罗	空核心	小	有水	一般	65	6.6	0	1	0	1	1	1		coal copper lead sand thorium titanium
+自带	maps/default/passage.msav	Passage	500	120	塞普罗	空核心	小	缺水	一般	58	1.3	0	2	0	2	2	2		coal copper lead sand thorium titanium
+自带	maps/default/veins.msav	Veins	350	200	塞普罗	空核心	小	缺水	一般	64	0	0	1	0	1	1	1		coal copper lead sand thorium titanium

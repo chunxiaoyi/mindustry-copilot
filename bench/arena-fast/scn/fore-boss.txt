@@ -1,0 +1,10 @@
+include base.inc
+set k 0.4
+row thorium-wall-large 70 20 0 2 20
+row foreshadow 45 25 0 10 4 ammo=surge-alloy
+row cyclone 60 24 0 11 4 ammo=plastanium
+wave 1 scepter 6*$k
+wave 1 dagger 40*$k
+wave 1 fortress 14*$k
+wave 3 quasar 8*$k
+wave 5 zenith 10*$k

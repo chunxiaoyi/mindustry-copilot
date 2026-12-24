@@ -1,0 +1,40 @@
+=== batch
+load squad-base
+plant 塑钢8 oil=462,318 near=452,294
+until planted max=6m
+--- answer
+loaded squad-base
+map Littoral Shipyard 600x600 · survival · t120 (2s) paused
+wave 1, no waves · enemies 0 · CHEATS USED 7×
+core core-nucleus@442,307 hp 6000/6000 cap 14000
+  copper 14000 · lead 14000 · metaglass 14000 · graphite 14000 · sand 14000 · coal 14000 · titanium 14000 · thorium 14000 · scrap 14000 · silicon 14000 · plastanium 1000 · phase-fabric 14000 · surge-alloy 14000 · spore-pod 14000 · blast-compound 14000 · pyratite 14000
+enemy crux cores: core-foundation@234,135 hp3500 core-foundation@382,177 hp3500 core-nucleus@215,242 hp6000 core-nucleus@144,436 hp6000
+you: gamma@442,307 hp 220/220 · idle
+power grid near 462,297: makes 999999.9/s, needs 0/s, satisfied 0%
+more: status all
++ 塑钢8 at 448,299 turned 270°, 103 pieces
+   titanium 448,309 → 457,306: 13 tiles
+   titanium 446,304 → 457,300: 17 tiles, 1 bridges
+   plastanium 447,303 → 447,305: 2 tiles, 1 bridges
+   · oil for 1 from your liquid-source@462,318, 6000 of 120/s
+   · power from the grid of power-source@462,297 (makes 999999/s), 999999/s to spare, 0 nodes
+   costs copper 221, lead 1228, metaglass 100, graphite 500, titanium 748, silicon 700
+   gives plastanium 480 a minute
+it reports by itself when it runs, or: plant status
+▶ t120→4560 (74s) · wave 1, no waves · enemies 0
+   core 100% · copper 13779 (−221) · lead 12772 (−1227) · metaglass 13900 (−100) · graphite 13500 (−500) · titanium 12725 (−1275) · silicon 13300 (−700) · plastanium 1103 (+103)
+   built titanium-conveyor×28 bridge-conveyor×25 conduit×20 plastanium-compressor×8 battery×5 liquid-junction×5 inverted-sorter×4 power-node×3 sorter×2 unloader×2 liquid-tank×1
+   ✓ plant 塑钢8 at 448,299: all 8 run, 98% of the time
+   ■ reached: planted
+=== batch
+log 12
+step 30s
+mix
+plant status
+--- answer
+t3150 w1 plant 塑钢8 at 448,299: 103 of 103 pieces stand, waiting for the first goods to arrive, up to 43 s
+t4560 w1 ✓ plant 塑钢8 at 448,299: all 8 run, 98% of the time
+▶ t4560→6360 (30s) · wave 1, no waves · enemies 0
+   core 100% · titanium 12183 (−542) · plastanium 1343 (+240)
+every belt carries one kind of item
+✓ plant 塑钢8 at 448,299: all 8 run, 98% of the time

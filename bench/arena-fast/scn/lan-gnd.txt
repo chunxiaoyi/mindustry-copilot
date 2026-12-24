@@ -1,0 +1,8 @@
+include base.inc
+set k 1.0
+row titanium-wall-large 66 20 0 2 20
+row lancer 61 18 0 4 12
+row lancer 57 18 0 4 12
+wave 1 dagger 40*$k
+wave 1 mace 20*$k
+wave 2 fortress 6*$k

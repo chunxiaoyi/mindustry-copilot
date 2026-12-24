@@ -1,0 +1,50 @@
+=== batch
+load squad-base
+status
+schem list
+--- answer
+loaded squad-base
+map Littoral Shipyard 600x600 · survival · t120 (2s) paused
+wave 1, no waves · enemies 0 · CHEATS USED 7×
+core core-nucleus@442,307 hp 6000/6000 cap 14000
+  copper 14000 · lead 14000 · metaglass 14000 · graphite 14000 · sand 14000 · coal 14000 · titanium 14000 · thorium 14000 · scrap 14000 · silicon 14000 · plastanium 1000 · phase-fabric 14000 · surge-alloy 14000 · spore-pod 14000 · blast-compound 14000 · pyratite 14000
+enemy crux cores: core-foundation@234,135 hp3500 core-foundation@382,177 hp3500 core-nucleus@215,242 hp6000 core-nucleus@144,436 hp6000
+you: gamma@442,307 hp 220/220 · idle
+power grid near 462,297: makes 999999.9/s, needs 0/s, satisfied 0%
+more: status all
+map Littoral Shipyard 600x600 · survival · t120 (2s) paused
+wave 1, no waves · enemies 0 · CHEATS USED 7×
+core core-nucleus@442,307 hp 6000/6000 cap 14000
+  copper 14000 · lead 14000 · metaglass 14000 · graphite 14000 · sand 14000 · coal 14000 · titanium 14000 · thorium 14000 · scrap 14000 · silicon 14000 · plastanium 1000 · phase-fabric 14000 · surge-alloy 14000 · spore-pod 14000 · blast-compound 14000 · pyratite 14000
+enemy crux cores: core-foundation@234,135 hp3500 core-foundation@382,177 hp3500 core-nucleus@215,242 hp6000 core-nucleus@144,436 hp6000
+you: gamma@442,307 hp 220/220 · idle
+power grid near 462,297: makes 999999.9/s, needs 0/s, satisfied 0%
+more: status all
+  冷冻液1 3x12 13 blocks
+  冷冻液32 18x23 242 blocks
+  塑钢10 12x10 55 blocks
+  塑钢11 13x8 60 blocks
+  塑钢12 11x13 56 blocks
+  塑钢1孢子 5x11 26 blocks
+  塑钢3带钛钻 12x8 29 blocks
+  塑钢3贴仓 10x7 27 blocks
+  塑钢3黑沙 10x8 22 blocks
+  塑钢4自产油 12x8 31 blocks
+  塑钢5 8x6 33 blocks
+  塑钢6丙 5x9 26 blocks
+  塑钢6乙 4x16 38 blocks
+  塑钢6甲 7x9 29 blocks
+  塑钢7 12x9 34 blocks
+  塑钢8 9x9 49 blocks
+  多重压缩4 8x11 20 blocks
+  废料出合金 13x8 50 blocks
+  抽油10 8x30 85 blocks
+  玻璃5 5x10 19 blocks
+  玻璃6 11x5 27 blocks
+  相织布4带沙钻 9x10 18 blocks
+  石墨12 9x14 42 blocks
+  石墨2带煤钻 5x10 19 blocks
+  石墨6 7x9 16 blocks
+  硅2带沙钻 10x11 44 blocks
+  硅4 5x8 20 blocks
+  硅6带沙钻 9x17 45 blocks

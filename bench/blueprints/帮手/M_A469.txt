@@ -1,0 +1,52 @@
+size 9 16
+tag name 裂变氮气组
+tag description 
+label 埃里克尔研究所
+label 其他
+heat-reactor 1 14 0 
+atmospheric-concentrator 4 14 0 
+heat-reactor 7 14 2 
+reinforced-bridge-conduit 0 12 1 
+duct-unloader 1 12 1 
+duct-bridge 2 12 3 
+reinforced-bridge-conduit 3 12 2 
+reinforced-bridge-conduit 4 12 0 
+beam-node 5 12 0 
+duct-bridge 6 12 2 
+duct-unloader 7 12 1 
+reinforced-bridge-conduit 8 12 0 
+heat-reactor 1 10 0 
+atmospheric-concentrator 4 10 0 
+heat-reactor 7 10 2 
+duct-bridge 0 8 0 
+duct-unloader 1 8 1 
+duct-bridge 2 8 3 
+beam-node 3 8 0 
+reinforced-bridge-conduit 4 8 1 
+reinforced-liquid-router 5 8 0 
+reinforced-liquid-router 6 8 0 
+duct-unloader 7 8 1 
+reinforced-message 8 8 0 str:裂变氮气组\n\nby 红黄\n\n路由器入钍\n\n预留一格电热启动位置\n\n产量为53.28/s氮气与0.8/s裂变
+heat-reactor 1 6 0 
+atmospheric-concentrator 4 6 0 
+heat-reactor 7 6 2 
+duct-bridge 0 4 2 
+duct-unloader 1 4 1 
+duct-bridge 2 4 2 
+beam-node 3 4 0 
+reinforced-bridge-conduit 4 4 1 
+reinforced-bridge-conduit 5 4 0 
+duct-bridge 6 4 2 
+duct-unloader 7 4 1 
+reinforced-bridge-conduit 8 4 1 
+heat-reactor 1 2 0 
+atmospheric-concentrator 4 2 0 
+heat-reactor 7 2 2 
+beam-node 0 0 0 
+beam-node 1 0 0 
+duct-router 2 0 1 
+duct-bridge 3 0 0 
+beam-node 4 0 0 
+duct-bridge 7 0 1 
+beam-node 8 0 0 
+electric-heater 5 -1 1 

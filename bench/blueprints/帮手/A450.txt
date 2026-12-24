@@ -1,0 +1,73 @@
+size 8 19
+tag name 串联单通量
+tag description 
+label 
+surge-conveyor 0 18 0 
+surge-conveyor 1 18 0 
+surge-conveyor 2 18 0 
+surge-conveyor 3 18 0 
+surge-conveyor 4 18 0 
+surge-conveyor 5 18 0 
+surge-conveyor 6 18 0 
+surge-conveyor 7 18 0 
+unloader 5 17 0 item:graphite
+beam-node 6 17 0 
+phase-heater 0 16 0 
+cyanogen-synthesizer 3 16 0 
+reinforced-message 5 16 0 str:延展型单通量\n\nby 红黄\n\n2025.5.30
+micro-processor 6 16 0 code64:eJyFkE0OgjAQRstGDafoEeSncevGG3iBWgfB1FahLLia9zJGQhyrUGSjTTd982aS+SYgJLhWoCpdUtFwRUvgwugyous36gOoUGhlSi0pKL6TsKc5cAO2Y9m/Hz72+MTjU49noz/Wp7P9SKiqbW4jfHKwn2tHnrX/+8TjU49nox+uDllWiAKUaCa3/xb7dCuqtNlcai6n/VFICJmRhZvDJz7IfMiJiDcHMbZ4d5BYaB2k2GHngNmZ7gWc9rjS
+duct-bridge 1 15 1 
+reinforced-conduit 5 15 2 
+reinforced-liquid-junction 0 14 0 
+reinforced-liquid-junction 1 14 0 
+reinforced-liquid-junction 2 14 0 
+reinforced-liquid-junction 3 14 0 
+reinforced-liquid-junction 4 14 0 
+reinforced-liquid-junction 5 14 0 
+reinforced-liquid-container 6 14 0 
+duct-bridge 0 13 0 
+duct-bridge 1 13 1 
+reinforced-conduit 4 13 3 
+duct-bridge 7 13 0 
+unloader 0 12 0 
+overflow-gate 1 12 4 
+phase-heater 2 12 3 
+reinforced-liquid-router 4 12 0 
+phase-heater 5 12 3 
+unloader 7 12 0 
+phase-heater 0 10 0 
+duct-bridge 0 9 1 
+micro-processor 1 9 0 code64:eJyFkE0OwiAQRqfRqOkpOIL9IW7deAMvgDi1NQgKdNGreTJjTBRtS7upZDY83kwy30QA0d2gNEoT3jBJNDJulU7I9ovqhDLmSlqtBEHJDgKPpERm0XWs25rwacBnAZ8HPPX+XF+u7iHQmH3pIvxy0Mm1k8Da/30W8HnAU++7q2NRVLxCyZvR7YfPNt2GSGV3t5qJcX8SA8ACVv0czBwvu5wwfz96SAEGyJx59pA744E6eH0AcDerAQ==
+flux-reactor 4 9 0 
+duct-bridge 7 9 1 
+phase-heater 0 7 0 
+unloader 0 6 0 
+unloader 7 6 0 
+duct-bridge 0 5 1 
+phase-heater 1 5 0 
+small-heat-redirector 3 5 1 
+phase-heater 5 5 2 
+duct-bridge 7 5 1 
+duct-router 0 4 1 
+duct-router 7 4 1 
+duct-router 0 3 1 
+phase-heater 1 3 0 
+small-heat-redirector 3 3 1 
+phase-heater 5 3 2 
+duct-router 7 3 1 
+duct-router 0 2 1 
+duct-router 7 2 1 
+duct-unloader 0 1 1 
+phase-heater 1 1 0 
+small-heat-redirector 3 1 1 
+phase-heater 5 1 2 
+duct-unloader 7 1 1 
+surge-conveyor 0 0 0 
+surge-conveyor 1 0 0 
+surge-conveyor 2 0 0 
+surge-conveyor 3 0 0 
+surge-conveyor 4 0 0 
+surge-conveyor 5 0 0 
+surge-conveyor 6 0 0 
+surge-conveyor 7 0 0 
+

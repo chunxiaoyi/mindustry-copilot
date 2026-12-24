@@ -1,0 +1,21 @@
+#!/usr/bin/env python3
+"""all [case…]: every disturbance once more, says for each whether the end is as it should be. Needs start (and for the server cases: server start, start /root/w/run/live2 :95)."""
+import pathlib, re, subprocess, sys
+here = pathlib.Path(__file__).resolve().parent
+want = {  # case: (script, what the last answer has to show, what it must not)
+ "short": ("disturb", "✓ plant.*all 12 run", None), "wall": ("disturb", "✓ plant", "in the way"), "taken": ("disturb", "taken away by you", None),
+ "unit": ("disturb", "stands there, move it", "never built"), "lost": ("disturb", "pieces are gone since then", None), "raid": ("disturb", r"pieces were lost .* and built again", "missing"),
+ "hand": ("disturb", "✓ plant", None), "stop": ("disturb", "✓ plant", None), "cancel": ("disturb", "cancelled", "queue [0-9]"), "save": ("disturb", "✓ plant", None), "dies": ("disturb", "✓ plant", None),
+ "friend": ("coop", "taken away by zweite", "in the way"), "leave": ("coop", "✓ plant", None), "both": ("coop", "✓ plant", None), "kill": ("coop", "✓ plant", None), "dead": ("coop", "✓ plant", None)}
+bad = 0
+for c in sys.argv[1:] or want:
+    script, yes, no = want[c]
+    subprocess.run([str(here / script), c], capture_output=True, text=True)
+    log = (here / "runs" / (("srv-" if script == "coop" else "") + c + ".log")).read_text()
+    end = log.split("--- answer")[-1]
+    end = end[max(0, end.rfind("plant 塑钢12") - 4):]
+    ok = re.search(yes, end, re.S) and not (no and re.search(no, end))
+    if c == "both": ok = ok and "✓ plant" in (here / "runs/srv-both2.log").read_text()
+    bad += not ok
+    print("ok  " if ok else "FAIL", c, "" if ok else "\n" + end[:600], flush=True)
+print(bad, "failed")

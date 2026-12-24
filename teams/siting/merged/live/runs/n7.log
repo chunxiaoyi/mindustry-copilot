@@ -1,0 +1,51 @@
+=== batch
+load squad-base
+plant 玻璃6 near=450,320
+until planted max=6m
+--- answer
+loaded squad-base
+map Littoral Shipyard 600x600 · survival · t120 (2s) paused
+wave 1, no waves · enemies 0 · CHEATS USED 7×
+core core-nucleus@442,307 hp 6000/6000 cap 14000
+  copper 14000 · lead 14000 · metaglass 14000 · graphite 14000 · sand 14000 · coal 14000 · titanium 14000 · thorium 14000 · scrap 14000 · silicon 14000 · plastanium 1000 · phase-fabric 14000 · surge-alloy 14000 · spore-pod 14000 · blast-compound 14000 · pyratite 14000
+enemy crux cores: core-foundation@234,135 hp3500 core-foundation@382,177 hp3500 core-nucleus@215,242 hp6000 core-nucleus@144,436 hp6000
+you: gamma@442,307 hp 220/220 · idle
+power grid near 462,297: makes 999999.9/s, needs 0/s, satisfied 0%
+more: status all
++ 玻璃6 at 448,307, 43 pieces
+   lead 448,307 → 448,307: 1 tiles
+   sand 447,310 → 447,310: 1 tiles
+   metaglass 457,308 → 447,305: 11 tiles, 1 bridges
+   · power from the grid of power-source@462,297 (makes 999999/s), 999999/s to spare, 1 nodes; 1 × power-node-large
+   · the blueprint itself puts lead+metaglass+sand on the same belts
+   costs copper 474, lead 306, metaglass 1, graphite 180, titanium 65, thorium 1, silicon 63, plastanium 1
+   gives metaglass 600 a minute, 83 % of what it could: sand 10 of 12/s over 1 belt
+it reports by itself when it runs, or: plant status
+▶ t120→2160 (34s) · wave 1, no waves · enemies 0
+   core 100% · copper 13526 (−474) · lead 13461 (−539) · metaglass 14000 (+1 −1) · graphite 13820 (−180) · sand 13776 (−224) · titanium 13935 (−65) · thorium 13999 (−1) · silicon 13937 (−63) · plastanium 999 (−1)
+   built bridge-conveyor×14 titanium-conveyor×10 kiln×6 sorter×5 unloader×2 junction×2 power-node×2 armored-conveyor×1 power-node-large×1
+   ✓ plant 玻璃6 at 448,307: 3 of 6 run
+      kiln×2 @ 449,307 455,307 run 66% of the time: too little sand: about 9.8/s arrives, all of them together use 12/s, one belt carries 10/s
+      kiln×1 @ 449,310 run 64% of the time: too little lead: about 9.8/s arrives, all of them together use 12/s, one belt carries 10/s
+      that is as planned, 83 %: sand 10 of 12/s over 1 belt
+   ■ reached: planted
+=== batch
+log 12
+step 30s
+mix
+plant status
+--- answer
+t960 w1 plant 玻璃6 at 448,307: 43 of 43 pieces stand, waiting for the first goods to arrive, up to 18 s
+t2160 w1 ✓ plant 玻璃6 at 448,307: 3 of 6 run
+   kiln×2 @ 449,307 455,307 run 66% of the time: too little sand: about 9.8/s arrives, all of them together use 12/s, one belt carries 10/s
+   kiln×1 @ 449,310 run 64% of the time: too little lead: about 9.8/s arrives, all of them together use 12/s, one belt carries 10/s
+   that is as planned, 83 %: sand 10 of 12/s over 1 belt
+▶ t2160→3960 (30s) · wave 1, no waves · enemies 0
+   core 100% · lead 13131 (−330) · sand 13446 (−330)
+mixes, but all of it is taken at the end: bridge-conveyor@451,311 carries sand, kiln@449,310 adds metaglass
+mixed now, but all of it is taken at the end: line of 2, bridge-conveyor@451,307 → 454,307: metaglass 8, lead 6
+     lead begins at bridge-conveyor@451,307, comes from bridge-conveyor@451,308 (bridge end, gives to all sides)
+✓ plant 玻璃6 at 448,307: 3 of 6 run
+   kiln×2 @ 449,307 455,307 run 66% of the time: too little sand: about 9.8/s arrives, all of them together use 12/s, one belt carries 10/s
+   kiln×1 @ 449,310 run 64% of the time: too little lead: about 9.8/s arrives, all of them together use 12/s, one belt carries 10/s
+   that is as planned, 83 %: sand 10 of 12/s over 1 belt

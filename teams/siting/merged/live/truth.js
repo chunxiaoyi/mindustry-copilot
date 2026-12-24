@@ -1,0 +1,1 @@
+js var acc={};var cnt=0;var keys=["455,300,467,313"];Timer.schedule(run(()=>{cnt++;Groups.build.each(cons(b=>{if(b.team==Vars.state.rules.defaultTeam&&(b.block instanceof GenericCrafter||b.block instanceof Drill)&&b.tile.x>400&&b.tile.x<500){var k=b.tile.x+","+b.tile.y;acc[k]=(acc[k]||0)+Math.min(1,b.efficiency)}}))}),0,0.5);"counting"

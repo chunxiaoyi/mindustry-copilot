@@ -1,0 +1,10 @@
+#!/bin/sh
+# server start|stop|cmd <text>: a dedicated server on port 6599 with squad-base, stdin through a fifo
+D=/root/w/run/live-srv; cd $D
+case $1 in
+  start) unset JAVA_TOOL_OPTIONS; cp /root/w/deliver/D/saves/squad-base.msav config/saves/1.msav; chmod u+w config/saves/1.msav; rm -f in; mkfifo in; (sleep 100000 > in & echo $! > holder)
+    java -Xmx700m -jar /root/w/server.jar < in > server.log 2>&1 & echo $! > pid
+    sleep 5; for l in "config port 6599" "config name live" "config showConnectMessages false" "config autosave false" "load 1"; do echo "$l" > in; sleep 0.5; done; sleep 4; tail -4 server.log;;
+  cmd) shift; echo "$*" > in; sleep 1; tail -${N:-5} server.log;;
+  stop) kill $(cat pid) $(cat holder); rm -f pid holder in;;
+esac

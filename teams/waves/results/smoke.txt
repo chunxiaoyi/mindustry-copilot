@@ -1,0 +1,4 @@
+TEST lancer empty=0.0 supplied=956.02496
+TEST wave empty=0.0 supplied=72.0
+TEST duo empty=0.0 supplied=194.4
+TEST air excluded, factory unknown, no observed mutations

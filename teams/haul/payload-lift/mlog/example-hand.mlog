@@ -1,0 +1,31 @@
+# Hand carriers: all free units of one type carry items in their own hold (no boxes)
+# from the core into one building at the front. One micro-processor, no links.
+# ---- settings ----
+set UNIT @flare
+set ITEM @graphite
+set hx 20
+set hy 40
+set fx 173.5
+set fy 40.5
+set MINE 777
+# ---- loop over the units ----
+main:
+ubind UNIT
+jump main strictEqual @unit null
+sensor fl @unit @flag
+jump ok equal fl MINE
+sensor c @unit @controlled
+jump main notEqual c 0
+ucontrol flag MINE 0 0 0 0
+ok:
+sensor n @unit @totalItems
+jump out greaterThan n 0
+ucontrol approach hx hy 5 0 0
+ulocate building core 0 @copper cx cy found core
+ucontrol itemTake core ITEM 999 0 0
+jump main always
+out:
+ucontrol approach fx fy 5 0 0
+ucontrol getBlock fx fy t b f
+ucontrol itemDrop b 999 0 0 0
+jump main always

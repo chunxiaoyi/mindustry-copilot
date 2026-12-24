@@ -1,0 +1,10 @@
+include base.inc
+set k 0.9
+row titanium-wall-large 66 20 0 2 20
+row salvo 61 18 0 5 10 ammo=graphite
+wave 1 dagger 30*$k
+wave 1 mace 12*$k
+wave 2 fortress 4*$k
+wave 2 flare 20*$k
+wave 4 horizon 12*$k
+wave 6 zenith 4*$k

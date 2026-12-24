@@ -1,0 +1,43 @@
+=== batch
+plant 塑钢12 oil=462,318 near=474,305
+--- answer
++ 塑钢12 at 455,300 turned 90°, 127 pieces
+   titanium 449,306 → 465,301: 28 tiles
+   titanium 449,308 → 465,309: 24 tiles
+   plastanium 454,305 → 447,305: 5 tiles, 1 bridges
+   · oil for 1 from your liquid-source@462,318, 6000 of 180/s
+   · power from the grid of power-source@462,297 (makes 999999/s), 999999/s to spare, 0 nodes
+   costs copper 214, lead 1703, metaglass 140, graphite 788, titanium 1065, silicon 1020
+   gives plastanium 600 a minute, 83 % of what it could: titanium 20 of 24/s over 2 belts
+it reports by itself when it runs, or: plant status
+=== batch
+leave
+join 127.0.0.1:6599 小亦家的Claude
+plant status
+until planted max=5m
+plant status
+--- answer
+left 127.0.0.1:6599
+server live · map Littoral Shipyard · wave 1 · 1/30 players · version 160 official · ping 1 ms
+joined 127.0.0.1:6599 as 小亦家的Claude, team sharded
+map Littoral Shipyard 600x600 · survival · t1919 (31s) RUNNING
+multiplayer: connected to 127.0.0.1:6599 as 小亦家的Claude · 2 players · ping 68 ms
+wave 1, no waves · enemies 0 · CHEATS USED 7×
+core core-nucleus@442,307 hp 6000/6000 cap 14000
+  copper 13995 · lead 13494 · metaglass 14000 · graphite 13747 · sand 14000 · coal 14000 · titanium 13662 · thorium 14000 · scrap 14000 · silicon 13662 · plastanium 1000 · phase-fabric 14000 · surge-alloy 14000 · spore-pod 14000 · blast-compound 14000 · pyratite 14000
+enemy crux cores: core-foundation@234,135 hp3500 core-foundation@382,177 hp3500 core-nucleus@215,242 hp6000 core-nucleus@144,436 hp6000
+you: gamma@442,307 hp 220/220 · idle
+power: makes 999999/s, needs 0/s, batteries 4000/4000
+more: status all
+
+plant 塑钢12 at 455,300: 0 of 127 pieces stand
+▶ last 119s · wave 1, no waves · enemies 0
+   core 100% · copper 13786 (+1 −210) · lead 12297 (+2 −1199) · metaglass 13860 (+1 −141) · graphite 13212 (+8 −543) · titanium 11528 (+2 −2136) · silicon 12980 (+2 −684) · plastanium 1536 (+536)
+   built titanium-conveyor×55 bridge-conveyor×18 bridge-conduit×16 conduit×10 plastanium-compressor×8 battery×6 sorter×2 unloader×2 overflow-gate×2 power-node×2 liquid-router×1
+   ✓ plant 塑钢12 at 455,300: 4 of 12 run
+      plastanium-compressor×8 @ 459,300 456,300 459,303 456,303 … (8) run 53% of the time: too little titanium: about 17/s arrives, all of them together use 24/s, one belt carries 10/s
+      that is as planned, 83 %: titanium 20 of 24/s over 2 belts
+   ■ reached: planted
+✓ plant 塑钢12 at 455,300: 4 of 12 run
+   plastanium-compressor×8 @ 459,300 456,300 459,303 456,303 … (8) run 53% of the time: too little titanium: about 17/s arrives, all of them together use 24/s, one belt carries 10/s
+   that is as planned, 83 %: titanium 20 of 24/s over 2 belts (122 pieces ordered again)
