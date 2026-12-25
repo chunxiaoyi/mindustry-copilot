@@ -126,6 +126,9 @@ public class Pilot{
         Deed.tick();
         Plan.guard(player.unit());
         Unit u = player.unit();
+        //a server takes the unit of a player who isn't its own for one that is steered from far away and puts it back every
+        //frame to where that player last said it was. Whoever sits here never says anything, so it would stand on the core for good
+        if(!net.client()) u.lastUpdated(0);
         if(depositWait > 0) depositWait -= arc.util.Time.delta / 60f;
 
         if(waiting.size > 0 && u.canBuild()){

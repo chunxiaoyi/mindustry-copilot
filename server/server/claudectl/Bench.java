@@ -13,6 +13,7 @@ import mindustry.core.GameState.*;
 import mindustry.maps.Map;
 import mindustry.net.*;
 import mindustry.server.*;
+import mindustry.world.blocks.defense.turrets.*;
 
 import java.io.*;
 import java.nio.file.Files;
@@ -309,6 +310,11 @@ public class Bench{
         spent = frameCount = 0;
         trouble.clear();
         events.clear();
+        Auto.forget();
+        Ctl.log.clear();
+        flown = 0;
+        at = null;
+        fired.clear();
         try{
             boolean open = net.server();
             Seat.leave();
@@ -371,6 +377,37 @@ public class Bench{
         frames[Math.min(1000, (int)(ServerSide.cost / 50_000))]++;
     }
 
+    /** tiles the builder has flown, a match where it stays on the core is no match */
+    private static float flown;
+    private static @Nullable arc.math.geom.Vec2 at;
+    /** turrets that shot since the last wave came */
+    private static final IntSet fired = new IntSet();
+
+    private static void watch(){
+        if(player.dead()) at = null;
+        else{
+            var u = player.unit();
+            //a new unit at the core has not flown there
+            if(at != null && u.dst(at) < 80f) flown += u.dst(at) / 8f;
+            at = at == null ? new arc.math.geom.Vec2(u.x, u.y) : at.set(u.x, u.y);
+        }
+        if(state.updateId % 15 == 0) for(Building b : player.team().data().buildings) if(b instanceof Turret.TurretBuild g && g.wasShooting) fired.add(b.pos());
+    }
+
+    /** Turrets by kind: standing, with something to shoot, and how many did shoot since the last wave came. */
+    private static String guns(){
+        var kinds = new OrderedMap<String, int[]>();
+        for(Building b : player.team().data().buildings) if(b instanceof Turret.TurretBuild g){
+            int[] n = kinds.get(b.block.name, () -> new int[3]);
+            n[0]++;
+            if(g.hasAmmo()) n[1]++;
+            if(fired.contains(b.pos())) n[2]++;
+        }
+        var s = new StringBuilder();
+        for(var e : kinds) s.append(s.length() == 0 ? "" : ", ").append(e.key).append(' ').append(e.value[0]).append(" (").append(e.value[1]).append(" loaded, ").append(e.value[2]).append(" shot)");
+        return s.length() == 0 ? "no turrets" : s.toString();
+    }
+
     private static void frame(){
         long t = Time.millis();
         if(now == null){
@@ -378,6 +415,7 @@ public class Bench{
             else if(t - written > 60_000) now();
             return;
         }
+        watch();
         if(t - second < 1000) return;
         second = t;
         int fps = Core.graphics.getFramesPerSecond();
@@ -392,7 +430,8 @@ public class Bench{
             waveSeen = state.wave;
             var items = new StringBuilder();
             if(core != null) core.items.each((i, n) -> items.append(' ').append(i.name).append(' ').append(n));
-            note("wave " + waveSeen + " · enemies " + state.enemies + " · units " + player.team().data().units.size + " · buildings " + player.team().data().buildings.size + " ·" + items);
+            note("wave " + waveSeen + " · enemies " + state.enemies + " · units " + player.team().data().units.size + " · buildings " + player.team().data().buildings.size + " ·" + items + " · " + guns() + " · flown " + Math.round(flown));
+            fired.clear();
         }
         if(t - written > 60_000){
             written = t;
@@ -558,6 +597,7 @@ public class Bench{
             put(o, "enemies", state.enemies);
             put(o, "units", player.team().data().units.size);
             put(o, "buildings", player.team().data().buildings.size);
+            put(o, "flown", Math.round(flown));
             put(o, "core", player.team().core() == null ? 0 : Math.round(player.team().core().healthf() * 100));
             put(o, "fps", Core.graphics.getFramesPerSecond());
             put(o, "errors", errors);
@@ -662,7 +702,7 @@ public class Bench{
     }
 
     static String health(){
-        return "health ok version " + version + " on " + on + " match " + (now == null ? 0 : id) + " errors " + errors;
+        return "health ok version " + version + " on " + on + " match " + (now == null ? 0 : id) + " errors " + errors + " flown " + Math.round(flown);
     }
 
     static String table(int n){

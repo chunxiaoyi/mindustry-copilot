@@ -233,6 +233,12 @@ public class Auto{
         return s.toString();
     }
 
+    /** Another match begins: what was decided in the last one is not told as if it belonged to this one. */
+    static void forget(){
+        diary.clear();
+        seen = entries;
+    }
+
     static String diary(int n){
         StringBuilder s = new StringBuilder();
         for(int i = Math.max(0, diary.size - n); i < diary.size; i++) s.append("  ").append(diary.get(i)).append('\n');

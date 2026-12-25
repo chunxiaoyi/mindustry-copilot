@@ -10,8 +10,12 @@ said(){ local i; for ((i=0; i<$2; i++)); do grep -aq "$1" out.log && return 0; k
 said 'Server loaded' 60; said 'blueprints on the shelf' 5; echo "config port ${PORT:-6599}" >&3; sleep 1; echo "claude bench on" >&3; said 'bench. match' 30
 # 成绩页一分钟才写一次，等它写出第一分钟的
 for ((i=0; i<100; i++)); do grep -qE '"minutes":([1-9]|[0-9]{2,})' web/now.json 2>/dev/null && break; sleep 1; done
+# 叫机甲往边上飞一趟，它得真的挪窝：它曾经钉在核心上打了 24 局，近处照造不误，谁也没看出来
+echo "claude go 166,52" >&3; said 'flying to' 10; sleep 8
 echo "claude health" >&3; said 'health ok' 10
 H=$(grep -a 'health ok' out.log | tail -1 | sed 's/\x1b\[[0-9;]*m//g'); N=$(cat web/now.json); echo "$H"; echo "$N"
 E=$(sed -n 's/.*errors \([0-9]*\).*/\1/p' <<<"$H"); B=$(sed -n 's/.*"buildings":\([0-9]*\).*/\1/p' <<<"$N")
+F=$(sed -n 's/.*flown \([0-9]*\).*/\1/p' <<<"$H")
+[ "${F:-0}" -gt 5 ] || { echo "✗ 叫机甲飞出去，它只挪了 ${F:-0} 格"; exit 1; }
 [ "$E" = 0 ] && [ "$B" -gt 10 ] || { echo "✗ 报错 $E 次，建筑 $B 座"; grep -a -A6 '\[E\]' out.log | tail -n 40; exit 1; }
-echo "ok 开得起来：建筑 $B 座，没有报错"
+echo "ok 开得起来：建筑 $B 座，机甲飞了 $F 格，没有报错"
