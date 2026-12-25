@@ -30,7 +30,7 @@ def compile_server(work):
     subprocess.run([sys.executable, "-X", "utf8", "-", src], input=adapt.encode(), check=True)
     subprocess.run(["javac", "--release", "17", "-encoding", "UTF-8", "-proc:none",
                     "-cp", JAR, "-d", classes, *sorted(src.glob("*.java")),
-                    "planner/waves/WaveProbe.java"], check=True, timeout=120)
+                    "planner/bench/MotionCheck.java", "planner/waves/WaveProbe.java"], check=True, timeout=120)
     subprocess.run([sys.executable, "server/call.py", classes], stdout=subprocess.DEVNULL, check=True)
     return classes
 
@@ -40,25 +40,45 @@ def compare(args):
     with tempfile.TemporaryDirectory(dir=BUILD.resolve(), prefix="waves-") as directory:
         work = Path(directory)
         classes = compile_server(work)
+
+        def play(name, seed, mode, timing, seat):
+            with tempfile.TemporaryDirectory(dir=work) as here:
+                command = ["java", "-Xmx1200m", "-Dfile.encoding=UTF-8",
+                           f"-Djava.io.tmpdir={here}", f"-Duser.home={here}",
+                           "-cp", os.pathsep.join([str(classes), str(JAR.resolve())]),
+                           "claudectl.WaveProbe", name, str(seed), mode, timing,
+                           ROOT / "data/blueprints/library", seat, str(args.minutes)]
+                result = subprocess.run(command, cwd=here, timeout=420)
+                if mode == "motion" and seat == "stock" and result.returncode == 3:
+                    return False
+                result.check_returncode()
+                return True
+
+        seat = "stock"
+        if not play("Fork", 1002, "motion", "normal", seat):
+            if not args.offline_fix:
+                sys.exit("Stock worker failed the paid construction and resupply check")
+            seat = "offline"
+            print("Stock worker failed. Testing isolated interpolation override.", flush=True)
+            play("Fork", 1002, "motion", "normal", seat)
         for name in args.maps:
             for mode in args.modes:
                 for timing in args.timing:
-                    with tempfile.TemporaryDirectory(dir=work) as here:
-                        command = ["java", "-Xmx1200m", "-Dfile.encoding=UTF-8",
-                                   f"-Djava.io.tmpdir={here}", f"-Duser.home={here}",
-                                   "-cp", os.pathsep.join([str(classes), str(JAR.resolve())]),
-                                   "claudectl.WaveProbe", name, str(args.seed), mode, timing,
-                                   ROOT / "data/blueprints/library"]
-                        subprocess.run(command, cwd=here, check=True, timeout=420)
+                    play(name, args.seed, mode, timing, seat)
 
 
 if __name__ == "__main__":
     os.chdir(ROOT)
     parser = argparse.ArgumentParser()
-    parser.add_argument("maps", nargs="+")
+    parser.add_argument("maps", nargs="*")
+    parser.add_argument("--offline-fix", action="store_true",
+                        help="allow a labelled offline interpolation fix only if the stock worker fails")
     parser.add_argument("--seed", type=int, default=1002)
+    parser.add_argument("--minutes", type=int, default=70, help="game minutes, 40 for the old arena cutoff")
     parser.add_argument("--modes", nargs="+", choices=["solo", "all"], default=["solo"])
     parser.add_argument("--timing", nargs="+", choices=["normal", "clear", "rush"],
                         default=["normal", "clear", "rush"])
     opts = parser.parse_args()
+    if not 1 <= opts.minutes <= 600:
+        parser.error("minutes must be between 1 and 600")
     compare(opts)
