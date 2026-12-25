@@ -1,0 +1,10 @@
+[Unit]
+Description=Every five minutes: a new build of the algorithms?
+
+[Timer]
+OnBootSec=5min
+OnUnitInactiveSec=5min
+RandomizedDelaySec=30
+
+[Install]
+WantedBy=timers.target

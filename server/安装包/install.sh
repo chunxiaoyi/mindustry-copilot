@@ -32,7 +32,7 @@ put(){ # 内容不一样才换，换了才需要重启
 port_line(){ ss -Hlntup "sport = :6567" 2>/dev/null | sed -n 1p || true; }
 
 step "先检查，不动任何东西"
-for f in mindustry mindustry.service startup.txt mindustry.conf nginx_add.py; do [ -f "$HERE/files/$f" ] || fail "安装包不完整，少了 files/$f，重新解压一次"; done
+for f in mindustry mindustry.service mindustry-pull.service mindustry-pull.timer startup.txt mindustry.conf nginx_add.py; do [ -f "$HERE/files/$f" ] || fail "安装包不完整，少了 files/$f，重新解压一次"; done
 [ -d /run/systemd/system ] || fail "这台机器不是用 systemd 开机的，装不了"
 command -v apt-get >/dev/null || fail "只支持 Debian 和 Ubuntu"
 exec 9>/run/mindustry-install.lock; flock -n 9 || fail "另一个窗口里还有一个安装脚本在跑，先在那边按 Ctrl-C 停掉它"
@@ -111,6 +111,7 @@ fi
 [ -f $CONF/startup.txt ] || put "$HERE/files/startup.txt" $CONF/startup.txt 644
 grep -q "^JAVA=$JAVA$" $CONF/mindustry.conf || { sed -i "s#^JAVA=.*#JAVA=$JAVA#" $CONF/mindustry.conf; CHANGED=1; }
 put "$T/service" $UNITS/mindustry.service 644
+C=$CHANGED; for f in mindustry-pull.service mindustry-pull.timer; do put "$HERE/files/$f" $UNITS/$f 644; done; CHANGED=$C   # 这两个换了不用重启服务器
 if [ -f $UNITS/mindustry.socket ]; then   # 第一版用的控制台口，现在不用了
   run systemctl stop mindustry.service || true; run systemctl disable --now mindustry.socket || true; rm -f $UNITS/mindustry.socket; CHANGED=1; WAS_RUNNING=0
 fi
@@ -157,6 +158,9 @@ if [ -f $OPT/claude-control.jar ]; then
   fi
 fi
 
+# 自动更新：除非你关过，装好就开着
+if [ -f $OPT/claude-control.jar ] && [ ! -e $OPT/.no-autoupdate ]; then run systemctl enable --now mindustry-pull.timer || true; fi
+
 # 留一份这次的安装包，好退回来
 if ! diff -rq "$HERE" $OPT/current >/dev/null 2>&1; then
   T=$(mktemp -d $OPT/.new.XXXXXX); cp -r "$HERE/." "$T/"; rm -f "$T/server-release.jar"; chmod 755 "$T"
@@ -172,6 +176,7 @@ echo; echo "✓ 装好了，开机会自己起来，崩了会自己重开。"
 $OPT/mindustry status || true
 if [ -f $OPT/claude-control.jar ]; then
   echo; if srv grep -q '^on=true' $DATA/config/claude-control/bench/state; then echo "擂台开着，算法一局接一局自己打。关掉：sudo mindustry bench off"; else echo "擂台关着。打开：sudo mindustry bench on"; fi
+  if systemctl is-active --quiet mindustry-pull.timer; then echo "自动更新开着，仓库 main 有新版会自己换上。关掉：sudo mindustry autoupdate off"; fi
   if [ -t 0 ]; then echo; echo "成绩页："; $OPT/mindustry web on || true; elif ! grep -rqs "mindustry begin" /etc/nginx; then echo "成绩页还没挂，挂上：sudo mindustry web on"; fi
 fi
 [ ! -s $DATA/config/settings.bin ] || ! $OPT/mindustry cmd whitelist 2>/dev/null | has UUID || exit 0
