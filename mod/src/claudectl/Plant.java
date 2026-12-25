@@ -593,7 +593,7 @@ public class Plant{
     }
 
     /** How many tiles of belt one more place at the core's edge is worth, as long as a line of the same goods has room. */
-    private static final float another = 16f;
+    private static final float another = 24f;
 
     /** A line away from one port, into the store or into a line that already goes there. */
     private Track.Line take(Grid g, Port p, Port.Room room, Seq<Port> keep, Offer o, ObjectMap<Track.Line, Float> load){

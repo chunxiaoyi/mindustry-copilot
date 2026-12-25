@@ -17,7 +17,8 @@ import static mindustry.Vars.*;
 
 /**
  * Finds the way for one belt or pipe. Hard rules: nothing foreign can run into it, it runs into nothing on its way, it
- * lies beside no other belt that runs along, and it crosses others only with bridges, so nobody's belt gets changed.
+ * lies beside no other belt that runs along unless that one is ours, carries the same and goes the same way, and it
+ * crosses others only with bridges, so nobody's belt gets changed. What the ground is worth is asked from Land.
  */
 public class Track{
     static final int LAID = 0, LANDED = 1;
@@ -34,6 +35,10 @@ public class Track{
         float limit;
         /** tiles that lie right beside another belt because there was no other way */
         int beside;
+        /** tiles that lie beside one of ours that brings the same the same way, that is wanted */
+        int bundled;
+        /** turns it takes, and how far it goes with what its bridges span */
+        int bends, length;
         /** tiles where it would run into itself; such a line is never handed out */
         int broken;
         /** what else runs on it, as Flow.bit */
@@ -60,6 +65,12 @@ public class Track{
     private final IntSet soft = new IntSet();
     /** gives up when the way gets more expensive than this */
     float limit = 600f;
+    /** how much of the price of the ground counts; less when staying off it would lead too far around */
+    float rent = 1f;
+    private final float bend;
+    private final @Nullable Land land;
+    /** a bridge that only dodges the price of the ground is slower to build and harder to build on than a belt */
+    private float hop;
 
     /** takes nothing from machines beside it; for tiles where an ordinary belt would pick something up */
     private final @Nullable Block armor;
@@ -91,6 +102,8 @@ public class Track{
         Block b = Plan.bridgeOf(belt);
         bridge = b instanceof ItemBridge && Plan.available(b) == null ? b : null;
         range = bridge instanceof ItemBridge i ? i.range : 0;
+        land = g.land();
+        bend = land != null ? Land.bend : 0.2f;
         var core = player.team().core();
         armor = belt instanceof Conveyor && Plan.available(Blocks.armoredConveyor) == null && (state.rules.infiniteResources || core == null || core.items.has(Blocks.armoredConveyor.requirements, 30)) ? Blocks.armoredConveyor : null;
     }
@@ -152,10 +165,10 @@ public class Track{
             if(!armored(x, y, d)) return Float.POSITIVE_INFINITY;
             c += 4f;
         }
-        if((g.ground[i] & Grid.ore) != 0) c += 0.5f;
-        if(g.dear != null) c += g.dear[i];
+        if(land != null) c += rent * land.price(i);
+        else if((g.ground[i] & Grid.ore) != 0) c += 0.5f;
         c += avoid.get(i, 0f);
-        if(d >= 0 && !fluid && g.belt(x, y, d)){
+        if(d >= 0 && !fluid && g.belt(x, y, d, bits) == Grid.foreign){
             if(strict && !soft.contains(i)) return Float.POSITIVE_INFINITY;
             c += 8f;
         }
@@ -190,10 +203,16 @@ public class Track{
         if(bridge == null) return;
         for(int d = 0; d < 4; d++){
             if(d == back || dirty(bx, by, d)) continue;
+            float under = 0;
             for(int r = 2; r <= range; r++){
                 int x = bx + Geometry.d4x(d) * r, y = by + Geometry.d4y(d) * r;
+                if(land != null && rent > 0){
+                    //a field with a bridge over it is cut in two as well, only what lies in the ground there can still be won
+                    int u = x - Geometry.d4x(d) + (y - Geometry.d4y(d)) * w;
+                    if(g.in(x - Geometry.d4x(d), y - Geometry.d4y(d))) under += rent * land.cut(u);
+                }
                 if(!free(x, y)) continue;
-                push(id(x, y, d, LANDED), c + 4f + r * 0.35f + lay(x, y, -1) - 1f, par);
+                push(id(x, y, d, LANDED), c + 4f + r * 0.35f + under + hop + lay(x, y, -1) - 1f, par);
             }
         }
     }
@@ -335,7 +354,7 @@ public class Track{
             }
             if(k == LAID) step(x, y, d, d, c, id);
             else{
-                for(int s = 0; s < 4; s++) if(s != (d + 2) % 4 && clean(x, y, d, s)) step(x, y, s, d, c + (s == d ? 0f : 0.2f), id);
+                for(int s = 0; s < 4; s++) if(s != (d + 2) % 4 && clean(x, y, d, s)) step(x, y, s, d, c + (s == d ? 0f : bend), id);
                 //or straight on to the next bridge
                 jump(x, y, (d + 2) % 4, c - 1f, id);
             }
@@ -395,6 +414,12 @@ public class Track{
             l.tiles += 2;
             l.bridges++;
         }
+        for(int i = 0; i < chain.size; i++){
+            int at = chain.get(i), was = i > 0 ? chain.get(i - 1) : at;
+            if(at / 2 % 4 != was / 2 % 4) l.bends++;
+            l.length += i > 0 ? Math.abs(at / 8 % w - was / 8 % w) + Math.abs(at / 8 / w - was / 8 / w) : 1;
+        }
+        if(!fluid) for(BuildPlan p : l.plans) if(laid(p) && g.belt(p.x, p.y, p.rotation, bits) == Grid.bundle) l.bundled++;
         //from the far end to the source, so that nothing runs before the way is complete, and a bridge's far end is
         //there before the near one, or the game would point it at the next bridge somebody builds
         l.plans.reverse();
@@ -414,7 +439,7 @@ public class Track{
         for(int nd = 0; nd < 4; nd++) if(nd != (s + 2) % 4){
             float e = lay(nx, ny, nd);
             if(id % 2 == LANDED && nd != s && armored(nx, ny, nd)) continue;
-            if(e < Float.POSITIVE_INFINITY) push(id(nx, ny, nd, LAID), c + e + (nd == s ? 0f : 0.2f), id);
+            if(e < Float.POSITIVE_INFINITY) push(id(nx, ny, nd, LAID), c + e + (nd == s ? 0f : bend), id);
         }
         if(id % 2 == LAID) jump(nx, ny, (s + 2) % 4, c + 1f, id);
     }
@@ -458,7 +483,7 @@ public class Track{
 
     private int besides(Line l){
         int n = 0;
-        if(!fluid) for(BuildPlan p : l.plans) if(laid(p) && g.belt(p.x, p.y, p.rotation)) n++;
+        if(!fluid) for(BuildPlan p : l.plans) if(laid(p) && g.belt(p.x, p.y, p.rotation, bits) == Grid.foreign) n++;
         return n;
     }
 
@@ -476,15 +501,34 @@ public class Track{
         return find(g, a, b, belt, null);
     }
 
-    /** @param keep places other lines still need */
+    /**
+     * The way that spares the ground, unless it leads much further around than the short one: then the ground counts
+     * less, and at last not at all.
+     * @param keep places other lines still need
+     */
     static Line find(Grid g, Port a, Port b, Block belt, @Nullable Seq<Port> keep){
+        Line l = find(g, a, b, belt, keep, 1f);
+        if(!Land.on || l.length <= Land.detour * apart(a, b) + Land.slack) return l;
+        Line direct;
+        try{
+            direct = find(g, a, b, belt, keep, 0f);
+        }catch(CmdError e){
+            return l;
+        }
+        float most = Land.detour * direct.length + Land.slack;
+        if(l.length <= most || direct.beside > l.beside) return l;
+        Line half = find(g, a, b, belt, keep, 0.3f);
+        return half.length <= most && half.beside <= direct.beside ? half : direct;
+    }
+
+    private static Line find(Grid g, Port a, Port b, Block belt, @Nullable Seq<Port> keep, float rent){
         CmdError no;
         try{
-            return make(g, a, b, belt, keep).route(a, b);
+            return make(g, a, b, belt, keep, rent).route(a, b);
         }catch(CmdError e){
             no = e;
         }
-        Track w = make(g, a, b, belt, keep);
+        Track w = make(g, a, b, belt, keep, rent);
         w.strict = false;
         try{
             return w.route(a, b);
@@ -493,12 +537,14 @@ public class Track{
         }
     }
 
-    private static Track make(Grid g, Port a, Port b, Block belt, @Nullable Seq<Port> keep){
+    private static Track make(Grid g, Port a, Port b, Block belt, @Nullable Seq<Port> keep, float rent){
         Item i = b.item != null ? b.item : a.item;
         Liquid l = b.liquid != null ? b.liquid : a.liquid;
         Track w = i != null ? new Track(g, i, belt) : new Track(g, l, belt);
         //a way that takes four times the distance is no way, and looking over the whole map for it takes seconds
-        w.limit = Math.min(700f, 60f + 3.5f * apart(a, b));
+        w.limit = Math.min(700f, 60f + 3.5f * apart(a, b)) * (Land.on && rent > 0 ? 1.6f : 1f);
+        w.rent = rent;
+        w.hop = Land.on ? Land.hop * rent : 0f;
         if(keep != null) w.shun(keep, 6f);
         w.bits |= a.also;
         return w;

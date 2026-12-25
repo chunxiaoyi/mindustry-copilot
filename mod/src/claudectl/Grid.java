@@ -40,8 +40,9 @@ public class Grid{
     final Seq<BuildPlan> plans = new Seq<>();
     /** items and liquids that lines of this round carry, for tiles the flow analysis can't know about yet */
     final IntMap<Long> carried = new IntMap<>(), poured = new IntMap<>();
-    /** extra price of a tile, for places a route should rather stay away from */
-    final @Nullable float[] dear;
+    /** what the ground is worth to others and to ourselves later, worked out when the first line asks */
+    private @Nullable Land land;
+    private final @Nullable float[] more;
 
     private @Nullable Flow flow;
     private @Nullable Drip drip;
@@ -54,8 +55,9 @@ public class Grid{
         this((float[])null);
     }
 
-    Grid(@Nullable float[] dear){
-        this.dear = dear;
+    /** @param more extra price of every tile on top, in belt tiles, like the rent of the planner */
+    Grid(@Nullable float[] more){
+        this.more = more;
         for(int i = 0; i < w * h; i++){
             Tile t = world.tiles.geti(i);
             byte g = 0;
@@ -89,13 +91,20 @@ public class Grid{
 
     /** A second map to try something on. */
     Grid(Grid o){
-        dear = o.dear;
         System.arraycopy(o.ground, 0, ground, 0, ground.length);
         System.arraycopy(o.block, 0, block, 0, block.length);
         System.arraycopy(o.rot, 0, rot, 0, rot.length);
         plans.addAll(o.plans);
         carried.putAll(o.carried);
         poured.putAll(o.poured);
+        more = o.more;
+        land = o.land == null ? null : new Land(this, o.land);
+    }
+
+    /** What a line pays for the ground, null when that is switched off. */
+    @Nullable Land land(){
+        if(land == null && Land.on) land = new Land(this, more);
+        return Land.on ? land : null;
     }
 
     private void mark(BuildPlan p){
@@ -113,6 +122,7 @@ public class Grid{
             plans.removeAll(o -> o.x == p.x && o.y == p.y && o.block.size == p.block.size);
             mark(p);
             plans.add(p);
+            if(land != null && p.block != null && !p.breaking) land.changed(Plan.lo(p.block, p.x), Plan.lo(p.block, p.y), Plan.hi(p.block, p.x), Plan.hi(p.block, p.y));
         }
         flow = null;
         drip = null;
@@ -279,13 +289,29 @@ public class Grid{
         return 1L << l.id;
     }
 
-    /** A belt that runs along the same axis right beside this tile. */
-    boolean belt(int x, int y, int dir){
+    /** Belts that run along the same axis right beside this tile: none of them, only ours with the same goods the same way, or others. */
+    static final int alone = 0, bundle = 1, foreign = 2;
+
+    /** @param bits what the line carries that would lie here, 0 when it must keep away from all of them */
+    int belt(int x, int y, int dir, long bits){
+        int m = alone;
         for(int s = 1; s <= 3; s += 2){
             int nx = x + Geometry.d4x((dir + s) % 4), ny = y + Geometry.d4y((dir + s) % 4);
             Block b = at(nx, ny);
-            if((b instanceof Conveyor || b instanceof Duct || b instanceof StackConveyor) && (rot[nx + ny * w] - dir) % 2 == 0) return true;
+            if(!(b instanceof Conveyor || b instanceof Duct || b instanceof StackConveyor) || (rot[nx + ny * w] - dir) % 2 != 0) continue;
+            if(!Land.on || bits == 0 || rot[nx + ny * w] != dir || !(b instanceof Conveyor) || !same(nx, ny, bits)) return foreign;
+            m = bundle;
         }
-        return false;
+        return m;
+    }
+
+    /** Whether the belt there is ours and carries exactly this. */
+    private boolean same(int x, int y, long bits){
+        Long c = carried.get(Point2.pack(x, y));
+        if(c != null) return c == bits;
+        Building b = world.build(x, y);
+        if(b == null || !Deed.holds(b)) return false;
+        Flow.Node n = flow().at(x, y);
+        return n != null && n.items == bits;
     }
 }
