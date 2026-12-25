@@ -9,6 +9,7 @@ yes_to(){ local a=""; [ -t 0 ] && read -rp "$1" a; [ "$a" = "$2" ]; }
 PKG=$(cat $OPT/.java-package 2>/dev/null); [ -e $OPT/.made-user ] && MADE=1 || MADE=0
 
 [ -x $OPT/mindustry ] && [ -f $OPT/nginx_add.py ] && $OPT/mindustry web off
+systemctl disable --now mindustry-pull.timer >/dev/null 2>&1; rm -f $UNITS/mindustry-pull.timer $UNITS/mindustry-pull.service
 if [ -f $UNITS/mindustry.service ]; then
   systemctl disable --now mindustry.service mindustry.socket >/dev/null 2>&1
   rm -f $UNITS/mindustry.service $UNITS/mindustry.socket; systemctl daemon-reload; systemctl reset-failed mindustry.service 2>/dev/null

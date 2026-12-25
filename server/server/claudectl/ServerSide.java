@@ -78,9 +78,37 @@ public class ServerSide{
                 cost += System.nanoTime() - from;
                 Bench.tick();
             });
+            shelf();
             Bench.init();
             guard(before);
         });
+    }
+
+    /** A client keeps the blueprints of the library in its schematics folder, here they come inside the jar. */
+    private static void shelf(){
+        try{
+            var sheets = new arc.files.Fi("shelf/blueprints.json"){
+                @Override public boolean exists(){ return ServerSide.class.getResource("/shelf/blueprints.json") != null; }
+                @Override public String readString(String set){ return text("blueprints.json"); }
+            };
+            var plans = new ObjectMap<String, mindustry.game.Schematic>();
+            for(String f : text("list.txt").split("\n")) if(!f.isBlank()) try(var in = ServerSide.class.getResourceAsStream("/shelf/" + f.trim())){
+                var s = mindustry.game.Schematics.read(in);
+                plans.put(s.name(), s);
+            }
+            Shelf.load(sheets, plans::get);
+            Log.info("[claude-control] @ blueprints on the shelf@", Shelf.prints.size, Shelf.trouble.isEmpty() ? "" : ", " + Shelf.trouble);
+        }catch(Throwable t){
+            Log.warn("[claude-control] no blueprints on the shelf: @", t.toString());
+        }
+    }
+
+    private static String text(String f){
+        try(var in = ServerSide.class.getResourceAsStream("/shelf/" + f)){
+            return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        }catch(java.io.IOException e){
+            throw new java.io.UncheckedIOException(e);
+        }
     }
 
     @SuppressWarnings("unchecked")

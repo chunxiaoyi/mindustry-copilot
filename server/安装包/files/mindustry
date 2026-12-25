@@ -128,9 +128,60 @@ cmd_bench(){ has_plugin; ask "claude bench ${1:-status}"; }
 cmd_results(){ has_plugin; echo "----- 从这里开始复制 -----"; ask "claude results ${1:-20}" | mask; echo "----- 到这里 -----"; }
 halted(){ as_server cat $WEB/now.json 2>/dev/null | sed -n 's/.*"halted":"\([^"]*\)".*/\1/p'; }
 
+# 自动更新：每 5 分钟看一眼仓库发布的版本。只换算法那个 jar，跑在低权限账号里；这个脚本、安装脚本和 systemd 设置都不从网上拿
+FEED=${FEED:-https://github.com/chunxiaoyi/mindustry-copilot/releases/download/server-latest}
+NEXT=$OPT/next; PULLED=$OPT/pull.log
+build_of(){ python3 -I -c 'import sys,zipfile
+print(zipfile.ZipFile(sys.argv[1]).read("build.txt").decode().strip()[:16])' "$1" 2>/dev/null; }
+note(){ echo "$(date '+%m-%d %H:%M') $*" | tee -a $PULLED; tail -n 200 $PULLED > $PULLED.new && mv $PULLED.new $PULLED; }
+get(){ local p='=https'; [[ $FEED == http://127.0.0.1* ]] && p='=http'; curl -fsSL --proto "$p" --max-redirs 5 --retry 2 --connect-timeout 15 --max-time 300 --max-filesize "$2" -o "$3" "$FEED/$1"; }
+fetch_next(){ # 有新版就下到 $NEXT，摘要和内容都对得上才算
+  local v s f rest t
+  t=$(mktemp) || return 1
+  get server.txt 4096 "$t" 2>/dev/null || { rm -f "$t"; echo "这会儿拿不到版本信息，下次再看"; return 1; }
+  read -r v s f rest < "$t"; rm -f "$t"
+  [[ $v =~ ^[0-9a-f]{8}$ && $s =~ ^[0-9a-f]{64}$ && $f == "claude-control-$v.jar" ]] || { echo "版本信息看不懂，没动"; return 1; }
+  if [ "$v" = "$(build_of $OPT/claude-control.jar)" ]; then rm -rf $NEXT; echo "已经是最新的：$v"; return 1; fi
+  if grep -qs "^$v " $OPT/.bad; then rm -rf $NEXT; echo "$v 退回过，不再装它，等下一版"; return 1; fi
+  [ "$(cat $NEXT/version 2>/dev/null)" = "$v" ] && return 0
+  rm -rf $NEXT; install -d -m 700 $NEXT
+  get "$f" 20000000 $NEXT/jar 2>/dev/null || { rm -rf $NEXT; echo "$v 没下完，下次再试"; return 1; }
+  [ "$(sha256sum < $NEXT/jar | cut -d' ' -f1)" = "$s" ] && [ "$(build_of $NEXT/jar)" = "$v" ] || { rm -rf $NEXT; echo "$v 和摘要对不上，没用它"; return 1; }
+  date +%s > $NEXT/since; echo "$v" > $NEXT/version; note "看到新版 $v"
+}
+good_moment(){ # 没在打，刚开局，或者已经等了一小时
+  local m; m=$(as_server cat $WEB/now.json 2>/dev/null | sed -n 's/.*"match":.*"minutes":\([0-9]*\).*/\1/p')
+  [ -z "$m" ] || [ "$m" -lt 6 ] || [ $(($(date +%s) - $(cat $NEXT/since))) -gt 3600 ]
+}
+apply_next(){ # 拿正在用的那份安装包，只换里面的 jar，走一遍平常的安装：跑不稳它自己会退回来
+  local d v; v=$(cat $NEXT/version); d=$(mktemp -d $OPT/.pull.XXXXXX)
+  cp -r $OPT/current/. "$d/" && cp $NEXT/jar "$d/files/claude-control.jar" || { rm -rf "$d"; echo "拷不出安装包"; return 1; }
+  if bash "$d/install.sh" < /dev/null > $OPT/pull-last.log 2>&1; then rm -rf $NEXT; note "✓ 换上了 $v"; rm -rf "$d"
+  elif grep -q '另一个窗口里还有一个安装脚本' $OPT/pull-last.log; then rm -rf "$d"; echo "有人正在装，下次再说"
+  else echo "$v 自动更新时没跑稳" >> $OPT/.bad; rm -rf $NEXT; note "✗ $v 没跑稳，退回了 $(build_of $OPT/claude-control.jar)。经过在 $OPT/pull-last.log"; rm -rf "$d"; return 1; fi
+}
+cmd_pull(){
+  [ -f $OPT/claude-control.jar ] && [ -f $OPT/current/install.sh ] || die "要先装过一份带算法的"
+  exec 8>/run/mindustry-pull.lock; flock -n 8 || die "正在更新"
+  fetch_next || return 0
+  if [ "${1:-now}" = now ] || good_moment; then apply_next 8>&-; else echo "新版 $(cat $NEXT/version) 下好了，等这一局打完再换"; fi
+}
+cmd_autoupdate(){
+  case "${1:-status}" in
+    on) rm -f $OPT/.no-autoupdate; systemctl enable --now mindustry-pull.timer 2>/dev/null; echo "✓ 自动更新开了。";;
+    off) touch $OPT/.no-autoupdate; systemctl disable --now mindustry-pull.timer 2>/dev/null; echo "✓ 自动更新关了，现在这版照常跑。";;
+    status) if systemctl is-active --quiet mindustry-pull.timer; then echo "自动更新开着，现在是 $(build_of $OPT/claude-control.jar)"; else echo "自动更新关着，现在是 $(build_of $OPT/claude-control.jar)"; fi; tail -n 8 $PULLED 2>/dev/null;;
+    *) die "只有 on、off、status";;
+  esac
+}
+
 cmd_update(){
   local t z="${1:-}"
-  if [ "$z" = back ]; then [ -f $OPT/prev/install.sh ] || die "这是第一份带算法的，没有上一版可以退。只想让算法停下：sudo mindustry bench off"; exec bash $OPT/prev/install.sh; fi
+  if [ "$z" = back ]; then
+    [ -f $OPT/prev/install.sh ] || die "这是第一份带算法的，没有上一版可以退。只想让算法停下：sudo mindustry bench off"
+    echo "$(build_of $OPT/claude-control.jar) 手动退回" >> $OPT/.bad   # 不然自动更新过几分钟又把它装回来
+    exec bash $OPT/prev/install.sh
+  fi
   [ -f "$z" ] || die "后面写 zip 文件，比如：mindustry update mindustry-server.zip；退回上一版：mindustry update back"
   t=$(mktemp -d /tmp/mindustry-update.XXXXXX); python3 -m zipfile -e "$z" "$t" || die "这个 zip 打不开"
   [ -f "$t/mindustry-server/install.sh" ] || die "这个 zip 不是测试服的安装包"
@@ -230,6 +281,8 @@ mindustry results [几局]      最近的成绩，可以直接复制
 mindustry claude <命令>       跟算法说话，比如 mindustry claude status
 mindustry web [on|off]        把成绩页挂到这台机器的 https 网站上，或去掉
 mindustry update <zip>        换新版；mindustry update back 退回上一版
+mindustry pull                现在就看仓库有没有新版，有就换上
+mindustry autoupdate [on|off] 自动更新：每 5 分钟看一眼，等一局打完再换；不写就看开没开、最近换过什么
 mindustry start|stop|restart  开、关、重开（关之前自动存）
 mindustry report              出错时贴给 Claude 的一段（已去掉 IP 和玩家 ID）
 mindustry uninstall           卸载（存档默认留着）
@@ -239,10 +292,11 @@ c="${1:-help}"; [ $# -gt 0 ] && shift
 case "$c" in
   help|-h|--help) usage; exit;;
   _run|_resume|_stop) "cmd_$c" "$@"; exit;;
+  _pull) cmd_pull later; exit;;
 esac
 [ "$(id -u)" = 0 ] || exec sudo /opt/mindustry/mindustry "$c" "$@"
 case "$c" in
-  status|allow|deny|maps|map|saves|load|save|cmd|log|report|claude|bench|results|web|update) "cmd_$c" "$@";;
+  status|allow|deny|maps|map|saves|load|save|cmd|log|report|claude|bench|results|web|update|pull|autoupdate) "cmd_$c" "$@";;
   start|stop|restart) [ "$c" = stop ] || { as_server sh -c ": > $DATA/.starts"; systemctl reset-failed $UNIT 2>/dev/null; }; systemctl "$c" $UNIT && { [ "$c" = stop ] && echo "关了，存档已存。" || cmd_status; };;
   uninstall) exec bash /opt/mindustry/uninstall.sh;;
   *) usage; exit 1;;

@@ -1,0 +1,11 @@
+[Unit]
+Description=Mindustry test server: look for a new build of the algorithms
+After=network-online.target mindustry.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/mindustry/mindustry _pull
+Nice=10
+TimeoutStartSec=1800
+SyslogIdentifier=mindustry-pull

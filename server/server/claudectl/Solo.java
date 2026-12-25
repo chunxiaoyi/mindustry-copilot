@@ -56,7 +56,8 @@ public class Solo extends Algo{
             if(sent.done.getCount() > 0) return;
             boolean bad = sent.failed || sent.out.indexOf("✗") >= 0;
             if(bad) misses.increment(what);
-            notBefore.put(what, state.tick + (bad ? 1200.0 * misses.get(what, 1) : 300));
+            boolean field = what.startsWith("mine ") && misses.get(what, 0) < 4;
+            notBefore.put(what, state.tick + (bad ? field ? 120 : 1200.0 * misses.get(what, 1) : 300));
             Auto.log(name, what, bad ? "did not work: " + first(sent.out.toString()) : "ordered: " + first(sent.out.toString()));
             sent = null;
         }
@@ -76,9 +77,13 @@ public class Solo extends Algo{
             if(order("rebuild", "rebuild")) return;
         }
         int copper = drills(content.item("copper")), lead = drills(content.item("lead")), guns = turrets().size;
-        if(copper < 4 && dig("copper", 4) || lead < 4 && dig("lead", 4)) return;
+        if(copper < 6 && dig("copper", 6) || lead < 3 && dig("lead", 3)) return;
+        //copper pays for drills, belts, turrets and ammunition alike: it comes before lead until twenty drills dig it
+        if(guns >= 2 + state.wave / 2 && copper < 20 && dig("copper", 6)) return;
         if(guns < Math.min(40, 3 + state.wave) && gun(core)) return;
-        if(copper < 16 && dig("copper", 6) || lead < 12 && dig("lead", 6)) return;
+        int cu = core.items.get(content.item("copper")), pb = core.items.get(content.item("lead"));
+        if(copper < 60 && cu < core.storageCapacity / 2 && (cu <= pb || copper < 2 * lead) && dig("copper", 6)) return;
+        if(lead < 30 && pb < core.storageCapacity / 2 && pb < 2 * cu + 200 && dig("lead", 6)) return;
         if(drills(content.item("titanium")) < 10 && dig("titanium", 5)) return;
         if(guns < 40) gun(core);
     }
@@ -110,7 +115,8 @@ public class Solo extends Algo{
             for(ItemStack s : d.requirements) if(core.items.get(s.item) < s.amount * 2 * state.rules.buildCostMultiplier) can = false;
             if(can && (best == null || d.drillTime < best.drillTime)) best = d;
         }
-        return best != null && order("mine " + item, "mine " + item + " " + n + " drill=" + best.name);
+        //a field close by is soon full: look further each time nothing was found
+        return best != null && order("mine " + item, "mine " + item + " " + n + " drill=" + best.name + " r=" + Math.min(40, 14 + 9 * misses.get("mine " + item, 0)));
     }
 
     private static int drills(@Nullable Item i){
