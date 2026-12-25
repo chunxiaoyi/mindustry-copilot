@@ -46,6 +46,23 @@ public final class Corridors {
         }
     }
 
+    /** A coarse rectangle for the executor. Exact slot masks include all required access cells. */
+    public record Site(String id, Supply.Area bounds, List<Slot> slots) {
+        public Site {
+            slots = List.copyOf(slots);
+            if (id.isBlank()) throw new IllegalArgumentException("site id");
+            Objects.requireNonNull(bounds);
+        }
+    }
+
+    /** One permitted, already occupied ground segment in the same production area. */
+    public record Segment(int from, int to, String cargo) {
+        public Segment {
+            if (cargo.isBlank()) throw new IllegalArgumentException("cargo");
+        }
+    }
+    public record Loss(String site, Supply.Area bounds, int before, int after, long cost) {}
+
     public record Policy(int minExtra, int maxExtra, double fraction, int slotCost) {
         public Policy {
             if (minExtra < 0 || maxExtra < minExtra || !Double.isFinite(fraction) || fraction < 0 || slotCost < 0)
@@ -58,21 +75,30 @@ public final class Corridors {
     }
 
     public record Score(String id, int occupied, long terrain, int lostSlots, int turns,
-                        long perimeter, double travel, double cost) {}
+                        long perimeter, double travel, double cost, int parallel, List<Loss> losses) {
+        public Score {
+            losses = List.copyOf(losses);
+        }
+    }
     public record Result(List<Score> ranked, Map<String, String> rejected) {}
     private record Quote(Score score, Map<Flow, Double> travel) {}
 
     /** Slots must be independently usable. Pre-existing obstructions already eliminated some placements. */
-    private static List<Slot> available(Regions.Terrain map, List<Slot> slots, Runnable breath) {
+    private static Site available(Regions.Terrain map, Site site, Set<Integer> used, Runnable breath) {
         var valid = new ArrayList<Slot>();
-        var used = new HashSet<Integer>();
-        for (Slot slot : slots) {
+        var box = site.bounds;
+        int w = map.width();
+        if (box.x() > w - box.width() || box.y() > map.height() - box.height())
+            throw new IllegalArgumentException("site bounds");
+        for (Slot slot : site.slots) {
             var free = new ArrayList<Set<Integer>>();
             for (var shape : slot.placements) {
                 breath.run();
                 boolean blocked = false;
                 for (int cell : shape) {
-                    if (cell < 0 || cell >= map.blocked().length) throw new IllegalArgumentException("slot bounds");
+                    if (cell < 0 || cell%w < box.x() || cell%w >= box.x()+box.width()
+                            || cell/w < box.y() || cell/w >= box.y()+box.height())
+                        throw new IllegalArgumentException("slot bounds");
                     blocked |= map.blocked()[cell];
                 }
                 if (blocked) continue;
@@ -84,10 +110,32 @@ public final class Corridors {
                 free.forEach(used::addAll);
             }
         }
-        return valid;
+        return new Site(site.id, box, valid);
     }
 
-    private static Quote evaluate(Regions.Terrain map, Map<Flow, Double> need, List<Slot> slots, Plan plan,
+    /** Translate verified ground steps to possible adjacent steps. Never mark the occupied cells usable. */
+    private static Set<Segment> adjacent(Regions.Terrain map, Set<Segment> existing, Runnable breath) {
+        int w = map.width(), n = map.blocked().length;
+        var beside = new HashSet<Segment>();
+        for (var edge : existing) {
+            breath.run();
+            int a = edge.from, b = edge.to;
+            if (a < 0 || a >= n || b < 0 || b >= n || !map.blocked()[a] || !map.blocked()[b]
+                    || Math.abs(a%w-b%w) + Math.abs(a/w-b/w) != 1)
+                throw new IllegalArgumentException("stale or invalid corridor");
+            if (a/w == b/w) {
+                if (a >= w) beside.add(new Segment(a-w, b-w, edge.cargo));
+                if (a < n-w) beside.add(new Segment(a+w, b+w, edge.cargo));
+            } else {
+                if (a%w > 0) beside.add(new Segment(a-1, b-1, edge.cargo));
+                if (a%w < w-1) beside.add(new Segment(a+1, b+1, edge.cargo));
+            }
+        }
+        return beside;
+    }
+
+    private static Quote evaluate(Regions.Terrain map, Map<Flow, Double> need, List<Site> sites,
+                                  Set<Segment> beside, Plan plan,
                                   Policy policy, Map<String, String> rejected, Runnable breath) {
         var missing = EnumSet.allOf(Proof.class);
         missing.removeAll(plan.proofs);
@@ -97,6 +145,7 @@ public final class Corridors {
         }
         int w = map.width(), n = map.blocked().length;
         var footprint = new HashSet<>(plan.extras);
+        var parallel = new HashSet<Link>();
         var travel = new HashMap<Flow, Double>();
         double total = 0;
         int bends = 0;
@@ -121,6 +170,8 @@ public final class Corridors {
                 footprint.add(b);
                 if (i == 0) continue;
                 int a = cells.get(i-1), x = b%w - a%w, y = b/w - a/w;
+                if (!beside.isEmpty() && beside.contains(new Segment(a, b, f.cargo)))
+                    parallel.add(new Link(a, b));
                 if (Math.abs(x) + Math.abs(y) != 1 && !plan.links.contains(new Link(a, b))) {
                     rejected.put(plan.id, "unverified span");
                     return null;
@@ -152,27 +203,51 @@ public final class Corridors {
             if (c >= w && footprint.contains(c-w)) perimeter -= 2;
         }
         int lost = 0;
-        for (Slot slot : slots) {
-            breath.run();
-            if (slot.placements.stream().noneMatch(shape -> Collections.disjoint(shape, footprint))) lost++;
+        var losses = new ArrayList<Loss>();
+        for (Site site : sites) {
+            int count = 0;
+            for (Slot slot : site.slots) {
+                breath.run();
+                if (slot.placements.stream().noneMatch(shape -> Collections.disjoint(shape, footprint))) count++;
+            }
+            if (count == 0) continue;
+            int before = site.slots.size();
+            losses.add(new Loss(site.id, site.bounds, before, before-count, (long)count * policy.slotCost));
+            lost += count;
         }
-        double cost = footprint.size() + (double)rent + lost * (double)policy.slotCost + bends + perimeter * 0.25;
-        return new Quote(new Score(plan.id, footprint.size(), rent, lost, bends, perimeter, total, cost), travel);
+        // A shared edge removes two exposed sides from the combined perimeter.
+        double cost = footprint.size() + (double)rent + lost * (double)policy.slotCost
+                + bends + perimeter * 0.25 - parallel.size() * 0.5;
+        return new Quote(new Score(plan.id, footprint.size(), rent, lost, bends, perimeter, total, cost,
+                parallel.size(), losses), travel);
     }
 
     /** Cap extra travel per delivery against the shortest jointly feasible bundle, never a blocked shortcut. */
     public static Result rank(Regions.Terrain map, Map<Flow, Double> need, List<Slot> slots, List<Plan> plans,
                               Policy policy, Runnable breath) {
+        var whole = new Supply.Area(0, 0, map.width(), map.height());
+        return rank(map, need, List.of(new Site("map", whole, slots)), Set.of(), plans, policy, breath);
+    }
+
+    public static Result rank(Regions.Terrain map, Map<Flow, Double> need, List<Site> sites, Set<Segment> existing,
+                              List<Plan> plans, Policy policy, Runnable breath) {
         if (need.isEmpty() || need.values().stream().anyMatch(d -> !(d > 0) || !Double.isFinite(d)))
             throw new IllegalArgumentException("demand");
-        var open = available(map, slots, breath);
+        var used = new HashSet<Integer>();
+        var open = new TreeMap<String, Site>();
+        for (var site : sites) {
+            if (open.put(site.id, available(map, site, used, breath)) != null)
+                throw new IllegalArgumentException("duplicate site");
+        }
+        var available = List.copyOf(open.values());
+        var beside = adjacent(map, existing, breath);
         var ids = new HashSet<String>();
         var rejected = new TreeMap<String, String>();
         var safe = new ArrayList<Quote>();
         for (Plan p : plans) {
             breath.run();
             if (!ids.add(p.id)) throw new IllegalArgumentException("duplicate plan");
-            Quote quote = evaluate(map, need, open, p, policy, rejected, breath);
+            Quote quote = evaluate(map, need, available, beside, p, policy, rejected, breath);
             if (quote != null) safe.add(quote);
         }
         var order = Comparator.comparingDouble(Score::cost).thenComparingDouble(Score::travel).thenComparing(Score::id);

@@ -1,5 +1,6 @@
 import java.util.*;
 import planner.Regions;
+import planner.Supply;
 import planner.Corridors;
 import planner.Corridors.*;
 
@@ -32,6 +33,7 @@ final class CorridorsTest extends PlannerTest {
     }
 
     static void run() {
+        secondLine();
         var map = new Regions.Terrain(w, 9, new boolean[9*w], new int[9*w]);
         var slots = List.of(pad(2,4), pad(5,3), pad(8,4));
         var direct = plan("direct", row(glass, 4));
@@ -101,5 +103,49 @@ final class CorridorsTest extends PlannerTest {
         check(Corridors.rank(map, Map.of(glass, 10d), slots, List.of(direct, close),
                 new Policy(0, 0, 0, 12), () -> {}).ranked().size() == 1, "adjustable detour budget");
         rejected(() -> new Trace(glass, List.of(53,63), Double.NaN));
+    }
+
+    static void secondLine() {
+        var map = new Regions.Terrain(w, 9, new boolean[w*9], new int[w*9]);
+        var old = new HashSet<Segment>();
+        for (int x = 1; x <= 11; x++) {
+            int c = 4*w+x;
+            map.blocked()[c] = true;
+            if (x < 11) old.add(new Segment(c, c+1, "metaglass"));
+        }
+        var flow = new Flow(6*w+1, 6*w+11, "metaglass");
+        var need = Map.of(flow, 10d);
+        var near = plan("near", row(flow, 5));
+        var apart = plan("apart", row(flow, 7));
+        var direct = plan("straight", row(flow, 6));
+        var choices = List.of(apart, near);
+        var best = Corridors.rank(map, need, List.of(), old, choices, Policy.DEFAULT, () -> {}).ranked().get(0);
+        check(best.id().equals("near") && best.parallel() == 10, "follow an earlier approved corridor");
+        var reverse = new HashSet<Segment>();
+        var other = new HashSet<Segment>();
+        for (var e : old) {
+            reverse.add(new Segment(e.to(), e.from(), e.cargo()));
+            other.add(new Segment(e.from(), e.to(), "lead"));
+        }
+        for (var set : List.of(reverse, other)) {
+            var scores = Corridors.rank(map, need, List.of(), set, choices, Policy.DEFAULT, () -> {}).ranked();
+            check(scores.stream().allMatch(s -> s.parallel() == 0), "no opposite or foreign bonus");
+        }
+        var site = new Site("kilns", new Supply.Area(2,4,8,4), List.of(pad(2,4), pad(5,6), pad(8,6)));
+        var result = Corridors.rank(map, need, List.of(site), old,
+                List.of(near, direct, plan("overwrite",row(flow,4))), Policy.DEFAULT, () -> {});
+        check(result.ranked().get(0).id().equals("near") && result.ranked().get(0).losses().isEmpty(),
+                "previously lost slot is free to skirt");
+        check(result.ranked().get(1).losses().equals(List.of(new Loss("kilns", site.bounds(), 2, 0, 24))),
+                "report only newly lost capacity with its rectangle");
+        check(result.rejected().containsKey("overwrite"), "corridor reservation is not permission to replace");
+        var tooFar = Corridors.rank(map, need, List.of(site), old, List.of(direct, near),
+                new Policy(1,1,0,12), () -> {});
+        check(tooFar.rejected().containsKey("near"), "do not chase an existing corridor beyond budget");
+        rejected(() -> Corridors.rank(map, need, List.of(site,site), old, choices, Policy.DEFAULT, () -> {}));
+        rejected(() -> Corridors.rank(map, need, List.of(new Site("bad",new Supply.Area(0,0,1,1),site.slots())),
+                old, choices, Policy.DEFAULT, () -> {}));
+        map.blocked()[4*w+3] = false;
+        rejected(() -> Corridors.rank(map, need, List.of(), old, choices, Policy.DEFAULT, () -> {}));
     }
 }
