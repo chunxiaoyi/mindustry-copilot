@@ -8,9 +8,11 @@ import static claudectl.DepotCheck.*;
 /** Controlled stock, permissions and storage geometry. Does not score survival. */
 public final class IndustryTimingCheck{
     static void switches(){
-        String[] keys={"investmentA","deliveryB","batteryC","supplyD","firstSupply","factoryAccess"};
+        String[] keys={"investmentA","deliveryB","batteryC","supplyD","firstSupply","factoryAccess",
+            "industrialWindow","partialSupply","siliconStart"};
         boolean[] actual={GunInvestment.enabled,EconStep.Make.deliveryEnabled,AmmoDemand.enabled,
-            AmmoEndurance.enabled,SupplyPlan.early,IntakeReserve.enabled};
+            AmmoEndurance.enabled,SupplyPlan.early,IntakeReserve.enabled,IndustryWindow.enabled,
+            SupplyRelief.enabled,SiliconStart.enabled};
         for(int i=0;i<keys.length;i++){
             String value=System.getProperty("claudectl."+keys[i]);
             expect(actual[i]==(value==null || Boolean.parseBoolean(value)),keys[i]);

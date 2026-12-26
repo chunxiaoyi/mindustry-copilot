@@ -47,6 +47,8 @@ public class Board{
     /** Only the autonomous arena hands the unoccupied mouths of the core to Solo.
      * Never authorise this for the mod on somebody else's server. */
     boolean managed;
+    final SiliconStart silicon=new SiliconStart();
+    final IndustryWindow window=new IndustryWindow();
     final SiteClearance clearance=new SiteClearance();
     final TerritoryPlan territory=new TerritoryPlan();
     final SupplyPlan supply=new SupplyPlan();
@@ -351,6 +353,8 @@ public class Board{
         territory.reset();
         clearance.reset();
         managed=false;
+        silicon.reset();
+        window.reset();
         outlook(false,null,0);
         needs.clear();
         beat = -1;

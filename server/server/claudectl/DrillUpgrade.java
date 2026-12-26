@@ -200,7 +200,7 @@ final class DrillUpgrade{
                 if(c!=null && (best==null || c.gain>best.gain)) best=c;
             }
         }
-        if(best==null || !Pilot.queueEmpty() || !board.canExpand() || !funded(best.plans)) return false;
+        if(best==null || !Pilot.queueEmpty() || !board.canExpand() || !board.window.fits(core,best.plans,false) || !funded(best.plans)) return false;
         if(best.old.isEmpty()) return best.plans.allMatch(q->free(q) && vacant(q,null) &&
             Plan.whyNot(q.block,q.x,q.y,q.rotation,null,"cmd")==null) &&
             Plan.order(best.plans,false,"cmd","drill-water")==null;

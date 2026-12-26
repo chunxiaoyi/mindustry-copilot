@@ -43,7 +43,7 @@ def main():
                   "RuinCoverageCheck": [], "WallRuinCheck": [], "HeavyRuinCheck": [],
                   "DefenseSupplyCheck": [], "DefenseSafetyCheck": [], "DefenseAssessmentCheck": [],
                   "FireBudgetCheck": [], "LegacySurveyCheck": [], "NavalExposureCheck": [],
-                  "IndustryTimingCheck": [], "GunInvestmentCheck": [], "AmmoEnduranceCheck": [], "DeliveryRetryCheck": [],
+                  "StrategyWindowCheck": [], "IndustryTimingCheck": [], "GunInvestmentCheck": [], "AmmoEnduranceCheck": [], "DeliveryRetryCheck": [],
                   "ProductionBudgetCheck": [], "ProductionLedgerCheck": [], "ProductionLoadCheck": [],
                   "ElectricPostCheck": [], "TerritoryCheck": [], "SpawnContainmentCheck": [],
                   "HaulDemandCheck": [], "FlightCheck": [], "UnitDirectorCheck": [],
@@ -99,7 +99,7 @@ def main():
             if name == "IndustryTimingCheck":
                 # New JVM per switch. An unset property must exercise development defaults.
                 for disable in ("", "investmentA", "deliveryB", "batteryC", "supplyD",
-                                "firstSupply", "factoryAccess"):
+                                "firstSupply", "factoryAccess", "industrialWindow", "partialSupply", "siliconStart"):
                     work = Path(folder) / (name+"-"+(disable or "default"))
                     work.mkdir()
                     override = ["-Dclaudectl." + disable + "=false"] if disable else []

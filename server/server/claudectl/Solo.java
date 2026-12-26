@@ -60,6 +60,45 @@ public class Solo extends Algo{
         return guns >= 4 && dry <= guns / 8 && (judged < 2 || calm >= 1) && strength(true) * sober >= times && strength(false) * sober >= times;
     }
 
+    /** The actual threshold used by MainLine before a non-urgent
+     * investment can claim the pilot. Keep one source for both callers. */
+    private float defenseMargin(CoreBuild core){
+        if(wallsFirst) return margin;
+        int rich=0;
+        for(Item i:new Item[]{Items.graphite,Items.titanium,Items.silicon}) if(core.items.get(i)>1500) rich++;
+        return margin*(1f+rich*.5f);
+    }
+
+    /** Score the weakest ground entry and air independently. A missing
+     * forecast is not an unlimited safe interval. Never retarget a row. */
+    boolean industrySafe(IndustryWindow window){
+        if(!IndustryWindow.enabled || !state.rules.waveTimer) return spare(1f);
+        var guns=turrets();
+        if(Leaks.now>0 || judged>=2 && calm<1 || guns.isEmpty() ||
+            guns.count(t->!t.enabled || !t.hasAmmo())>guns.size/8)
+            return window.assess(0,0,"unready");
+        var saved=GunRow.aim;
+        try{
+            float sober=Math.min(1f,1.5f/trust);
+            if(state.enemies>0 && state.wave>0 &&
+                !(Math.min(at(false,state.wave-1),at(true,state.wave-1))*sober>=1))
+                return window.assess(state.wave-1,0,"active");
+            float required=Math.max(1f/sober,defenseMargin(player.team().core()));
+            float seconds=Math.max(0,state.wavetime/60);
+            boolean known=false;
+            for(int w=state.wave;w<=state.wave+ahead;w++){
+                float ground=at(false,w),air=at(true,w);
+                known|=Float.isFinite(ground) || Float.isFinite(air);
+                if(!(Math.min(ground,air)>=required))
+                    return window.assess(w,seconds,air<ground?"air":"ground");
+                seconds+=Math.max(0,state.rules.waveSpacing/60);
+            }
+            return window.assess(0,known?seconds:0,known?"bounded":"unknown");
+        }finally{
+            GunRow.aim=saved;
+        }
+    }
+
     /** What comes together when that wave is called right after the ones before it, in waves of its own size. */
     float heap(int w){
         float most = 1;
@@ -311,9 +350,7 @@ public class Solo extends Algo{
         if(strategy.expand(this,core)) return;
         if(drillUpgrade.begin(core)) return;
         if(priced){
-            int rich = 0;
-            for(String i : new String[]{"graphite", "titanium", "silicon"}) if(core.items.get(content.item(i)) > 1500) rich++;
-            boolean ordered = main.run(core, margin * (1f + (wallsFirst ? 0f : rich * 0.5f)));
+            boolean ordered = main.run(core,defenseMargin(core));
             if(hand && !ordered && sent==null) main.idle(core);
             turn = false;
             return;

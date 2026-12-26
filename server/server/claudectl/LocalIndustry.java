@@ -95,8 +95,8 @@ final class LocalIndustry{
                 boolean ammo=AmmoDemand.inUse(i) || battery;
                 boolean glass=i==Items.metaglass && (ammo || base.contains(b->b.block==Blocks.scatter || b.block==Blocks.cyclone));
                 boolean workshop=i==Items.silicon || i==Items.graphite || glass;
-                int reserve=glass?900:i==Items.silicon?700:i==Items.graphite?350:0;
-                int refill=glass?600:i==Items.silicon?500:i==Items.graphite?450:Math.max(60,plan.get(i).reserve/2);
+                int reserve=glass?900:i==Items.silicon?SiliconStart.buffer:i==Items.graphite?350:0;
+                int refill=glass?600:i==Items.silicon?SiliconStart.refill:i==Items.graphite?450:Math.max(60,plan.get(i).reserve/2);
                 plan.evaluate(core,i,reserve,refill,ammo,workshop);
                 if(workshop && (SupplyPlan.early || IntakeReserve.enabled)){
                     var stock=plan.get(i);
@@ -111,18 +111,19 @@ final class LocalIndustry{
                     !plan.goals.contains(g->g.item()==i) && !plan.get(i).blueprint)
                     plan.request(i,core.storageCapacity/2,10,"upgrade");
             }
+            if(!builders.pending() && !board.works.has(Items.silicon)) board.silicon.request(plan);
             plan.finish();
             if(IntakeReserve.enabled) plan.approach.update(core,protect);
         }
         boolean secure=core.items.get(Items.copper)>=450 && core.healthf()>=0.9f &&
-            (!state.rules.waves || (Leaks.now==0 && solo.spare(1f)));
+            (!state.rules.waves || (Leaks.now==0 && solo.industrySafe(board.window)));
         var chosen=plan.goals.find(g->plan.available(g,core) && !board.recovery.waiting(g.item()));
         board.outlook(secure,chosen==null?null:chosen.item(),chosen==null?0:chosen.target());
         if(SupplyPlan.trace && (state.tick>=traceAt || state.tick<traceAt-900)){
             traceAt=state.tick+900;
             Auto.log("industry","outlook","open="+board.canExpand()+" selected="+
                 (chosen==null?"none":chosen.item().name)+" mouths="+CoreHub.intakes(core,null,null).size+
-                " protected="+plan.approach.status()+" goals="+plan.goals.toString(",",q->q.item().name+"/"+q.cause()));
+                " guns="+Solo.turrets().size+" window="+board.window.status()+" protected="+plan.approach.status()+" goals="+plan.goals.toString(",",q->q.item().name+"/"+q.cause()));
         }
     }
 
@@ -542,6 +543,7 @@ final class LocalIndustry{
 
     static final String investment="industry-invest", expansion="industry-expand";
     private boolean order(CoreBuild core,Seq<BuildPlan> l,String step,boolean commission){
+        if(!Auto.board.window.fits(core,l,false)) return false;
         if(commission){
             if(IntakeReserve.enabled && Auto.board.works.get(expansion)==null &&
                     Auto.board.supply.approach.deferOptional(l)){
@@ -549,7 +551,20 @@ final class LocalIndustry{
                 if(SupplyPlan.trace) Auto.log("industry","defer",step+" overlaps a powered site under review");
                 return false;
             }
-            if(!builders.affordable(core,Plan.cost(l))) return false;
+            var price=Plan.cost(l);
+            if(!builders.affordable(core,price)) return false;
+            var board=Auto.board;
+            if(SiliconStart.enabled && board.managed && Role.handed && Role.now==Role.ALONE &&
+                board.works.get(expansion)==null && !board.works.has(Items.silicon)){
+                var stock=board.supply.get(Items.silicon);
+                int bill=BuilderLine.startup(core,price).get(Items.silicon);
+                if(board.silicon.defer(core.items.get(Items.silicon),Book.forProduction(Items.silicon),bill,
+                    stock.blueprint || stock.verified>=0 || stock.commissioning>state.tick ||
+                    stock.retry>state.tick || board.recovery.waiting(Items.silicon))){
+                    next=state.tick+120;
+                    return false;
+                }
+            }
         }else for(ItemStack price : Plan.cost(l).toSeq()) if(Book.free(price.item)<price.amount) return false;
         if(!Pilot.queueEmpty() || Gives.meets(l,true) != null) return false;
         var jobs=Auto.board.works;

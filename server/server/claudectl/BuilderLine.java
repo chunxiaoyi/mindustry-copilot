@@ -74,11 +74,15 @@ final class BuilderLine{
         return shortage==null;
     }
 
-    boolean affordable(CoreBuild core,ItemSeq construction){
+    static ItemSeq startup(CoreBuild core,ItemSeq construction){
         var need=outstanding(recipe(core.team),null);
         // Keep the incremental repair reserve once these buildings stand.
         for(ItemStack s:construction.toSeq()) need.add(s.item,s.amount+(int)Math.ceil(s.amount*.05));
-        return budget(core,need);
+        return need;
+    }
+
+    boolean affordable(CoreBuild core,ItemSeq construction){
+        return budget(core,startup(core,construction));
     }
 
     void ordered(CoreBuild core){

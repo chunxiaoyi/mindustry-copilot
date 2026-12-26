@@ -263,6 +263,8 @@ final class MainLine{
                 s.force = t;
             }
         }
+        if(IndustryWindow.enabled && !jump && Auto.board.managed)
+            Auto.board.window.bid(need>0?wave:0,ready*60,line.takes);
         if(jump) left = 99;
         boolean more = guns < (core.items.get(Items.copper) > Math.min(2500, core.storageCapacity * 0.8f) ? 200 : 120) && dry <= 2 + guns / 4 && (guns < Solo.hands || s.byHand() < Solo.hands), due = need > 0 && left <= ready + 0.5f;
         if(state.tick - told > 60 * 60) tell(guns, left, need, kind, ready, l);

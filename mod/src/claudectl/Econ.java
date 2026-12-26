@@ -157,10 +157,11 @@ public class Econ extends Algo{
             var other=candidate.steps.first();
             if(other.item!=doing.item || attempted.contains(s->s==other || s.what!=null && s.what.equals(other.what) &&
                 s.plans.size==other.plans.size && sameFootprint(s.plans,other.plans)) || other.fail!=null ||
-                other.loose || !(other.gain()>0) || candidate.time>=idle*(1f-worth) ||
+                other.loose || !(other.gain()>0) || (candidate.time>=idle*(1f-worth) && candidate.relief<=0) ||
                 !candidate.allowed() || other.cost==null || other.needs>Math.max(0,spare)) continue;
             if(!state.rules.infiniteResources && !core.items.has(other.cost)) continue;
-            if(next==null || candidate.time<next.time) next=candidate;
+            if(next==null || candidate.time<next.time ||
+                candidate.time==next.time && candidate.relief>next.relief) next=candidate;
         }
         if(next==null) return false;
         Auto.log(name,"rebook "+doing.item.name,reason+" -> "+next.steps.first().what);
@@ -183,7 +184,7 @@ public class Econ extends Algo{
     /** One or two steps in a row and when the goal is reached that way. */
     static final class Plot{
         final Seq<EconStep> steps;
-        float time = never;
+        float time = never, relief;
 
         Plot(EconStep... s){
             steps = Seq.with(s);
@@ -712,6 +713,14 @@ public class Econ extends Algo{
             looked = steps;
             if(board.managed && goal==null && feed==null && chain.size==1){
                 board.supply.compare(this,looked,core);
+                if(SiliconStart.enabled && board.silicon.pending() && asked.contains(Items.silicon)){
+                    int cheapest=Integer.MAX_VALUE;
+                    for(var k:looked) if(k instanceof EconStep.Make && k.item==Items.silicon &&
+                        k.fail==null && !k.loose && k.cost!=null && k.gain()>0 && k.allowed() &&
+                        k.needs<=spare && waitFor(k.cost)==0 && BridgeIntake.valid(k))
+                        cheapest=Math.min(cheapest,k.cost.get(Items.silicon));
+                    board.silicon.surveyed(cheapest==Integer.MAX_VALUE?0:cheapest);
+                }
                 // A failed site search must not lock every other material
                 // behind it. Keep the winning survey and its prerequisites.
                 var next=board.supply.fallback(now,core);
@@ -756,7 +765,9 @@ public class Econ extends Algo{
             }
             choose();
             stage = 5;
-            if(best != null && best.time < never * 0.5f || idle < never * 0.5f || chain.size > 5) return;
+            if(best != null && best.time < never * 0.5f || idle < never * 0.5f || chain.size > 5 ||
+                free!=null && free.relief>0) return;
+            if(redirect(board,core)) return;
             //nothing gets there: first what the likeliest one is short of
             //when somebody else sees to it there is nothing to prepare for
             Item i = rival(aim) == null ? missing(core) : null;
@@ -773,7 +784,7 @@ public class Econ extends Algo{
             }
             stage = 3;
         }else if(stage == 5){
-            Plot take = free != null && free.time < idle * (1f - worth) ? free : null;
+            Plot take = free != null && (free.time < idle * (1f - worth) || free.relief>0) ? free : null;
             if(!builds()){
                 //people play and nobody set a goal: it only says what it would do
                 wish = null;
@@ -797,6 +808,7 @@ public class Econ extends Algo{
                 }
                 question(best);
             }else if(wish != null && best != null && best.allowed()) wish = null;
+            if(take == null && redirect(board,core)) return;
             if(take == null){
                 if(SupplyPlan.trace && board.managed && now!=null)
                     Auto.log("industry","declined",now.name+" aim="+aim.name+" idle="+idle+
@@ -834,6 +846,8 @@ public class Econ extends Algo{
                 stage=0;
                 return;
             }
+            if(take.relief>0 && take.time>=never)
+                Auto.log("strategy","partial",aim.name+" protected~"+Math.round(take.relief)+" no refill ETA");
             hoped = take.time;
             after = EconFlow.slowly(doing.plans, 0);
             stage = 6;
@@ -879,6 +893,14 @@ public class Econ extends Algo{
             Seq<Building> ruins=new Seq<>();
             if(bad==null) bad=board.managed ? board.clearance.inspect(doing.plans,ruins) : taken(doing,board);
             if(bad==null && !BridgeIntake.valid(doing)) bad="bridge destination changed";
+            if(bad==null && board.managed && IndustryWindow.enabled &&
+                    (!board.canExpand() || !board.window.fits(core,doing.plans,true))){
+                board.works.cancel(build,"return for defense",false);
+                doing=null;
+                stage=0;
+                rest=state.tick+180;
+                return;
+            }
             if(bad==null && board.works.enabled()){
                 if(!board.canExpand() || Role.now!=Role.ALONE || !Role.handed){
                     rest=state.tick+60;
@@ -903,6 +925,7 @@ public class Econ extends Algo{
                 return;
             }
             if(bad != null){
+                if(IndustryWindow.trace && board.managed) Auto.log("strategy","review",aim.name+" "+bad);
                 if(trace != null) trace.get("refused, " + bad + ": " + doing.plans.toString(" ", p -> p.block.name + "@" + p.x + "," + p.y + ">" + p.rotation));
                 if(board.works.enabled()){
                     board.works.clash(doing.item,bad);
@@ -939,7 +962,8 @@ public class Econ extends Algo{
                 p.at = Double.MAX_VALUE;
             }
             say();
-            Auto.log(name, doing.what + ", " + aim.name + " " + clock(idle) + " → " + clock(hoped), "asked for " + doing.plans.size + " pieces");
+            Auto.log(name, doing.what + ", " + aim.name + " " + (hoped>=never && idle>=never ?
+                "partial, no refill ETA" : clock(idle) + " → " + clock(hoped)), "asked for " + doing.plans.size + " pieces");
             stage = 9;
             board.drop(build);
             keep(board);
@@ -1067,11 +1091,52 @@ public class Econ extends Algo{
         return denied!=null?denied:failed!=null?failed:"no improving plan";
     }
 
+    /** Rerank only surveyed direct supplies. Never transfer the old
+     * product's score, authority, budget, or an existing site to a new one. */
+    private boolean redirect(Board board,CoreBuild core){
+        if(!SupplyRelief.enabled || !board.managed || !builds() || goal!=null || feed!=null ||
+            chain.size!=1 || wish!=null || board.works.get(build)!=null || aim!=now ||
+            !board.supply.goals.contains(g->g.item()==now)) return false;
+        for(var g:board.supply.goals){
+            if(g.item()==now || !board.supply.available(g,core) || board.recovery.waiting(g.item())) continue;
+            var alternatives=new Seq<Plot>();
+            for(var k:looked) if(k.item==g.item() && k.fail==null && k.allowed() && !k.loose &&
+                k.cost!=null && k.gain()>0 && k.plans.any()) alternatives.add(new Plot(k));
+            if(alternatives.isEmpty()) continue;
+            var old=aim;
+            float prior=need;
+            float wait;
+            try{
+                aim=g.item();
+                need=g.target();
+                wait=time(new Plot(),core);
+                for(var p:alternatives) p.time=time(p,core);
+            }finally{
+                aim=old;
+                need=prior;
+            }
+            if(!alternatives.contains(p->p.time<wait*(1f-worth) || p.relief>0)) continue;
+            Auto.log("strategy","redirect",now.name+" -> "+g.item().name+" after scoring");
+            board.supply.delay(now,25,"no improving score");
+            now=aim=g.item();
+            until=need=g.target();
+            chain.set(0,aim);
+            plots=alternatives;
+            alone=idle=wait;
+            choose();
+            stage=5;
+            return true;
+        }
+        return false;
+    }
+
     void choose(){
         best = plots.min(p -> p.time);
         EconStep q = best == null || best.time >= idle * (1f - worth) ? null : best.steps.find(o -> !o.allowed());
         var eligible=plots.select(p->p.allowed() && (q==null || spares(p.steps.first(),q)));
         free=ProductionStrategy.choose(eligible,aim,idle,Auto.board.managed && installed==null);
+        if(SupplyRelief.enabled && idle>=never && (free==null || free.time>=never))
+            for(Plot p:eligible) if(p.relief>0 && (free==null || p.relief>free.relief)) free=p;
         if(trace != null){
             Seq<Plot> l = plots.copy();
             l.sort(p -> p.time);
@@ -1566,8 +1631,17 @@ public class Econ extends Algo{
         return true;
     }
 
+    private float rejected(Plot p,String reason,Item material){
+        if(IndustryWindow.trace && Auto.board.managed && p.steps.size==1 &&
+            p.steps.first() instanceof EconStep.Make k && k.item==aim)
+            Auto.log("strategy","reject",aim.name+" "+reason+" "+material.name+
+                " left="+left(material)+" keep="+kept(material)+" cost="+k.cost.get(material));
+        return never;
+    }
+
     /** Minutes until the goal is reached when these are built one after the other, each as soon as the core can pay. */
     private float time(Plot p, CoreBuild core){
+        p.relief=0;
         int n = content.items().size;
         float[] s = new float[n], r = income.clone();
         for(int i = 0; i < n; i++) s[i] = left(content.item(i));
@@ -1580,13 +1654,13 @@ public class Econ extends Algo{
         }
         for(EconStep k : p.steps){
             Slice.breathe();
-            if(k.needs > 1 && grid < k.needs || k.loose && k == p.steps.first()) return never;
+            if(k.needs > 1 && grid < k.needs || k.loose && k == p.steps.first()) return rejected(p,"power",aim);
             grid += k.gives - k.needs;
             float wait = 0;
             if(!state.rules.infiniteResources) for(ItemStack c : k.cost){
                 wait = Math.max(wait,ProductionBudget.minutes(c.amount,s[c.item.id],kept(c.item),
                     core.storageCapacity,r[c.item.id],k!=p.steps.first()));
-                if(wait>=never) return never;
+                if(wait>=never) return rejected(p,"price",c.item);
             }
             BuildPlan a = k.plans.first();
             float work = EconRate.effort(k.plans) / speed() / 3600f + Mathf.dst(a.drawx(), a.drawy(), core.x, core.y) / 2.7f / 3600f;
@@ -1594,7 +1668,8 @@ public class Econ extends Algo{
             float all = Math.max(k == p.steps.first() ? 0 : 0.5f, wait);
             if(r[aim.id] > 0 && s[aim.id] + r[aim.id] * all >= need) return t + (need - s[aim.id]) / r[aim.id];
             if(!state.rules.infiniteResources) for(ItemStack c:k.cost)
-                if(!ProductionBudget.retained(c.amount,s[c.item.id],kept(c.item),r[c.item.id],all)) return never;
+                if(!ProductionBudget.retained(c.amount,s[c.item.id],kept(c.item),r[c.item.id],all))
+                    return rejected(p,"margin",c.item);
             for(int i = 0; i < n; i++) s[i] = Mathf.clamp(s[i] + r[i] * all,0,core.storageCapacity);
             if(!state.rules.infiniteResources) for(ItemStack c : k.cost) s[c.item.id] -= c.amount;
             for(int i = 0; i < n; i++) s[i] = Mathf.clamp(s[i] + r[i] * work, 0, core.storageCapacity);
@@ -1612,6 +1687,23 @@ public class Econ extends Algo{
             }
         }
         float miss = need - s[aim.id];
+        if(SupplyRelief.enabled && Auto.board.managed && goal==null && feed==null &&
+            chain.size==1 && miss>0 && r[aim.id]<=.5f && p.steps.size==1 &&
+            p.steps.first() instanceof EconStep.Make k && k.item==aim && k.allowed() &&
+            !state.rules.infiniteResources && waitFor(k.cost)==0){
+            var quote=SupplyPlan.quote(k,speed());
+            float first=t+(quote.startup()+quote.transit())/60;
+            float added=Math.min(k.gain(),r[aim.id]-income[aim.id]);
+            float horizon=SupplyRelief.horizon();
+            p.relief=SupplyRelief.value(left(aim),kept(aim),k.cost.get(aim),
+                -income[aim.id],added,first,horizon);
+            // Avoid trading this shortage for a new deficit of another
+            // input shared with an established consumer.
+            for(int i=0;i<n && p.relief>0;i++) if(i!=aim.id && r[i]<income[i] && r[i]<0 &&
+                s[i]+r[i]*Math.max(0,horizon-t)<kept(content.item(i))) p.relief=0;
+            if(IndustryWindow.trace) Auto.log("strategy","score",aim.name+" net="+Math.round(income[aim.id])+
+                " delta="+Math.round(added)+" first="+Math.round(first*60)+"s credit="+Math.round(p.relief));
+        }
         return miss <= 0 ? t : r[aim.id] <= 0.5f ? never : Math.min(never, t + miss / r[aim.id]);
     }
 
