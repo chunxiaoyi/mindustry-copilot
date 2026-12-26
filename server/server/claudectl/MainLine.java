@@ -421,6 +421,7 @@ final class MainLine{
 
     private @Nullable Offer mine(@Nullable Item i){
         if(i == null || !indexer.hasOre(i)) return null;
+        if(s.strategy.pending(i)) return no("mine " + i.name,"waiting for a funded grid");
         if(!s.may("mine " + i.name)) return no("mine " + i.name, "refused just now");
         Drill d = s.digger(i, core);
         if(d == null) return no("mine " + i.name, "no drill");

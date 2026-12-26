@@ -696,13 +696,17 @@ class Spot{
 
     /** Wire a new consumer to an existing supply, keeping all of the planned ore line clear. */
     static void connect(Building supply, BuildPlan consumer, Seq<BuildPlan> plans){
+        connect(new BuildPlan(supply.tile.x, supply.tile.y, supply.rotation, supply.block),consumer,plans);
+    }
+
+    /** Quote the same route against a planned source before paying for it. */
+    static void connect(BuildPlan supply, BuildPlan consumer, Seq<BuildPlan> plans){
         Spot s = new Spot(null, 1f, i -> 0);
         s.take(plans);
         Seq<BuildPlan> wires = new Seq<>();
         Block node = Plan.available(Blocks.powerNodeLarge) == null && Plan.pays(Blocks.powerNodeLarge, 4)
             ? Blocks.powerNodeLarge : Blocks.powerNode;
-        s.chain((PowerNode)node, new BuildPlan(supply.tile.x, supply.tile.y, supply.rotation, supply.block),
-            consumer.x, consumer.y, consumer.block, wires);
+        s.chain((PowerNode)node, supply, consumer.x, consumer.y, consumer.block, wires);
         plans.addAll(wires);
     }
 

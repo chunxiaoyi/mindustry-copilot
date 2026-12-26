@@ -81,16 +81,17 @@ final class LocalIndustry{
     /** One demand at a time. Existing construction and the first battery take
      * precedence over new industry. The economics planner chooses the design. */
     void outlook(Board board,CoreBuild core,Solo solo){
+        int glass=solo.strategy.glassDemand(core);
         boolean secure=core.items.get(Items.copper)>=450 && core.healthf()>=0.9f &&
             (!state.rules.waves || (Leaks.now==0 && solo.spare(1f)));
         Item goal=null;
         int target=0;
         if(secure && state.rules.schematicsAllowed){
             var base=core.team.data().buildings;
-            if(core.items.get(Items.metaglass)<900 && base.contains(b->b.block==Blocks.cyclone || b.block==Blocks.scatter) &&
+            if(glass>core.items.get(Items.metaglass) && base.contains(b->b.block==Blocks.cyclone || b.block==Blocks.scatter) &&
                 indexer.hasOre(Items.sand)){
                 goal=Items.metaglass;
-                target=1500;
+                target=glass;
             }else if(builders.missing()!=null && core.items.get(builders.missing())<builders.target(core)){
                 goal=builders.missing();
                 target=builders.target(core);
@@ -363,15 +364,26 @@ final class LocalIndustry{
     /** The cold-start decision belongs to production. It also runs when
      * the team has no legal aircraft or no reason to commission one. */
     boolean power(CoreBuild core){
+        var plans=proposal(core,Development.inspect(core));
+        return plans!=null && start(core,plans);
+    }
+
+    Seq<BuildPlan> proposal(CoreBuild core,Development dev){
         if(state.tick<oilAt || !Pilot.queueEmpty() || !state.rules.schematicsAllowed ||
-            Auto.board.planned(Blocks.steamGenerator) || Auto.board.clearance.pending()) return false;
+            Auto.board.planned(Blocks.steamGenerator) || Auto.board.clearance.pending()) return null;
         oilAt=state.tick+600;
-        if(oilPlant!=null && ours(oilPlant,core)!=null) return false;
-        if(!Development.inspect(core).wantsStart()) return false;
-        var plans=oil.station(core);
-        if(plans==null || !order(core,plans,"oil power",false)) return false;
+        if(oilPlant!=null && ours(oilPlant,core)!=null || !dev.wantsStart()) return null;
+        return oil.station(core);
+    }
+
+    boolean start(CoreBuild core,Seq<BuildPlan> plans){
+        if(!order(core,plans,"oil power",false)) return false;
         oilPlant=plans.find(p->p.block==Blocks.steamGenerator);
         return true;
+    }
+
+    boolean extract(CoreBuild core,Seq<BuildPlan> plans){
+        return order(core,plans,"powered mine",false);
     }
 
     static boolean factory(int gx,int gy,Seq<BuildPlan> l,CoreBuild c){
@@ -523,7 +535,9 @@ final class LocalIndustry{
         if(Auto.board.managed){
             var area=Auto.board.clearance;
             Seq<Building> ruins=new Seq<>();
-            if(area.inspect(clearanceFootprint(l),ruins)!=null || area.schedule(l,ruins)){
+            String why=area.inspect(clearanceFootprint(l),ruins);
+            if(why!=null || area.schedule(l,ruins)){
+                Auto.log("solo",step,why==null?"waiting for clearance":why);
                 next=state.tick+300;
                 oilAt=next;
                 return false;

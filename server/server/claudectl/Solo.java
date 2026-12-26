@@ -135,6 +135,7 @@ public class Solo extends Algo{
         industry.builders.stop();
         units.reset();
         industry = new LocalIndustry();
+        strategy = new GlobalStrategy();
         Skies.reset();
     }
 
@@ -154,7 +155,10 @@ public class Solo extends Algo{
         CoreBuild core = player.team().core();
         Unit builder = player.unit();
         if(core == null || builder == null || player.dead()) return;
-        if(board.managed) units.update(board,core,industry);
+        if(board.managed){
+            strategy.observe(core);
+            units.update(board,core,industry);
+        }
         if(storage.resume(core)) return;
         if(drillUpgrade.resume(core)) return;
         int builderId = builder.id;
@@ -286,11 +290,9 @@ public class Solo extends Algo{
             if(order("rebuild", "rebuild funded")) return;
         }
         if(director.dispatch(this,support,core)) return;
-        if(board.managed && lode && !Boolean.getBoolean("claudectl.nopush") &&
-            board.canExpand() && state.tick>=pushAt) push(core);
-        if(board.managed && board.canExpand() && (industry.power(core) || industry.miners(core))) return;
+        if(strategy.invest(this,core)) return;
         if(hand && main.prepare(core,false)) return;
-        if(board.canExpand() && industry.expand(core)) return;
+        if(strategy.expand(this,core)) return;
         if(drillUpgrade.begin(core)) return;
         if(priced){
             int rich = 0;
@@ -865,6 +867,7 @@ public class Solo extends Algo{
      * takes power from coal where possible, otherwise from a ring of panels. Materials are brought by hand.
      */
     LocalIndustry industry = new LocalIndustry();
+    GlobalStrategy strategy = new GlobalStrategy();
     boolean starter(CoreBuild core,Item product){
         return industry.starter(core,product);
     }
@@ -1293,7 +1296,8 @@ public class Solo extends Algo{
      */
     private double pushAt,containAt;
 
-    private void push(CoreBuild core){
+    void considerTerritory(CoreBuild core){
+        if(!lode || Boolean.getBoolean("claudectl.nopush") || state.tick<pushAt) return;
         pushAt=state.tick+300;
         var land=Auto.board.territory;
         if(land.commissioning() || !TerritoryPlan.affordable(core.healthf(),core.items.get(Items.copper),
