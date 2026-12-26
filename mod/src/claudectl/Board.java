@@ -79,11 +79,15 @@ public class Board{
     boolean freeMouth(int x,int y){
         return managed && Role.handed && Role.now==Role.ALONE && mindustry.Vars.world.tile(x,y)!=null &&
             !reserved(x,y) &&
-            (mindustry.Vars.world.build(x,y)==null || clearance.removable(mindustry.Vars.world.build(x,y)));
+            SiteClearance.space(mindustry.Vars.world.tile(x,y));
     }
 
     boolean reserved(int x,int y){
-        return managed && (Neck.exposed(x,y) || GunRow.holds(x,y));
+        return managed && DefenseSafety.blocked(DefenseSafety.Use.industry,x,y);
+    }
+
+    boolean reserved(mindustry.world.Block b,int x,int y){
+        return managed && DefenseSafety.blocked(DefenseSafety.use(b),x,y);
     }
 
     /** It was on and has gone silent: what it allowed goes on, what it refused stays refused, and reflexes work. */

@@ -53,8 +53,9 @@ public class Plan{
                 Building original = debris.get(p);
                 if(original == null) continue;
                 Building here = world.build(p.x, p.y);
-                if(here == original && here.team == Team.derelict) continue;
-                if(p.initialized && here instanceof ConstructBuild c && c.team == u.team && c.previous == original.block && c.current == original.block) continue;
+                if(here==original && Auto.board.clearance.removable(original)) continue;
+                if(p.initialized && here instanceof ConstructBuild c && c.team==u.team && c.previous==original.block &&
+                    c.current==original.block && c.prevBuild!=null && c.prevBuild.contains(original,true)) continue;
                 if(off == null) off = new Seq<>();
                 off.add(p);
                 continue;
@@ -76,9 +77,14 @@ public class Plan{
     /** A salvage permit names the original ruin, never a location that a player may reclaim. */
     private static final Map<BuildPlan, Building> debris = new WeakHashMap<>();
 
+    static boolean clearing(BuildPlan p,Building b){
+        return p.breaking && debris.get(p)==b;
+    }
+
     static boolean clearing(Building b){
-        for(Player p:Groups.player) if(!p.dead() && p.team()==player.team())
-            for(BuildPlan q:p.unit().plans) if(q.breaking && debris.get(q)==b) return true;
+        if(!player.dead()) for(BuildPlan q:player.unit().plans) if(clearing(q,b)) return true;
+        for(Player p:Groups.player) if(p!=player && !p.dead() && p.team()==player.team())
+            for(BuildPlan q:p.unit().plans) if(clearing(q,b)) return true;
         return false;
     }
 
@@ -87,7 +93,8 @@ public class Plan{
     }
 
     static @Nullable BuildPlan salvage(Unit u, Building ruin){
-        if(u==null || u.dead || u.team!=player.team() || !u.canBuild() || ruin.team != Team.derelict || !ruin.isValid()) return null;
+        if(u==null || u.dead || u.team!=player.team() || !u.canBuild() ||
+            !Auto.board.clearance.removable(ruin) || clearing(ruin)) return null;
         int x = ruin.tile.x, y = ruin.tile.y;
         if(!Build.validBreak(player.team(), x, y) || world.build(x, y) != ruin) return null;
         for(BuildPlan q : u.plans) if(q.x == x && q.y == y) return null;
@@ -193,6 +200,12 @@ public class Plan{
         return whyNot(b, x, y, rot, others, asking());
     }
 
+    static String survey(Block b,int x,int y,int rot,Seq<BuildPlan> others){
+        if(Auto.board.managed && (b.size>1 || world.build(x,y)!=null))
+            return whyNot(b,x,y,rot,others,asking(),new Seq<>());
+        return whyNot(b,x,y,rot,others);
+    }
+
     /** @param by who wants it: may replace only what it queued or built itself */
     static String whyNot(Block b, int x, int y, int rot, Seq<BuildPlan> others, String by){
         return whyNot(b,x,y,rot,others,by,null);
@@ -220,7 +233,13 @@ public class Plan{
         boolean projected=false;
         if(ruins!=null && Auto.board.managed){
             for(int cx=lo(b,x);cx<=hi(b,x);cx++) for(int cy=lo(b,y);cy<=hi(b,y);cy++){
-                Building old=Auto.board.clearance.blocker(world.build(cx,cy));
+                Building here=world.build(cx,cy);
+                if(here==null) continue;
+                Building old=Auto.board.clearance.blocker(here);
+                // A conveyor may replace another conveyor according to the
+                // engine, even where a player already claimed the ruin.
+                if(old==null && (here.team!=team || here instanceof ConstructBuild))
+                    return "occupied by "+here.block.name+" at "+cx+","+cy;
                 if(old!=null){
                     ruins.addUnique(old);
                     projected=true;
@@ -335,6 +354,7 @@ public class Plan{
      * @return why not, null when it is queued
      */
     static @Nullable String order(Seq<BuildPlan> plans, boolean front, String by, @Nullable String key){
+        if(Auto.board.clearance.defer(plans)) return "waiting for site clearance, replan after removal";
         Seq<BuildPlan> ok = new Seq<>();
         String no = null;
         boolean flows = false;
@@ -437,6 +457,12 @@ public class Plan{
     /** Lines gather beside each other. Only what a belt faces gets its goods, so different goods may lie side by side. */
     static final boolean bundles = !Boolean.getBoolean("claudectl.loose");
 
+    /** A ruin under deconstruction temporarily has our team. It is neither
+     * an endpoint nor a source of goods for the line we are planning. */
+    private static @Nullable Building allied(Building b){
+        return b != null && b.team == player.team() ? SiteClearance.standing(b) : null;
+    }
+
     /**
      * Cheapest way for a belt from one place to another. Goes around obstacles, crosses other belts with junctions and
      * jumps with bridges when those are available. from/to may be a free tile or a building.
@@ -498,10 +524,8 @@ public class Plan{
         if(av != null) throw new CmdError(av);
         if(!isBelt(belt) || belt.size != 1) throw new CmdError(belt.name + " isn't a belt or pipe that can be routed");
         int w = world.width(), h = world.height();
-        Building src = world.build(fx, fy), dst = world.build(tx, ty);
+        Building src = allied(world.build(fx, fy)), dst = allied(world.build(tx, ty));
         if(world.tile(fx, fy) == null || world.tile(tx, ty) == null) throw new CmdError("outside the map");
-        if(src != null && src.team != player.team()) src = null;
-        if(dst != null && dst.team != player.team()) dst = null;
 
         Block bridge = bridgeOf(belt), junction = junctionOf(belt);
         if(bridge != null && (available(bridge) != null || !pays(bridge, 2))) bridge = null;
@@ -548,7 +572,10 @@ public class Plan{
                 if(snug && !strip[i]) return false;
                 if(free[i] == 0){
                     Tile t = world.rawTile(x, y);
-                    boolean ok = !blockedTiles.contains(i) && t.build == null && (over || !Shelled.reached(x, y) && !GunRow.holds(x, y) && !Neck.exposed(x, y)) && Build.validPlaceIgnoreUnits(belt, player.team(), x, y, 0, true, true);
+                    boolean ok = !blockedTiles.contains(i) && SiteClearance.space(t) &&
+                        (over || !DefenseSafety.blocked(DefenseSafety.Use.supply,x,y)) &&
+                        (t.build == null ? Build.validPlaceIgnoreUnits(belt, player.team(), x, y, 0, true, true) :
+                            survey(belt, x, y, 0, null) == null);
                     free[i] = (byte)(ok ? 1 : 2);
                 }
                 return free[i] == 1;
@@ -565,8 +592,8 @@ public class Plan{
                 float c = 0;
                 for(int o = 0; o < 4; o++){
                     if(o == (d + 2) % 4) continue;
-                    Building n = world.build(x + Geometry.d4x(o), y + Geometry.d4y(o));
-                    if(n != null && n != fdst && n.team == player.team() && isBelt(n.block) && n.rotation != (o + 2) % 4) c += 40f;
+                    Building n = allied(world.build(x + Geometry.d4x(o), y + Geometry.d4y(o)));
+                    if(n != null && n != fdst && isBelt(n.block) && n.rotation != (o + 2) % 4) c += 40f;
                 }
                 return c;
             }
@@ -576,8 +603,8 @@ public class Plan{
                 Tile t = world.rawTile(x, y);
                 if(t.overlay().itemDrop != null) c += snug ? 2.5f : 0.4f;
                 for(int d = 0; d < 4; d++){
-                    Building n = world.build(x + Geometry.d4x(d), y + Geometry.d4y(d));
-                    if(n == null || n.team != player.team() || n == fsrc || n == fdst) continue;
+                    Building n = allied(world.build(x + Geometry.d4x(d), y + Geometry.d4y(d)));
+                    if(n == null || n == fsrc || n == fdst) continue;
                     //something else would spill into this belt
                     if(isBelt(n.block) && n.rotation == (d + 2) % 4) c += gives != null ? 0f : 15f;
                     //belts side by side are hard to change later and easy to get wrong
@@ -603,11 +630,13 @@ public class Plan{
                 for(int o = 1; o <= 3; o += 2){
                     int nx = x + Geometry.d4x((d + o) % 4), ny = y + Geometry.d4y((d + o) % 4);
                     Tile t = world.tile(nx, ny);
-                    if(t == null || t.build == null && t.solid() || snug && t.build != null && t.build != fsrc && t.build != fdst && !isBelt(t.build.block)){
+                    // An abandoned factory is not an edge to hug. Its
+                    // solid flag also disappears when the crew removes it.
+                    Building n = t == null ? null : SiteClearance.standing(t.build);
+                    if(t == null || t.build == null && t.solid() || snug && n != null && n != fsrc && n != fdst && !isBelt(n.block)){
                         edge = true;
                         continue;
                     }
-                    Building n = t.build;
                     if(n != null && n != fsrc && n != fdst && n.team == player.team() && n.rotation == d && isBelt(n.block)) tied++;
                     else if(n == null){
                         if(waiting.get(nx + ny * w, -1) == d) return 0f;
@@ -618,7 +647,7 @@ public class Plan{
             }
 
             boolean crossable(int x, int y, int d){
-                Building b = world.build(x, y);
+                Building b = SiteClearance.standing(world.build(x, y));
                 BuildPlan q = b == null && x >= 0 && y >= 0 && x < w && y < h && blockedTiles.contains(x + y * w) ? queuedBelt(x, y) : null;
                 if(q != null && (me.equals(owner(q)) || me.equals("cmd") && over) && junctionOf(q.block) == fj && (q.rotation - d) % 2 != 0){
                     //a queued belt that runs straight on through this tile
@@ -630,8 +659,8 @@ public class Plan{
                 if(!ours(b, me)) return false;
                 if(b.block == fj) return true;
                 if(!isBelt(b.block) || junctionOf(b.block) != fj || (b.rotation - d) % 2 == 0) return false;
-                Building back = b.nearby((b.rotation + 2) % 4), front = b.nearby(b.rotation);
-                return back != null && front != null && back.team == b.team && front.team == b.team && (isBelt(back.block) ? back.rotation == b.rotation : back.block == fj) && (isBelt(front.block) ? front.rotation != (b.rotation + 2) % 4 : true);
+                Building back = allied(b.nearby((b.rotation + 2) % 4)), front = allied(b.nearby(b.rotation));
+                return back != null && front != null && (isBelt(back.block) ? back.rotation == b.rotation : back.block == fj) && (!isBelt(front.block) || front.rotation != (b.rotation + 2) % 4);
             }
 
             int id(int x, int y, int d, int k){
@@ -663,7 +692,7 @@ public class Plan{
                 if(s.free(bx, by)) s.push(s.id(bx, by, d, BRIDGE_OUT), 8f + k * 0.5f + beside + s.leak(bx, by, d), -2 - (st[0] + st[1] * w));
             }
         }
-        if(open.isEmpty()) throw new CmdError("the start " + fx + "," + fy + " has no free tile to lay a " + belt.name + (src == null ? ": " + whyNot(belt, fx, fy, 0, blocked) : " next to it"));
+        if(open.isEmpty()) throw new CmdError("the start " + fx + "," + fy + " has no free tile to lay a " + belt.name + (src == null ? ": " + survey(belt, fx, fy, 0, blocked) : " next to it"));
 
         int goal = -1, turns = 0;
         while(!open.isEmpty()){
@@ -725,7 +754,8 @@ public class Plan{
             int id = chain.get(i), k = id % 3, d = (id / 3) % 4, pos = id / 12, x = pos % w, y = pos / w;
             if(k == CONV) r.plans.add(new BuildPlan(x, y, d, belt));
             else if(k == JUNC){
-                if(world.rawTile(x, y).block() != fj) r.plans.add(new BuildPlan(x, y, 0, fj));
+                Building existing = allied(world.build(x, y));
+                if(existing == null || existing.block != fj) r.plans.add(new BuildPlan(x, y, 0, fj));
                 r.junctions++;
             }else{
                 int bx, by;
@@ -784,8 +814,8 @@ public class Plan{
     static boolean spills(Drill drill, int x, int y, Item item){
         if(pure) return Gives.now().spoils(drill, x, y, Flow.bit(item), null);
         for(Point2 e : Edges.getEdges(drill.size)){
-            Building b = world.build(x + e.x, y + e.y);
-            if(b == null || b.team != player.team()) continue;
+            Building b = allied(world.build(x + e.x, y + e.y));
+            if(b == null) continue;
             //a bridge takes in what lies beside its first end, a junction hands it across to somebody else
             if(b.block instanceof Junction || b instanceof ItemBridge.ItemBridgeBuild i && i.link >= 0 && world.tile(i.link) != null){
                 if(b.block instanceof Junction || !b.items.has(item)) return true;
@@ -795,7 +825,7 @@ public class Plan{
             //what lies on it tells, and what the drills beside it dig; one that is still empty belongs to somebody too
             if(b.items.has(item)) continue;
             boolean same = false;
-            if(!b.items.any()) for(Building o : b.proximity) same |= o instanceof Drill.DrillBuild d && d.dominantItem == item;
+            if(!b.items.any()) for(Building o : b.proximity) same |= allied(o) instanceof Drill.DrillBuild d && d.dominantItem == item;
             if(!same) return true;
         }
         return false;
@@ -805,12 +835,12 @@ public class Plan{
     static boolean pushes(Block machine, int x, int y){
         if(pure) return Gives.now().spoils(machine, x, y, machine instanceof GenericCrafter g && g.outputItem != null ? Flow.bit(g.outputItem.item) : -1L, null);
         for(Point2 e : Edges.getEdges(machine.size)){
-            Building b = world.build(x + e.x, y + e.y);
-            if(b == null || b.team != player.team()) continue;
+            Building b = allied(world.build(x + e.x, y + e.y));
+            if(b == null) continue;
             if(b.block instanceof Junction || b.block instanceof Router || b instanceof ItemBridge.ItemBridgeBuild i && i.link >= 0 && world.tile(i.link) != null) return true;
             //a belt that runs straight at the machine takes nothing from it
             if(isBelt(b.block) && b.block.hasItems){
-                Building front = b.nearby(b.rotation);
+                Building front = SiteClearance.standing(b.nearby(b.rotation));
                 Tile f = world.tile(b.tile.x + Geometry.d4x(b.rotation), b.tile.y + Geometry.d4y(b.rotation));
                 if(front != null || f == null || f.x < lo(machine, x) || f.x > hi(machine, x) || f.y < lo(machine, y) || f.y > hi(machine, y)) return true;
             }
@@ -822,8 +852,8 @@ public class Plan{
     private static boolean taints(int x, int y, Item item){
         if(pure) return Gives.now().into(x, y, -1, Flow.bit(item)) != 0;
         for(int d = 0; d < 4; d++){
-            Building b = world.build(x + Geometry.d4x(d), y + Geometry.d4y(d));
-            if(b == null || b.team != player.team()) continue;
+            Building b = allied(world.build(x + Geometry.d4x(d), y + Geometry.d4y(d)));
+            if(b == null) continue;
             if(b instanceof Drill.DrillBuild o ? o.dominantItem != item : b.block instanceof Router || b.block instanceof GenericCrafter || isBelt(b.block) && b.rotation == (d + 2) % 4) return true;
         }
         return false;
@@ -852,12 +882,12 @@ public class Plan{
             int i = (x - x0) + (y - y0) * W;
             Tile t = world.rawTile(x, y);
             if((i & 31) == 0) Slice.breathe();
-            beltOk[i] = t.build == null && !shut.contains(x + y * w) && whyNot(belt, x, y, 0, null) == null && !taints(x, y, item);
+            beltOk[i] = !shut.contains(x + y * w) && SiteClearance.space(t) && survey(belt, x, y, 0, null) == null && !taints(x, y, item);
             int o = oreCount(drill, x, y, item);
             boolean clear = true;
             if(shut.size > 0 && o > 0) for(int cx = lo(drill, x); cx <= hi(drill, x); cx++) for(int cy = lo(drill, y); cy <= hi(drill, y); cy++) clear &= !shut.contains(cx + cy * w);
             if(clear && o > 0) clear = !spills(drill, x, y, item);
-            val[i] = clear && o >= Math.max(1, s * s / 2) && whyNot(drill, x, y, 0, null) == null ? o : 0;
+            val[i] = clear && o >= Math.max(1, s * s / 2) && survey(drill, x, y, 0, null) == null ? o : 0;
         }
 
         int maxRows = Math.max(1, (count + 1) / 2 + 2);

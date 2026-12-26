@@ -164,8 +164,8 @@ final class Guard extends Algo{
     // ---- ahead in time ----
 
     private static Seq<Turret.TurretBuild> guns(@Nullable CoreBuild near){
-        Seq<Turret.TurretBuild> l = new Seq<>();
-        for(Building b : player.team().data().buildings) if(b instanceof Turret.TurretBuild t && t.hasAmmo() && t.peekAmmo() != null && (near == null || t.within(near, t.range() + near.hitSize() / 2f))) l.add(t);
+        var l=Firepower.installed();
+        l.removeAll(t->Firepower.shot(t)==null || near!=null && !t.within(near,t.range()+near.hitSize()/2f));
         return l;
     }
 
@@ -217,18 +217,19 @@ final class Guard extends Algo{
         for(Leak k : l) last = Math.max(last, k.at);
         for(int i = 0; i <= last; i++) for(Turret.TurretBuild t : guns){
             Turret b = (Turret)t.block;
-            BulletType a = t.peekAmmo();
+            BulletType a = Firepower.shot(t);
+            if(a==null) continue;
             float range = t.range(), close = range * range;
             Leak pick = null;
             for(Leak k : l){
-                if(k.hp <= 0 || i > k.at || (k.u.isFlying() ? !b.targetAir || !a.collidesAir : !b.targetGround || !a.collidesGround)) continue;
+                if(k.hp <= 0 || i > k.at || !Firepower.targets(b,a,k.u.isFlying())) continue;
                 float d = Mathf.dst2(t.x, t.y, k.way.get(i * 2), k.way.get(i * 2 + 1));
                 if(d < close && d>=b.minRange*b.minRange){
                     close = d;
                     pick = k;
                 }
             }
-            if(pick != null) pick.hp -= AmmoWorth.against(b, a, pick.u.type) * step * trust;
+            if(pick != null) pick.hp -= AmmoWorth.against(b, a, pick.u.type)*Firepower.factor(t,a)*step*trust;
         }
         l.removeAll(k -> k.hp <= 0);
         return l;
@@ -377,7 +378,7 @@ final class Guard extends Algo{
     }
 
     static float covers(Turret gun, @Nullable BulletType ammo, UnitType u, Tile at, float x, float y){
-        if(ammo==null || (u.flying ? !gun.targetAir || !ammo.collidesAir : !gun.targetGround || !ammo.collidesGround)) return 0;
+        if(!Firepower.targets(gun,ammo,u.flying)) return 0;
         float d=Mathf.dst(x,y,at.worldx(),at.worldy());
         return d>gun.range+ammo.rangeChange || d<gun.minRange ? 0 : AmmoWorth.against(gun,ammo,u)*trust;
     }
@@ -527,28 +528,39 @@ final class Guard extends Algo{
     /** One physical site may be present as a construct, a crew plan and a
      * held order at the same time. Disabled or abandoned guns give nothing. */
     float coverage(CoreBuild core,UnitType u,Tile target){
+        return coverage(core,u,target,null);
+    }
+
+    /** Core defence tests one surface incursion and one air raid. A gun
+     * reachable from both contacts only splits time when both occur together. */
+    private static float share(Turret gun,BulletType shot,boolean air,float x,float y,Seq<Tile> other){
+        if(other!=null && Firepower.targets(gun,shot,!air)) for(Tile at:other){
+            float d=Mathf.dst(x,y,at.worldx(),at.worldy());
+            if(d>=gun.minRange && d<=gun.range+shot.rangeChange) return .5f;
+        }
+        return 1;
+    }
+
+    float coverage(CoreBuild core,UnitType u,Tile target,Seq<Tile> other){
         float has=0;
         IntSet paid=new IntSet();
         for(Building b:player.team().data().buildings){
             if(b instanceof Turret.TurretBuild t){
-                paid.add(t.pos());
-                if(!t.enabled) continue;
-                BulletType shot=t.hasAmmo()?t.peekAmmo():null;
-                if(shot==null && mine.contains(t.pos()) && Deed.holds(t,name) && t.block instanceof ItemTurret it){
-                    Item a=shell(it,core);
-                    if(a!=null) shot=it.ammoTypes.get(a);
-                }
-                has+=covers((Turret)t.block,shot,u,target,t.x,t.y);
+                if(!t.isValid() || !paid.add(t.pos()) || !t.enabled) continue;
+                if(Firepower.reaches(t,target.worldx(),target.worldy(),0))
+                    has+=Firepower.dps(t,u)*trust*share((Turret)t.block,Firepower.shot(t),u.flying,t.x,t.y,other);
             }else if(b instanceof ConstructBuild c && c.wasConstructing && c.current instanceof ItemTurret gun && paid.add(c.pos())){
                 Item a=shell(gun,core);
-                if(a!=null) has+=covers(gun,gun.ammoTypes.get(a),u,target,c.x,c.y);
+                if(a!=null) has+=covers(gun,gun.ammoTypes.get(a),u,target,c.x,c.y)*
+                    share(gun,gun.ammoTypes.get(a),u.flying,c.x,c.y,other);
             }
         }
         Seq<BuildPlan> pending=Pilot.waiting.copy().addAll(Pilot.held);
         for(BuildPlan p:player.unit().plans) pending.add(p);
         for(BuildPlan p:pending) if(!p.breaking && p.block instanceof ItemTurret gun && paid.add(Point2.pack(p.x,p.y))){
             Item a=shell(gun,core);
-            if(a!=null) has+=covers(gun,gun.ammoTypes.get(a),u,target,p.drawx(),p.drawy());
+            if(a!=null) has+=covers(gun,gun.ammoTypes.get(a),u,target,p.drawx(),p.drawy())*
+                share(gun,gun.ammoTypes.get(a),u.flying,p.drawx(),p.drawy(),other);
         }
         return has;
     }
@@ -557,25 +569,28 @@ final class Guard extends Algo{
     private void garrison(CoreBuild core){
         for(boolean air : new boolean[]{false, true}){
             UnitType worst = null;
-            float hp = 0, all = 0;
+            float need=0;
             for(int w = state.wave; w <= state.wave + 2; w++){
-                float sum = 0;
-                for(SpawnGroup g : Broods.all()) if(g.type.flying == air && g.getSpawned(w)>0 && contact(core,g.type)!=null)
-                    sum += (g.type.health + g.getShield(w)) * g.getSpawned(w);
-                all = Math.max(all, sum);
-            }
-            for(SpawnGroup g : Broods.all()) if(g.type.flying == air && contact(core,g.type)!=null) for(int w = state.wave; w <= state.wave + 2; w++) if(g.getSpawned(w) > 0){
-                float h = Math.max((g.type.health + g.getShield(w)) * 1.5f, all / 6f);
-                if(h > hp){
-                    hp = h;
-                    worst = g.type;
+                Seq<Tile> other=new Seq<>();
+                float sum=0, most=0;
+                UnitType foe=null;
+                for(SpawnGroup g:Broods.all()){
+                    int n=g.getSpawned(w);
+                    if(n<=0) continue;
+                    Tile at=contact(core,g.type);
+                    if(at==null) continue;
+                    if(g.type.flying!=air){ other.addUnique(at); continue; }
+                    float h=g.type.health+g.getShield(w);
+                    sum+=h*n;
+                    if(h>most){ most=h; foe=g.type; }
                 }
+                if(foe==null) continue;
+                float deficit=Math.max(most*1.5f,sum/6f)/6f-coverage(core,foe,contact(core,foe),other);
+                if(deficit>need){ need=deficit; worst=foe; }
             }
             if(worst == null) continue;
             UnitType u = worst;
             Tile target=contact(core,u);
-            float need=hp/6f-coverage(core,u,target);
-            if(need<=0) continue;
             float ang = target!=core.tile ? core.angleTo(target) : air || state.hasSpawns() && spawner.getSpawns().isEmpty()
                 ? core.angleTo(world.unitWidth() / 2f, world.unitHeight() / 2f) : side(core);
             float r=core.hitSize()/2f+5*tilesize;

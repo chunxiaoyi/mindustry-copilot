@@ -318,14 +318,15 @@ final class MainLine{
         if(state.tick<surveyAt) return;
         surveyAt=state.tick+240;
         sites.clear();
-        if(Team.derelict.data().buildings.isEmpty() || core.healthf()<0.9f ||
-            Solo.turrets().count(t->t.hasAmmo())<2 ||
-            !core.team.data().buildings.contains(b->b instanceof Drill.DrillBuild d && d.dominantItem!=null) ||
+        boolean opening=Solo.turrets().count(t->t.hasAmmo())<2 ||
+            !core.team.data().buildings.contains(b->b instanceof Drill.DrillBuild d && d.dominantItem!=null);
+        if(Team.derelict.data().buildings.isEmpty() || core.healthf()<0.9f || opening && !board.clearance.pending() ||
             Groups.unit.contains(u->u.team==state.rules.waveTeam && u.within(core,33*tilesize))){
             Swarm.offer(sites);
             return;
         }
         sites.addAll(board.clearance.survey(core));
+        if(opening) sites.removeAll(b->!board.clearance.needed(b));
         if(Swarm.automatic || Swarm.count()>1){
             orderSites(Seat.player.unit());
             Swarm.offer(sites);

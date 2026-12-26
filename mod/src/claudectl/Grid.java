@@ -55,8 +55,14 @@ public class Grid{
         this((float[])null);
     }
 
+    static Grid survey(){ return new Grid(null,Auto.board.managed); }
+
     /** @param more extra price of every tile on top, in belt tiles, like the rent of the planner */
     Grid(@Nullable float[] more){
+        this(more,false);
+    }
+
+    private Grid(@Nullable float[] more,boolean preview){
         this.more = more;
         for(int i = 0; i < w * h; i++){
             Tile t = world.tiles.geti(i);
@@ -67,9 +73,10 @@ public class Grid{
             if(f.isLiquid) g |= wet;
             if(t.overlay().itemDrop != null) g |= ore;
             if(state.rules.fog && state.rules.staticFog && !fogControl.isDiscovered(team, t.x, t.y)) g |= wall;
-            if(t.build == null && !Plan.over && (Shelled.reached(t.x, t.y) || GunRow.holds(t.x, t.y) || !Neck.open && Neck.outside(t.x, t.y))) g |= wall;
+            boolean occupied=t.build!=null && (!preview || SiteClearance.standing(t.build)!=null);
+            if(!occupied && !Plan.over && DefenseSafety.blocked(DefenseSafety.Use.supply,t.x,t.y)) g |= wall;
             ground[i] = g;
-            if(t.build != null){
+            if(occupied){
                 block[i] = t.build instanceof mindustry.world.blocks.ConstructBlock.ConstructBuild c && c.current != null ? c.current : t.block();
                 rot[i] = (byte)t.build.rotation;
             }
@@ -155,6 +162,7 @@ public class Grid{
     }
 
     boolean fits(Block b, int x, int y){
+        var use=DefenseSafety.use(b);
         boolean floats = b.floating || b.placeableLiquid, shore = !floats || b.size == 1;
         for(int cx = Plan.lo(b, x); cx <= Plan.hi(b, x); cx++) for(int cy = Plan.lo(b, y); cy <= Plan.hi(b, y); cy++){
             if(b.size == 1 || !floats){
@@ -163,6 +171,7 @@ public class Grid{
                 if(!in(cx, cy) || block[cx + cy * w] != null || (ground[cx + cy * w] & (wall | slot)) != 0) return false;
                 shore |= (ground[cx + cy * w] & offshore) == 0;
             }
+            if(!Plan.over && DefenseSafety.restricted(use,cx,cy)) return false;
         }
         //something large may reach out into the deep as long as one side of it touches the shore
         return shore;

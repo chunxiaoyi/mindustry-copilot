@@ -33,7 +33,8 @@ class GunRow{
     private static boolean own;
 
     /** first tile of the lane, where it runs to, how wide its turrets are, how many tiles it has, and after how many it repeats */
-    final int x, y, d, size, length, period;
+    final int x, y, d, size, period;
+    int length;
     /** what the belt brings, null as long as there is none */
     @Nullable Item item;
     private double since;
@@ -99,6 +100,43 @@ class GunRow{
         return holds(x, y, false);
     }
 
+    /** Probe a shorter row on this planning thread only. The other rows, ammo
+     * inlet, core ports, seal and payload exits all retain their reservations. */
+    private static final ThreadLocal<GunRow> probingEnd = new ThreadLocal<>();
+
+    static boolean cap(Block wall,int x,int y,Seq<BuildPlan> plans,boolean commit){
+        if((commit ? Plan.whyNot(wall,x,y,0,plans) : Plan.survey(wall,x,y,0,plans))==null) return true;
+        if(!(wall instanceof mindustry.world.blocks.defense.Wall) || map!=world.tiles) return false;
+        for(GunRow row:all){
+            if(row.item==null || row.size<2 || row.length<3*row.period) continue;
+            int last=row.length-row.period;
+            boolean touches=false;
+            for(int a=last;a<row.length;a++) for(int c=-row.size;c<=row.size;c++)
+                if(row.covers(c,0) && Plan.overlap(wall,x,y,Blocks.copperWall,row.tx(a,c),row.ty(a,c))) touches=true;
+            if(!touches || row.many()<2 || row.guns().contains(g->!Deed.holds(g))) continue;
+            // Only a disused end is negotiable. Do not order removal of wrecks
+            // in the abandoned pitch outside the final wall footprint.
+            boolean empty=true;
+            for(int a=last;a<row.length && empty;a++) for(int c=-row.size;c<=row.size;c++) if(row.covers(c,0)){
+                int tx=row.tx(a,c),ty=row.ty(a,c);
+                if(!SiteClearance.space(world.tile(tx,ty)) || WallContinuity.reserved(Blocks.copperWall,tx,ty)){
+                    empty=false;
+                    break;
+                }
+            }
+            if(!empty) continue;
+            probingEnd.set(row);
+            try{
+                if((commit ? Plan.whyNot(wall,x,y,0,plans) : Plan.survey(wall,x,y,0,plans))!=null) continue;
+            }finally{
+                probingEnd.remove();
+            }
+            if(commit) row.length=last;
+            return true;
+        }
+        return false;
+    }
+
     private static boolean holds(int x, int y, boolean restoringWall){
         if(CoreSide.holds(x, y) || Depot.holds(x, y)) return true;
         if(carrierExit(x, y)) return true;
@@ -107,7 +145,8 @@ class GunRow{
         for(GunRow b : all){
             int ox = x - b.x, oy = y - b.y, a = ox * Geometry.d4x(b.d) + oy * Geometry.d4y(b.d), c = ox * Geometry.d4x((b.d + 1) % 4) + oy * Geometry.d4y((b.d + 1) % 4);
             //and the two tiles where its belt comes in
-            if(a >= 0 && a < b.length && b.covers(c, 0) || c == 0 && a < 0 && a >= -2 && b.item == null && b != comesIn) return true;
+            if(a >= 0 && a < b.length && b.covers(c, 0) && (a < b.length-b.period || probingEnd.get()!=b)
+                || c == 0 && a < 0 && a >= -2 && b.item == null && b != comesIn) return true;
         }
         return false;
     }
@@ -286,7 +325,7 @@ class GunRow{
     private Seq<int[]> free(Block gun){
         own = true;
         try{
-            Seq<int[]> l = slots().select(s -> world.build(s[0], s[1]) == null && Plan.whyNot(gun, s[0], s[1], 0, null) == null);
+            Seq<int[]> l = slots().select(s -> SiteClearance.space(world.tile(s[0], s[1])) && Plan.survey(gun, s[0], s[1], 0, null) == null);
             //at a narrow way in the first ones stand in the middle of it
             if(neck != null){
                 Front f = cover && !post ? Front.of(neck) : null;
@@ -524,12 +563,12 @@ class GunRow{
     }
 
     boolean buildable(ItemTurret gun){
-        if(gun.size != size || Plan.whyNot(Blocks.conveyor,tx(-1,0),ty(-1,0),d,null) != null) return false;
+        if(gun.size != size || Plan.survey(Blocks.conveyor,tx(-1,0),ty(-1,0),d,null) != null) return false;
         for(int a = 0; a < length; a++){
             BuildPlan p = lane(a);
-            if(Plan.whyNot(p.block,p.x,p.y,p.rotation,null) != null) return false;
+            if(Plan.survey(p.block,p.x,p.y,p.rotation,null) != null) return false;
         }
-        for(int[] slot : slots()) if(Plan.whyNot(gun,slot[0],slot[1],0,null) != null) return false;
+        for(int[] slot : slots()) if(Plan.survey(gun,slot[0],slot[1],0,null) != null) return false;
         return true;
     }
 
@@ -538,7 +577,7 @@ class GunRow{
         int k = x + y * w, v = known.get(k, -1);
         if(v < 0){
             Tile t = world.rawTile(x, y);
-            v = t.build == null && Math.max(Math.abs(x - core.tile.x), Math.abs(y - core.tile.y)) > core.block.size / 2 + 3 && Plan.whyNot(Blocks.conveyor, x, y, 0, null) == null ? 1 : 0;
+            v = SiteClearance.space(t) && Math.max(Math.abs(x - core.tile.x), Math.abs(y - core.tile.y)) > core.block.size / 2 + 3 && Plan.survey(Blocks.conveyor, x, y, 0, null) == null ? 1 : 0;
             known.put(k, v);
         }
         return v == 1;
@@ -643,7 +682,7 @@ class GunRow{
                 boolean ok=true;
                 for(int a=-1;a<t.size && ok;a++) for(int b=a<0?0:-t.size;b<=(a<0?0:t.size);b++){
                     Tile tile=world.tile(row.tx(a,b),row.ty(a,b));
-                    if(tile==null || tile.build!=null || tile.drop()!=null && !tile.drop().lowPriority ||
+                    if(!SiteClearance.space(tile) || tile.drop()!=null && !tile.drop().lowPriority ||
                         tile.floor().attributes.get(mindustry.world.meta.Attribute.heat)>0 ||
                         tile.within(core,(core.block.size/2f+2.5f)*tilesize)){ok=false;break;}
                 }
@@ -674,11 +713,14 @@ class GunRow{
                 }else batch=row.grow(t,2);
                 if(row.item!=null && batch.count(p->p.block==t)==2){
                     if(!local) batch.addAll(walls);
-                    if(row.serves(core,batch,row.slots()) && Pilot.queueEmpty() && Plan.order(batch,false,"cmd","pair")==null){
-                        row.post=true;
-                        all.add(row);
-                        Auto.log("solo","bank pair","served "+t.name+" at "+x+","+y);
-                        return true;
+                    if(row.serves(core,batch,row.slots()) && Pilot.queueEmpty()){
+                        if(Auto.board.clearance.defer(batch)) return false;
+                        if(Plan.order(batch,false,"cmd","pair")==null){
+                            row.post=true;
+                            all.add(row);
+                            Auto.log("solo","bank pair","served "+t.name+" at "+x+","+y);
+                            return true;
+                        }
                     }
                 }
                 if(++tries>=2) return false;
@@ -706,12 +748,12 @@ class GunRow{
         Tile foe = Seal.passes(mx, my);
         float ox = foe == null ? mx - core.tile.x : foe.x - mx, oy = foe == null ? my - core.tile.y : foe.y - my;
         int side = ox * px + oy * py >= 0 ? 1 : -1, far = -1;
-        for(int[] s : slots()) if(world.build(s[0], s[1]) instanceof mindustry.world.blocks.defense.turrets.Turret.TurretBuild) far = Math.max(far, s[2] + size - 1);
+        for(int[] s : slots()) if(world.build(s[0], s[1]) instanceof Turret.TurretBuild g && g.team==player.team()) far = Math.max(far, s[2] + size - 1);
         Block k = wallOf(core);
         for(int a = 0; a <= Math.min(far, length - 1); a++){
             int x = tx(a, side * (size + 1)), y = ty(a, side * (size + 1));
             Tile t = world.tile(x, y);
-            if(t != null && t.build == null && t.drop() == null && Plan.whyNot(k, x, y, 0, null) == null) l.add(new BuildPlan(x, y, 0, k));
+            if(SiteClearance.space(t) && t.drop() == null && Plan.survey(k, x, y, 0, null) == null) l.add(new BuildPlan(x, y, 0, k));
         }
         return l;
     }
@@ -764,11 +806,11 @@ class GunRow{
             if(reserved != null && reserved.contains(p -> p.block instanceof mindustry.world.blocks.defense.Wall &&
                 Plan.overlap(Blocks.copperWall,x,y,p.block,p.x,p.y))){
                 v = 1;
-            }else if(t.build != null){
+            }else if(!SiteClearance.space(t)){
                 if(t.team() == player.team() && t.block() instanceof mindustry.world.blocks.defense.Wall) v = 1;
             }else if(!t.floor().isDeep() && (t.drop() == null || t.drop() == Items.sand && t.floor() == Blocks.sand)
                 && t.floor().attributes.get(mindustry.world.meta.Attribute.heat) <= 0
-                && Plan.whyNot(wall,x,y,0,reserved) == null) v = t.drop() == null ? 2 : 3;
+                && Plan.survey(wall,x,y,0,reserved) == null) v = t.drop() == null ? 2 : 3;
             tiles.put(key,v);
             return v;
         }
@@ -881,7 +923,7 @@ class GunRow{
             int start = plans.size;
             for(int c=1;c<=size+1;c++){
                 int x=tx(a,c*sign), y=ty(a,c*sign);
-                if(scan.cell(x,y)>1 && Plan.whyNot(scan.wall,x,y,0,plans)==null)
+                if(scan.cell(x,y)>1 && Plan.survey(scan.wall,x,y,0,plans)==null)
                     plans.add(new BuildPlan(x,y,0,scan.wall));
             }
             thicken(plans,start,a<0 ? (d+2)%4 : d,core);
@@ -909,11 +951,11 @@ class GunRow{
                     // Wait until the supporting layer has actually been built.
                     if(prior==null || prior.team!=c.team || !(prior.block instanceof mindustry.world.blocks.defense.Wall)) continue next;
                     Tile t=world.tile(tx(u,first+v*sign),ty(u,first+v*sign));
-                    if(t==null || t.build!=null || t.floor().isDeep() || t.drop()!=null && !t.drop().lowPriority ||
+                    if(!SiteClearance.space(t) || t.floor().isDeep() || t.drop()!=null && !t.drop().lowPriority ||
                         t.floor().attributes.get(mindustry.world.meta.Attribute.heat)>0) continue next;
                 }
                 int x=Math.min(tx(a,first),tx(a+1,first+sign)), y=Math.min(ty(a,first),ty(a+1,first+sign));
-                if(Plan.whyNot(big,x,y,0,plans)==null) plans.add(new BuildPlan(x,y,0,big));
+                if(Plan.survey(big,x,y,0,plans)==null) plans.add(new BuildPlan(x,y,0,big));
             }
         }
     }
@@ -950,11 +992,11 @@ class GunRow{
 
     private static boolean coolantCell(int x,int y,Block b,int dir,Seq<BuildPlan> planned){
         Tile t=world.tile(x,y);
-        if(t==null || t.build!=null || b==Blocks.mechanicalPump && t.floor().liquidDrop!=Liquids.water ||
+        if(!SiteClearance.space(t) || b==Blocks.mechanicalPump && t.floor().liquidDrop!=Liquids.water ||
             t.drop()!=null && !t.drop().lowPriority || t.floor().attributes.get(mindustry.world.meta.Attribute.heat)>0 ||
-            Plan.whyNot(b,x,y,dir,planned)!=null) return false;
+            Plan.survey(b,x,y,dir,planned)!=null) return false;
         for(int r=0;r<4;r++){
-            Building o=world.build(x+Geometry.d4x(r),y+Geometry.d4y(r));
+            Building o=SiteClearance.standing(world.build(x+Geometry.d4x(r),y+Geometry.d4y(r)));
             if(o!=null && o.block.hasLiquids && (!(o instanceof Turret.TurretBuild) || o.team!=player.team() ||
                 o.liquids!=null && o.liquids.currentAmount()>0 && o.liquids.current()!=Liquids.water)) return false;
         }
@@ -1000,7 +1042,7 @@ class GunRow{
                 boolean free=true;
                 for(int u=x;u<=x+1;u++) for(int v=y;v<=y+1;v++){
                     Tile t=world.tile(u,v);
-                    if(t==null || t.build!=null || t.floor().isDeep() || t.drop()!=null && !t.drop().lowPriority ||
+                    if(!SiteClearance.space(t) || t.floor().isDeep() || t.drop()!=null && !t.drop().lowPriority ||
                         t.floor().attributes.get(mindustry.world.meta.Attribute.heat)>0) free=false;
                 }
                 if(!free) continue;
@@ -1010,7 +1052,7 @@ class GunRow{
                     if(j<start || p.block!=k || !Plan.overlap(big,x,y,k,p.x,p.y)) rest.add(p);
                 }
                 int score=(plans.size-rest.size)*4+(2*(x-a.x)+1)*dx+(2*(y-a.y)+1)*dy;
-                if(score<=best || Plan.whyNot(big,x,y,0,rest)!=null) continue;
+                if(score<=best || Plan.survey(big,x,y,0,rest)!=null) continue;
                 best=score;
                 chosen=new BuildPlan(x,y,0,big);
             }
@@ -1106,6 +1148,7 @@ class GunRow{
                         : attempt==1 ? dug(new Seq<>(),null,Math.min(120,each * at.size),l,far)
                         : way(core,l,far);
                     if(supplied != null && (attempt == 0 || supplied.size <= l.size+40) && serves(core,supplied,at)){
+                        proposed=new Supply(supplied.first(),null,previous,source);
                         rememberSource(supplied,true);
                         return supplied;
                     }
@@ -1179,7 +1222,7 @@ class GunRow{
     private void lay(int far, Seq<BuildPlan> l){
         for(int a = 0; a <= far; a++){
             BuildPlan p = lane(a);
-            Building b = world.build(p.x, p.y);
+            Building b = SiteClearance.standing(world.build(p.x, p.y));
             if(b == null || b.block != p.block && !(b instanceof mindustry.world.blocks.ConstructBlock.ConstructBuild)) l.add(p);
         }
     }
@@ -1354,6 +1397,7 @@ class GunRow{
                     throw new Dear("the belt costs " + Math.round(cost) + " copper, that is too much yet");
                 }
             }
+            if(l.any()) proposed=new Supply(l.first(),had,was,source);
             rememberSource(l, had == null);
             failed = 0;
             return l;
@@ -1463,7 +1507,7 @@ class GunRow{
             Item i = belts.get(b);
             Port from;
             try{
-                from = Ends.source(new Grid(), i, new int[]{b.tile.x, b.tile.y}, false);
+                from = Ends.source(Grid.survey(), i, new int[]{b.tile.x, b.tile.y}, false);
             }catch(CmdError e){
                 no = e;
                 continue;
@@ -1473,9 +1517,9 @@ class GunRow{
             try{
                 Seq<BuildPlan> l = new Seq<>(pending);
                 int far = extent;
-                for(int[] s : slots()) if(world.build(s[0], s[1]) instanceof Turret.TurretBuild) far = Math.max(far, s[2]);
+                for(int[] s : slots()) if(world.build(s[0], s[1]) instanceof Turret.TurretBuild gun && gun.team==player.team()) far = Math.max(far, s[2]);
                 lay(far, l);
-                Grid g = new Grid();
+                Grid g = Grid.survey();
                 g.add(l);
                 Port to;
                 if(second){
@@ -1497,7 +1541,7 @@ class GunRow{
                     to.end(x - Geometry.d4x(d), y - Geometry.d4y(d), d);
                 }
                 Track.Line line = Track.find(g, from, to, Blocks.conveyor);
-                if(pending.any() && line.plans.contains(p->Plan.whyNot(p.block,p.x,p.y,p.rotation,l)!=null)) continue;
+                if(pending.any() && line.plans.contains(p->Plan.survey(p.block,p.x,p.y,p.rotation,l)!=null)) continue;
                 l.addAll(line.plans);
                 pure(l);
                 item = i;
@@ -1526,6 +1570,30 @@ class GunRow{
     }
 
     private int source = -1;
+
+    /** A successful search tentatively sets the ammunition type. If that
+     * route has to wait, its first tile cannot stand for a real supply. */
+    private record Supply(BuildPlan first, Item prior, double since, int source){}
+    private Supply proposed;
+
+    static boolean defer(Seq<BuildPlan> plans){
+        boolean wait=mine(()->Auto.board.clearance.defer(plans));
+        for(GunRow r:all){
+            Supply s=r.proposed;
+            // grow can exchange the row for its alternate. Match the actual
+            // returned plans by identity, never by coordinate or ammo type.
+            if(s==null || !plans.contains(s.first,true)) continue;
+            r.proposed=null;
+            if(wait){
+                r.item=s.prior;
+                r.since=s.since;
+                r.source=s.source;
+                r.refused.clear();
+                r.digAgain=0;
+            }
+        }
+        return wait;
+    }
 
     void rememberSource(Seq<BuildPlan> plans, boolean first){
         BuildPlan tap = plans.find(p -> p.block == Blocks.unloader);
@@ -1613,9 +1681,9 @@ class GunRow{
         own = Depot.open = true;
         try{
             Seq<BuildPlan> l = new Seq<>(pending);
-            for(int[] s : slots()) if(world.build(s[0], s[1]) instanceof Turret.TurretBuild) far = Math.max(far, s[2]);
+            for(int[] s : slots()) if(world.build(s[0], s[1]) instanceof Turret.TurretBuild gun && gun.team==player.team()) far = Math.max(far, s[2]);
             lay(far, l);
-            Grid g = new Grid();
+            Grid g = Grid.survey();
             g.add(l);
             Port from = Ends.source(g, i, null, true), to = null;
             if(into != null){
@@ -1671,7 +1739,7 @@ class GunRow{
             if(drill == null) continue;
             Seq<BuildPlan> l = pending.copy();
             int far = extent;
-            for(int[] s : slots()) if(world.build(s[0], s[1]) instanceof Turret.TurretBuild) far = Math.max(far, s[2]);
+            for(int[] s : slots()) if(world.build(s[0], s[1]) instanceof Turret.TurretBuild gun && gun.team==player.team()) far = Math.max(far, s[2]);
             lay(far, l);
             float one = 3600f / drill.getDrillTime(i);
             int many = want <= 0 ? 4 : Mathf.clamp(Mathf.ceil(want / (one * 3.5f)), 2, 8);

@@ -115,7 +115,7 @@ final class Onsite{
         for(int i = 0; i < far; i++){
             ex += dx;
             ey += dy;
-            if(world.tile(ex, ey) == null || world.build(ex, ey) != null || Plan.whyNot(Blocks.conveyor, ex, ey, 0, null) != null) return null;
+            if(!SiteClearance.space(world.tile(ex, ey)) || Plan.survey(Blocks.conveyor, ex, ey, 0, null) != null) return null;
             b.plans.add(new BuildPlan(ex, ey, dir, Blocks.conveyor));
         }
         //the square of the machine: its near edge right in front of the belt
@@ -124,7 +124,7 @@ final class Onsite{
         b.x = x0 + (s - 1) / 2;
         b.y = y0 + (s - 1) / 2;
         for(BuildPlan p : mine.drills) if(Plan.lo(p.block, p.x) < x0 + s && Plan.hi(p.block, p.x) >= x0 && Plan.lo(p.block, p.y) < y0 + s && Plan.hi(p.block, p.y) >= y0) return null;
-        if(Plan.whyNot(machine, b.x, b.y, 0, null) != null) return null;
+        if(Plan.survey(machine, b.x, b.y, 0, null) != null) return null;
         if(Plan.pushes(machine, b.x, b.y)) return null;
         b.plans.addAll(mine.drills);
         b.plans.add(new BuildPlan(b.x, b.y, 0, machine));
@@ -139,7 +139,7 @@ final class Onsite{
         Seq<Point2> doors = new Seq<>();
         for(Point2 e : Edges.getEdges(s)){
             int rx = b.x + e.x, ry = b.y + e.y;
-            if(rx == ex && ry == ey || rim.contains(Point2.pack(rx, ry)) || world.tile(rx, ry) == null || world.build(rx, ry) != null) continue;
+            if(rx == ex && ry == ey || rim.contains(Point2.pack(rx, ry)) || !SiteClearance.space(world.tile(rx, ry))) continue;
             doors.add(new Point2(rx, ry));
         }
         doors.sort(p -> Mathf.dst2(p.x, p.y, tx, ty));

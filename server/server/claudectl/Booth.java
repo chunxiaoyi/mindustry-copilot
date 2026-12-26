@@ -254,14 +254,15 @@ final class Booth{
     private static void mark(){
         int id = 7100;
         Seq<Neck> l = Neck.found();
+        var guns = Firepower.installed();
         for(int i = 0; i < l.size && i < 12; i++){
             Neck n = l.get(i);
-            int many = 0, fed = 0;
-            for(GunRow r : GunRow.all) if(r.neck == n){
-                many += r.many();
-                if(r.item != null) fed += r.many();
-            }
-            Call.label("[accent]外口 " + (i + 1) + "[white]  宽 " + n.width + "\n炮 " + many + "，有弹药带 " + fed + ((n.kinds & 1) == 0 ? "" : "\n墙最薄 " + Seal.stands(n, 30) + " 格") + (n.extra > 1.02f ? "\n[scarlet]漏过，要求 " + Mathf.round(n.extra * 10) / 10f + " 倍" : ""), id++, 2.6f, n.x * tilesize, n.y * tilesize);
+            int ready = 0;
+            for(var gun : guns) if(Firepower.ground(gun) &&
+                (n.reaches(gun) || (n.kinds & Mobility.foot.bit) != 0 && Firepower.reaches(gun, n.x * tilesize, n.y * tilesize, 0))) ready++;
+            int depth = Seal.stands(n, 30);
+            String wall = (n.kinds & Mobility.foot.bit) == 0 ? "" : "\n墙最薄 " + (depth == 99 ? "未测" : depth + " 格");
+            Call.label("[accent]外口 " + (i + 1) + "[white]  宽 " + n.width + "\n可对地射击 " + ready + " 门" + wall + (n.extra > 1.02f ? "\n[scarlet]漏过，要求 " + Mathf.round(n.extra * 10) / 10f + " 倍" : ""), id++, 2.6f, n.x * tilesize, n.y * tilesize);
         }
         for(Tile t : spawner.getSpawns()) if(id < 7120) Call.label("[scarlet]敌人出生点", id++, 2.6f, t.worldx(), t.worldy());
         if(Leaks.x >= 0 && Leaks.now > 0) Call.label("[scarlet]漏 " + Leaks.now + " 只", 7121, 2.6f, Leaks.x, Leaks.y - 4 * tilesize);

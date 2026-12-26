@@ -211,7 +211,7 @@ public final class DepotCheck{
         expect(area.removable(world.build(51,40)),"planning must not depend on crew availability");
         area.survey(core);
         Building wall=world.build(51,40),belt=world.build(46,40);
-        expect(area.removable(wall) && area.removable(belt) && !area.removable(world.build(48,37)),"only debris");
+        expect(area.removable(wall) && area.removable(belt) && area.removable(world.build(48,37)),"derelict inventory is not ownership");
         Seq<BuildPlan> plan=Seq.with(new BuildPlan(51,40,0,Blocks.graphitePress));
         for(int x=50;x>=43;x--) plan.add(new BuildPlan(x,40,2,Blocks.conveyor));
         var preview=new Seq<Building>();
@@ -223,7 +223,7 @@ public final class DepotCheck{
         expect(area.request(plan,core) && area.needed(wall) && area.needed(belt) &&
             !area.needed(world.build(34,40)),"whole route reserved first");
         expect(area.nearby(world.build(50,46)) && area.nearby(world.build(45,35)) &&
-            !area.needed(world.build(50,46)) && !area.eligible(world.build(48,37)),"area and lane clearance without emptying a store");
+            !area.needed(world.build(50,46)) && area.eligible(world.build(48,37)),"area and lane clearance includes derelict stores");
         for(Building b:Seq.with(belt,wall)){
             expect(area.pending(),"wait for all planned demolition");
             expect(Plan.clearRuin(b),"salvage permission");

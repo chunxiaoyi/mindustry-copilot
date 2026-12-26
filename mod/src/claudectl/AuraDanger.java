@@ -45,6 +45,8 @@ class AuraDanger{
     private final Seq<Building> turrets = new Seq<>();
     /** damage per second that our turrets deal over a square, to what walks and to what flies */
     private final float[][] guard = new float[2][w * h];
+    /** Live units and fifteen future waves are separate scenarios. */
+    private final int[] fronts=new int[16];
     /** part of their shots that hits something */
     private static final float hits = 0.3f;
     private float all, open;
@@ -133,11 +135,13 @@ class AuraDanger{
         if(state.rules.waves) for(SpawnGroup g : state.rules.spawns) if(g.type != null) for(int n = 0; n < 15; n++){
             int c = g.getSpawned(state.wave + n);
             if(c <= 0) continue;
+            fronts[n+1]|=Mobility.of(g.type).bit;
             kinds.add(g.type);
             all += c * Math.max(0f, g.type.estimateDps()) / 15f * (g.spawn == -1 && !g.type.flying ? Math.max(1, spawns.size) : 1);
             health.increment(g.type, 0f, c * (g.type.health + g.getShield(state.wave + n)) / 15f);
         }
         for(Unit u : Groups.unit) if(u.team != us && u.team != Team.derelict && u.type.weapons.size > 0 && !u.spawnedByCore){
+            fronts[0]|=Mobility.of(u.type).bit;
             kinds.add(u.type);
             all += Math.max(0f, u.type.estimateDps());
             health.increment(u.type, 0f, u.health + u.shield);
@@ -192,15 +196,36 @@ class AuraDanger{
         }
     }
 
+    /** Each movement class is traced separately. Distinct spawns are
+     * alternative paths here: this grid has no per-gun route geometry. */
+    static float share(int[] fronts,int targets,int layer){
+        int count=0;
+        float time=0;
+        for(int mask:fronts){
+            int reached=targets&mask;
+            int onLayer=Integer.bitCount(reached&layer);
+            if(onLayer==0) continue;
+            count+=onLayer;
+            time+=(float)onLayer/Integer.bitCount(reached);
+        }
+        return count==0 ? 0 : time/count;
+    }
+
     private void guard(Building b){
+        if(!(b instanceof Turret.TurretBuild gun)) return;
         Turret t = (Turret)b.block;
-        float dps = b.isValid() ? Fight.dps(b) : 0f;
+        var shot=Firepower.shot(gun);
+        if(shot==null) return;
+        int mask=(Firepower.targets(t,shot,false)?Mobility.surface:0) |
+            (Firepower.targets(t,shot,true)?Mobility.air.bit:0);
+        float dps=Fight.dps(b);
         if(dps <= 0f) return;
-        float r = t.range / tilesize / cell;
+        float ground=dps*share(fronts,mask,Mobility.surface),air=dps*share(fronts,mask,Mobility.air.bit);
+        float r = gun.range() / tilesize / cell;
         int cr = Mathf.ceil(r), x = b.tile.x / cell, y = b.tile.y / cell;
         for(int i = Math.max(0, x - cr); i <= Math.min(w - 1, x + cr); i++) for(int j = Math.max(0, y - cr); j <= Math.min(h - 1, y + cr); j++) if(Mathf.dst2(i, j, x, y) <= r * r){
-            if(t.targetGround) guard[0][i + j * w] += dps;
-            if(t.targetAir) guard[1][i + j * w] += dps;
+            guard[0][i + j * w] += ground;
+            guard[1][i + j * w] += air;
         }
     }
 

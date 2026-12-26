@@ -92,7 +92,7 @@ final class Brew{
         int[] lies = new int[2];
         for(int k = 0; k < 2; k++) for(int dx = -radius * 2; dx <= radius * 2; dx++) for(int dy = -radius * 2; dy <= radius * 2; dy++){
             Tile t = world.tile(nearX + dx, nearY + dy);
-            if(t != null && t.build == null && t.drop() == two[k].item) lies[k]++;
+            if(t != null && t.drop() == two[k].item && Spot.usableGround(t)) lies[k]++;
         }
         int first = two[0].item == Items.sand ? 1 : two[1].item == Items.sand ? 0 : lies[0] <= lies[1] ? 0 : 1;
         a = two[first].item;
@@ -137,14 +137,14 @@ final class Brew{
         for(int i = 0; i < gap; i++){
             ex += dx;
             ey += dy;
-            if(world.tile(ex, ey) == null || world.build(ex, ey) != null || Plan.whyNot(Blocks.conveyor, ex, ey, 0, null) != null) return false;
+            if(!SiteClearance.space(world.tile(ex, ey)) || Plan.survey(Blocks.conveyor, ex, ey, 0, null) != null) return false;
             belt.add(new BuildPlan(ex, ey, dir, Blocks.conveyor));
         }
         int fx = ex + dx, fy = ey + dy;
         int x0 = dx > 0 ? fx : dx < 0 ? fx - s + 1 : fx - side, y0 = dy > 0 ? fy : dy < 0 ? fy - s + 1 : fy - side;
         int mx = x0 + (s - 1) / 2, my = y0 + (s - 1) / 2;
         for(BuildPlan p : strip.drills) if(Plan.lo(p.block, p.x) < x0 + s && Plan.hi(p.block, p.x) >= x0 && Plan.lo(p.block, p.y) < y0 + s && Plan.hi(p.block, p.y) >= y0) return false;
-        if(Plan.whyNot(machine, mx, my, 0, null) != null || Plan.pushes(machine, mx, my)) return false;
+        if(Plan.survey(machine, mx, my, 0, null) != null || Plan.pushes(machine, mx, my)) return false;
         BuildPlan it = new BuildPlan(mx, my, 0, machine);
         all.addAll(belt);
         all.addAll(strip.drills);
@@ -164,7 +164,7 @@ final class Brew{
             boolean nodes = Plan.available(k) == null;
             for(BuildPlan p : strip.drills) for(Point2 e : Edges.getEdges(p.block.size)){
                 int gx = p.x + e.x, gy = p.y + e.y;
-                if(world.tile(gx, gy) == null || world.build(gx, gy) != null || Plan.whyNot(gen, gx, gy, 0, all) != null) continue;
+                if(!SiteClearance.space(world.tile(gx, gy)) || Plan.survey(gen, gx, gy, 0, all) != null) continue;
                 boolean touches = sides.contains(Point2.pack(gx, gy));
                 //a generator beside the machine is on its grid by itself
                 //the drills beside it share out between it and the belt: from a single one it would go out every few seconds
@@ -181,7 +181,7 @@ final class Brew{
                     for(int ox = -r; ox <= r; ox++) for(int oy = -r; oy <= r; oy++){
                         int nx = gx + ox, ny = gy + oy;
                         Tile t = world.tile(nx, ny);
-                        if(t == null || t.build != null || sides.contains(Point2.pack(nx, ny)) || !Volt.reaches(k, nx * 8f, ny * 8f, gen, gx, gy) || !Volt.reaches(k, nx * 8f, ny * 8f, machine, mx, my) || Plan.whyNot(k, nx, ny, 0, with) != null) continue;
+                        if(!SiteClearance.space(t) || sides.contains(Point2.pack(nx, ny)) || !Volt.reaches(k, nx * 8f, ny * 8f, gen, gx, gy) || !Volt.reaches(k, nx * 8f, ny * 8f, machine, mx, my) || Plan.survey(k, nx, ny, 0, with) != null) continue;
                         float v = Mathf.dst(nx, ny, mx, my) + (t.drop() != null ? 6 : 0);
                         if(v < best){
                             best = v;
@@ -206,7 +206,7 @@ final class Brew{
         for(int d = 0; d < 4; d++){
             if(d == (dir + 2) % 4) continue; //that is where the strip comes in
             int ox = d == 0 ? x0 + s : d == 2 ? x0 - 1 : x0 + s / 2, oy = d == 1 ? y0 + s : d == 3 ? y0 - 1 : y0 + s / 2, door = Point2.pack(ox, oy);
-            if(world.tile(ox, oy) == null || world.build(ox, oy) != null || dirty.contains(door) || all.contains(p -> p.x == ox && p.y == oy)) continue;
+            if(!SiteClearance.space(world.tile(ox, oy)) || dirty.contains(door) || all.contains(p -> p.x == ox && p.y == oy)) continue;
             IntSet shut = new IntSet();
             shut.addAll(dirty);
             shut.addAll(sides);
@@ -239,7 +239,7 @@ final class Brew{
         Seq<Point2> doors = new Seq<>();
         for(var i = sides.iterator(); i.hasNext; ){
             int p = i.next(), px = Point2.x(p), py = Point2.y(p);
-            if(p == in || dirty.contains(p) || world.build(px, py) != null || all.contains(q -> q.x == px && q.y == py)) continue;
+            if(p == in || dirty.contains(p) || !SiteClearance.space(world.tile(px, py)) || all.contains(q -> q.x == px && q.y == py)) continue;
             doors.add(new Point2(px, py));
         }
         doors.sort(p -> Mathf.dst2(p.x, p.y, tx, ty));
@@ -267,7 +267,7 @@ final class Brew{
             BuildPlan store = null;
             for(BuildPlan p : Seq.with(it, all.find(q -> q.block == gen))) for(Point2 e : Edges.getEdges(p.block.size)){
                 int bx = p.x + e.x, by = p.y + e.y;
-                if(store == null && world.tile(bx, by) != null && world.build(bx, by) == null && Plan.whyNot(Blocks.battery, bx, by, 0, now) == null) store = new BuildPlan(bx, by, 0, Blocks.battery);
+                if(store == null && SiteClearance.space(world.tile(bx, by)) && Plan.survey(Blocks.battery, bx, by, 0, now) == null) store = new BuildPlan(bx, by, 0, Blocks.battery);
             }
             if(store != null) all.add(store);
         }

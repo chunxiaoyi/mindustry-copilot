@@ -906,9 +906,9 @@ public class DefenseCheck{
         Tile ruin = world.tile(26, 8);
         ruin.setOverlay(Blocks.oreLead);
         ruin.setBlock(Blocks.pneumaticDrill, Team.derelict, 0);
-        expect(!FrontSupport.onDeposit(ruin.build), "keep the abandoned drill for repair");
+        expect(Auto.board.clearance.removable(ruin.build), "clear even a drill on ore");
         ruin.setBlock(Blocks.conveyor, Team.derelict, 0);
-        expect(FrontSupport.onDeposit(ruin.build) && Plan.clearRuin(ruin.build), "salvage the belt");
+        expect(Plan.clearRuin(ruin.build), "salvage the belt");
         expect(Seat.player.unit().plans.size == 1, "a single demolition");
         ruin.setBlock(Blocks.conveyor, us, 0);
         Plan.guard(Seat.player.unit());

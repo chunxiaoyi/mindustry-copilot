@@ -81,24 +81,50 @@ final class SiteClearance{
     }
 
     private static boolean conflicts(BuildPlan q,Building b){
-        return q.breaking ? world.build(q.x,q.y)==b :
+        return q.breaking ? world.build(q.x,q.y)==b && !Plan.clearing(q,b) :
             q.block!=null && Plan.overlap(q.block,q.x,q.y,b.block,b.tile.x,b.tile.y);
     }
 
-    /** Buildability is independent of whether the crew can leave the front
-     * this turn. Never treat a teammate's claim as bare ground. */
+    private static boolean claimed(Player p,Building b){
+        if(!p.dead()){
+            var queue=p.unit().plans;
+            for(int i=0;i<queue.size;i++) if(conflicts(queue.get(i),b)) return true;
+        }
+        if(p.previewPlansCurrent!=null) for(BuildPlan q:p.previewPlansCurrent) if(conflicts(q,b)) return true;
+        return false;
+    }
+
+    /** The sole exception to surveying neutral buildings as bare ground. */
+    static boolean repairable(Building b){
+        return b!=null && b.team==Team.derelict &&
+            (b.block==Blocks.meltdown || b.block==Blocks.spectre || b.block==Blocks.foreshadow);
+    }
+
+    /** All automatic surveys use the same footprint. Live flow, payment
+     * and construction must still query the real world. */
+    static Building standing(Building b){
+        return Auto.board.managed && b!=null && Auto.board.clearance.blocker(b)!=null ? null : b;
+    }
+
+    static boolean space(Tile t){
+        return t!=null && (t.build==null ? t.block()==Blocks.air || t.block().alwaysReplace : standing(t.build)==null);
+    }
+
     boolean removable(Building b){
+        return !repairable(b) && unclaimed(b);
+    }
+
+    /** Never treat a teammate's claim as bare ground or repair it for them. */
+    boolean unclaimed(Building b){
         if(b==null || b.team!=Team.derelict) return false;
         CoreBuild c=player.team().core();
-        if(c==null || !b.isValid() || b.block.privileged ||
+        // The contents of a derelict are not a claim. The game decides
+        // what can be dismantled, irrespective of ammunition or inventory.
+        if(c==null || !b.isValid() || world.build(b.tile.x,b.tile.y)!=b || b.block.privileged ||
             b.block instanceof CoreBlock || b.block instanceof ConstructBlock ||
-            b instanceof ItemTurret.ItemTurretBuild turret && turret.totalAmmo>0 ||
-            b.items!=null && b.items.total()>0 || b.liquids!=null && b.liquids.currentAmount()>0 ||
             !Build.validBreak(c.team,b.tile.x,b.tile.y)) return false;
-        for(Player p:Groups.player) if(p.team()==c.team && !p.dead()){
-            for(BuildPlan q:p.unit().plans) if(conflicts(q,b)) return false;
-            if(p.previewPlansCurrent!=null) for(BuildPlan q:p.previewPlansCurrent) if(conflicts(q,b)) return false;
-        }
+        if(claimed(player,b)) return false;
+        for(Player p:Groups.player) if(p!=player && p.team()==c.team && claimed(p,b)) return false;
         for(var q:c.team.data().plans) if(Plan.overlap(q.block,q.x,q.y,b.block,b.tile.x,b.tile.y)) return false;
         for(BuildPlan q:Pilot.waiting) if(conflicts(q,b)) return false;
         for(BuildPlan q:Pilot.held) if(conflicts(q,b)) return false;
@@ -106,10 +132,7 @@ final class SiteClearance{
     }
 
     boolean eligible(Building b){
-        if(!removable(b) || Neck.exposed(b.tile.x,b.tile.y,0)) return false;
-        // Reclaim usable drills and emplacements outside industrial land.
-        return nearby(b) || needed(b) || !(b.block instanceof Turret || b.block==Blocks.rtgGenerator ||
-            b instanceof Drill.DrillBuild d && d.dominantItem!=null);
+        return removable(b) && !Plan.clearing(b) && (needed(b) || !Neck.exposed(b.tile.x,b.tile.y,0));
     }
 
     /** During deconstruction the engine swaps the wreck for a construction
@@ -118,9 +141,9 @@ final class SiteClearance{
         if(b==null) return null;
         // activeDeconstruct is still false on the first demolition tick.
         if(b instanceof ConstructBlock.ConstructBuild c && c.team==player.team() && c.prevBuild!=null)
-            return c.prevBuild.find(old -> old.team==Team.derelict && c.previous==old.block &&
-                c.current==old.block && (c.activeDeconstruct || needed(old) || Plan.clearing(old)));
-        return b.team==Team.derelict && (removable(b) || Plan.clearing(b)) ? b : null;
+            return c.prevBuild.find(old -> old.team==Team.derelict && !repairable(old) && c.previous==old.block &&
+                c.current==old.block && Plan.clearing(old));
+        return removable(b) ? b : null;
     }
 
     /** The combat planner authorises the next short work interval. */
@@ -171,13 +194,37 @@ final class SiteClearance{
                 Auto.board.claimed(p.block,p.x,p.y,"econ")!=null) return "claimed site at "+p.x+","+p.y;
             for(int x=Plan.lo(p.block,p.x);x<=Plan.hi(p.block,p.x);x++)
                 for(int y=Plan.lo(p.block,p.y);y<=Plan.hi(p.block,p.y);y++){
-                    if(world.tile(x,y)==null || Auto.board.reserved(x,y)) return "reserved or outside at "+x+","+y;
+                    if(world.tile(x,y)==null || Auto.board.reserved(p.block,x,y)) return "reserved or outside at "+x+","+y;
                 }
             String why=Plan.whyNot(p.block,p.x,p.y,p.rotation,seen,"econ",found);
             if(why!=null) return why;
             seen.add(p);
         }
         return null;
+    }
+
+    /** Only a selected order can request clearance. Replan on a later turn,
+     * never queue a route with a hole or automatically reclaim its first belt. */
+    boolean defer(Seq<BuildPlan> plans){
+        if(!Auto.board.managed || plans.isEmpty()) return false;
+        Seq<Building> found=new Seq<>();
+        for(BuildPlan p:plans){
+            if(p.breaking || p.block==null) continue;
+            for(int x=Plan.lo(p.block,p.x);x<=Plan.hi(p.block,p.x);x++)
+                for(int y=Plan.lo(p.block,p.y);y<=Plan.hi(p.block,p.y);y++){
+                    Building b=world.build(x,y);
+                    if(b==null) continue;
+                    Building old=blocker(b);
+                    if(old!=null) found.addUnique(old);
+                    else if(b.team==Team.derelict && !(repairable(b) && b.block==p.block &&
+                        b.tile.x==p.x && b.tile.y==p.y && p.isDerelictRepair() && unclaimed(b))) return true;
+                }
+        }
+        if(found.isEmpty()) return false;
+        for(BuildPlan p:plans) if(!p.breaking && p.block!=null &&
+            Plan.survey(p.block,p.x,p.y,p.rotation,null)!=null) return true;
+        schedule(plans,found);
+        return true;
     }
 
     /** No fragment of a rejected footprint may become a demolition order. */

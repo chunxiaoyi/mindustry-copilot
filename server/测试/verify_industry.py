@@ -38,7 +38,10 @@ def main():
         parser.error("Catalog directory not found")
     with tempfile.TemporaryDirectory(prefix="copilot-check-") as folder:
         cp = os.pathsep.join([str(args.server.resolve(strict=True)), str(args.mod.resolve(strict=True)), folder])
-        checks = {"DefenseCheck": [], "GuardUpgradeCheck": [], "DepotCheck": [], "DrillUpgradeCheck": [], "CoolingCheck": []}
+        checks = {"BenchSeatCheck": [], "DefenseCheck": [], "GuardUpgradeCheck": [], "DepotCheck": [], "DrillUpgradeCheck": [], "CoolingCheck": [],
+                  "RuinCoverageCheck": [], "WallRuinCheck": [], "HeavyRuinCheck": [],
+                  "DefenseSupplyCheck": [], "DefenseSafetyCheck": [], "DefenseAssessmentCheck": [],
+                  "FireBudgetCheck": [], "LegacySurveyCheck": []}
         if args.snapshots:
             if not args.fuel or not args.catalog:
                 parser.error("--snapshots requires --catalog and --fuel")
@@ -46,14 +49,14 @@ def main():
                           IndustryReplayCheck=[6], OutpostCheck=[7, 9], SiteReplayCheck=[4, 5, 7])
         if args.coast:
             checks["RearGuardCheck"] = []
-        pier = dict(StationGridCheck=[1], AuraScreenCheck=[1, 2], BatterySupplyCheck=[3, 4],
-                    SeaLaneCheck=[1, 5], BoothTraceCheck=[2])
+        pier = dict(StationGridCheck=[1], AuraScreenCheck=[1, 2], BatterySupplyCheck=[3, 4], DefenseSafetyCheck=[1],
+                    SeaLaneCheck=[1, 5], BoothTraceCheck=[2], WallContinuityCheck=[1], RuinMapCheck=[1,2,3,4,5])
         if args.pier:
             if not args.industry:
                 parser.error("--pier requires --industry")
             checks.update(pier)
         else:
-            checks.update(AuraScreenCheck=[], SeaLaneCheck=[], BoothTraceCheck=[])
+            checks.update(AuraScreenCheck=[], SeaLaneCheck=[], BoothTraceCheck=[], WallContinuityCheck=[])
         sources = [str(Path(__file__).resolve().with_name(name + ".java")) for name in checks]
         subprocess.run(["javac", "--release", "17", "-encoding", "UTF-8", "-cp", cp,
                         "-d", folder, *sources], check=True, cwd=folder)

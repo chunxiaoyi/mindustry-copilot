@@ -143,9 +143,10 @@ final class LocalIndustry{
     }
 
     static boolean clear(Block b, int x, int y){
+        var use=DefenseSafety.use(b);
         for(int i = Plan.lo(b,x); i <= Plan.hi(b,x); i++) for(int j = Plan.lo(b,y); j <= Plan.hi(b,y); j++){
             Tile t = world.tile(i,j);
-            if(t == null || SeaLanes.exposed(i,j) || t.build != null && (!Auto.board.managed || Auto.board.clearance.blocker(t.build)==null) ||
+            if(!SiteClearance.space(t) || DefenseSafety.blocked(use,i,j) ||
                 t.drop() != null && !t.drop().lowPriority ||
                 t.floor().attributes.get(mindustry.world.meta.Attribute.heat) > 0) return false;
         }
@@ -264,7 +265,7 @@ final class LocalIndustry{
                     BuildPlan m = l.find(p -> p.block == Blocks.multiplicativeReconstructor);
                     if(!leads(f,a) || !leads(a,m)) return null;
                     int ox = m.x+3*Geometry.d4x(m.rotation), oy = m.y+3*Geometry.d4y(m.rotation);
-                    if(!canAdd(Blocks.copperWall,ox,oy,0,l) || world.build(ox,oy)!=null) continue;
+                    if(!canAdd(Blocks.copperWall,ox,oy,0,l)) continue;
                     // Reserve the discharge tile while looking for the power connection.
                     BuildPlan exit = new BuildPlan(ox,oy,0,Blocks.copperWall);
                     l.add(exit);
@@ -397,7 +398,7 @@ final class LocalIndustry{
         if(Auto.board.managed){
             var area=Auto.board.clearance;
             Seq<Building> ruins=new Seq<>();
-            if(area.inspect(l,ruins)!=null || area.schedule(l,ruins)){
+            if(area.inspect(clearanceFootprint(l),ruins)!=null || area.schedule(l,ruins)){
                 if(generator==null) searched=false;
                 next=state.tick+300;
                 return false;
@@ -417,6 +418,16 @@ final class LocalIndustry{
             third = l.find(p -> p.block == Blocks.multiplicativeReconstructor);
         }
         return true;
+    }
+
+    // The payload exit is required empty but never built on. Include its
+    // blocker in demolition without letting the placeholder enter the order.
+    static Seq<BuildPlan> clearanceFootprint(Seq<BuildPlan> plans){
+        BuildPlan end=plans.find(p->p.block==Blocks.multiplicativeReconstructor);
+        if(end==null) return plans;
+        int r=end.block.size/2+1;
+        return plans.copy().add(new BuildPlan(end.x+r*Geometry.d4x(end.rotation),
+            end.y+r*Geometry.d4y(end.rotation),0,Blocks.copperWall));
     }
 
     private static boolean buildersBanned(){

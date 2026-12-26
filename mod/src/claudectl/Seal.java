@@ -146,7 +146,7 @@ class Seal{
     }
 
     private static boolean walk(Tile t){
-        return !t.floor().isDeep() && (!t.solid() || t.build != null && t.team() != Team.derelict);
+        return Mobility.foot.terrain(t);
     }
 
     /** what a base lives on, and how many tiles of it are enough for a long time */
@@ -173,7 +173,7 @@ class Seal{
             int p = go.get(i), x = p % w, y = p / w;
             if((i & 4095) == 0) Slice.breathe();
             Tile t = world.rawTile(x, y);
-            Item o = t.build == null && t.block() == Blocks.air ? t.drop() : null;
+            Item o = SiteClearance.space(t) ? t.drop() : null;
             if(o != null) lies.get(o, IntSeq::new).add(dist[p]);
             for(int k = 0; k < 4; k++){
                 int nx = x + Geometry.d4x(k), ny = y + Geometry.d4y(k), q = nx + ny * w;
@@ -286,7 +286,7 @@ class Seal{
             int free = 0;
             for(int a = -4; a <= 4; a++) for(int b = -4; b <= 4; b++){
                 Tile t = world.rawTile(x + a, y + b);
-                if(steps[t.x + t.y * w] >= 0 && t.floor().placeableOn && !t.floor().isDeep() && (t.build == null ? !t.solid() : t.build instanceof Turret.TurretBuild && t.team() == c.team)) free++;
+                if(steps[t.x + t.y * w] >= 0 && t.floor().placeableOn && !t.floor().isDeep() && (SiteClearance.space(t) || t.build instanceof Turret.TurretBuild && t.team() == c.team)) free++;
             }
             if(free >= (far > 7 ? 30 : 55) && !world.rawTile(x, y).floor().isDeep()) return world.rawTile(x, y);
         }
@@ -383,7 +383,7 @@ class Seal{
             else cap[v] = (int)(unit * (1f + dist[p] / 60f) * (before.contains(p) ? 0.35f : 1f));
             if(worth[v] == all) continue;
             if(mine && !(b.block instanceof Wall)) worth[v] = b.block instanceof Turret ? price(b.block) : t.solid() ? 4 * unit : unit / 2;
-            else if(b == null && t.block() == Blocks.air && t.overlay().itemDrop != null) worth[v] = (int)((t.overlay().itemDrop.hardness > 3 || t.overlay().itemDrop == Items.scrap ? 5 : ore) * dear.get(t.overlay().itemDrop, 1f));
+            else if(SiteClearance.space(t) && t.overlay().itemDrop != null) worth[v] = (int)((t.overlay().itemDrop.hardness > 3 || t.overlay().itemDrop == Items.scrap ? 5 : ore) * dear.get(t.overlay().itemDrop, 1f));
         }
 
         // ---- the cut ----
@@ -557,11 +557,11 @@ class Seal{
         for(int k = 0; k < 4; k++){
             Tile o = t.nearby(k);
             if(o == null) continue;
-            if(o.solid() && !o.block().teamPassable) c |= 2;
+            if(o.solid() && !o.block().teamPassable && !SiteClearance.space(o)) c |= 2;
             if(o.floor().isLiquid && o.floor().isDeep()) c |= 8;
         }
         c = 1 + ((c & 2) != 0 ? 2 : 0) + ((c & 8) != 0 ? 6 : 0);
-        if(t.build != null && t.solid() && !(t.build instanceof CoreBuild)) c += Math.min((int)(t.build.health / 40), 80) * 5;
+        if(t.build != null && t.solid() && !(t.build instanceof CoreBuild) && !SiteClearance.space(t)) c += Math.min((int)(t.build.health / 40), 80) * 5;
         else if(wall) c += 40;
         return c;
     }
@@ -575,7 +575,7 @@ class Seal{
             IntSeq need = new IntSeq();
             for(int i = 0; i < g.tiles.size; i++){
                 int x = g.tiles.get(i) % w, y = g.tiles.get(i) / w;
-                if(world.build(x, y) == null && GunRow.mine(() -> Plan.whyNot(k, x, y, 0, null)) == null) need.add(g.tiles.get(i));
+                if(SiteClearance.space(world.tile(x, y)) && GunRow.mine(() -> Plan.survey(k, x, y, 0, null)) == null) need.add(g.tiles.get(i));
             }
             if(need.isEmpty()) continue;
             if(squares) cover(g, need, k, l);
@@ -609,7 +609,7 @@ class Seal{
         Tile t = world.rawTile(x, y);
         if(!walk(t) || !t.floor().placeableOn || t.build == null && t.solid() || open(x, y)) return false;
         if(!tiles.contains(x + y * w) && (GunRow.holds(x, y) || GunRow.crowds(x, y))) return false;
-        return t.build == null || t.team() == player.team() && t.build.block instanceof Wall;
+        return SiteClearance.space(t) || t.build != null && t.team() == player.team() && t.build.block instanceof Wall;
     }
 
     /** How the squares lie in this way in: so that as many of them as possible are whole. */
@@ -659,22 +659,22 @@ class Seal{
             boolean all = big != null, there = false;
             for(int o = 0; o < 4; o++){
                 all &= fits(ax + (o & 1), ay + (o >> 1));
-                Building b = world.build(ax + (o & 1), ay + (o >> 1));
+                Building b = SiteClearance.standing(world.build(ax + (o & 1), ay + (o >> 1)));
                 //a large one that lies across, from before: then the rest is filled up with small ones
                 there |= b != null && b.block.size > 1;
             }
             if(all && !there){
                 for(int o = 0; o < 4; o++) skin.add(ax + (o & 1) + (ay + (o >> 1)) * w);
-                if(GunRow.mine(() -> Plan.whyNot(big, ax, ay, 0, null)) == null){
+                if(GunRow.mine(() -> Plan.survey(big, ax, ay, 0, null)) == null){
                     to.add(new BuildPlan(ax, ay, 0, big));
                     continue;
                 }
             }
             for(int o = 0; o < 4; o++){
                 int cx = ax + (o & 1), cy = ay + (o >> 1);
-                if(!want.contains(cx + cy * w) || world.build(cx, cy) != null) continue;
+                if(!want.contains(cx + cy * w) || !SiteClearance.space(world.tile(cx, cy))) continue;
                 skin.add(cx + cy * w);
-                if(GunRow.mine(() -> Plan.whyNot(k, cx, cy, 0, null)) == null) to.add(new BuildPlan(cx, cy, 0, k));
+                if(GunRow.mine(() -> Plan.survey(k, cx, cy, 0, null)) == null) to.add(new BuildPlan(cx, cy, 0, k));
             }
         }
     }
@@ -743,7 +743,7 @@ class Seal{
                     IntSeq need = new IntSeq();
                     for(int r = layer * 2; r < Math.min(all.size, layer * 2 + 2); r++) for(int i = 0; i < all.get(r).size; i++){
                         int p = all.get(r).get(i);
-                        Building b = world.build(p % w, p / w);
+                        Building b = SiteClearance.standing(world.build(p % w, p / w));
                         if((b == null || b.block.size == 1 && !(b instanceof mindustry.world.blocks.ConstructBlock.ConstructBuild)) && !open(p % w, p / w) && fits(p % w, p / w)) need.add(p);
                     }
                     Seq<BuildPlan> more = new Seq<>();
@@ -769,11 +769,11 @@ class Seal{
                     boolean first = r == 0;
                     for(int i = 0; i < all.get(r).size; i++){
                         int p = all.get(r).get(i), x = p % w, y = p / w;
-                        Building b = world.build(x, y);
+                        Building b = SiteClearance.standing(world.build(x, y));
                         //a single one goes into a large one with those beside it
                         if(b != null && b.team == core.team && b.block instanceof Wall && b.block.size == 1) small.add(p);
                         if(b != null || open(x, y)) continue;
-                        String no = first ? GunRow.mine(() -> Plan.whyNot(k, x, y, 0, null)) : Plan.whyNot(k, x, y, 0, null);
+                        String no = first ? GunRow.mine(() -> Plan.survey(k, x, y, 0, null)) : Plan.survey(k, x, y, 0, null);
                         if(no != null) continue;
                         free.add(p);
                         order.add(p);
@@ -790,7 +790,7 @@ class Seal{
                             int q = x + (o & 1) + (y + (o >> 1)) * w;
                             n += free.contains(q) ? 1 : small.contains(q) ? 0 : -9;
                         }
-                        if(n < 2 || GunRow.mine(() -> Plan.whyNot(big, x, y, 0, null)) != null) continue;
+                        if(n < 2 || GunRow.mine(() -> Plan.survey(big, x, y, 0, null)) != null) continue;
                         l.add(new BuildPlan(x, y, 0, big));
                         for(int o = 0; o < 4; o++){
                             free.remove(x + (o & 1) + (y + (o >> 1)) * w);
@@ -819,7 +819,7 @@ class Seal{
                 if(to == null || b.block.size > 2 || to == b.block || k != Blocks.plastaniumWall && to.health < b.block.health * 1.25f || b.block == Blocks.plastaniumWall || b.block == Blocks.plastaniumWallLarge) continue;
                 if(units(b)) continue;
                 Building at = b;
-                if(GunRow.mine(() -> Plan.whyNot(to, at.tile.x, at.tile.y, 0, null)) == null) l.add(new BuildPlan(at.tile.x, at.tile.y, 0, to));
+                if(GunRow.mine(() -> Plan.survey(to, at.tile.x, at.tile.y, 0, null)) == null) l.add(new BuildPlan(at.tile.x, at.tile.y, 0, to));
             }
         }
         return l;
@@ -905,7 +905,7 @@ class Seal{
             for(int i = 0; i < last.size; i++) for(int d = 0; d < 4; d++){
                 int x = last.get(i) % w + Geometry.d4x(d), y = last.get(i) / w + Geometry.d4y(d), q = x + y * w;
                 if(x < 0 || y < 0 || x >= w || y >= world.height() || have.contains(q) || beyond != null && beyond.get(q)) continue;
-                if(!walk(world.rawTile(x, y)) || GunRow.holds(x, y) || GunRow.crowds(x, y) || !(world.build(x, y) == null || world.build(x, y).block instanceof Wall)) continue;
+                if(!walk(world.rawTile(x, y)) || GunRow.holds(x, y) || GunRow.crowds(x, y) || !(SiteClearance.space(world.tile(x, y)) || world.build(x, y) != null && world.build(x,y).team == player.team() && world.build(x, y).block instanceof Wall)) continue;
                 have.add(q);
                 more.add(q);
                 int t = root.get(last.get(i));
@@ -960,11 +960,11 @@ class Seal{
             float sum = 0;
             for(int i = 0; i < g.tiles.size; i++){
                 Building b = world.build(g.tiles.get(i) % w, g.tiles.get(i) / w);
-                if(b == null || !b.tile.solid()) return 0;
+                if(b == null || b.team != player.team() || !b.tile.solid()) return 0;
             }
             for(IntSeq r : rows(g, 8)) for(int i = 0; i < r.size; i++){
                 Building b = world.build(r.get(i) % w, r.get(i) / w);
-                if(b != null && b.block instanceof Wall) sum += b.health / (b.block.size * b.block.size);
+                if(b != null && b.team == player.team() && b.block instanceof Wall) sum += b.health / (b.block.size * b.block.size);
             }
             return sum / g.tiles.size;
         }

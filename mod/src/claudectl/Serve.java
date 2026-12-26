@@ -49,7 +49,7 @@ public class Serve{
     }
 
     private static void water(Seq<BuildPlan> t, Liquid l, @Nullable int[] from, Seq<BuildPlan> all, StringBuilder s){
-        Grid g = new Grid();
+        Grid g = Grid.survey();
         Pipes.Result r;
         if(l == Liquids.water) r = Pipes.water(g, t, from);
         else{
@@ -90,7 +90,7 @@ public class Serve{
     }
 
     private static void ammo(Seq<BuildPlan> t, @Nullable Item only, @Nullable int[] from, boolean edge, Seq<BuildPlan> plans, StringBuilder s){
-        Grid g = new Grid();
+        Grid g = Grid.survey();
         //those with a belt of their own are fine
         Flow f = g.flow();
         int all = t.size;
@@ -112,7 +112,7 @@ public class Serve{
             all.clear();
             s.setLength(0);
             think.run();
-            if(Plant.fits(all)) return;
+            if(Plant.fits(all,true)) return;
         }
         throw new CmdError("others are building there all the time, order it again");
     }
@@ -128,6 +128,10 @@ public class Serve{
         text += "\ncosts " + Plan.costText(l) + (lack.isEmpty() ? "" : "\n" + lack.trim());
         if(dry){
             b.print(text);
+            return;
+        }
+        if(Auto.board.clearance.defer(l)){
+            b.waitForSite();
             return;
         }
         Plant.Job j = new Plant.Job(name + " @ " + beside.first().x + "," + beside.first().y, l, beside).start();

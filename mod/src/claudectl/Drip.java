@@ -71,7 +71,8 @@ public class Drip{
         if(world){
             for(Building b : player.team().data().buildings){
                 if(b instanceof ConstructBuild c){
-                    if(c.current != null && !c.activeDeconstruct) put(new Pipe(c.current, c.tile.x, c.tile.y, c.rotation, null), c.lastConfig);
+                    if(c.current != null && !c.activeDeconstruct && SiteClearance.standing(c) != null)
+                        put(new Pipe(c.current, c.tile.x, c.tile.y, c.rotation, null), c.lastConfig);
                 }else put(new Pipe(b.block, b.tile.x, b.tile.y, b.rotation, b), b instanceof ItemBridge.ItemBridgeBuild i ? (Object)i.link : null);
             }
             for(BuildPlan p : Pilot.waiting) put(p);

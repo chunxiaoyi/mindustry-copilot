@@ -6,6 +6,7 @@ import arc.struct.*;
 import arc.util.*;
 import mindustry.entities.units.*;
 import mindustry.game.EventType.*;
+import mindustry.game.Team;
 import mindustry.gen.*;
 import mindustry.world.*;
 import mindustry.world.blocks.ConstructBlock.*;
@@ -31,6 +32,10 @@ public class Deed{
     private static final IntMap<Deed> deeds = new IntMap<>();
     /** construction sites our own unit opened, and for whom */
     private static final IntMap<Object[]> sites = new IntMap<>();
+    // A derelict repair changes the original building's team and then
+    // immediately fires build-end, without a construction site or build-begin.
+    private static @Nullable Building captured;
+    private static double capturedAt;
     private static final Seq<Cut> cuts = new Seq<>();
 
     private static class Cut{
@@ -49,6 +54,7 @@ public class Deed{
     static void reset(){
         deeds.clear();
         sites.clear();
+        captured=null;
         cuts.clear();
     }
 
@@ -149,7 +155,19 @@ public class Deed{
     }
 
     static void init(){
+        Events.on(BuildTeamChangeEvent.class, e -> {
+            Building b=e.build;
+            captured=null;
+            if(b==null || b.tile==null) return;
+            giveBack(b);
+            sites.remove(b.tile.pos());
+            if(e.previous==Team.derelict && player!=null && b.team==player.team() && state.rules.derelictRepair){
+                captured=b;
+                capturedAt=state.tick;
+            }
+        });
         Events.on(BlockBuildBeginEvent.class, e -> {
+            captured=null;
             if(e.tile == null || e.team != player.team()) return;
             int pos = spot(e.tile);
             if(e.breaking || !ours(e.unit)){
@@ -162,7 +180,9 @@ public class Deed{
             if(p != null && p != Pilot.assistPlan) sites.put(pos, new Object[]{p.block, Plan.owner(p)});
         });
         Events.on(BlockBuildEndEvent.class, e -> {
-            if(e.tile == null || e.team != player.team()) return;
+            Building old=captured;
+            captured=null;
+            if(e.tile == null || player==null || e.team != player.team()) return;
             int pos = spot(e.tile);
             Object[] s = sites.remove(pos);
             if(e.breaking){
@@ -173,7 +193,13 @@ public class Deed{
                     break;
                 }
             }
-            else if(s != null && e.tile.build != null && e.tile.block() == s[0]) take(e.tile.build, (String)s[1]);
+            else if(old!=null && old==e.tile.build && capturedAt==state.tick){
+                if(!ours(e.unit) || e.unit.plans.isEmpty()) return;
+                BuildPlan p=e.unit.plans.first();
+                String by=Plan.owner(p);
+                if(by!=null && p!=Pilot.assistPlan && !p.breaking && p.block==old.block &&
+                    p.x==old.tile.x && p.y==old.tile.y) take(old,by);
+            }else if(s != null && e.tile.build != null && e.tile.block() == s[0]) take(e.tile.build, (String)s[1]);
         });
         Events.on(ConfigEvent.class, e -> {
             Deed d = e.tile == null || e.tile.tile == null ? null : deeds.get(e.tile.tile.pos());

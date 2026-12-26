@@ -107,8 +107,25 @@ public class SeaLaneCheck{
 
     static void build(FrontSupport support){
         Unit builder=Seat.player.unit();
-        expect(support.banks(us.core()),"post a supplied battery");
         int t=0;
+        var clear=new MainLine(new Solo());
+        boolean ordered=support.banks(us.core());
+        if(!ordered){
+            expect(Auto.board.clearance.pending(),"waiting for the actual coastal site");
+            while(t<2400 && !ordered){
+                clear.survey(us.core(),Auto.board);
+                if(Auto.board.clearance.pending()) clear.prepare(us.core(),false);
+                double previous=state.tick;
+                Pilot.tick();
+                builder.updateBuilding(true);
+                logic.update();
+                // Standalone logic.update does not run the server clock.
+                if(state.tick==previous) state.tick++;
+                if(Pilot.queueEmpty() && !Auto.board.clearance.pending()) ordered=support.banks(us.core());
+                t++;
+            }
+        }
+        expect(ordered,"post a supplied battery");
         for(;t<4800 && !Pilot.queueEmpty();t++){
             Pilot.tick();
             builder.updateBuilding(true);

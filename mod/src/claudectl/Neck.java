@@ -57,14 +57,11 @@ class Neck{
         return false;
     }
 
-    boolean reaches(ItemTurretBuild gun){
+    boolean reaches(mindustry.world.blocks.defense.turrets.Turret.TurretBuild gun){
         if(water.isEmpty()) return false;
-        var turret=(mindustry.world.blocks.defense.turrets.ItemTurret)gun.block;
-        float reach=gun.range(), min=turret.minRange;
         for(int j=0;j<water.size;j++){
             int p=water.get(j);
-            float d=gun.dst2(p%world.width()*tilesize,p/world.width()*tilesize);
-            if(d>=min*min && d<=reach*reach) return true;
+            if(Firepower.reaches(gun,p%world.width()*tilesize,p/world.width()*tilesize,0)) return true;
         }
         return false;
     }
@@ -108,22 +105,8 @@ class Neck{
      * A ray from the site crossing our wall before our gun faces inward. */
     static boolean exposedRelay(mindustry.world.Block block,int x,int y){
         for(int cx=Plan.lo(block,x);cx<=Plan.hi(block,x);cx++)
-            for(int cy=Plan.lo(block,y);cy<=Plan.hi(block,y);cy++){
-                if(outside(cx,cy)) return true;
-                for(int d=0;d<4;d++){
-                    int dx=arc.math.geom.Geometry.d4x(d),dy=arc.math.geom.Geometry.d4y(d);
-                    boolean screen=false;
-                    for(int r=1;r<=10;r++){
-                        var b=world.build(cx+dx*r,cy+dy*r);
-                        if(b==null || b.team!=player.team()) continue;
-                        if(b.block instanceof mindustry.world.blocks.defense.Wall) screen=true;
-                        if(b.block instanceof mindustry.world.blocks.defense.turrets.Turret){
-                            if(screen) return true;
-                            break;
-                        }
-                    }
-                }
-            }
+            for(int cy=Plan.lo(block,y);cy<=Plan.hi(block,y);cy++)
+                if(DefenseSafety.blocked(DefenseSafety.Use.relay,cx,cy)) return true;
         return false;
     }
 

@@ -97,7 +97,9 @@ public class Flow{
         for(Building b : player.team().data().buildings){
             Slice.breathe();
             if(b instanceof ConstructBuild c){
-                if(c.current == null || c.activeDeconstruct) continue;
+                // On its first tick a dismantled ruin can still look like
+                // a new friendly factory and create a fictitious feed.
+                if(c.current == null || c.activeDeconstruct || SiteClearance.standing(c) == null) continue;
                 put(new Node(c.current, c.tile.x, c.tile.y, c.rotation, c.lastConfig, null, false));
             }else if(!going.contains(b.tile) && (moves(b.block) || b.block instanceof LogicBlock)) put(new Node(b.block, b.tile.x, b.tile.y, b.rotation, b.block instanceof LogicBlock ? null : b.config(), b, false));
         }

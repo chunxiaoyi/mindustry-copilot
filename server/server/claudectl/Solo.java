@@ -22,6 +22,8 @@ import mindustry.world.blocks.storage.CoreBlock.*;
 import mindustry.world.meta.*;
 
 import static claudectl.Seat.player;
+import static claudectl.DefenseAssessment.bite;
+import static claudectl.DefenseAssessment.hardness;
 import static mindustry.Vars.*;
 
 /**
@@ -29,6 +31,7 @@ import static mindustry.Vars.*;
  * enemy comes in, ammunition by a branch of the nearest mining belt and by hand until that stands.
  */
 public class Solo extends Algo{
+    final DefenseAssessment defense=new DefenseAssessment(this);
     private Ctl.Batch sent;
     private String what;
     private double busySince = -1, lastRebuild;
@@ -44,6 +47,7 @@ public class Solo extends Algo{
     static final boolean hand = !Boolean.getBoolean("claudectl.nohand");
     private final MainLine main = new MainLine(this);
     private final FrontSupport support = new FrontSupport();
+    private final DefenseDirector director=new DefenseDirector();
     private final CoreExpansion storage=new CoreExpansion();
     private final DrillUpgrade drillUpgrade=new DrillUpgrade();
 
@@ -123,6 +127,7 @@ public class Solo extends Algo{
         then = null;
         GunRow.reset();
         support.reset();
+        director.reset();
         storage.reset();
         drillUpgrade.reset();
         main.resetIdle();
@@ -167,6 +172,12 @@ public class Solo extends Algo{
             if(a != null) Pilot.supplies.put(t, Seq.with(a));
         }
         if(state.tick >= notBefore.get("shells", -1e9)) notBefore.put("shells", state.tick + 60 * 40);
+        if(sent!=null && sent.done.getCount()==0 && sent.clearing && !sent.failed){
+            Auto.log(name,what,"clearing before replanning");
+            then=null;
+            sent=null;
+            notBefore.put(what,state.tick+60);
+        }
         if(sent != null){
             if(sent.done.getCount() > 0) return;
             boolean bad = sent.failed || sent.out.indexOf("✗") >= 0;
@@ -247,6 +258,7 @@ public class Solo extends Algo{
             laying = -1;
         }
 
+        if(hand && board.clearance.pending() && main.prepare(core,false)) return;
         if(may("storage") && misses.get("storage",0)<4 && core.healthf()>=0.9f && turrets().size>=2 &&
             !Groups.unit.contains(u -> u.team==state.rules.waveTeam && u.within(core,33*tilesize))){
             String depot=Depot.expand(core);
@@ -256,17 +268,11 @@ public class Solo extends Algo{
             if(spare(1f) && storage.begin(core)) return;
             notBefore.put("storage",state.tick+300);
         }
-        if(support.restore(this, core)) return;
-        if(support.mines(core)) return;
-        if(support.reinforce(this, core)) return;
         if(player.team().data().plans.size > 0 && state.tick - lastRebuild > 1800){
             lastRebuild = state.tick;
             if(order("rebuild", "rebuild funded")) return;
         }
-        if(support.banks(core)) return;
-        if(feed(core)) return;
-        if(support.watch(this,core)) return;
-        if(support.shore(this, core)) return;
+        if(director.dispatch(this,support,core)) return;
         if(hand && main.prepare(core,false)) return;
         if(board.canExpand() && industry.expand(core)) return;
         if(drillUpgrade.begin(core)) return;
@@ -1207,22 +1213,6 @@ public class Solo extends Algo{
     /** what a turret costs besides its price, as a part of the stock: one more that somebody has to bring shells to */
     static final float place = 0.025f;
 
-    /** What one turret takes off such a unit while it walks through its range. */
-    private static float bite(ItemTurret t, BulletType b, UnitType u){
-        if(u.flying ? !t.targetAir || !b.collidesAir : !t.targetGround || !b.collidesGround) return 0;
-        float range = t.range + b.rangeChange, seconds = Mathf.clamp(range * 1.2f / Math.max(0.05f, u.speed * 60f), 2f, 15f);
-        //who shoots further stays outside, only what stands in front of it gets hurt
-        if(u.maxRange > range) seconds *= 0.4f;
-        //shells land where the target was, and nothing hits what has come too close
-        if(b instanceof ArtilleryBulletType) seconds *= Mathf.clamp(0.4f / Math.max(0.05f, u.speed), 0.2f, 1f) * (t.shoot.shots > 1 ? 1f : 0.35f);
-        if(t.minRange > 0) seconds *= 0.8f;
-        return AmmoWorth.against(t, b, u) * seconds;
-    }
-
-    private static float hardness(SpawnGroup g, int wave){
-        return (g.type.health * (g.effect == null ? 1f : Math.max(1f, g.effect.healthMultiplier)) + g.getShield(wave)) * g.getSpawned(wave);
-    }
-
     /**
      * How much better the turrets do than reckoned: learned from what the waves really did. A wave that takes no turret with it
      * says that there is more than enough, one that shoots turrets down says the opposite. What falls far out says nothing.
@@ -1323,36 +1313,32 @@ public class Solo extends Algo{
             //every way in has to hold by itself, guns at the other one don't help there
             Neck weak = null;
             for(Neck n : Neck.all(core)){
-                float need = need(n, core, w) * asked(n);
+                float need = defense.evaluate(n,core,w).load();
                 if(need > 0 && trust(n) / need < worst){
                     worst = trust(n) / need;
                     weak = n;
                 }
             }
             if(w == state.wave || GunRow.aim == null) GunRow.aim = weak;
-            return worst;
+            // No matching route must not silently turn into infinite defence.
+            if(!Broods.all().contains(g->!g.type.flying && hardness(g,w)>0 &&
+                !Neck.found().contains(n->n.takes(g.type)))) return worst;
         }
-        Seq<ItemTurret.ItemTurretBuild> guns = turrets();
         int from = 1;
         if(!air && state.hasSpawns()) from = Math.max(1, spawner.getSpawns().size);
         {
             float need = 0;
             for(SpawnGroup g : Broods.all()) if(g.type.flying == air){
+                if(each && !air && outside && Neck.found().contains(n->n.takes(g.type))) continue;
                 float hp = hardness(g, w);
                 if(hp <= 0) continue;
-                float take = 0;
-                for(ItemTurret.ItemTurretBuild t : guns){
-                    BulletType b = t.hasAmmo() ? t.peekAmmo() : null;
-                    //what flies doesn't come past the guns that hold the way in
-                    if(air && !Skies.on && outside && !t.within(core, 35 * tilesize)) continue;
-                    if(b != null) take += bite((ItemTurret)t.block, b, g.type) * (air && Skies.on ? Skies.share(t.team, g.type, t.x, t.y, ((ItemTurret)t.block).range + b.rangeChange) : 1f);
-                }
+                float take=defense.taken(air,g.type,core,w);
                 //what one kind needs adds to what the others need, they come together
                 need += hp * (g.spawn == -1 ? from : 1) / Math.max(1f, take);
             }
-            if(need > 0) worst = Math.min(worst, 1f / need);
+            if(need > 0) worst = Math.min(worst, trust / need);
         }
-        return worst * trust;
+        return worst;
     }
 
     /**
@@ -1372,12 +1358,14 @@ public class Solo extends Algo{
             if(air ? !sky : !ground) continue;
             int from = !air && state.hasSpawns() ? Math.max(1, spawner.getSpawns().size) : 1;
             Seq<float[]> foes = new Seq<>();
+            boolean routed=each && !air && Neck.all(core).any();
             for(SpawnGroup g : Broods.all()) if(g.type.flying == air){
+                if(routed && Neck.found().contains(n->n.takes(g.type))) continue;
                 float hp = hardness(g, wave), each = bite(kind, b, g.type);
                 if(hp <= 0 || each <= 0) continue;
-                foes.add(new float[]{hp * (g.spawn == -1 ? from : 1), taken(air, g.type, core), each});
+                foes.add(new float[]{hp * (g.spawn == -1 ? from : 1), defense.taken(air, g.type, core,wave), each});
             }
-            if(each && !air && Neck.all(core).any()){
+            if(routed){
                 // Keep unlocated threats in the general budget until the engine
                 // supplies their route. No wall bonus for a missing route.
                 boolean unlocated=Broods.all().contains(g->!g.type.flying && hardness(g,wave)>0 &&
@@ -1385,10 +1373,10 @@ public class Solo extends Algo{
                 int sum = 0;
                 for(Neck k : Neck.all(core)){
                     Seq<float[]> here = new Seq<>();
-                    float ask = asked(k);
+                    float ask = defense.asked(k);
                     for(SpawnGroup g : Broods.all()) if(!g.type.flying && k.takes(g.type)){
                         float hp = hardness(g, wave), one = bite(kind, b, g.type);
-                        if(hp > 0 && one > 0) here.add(new float[]{hp * (g.spawn == -1 ? k.crowd : 1), taken(k, g.type, core, wave), one * (1f + (Neck.kind(g.type) == 1 ? held(k, wave) / 8f : 0))});
+                        if(hp > 0 && one > 0) here.add(new float[]{hp * (g.spawn == -1 ? k.crowd : 1), defense.taken(k, g.type, core, wave), one * (1f + (Neck.kind(g.type) == 1 ? defense.held(k, wave) / 8f : 0))});
                     }
                     for(int n = 0; n <= 40; n++){
                         float need = 0;
@@ -1421,16 +1409,6 @@ public class Solo extends Algo{
     private static final float most = Float.parseFloat(System.getProperty("claudectl.most", "1.3"));
     private static final boolean timed = !Boolean.getBoolean("claudectl.notimed");
 
-    /** What a wave has at one way in, over what the guns there take off it on its way. */
-    private float need(Neck n, CoreBuild core, int w){
-        float need = 0;
-        for(SpawnGroup g : Broods.all()) if(!g.type.flying && n.takes(g.type)){
-            float hp = hardness(g, w);
-            if(hp > 0) need += hp * (g.spawn == -1 ? n.crowd : 1) / Math.max(1f, taken(n, g.type, core, w));
-        }
-        return need;
-    }
-
     /** How far to believe the reckoning: at a place where they were seen to die, as far as that bears it out. */
     private float trust(Neck n){
         return timed && n.proved > 0 ? n.proved : trust;
@@ -1445,7 +1423,7 @@ public class Solo extends Algo{
         if(!timed || core == null) return;
         for(Neck n : Neck.found()){
             if(n.seconds <= 0 && n.leaked <= 0) continue;
-            float need = need(n, core, Math.max(1, state.wave - 1)), says = margin * need * Leaks.fine / Math.max(0.5f, n.seconds);
+            float need = defense.need(n, core, Math.max(1, state.wave - 1)), says = margin * need * Leaks.fine / Math.max(0.5f, n.seconds);
             if(need <= 0) continue;
             //the clock only runs for those that were shot down. Whoever got in was not: then it was too little, however fast the others fell
             boolean in = honest && n.leaked > 0;
@@ -1454,56 +1432,11 @@ public class Solo extends Algo{
             says = Mathf.clamp(says, 0.05f, most);
             //one wave is one wave: half of what was known stays
             n.proved = n.proved <= 0 || in && says < n.proved ? says : Mathf.sqrt(n.proved * says);
-            Auto.log(name, "clock", "wave " + (state.wave - 1) + " at " + n.x + "," + n.y + ": " + Strings.fixed(n.seconds, 1) + " s from the first hit to the end, " + (in ? Math.round(n.leaked * 100) + " % got in" : n.seconds <= Leaks.fine ? "guns enough" : "too few guns") + ", worth " + Strings.fixed(n.proved, 2) + " of what is reckoned · rows of wall " + Seal.stands(n, 12));
+            Auto.log(name, "clock", "wave " + (state.wave - 1) + " at " + n.x + "," + n.y + ": " + Strings.fixed(n.seconds, 1) + " s from the first hit to the end, " + (in ? Math.round(n.leaked * 100) + " % got in" : n.seconds <= Leaks.fine ? "guns enough" : "too few guns") + ", worth " + Strings.fixed(n.proved, 2) + " of what is reckoned · rows of wall " + (Seal.stands(n, 12) == 99 ? "unknown" : Seal.stands(n, 12)));
         }
     }
 
     /** How many times what was reckoned one way in has to hold: a little to spare everywhere. Where somebody gets through the wall grows first, only what no wall stops asks for guns. */
-    private float asked(Neck n){
-        float memory=1f+0.35f*DefenseSectors.pressure(n);
-        return (Leaks.on ? Math.max(memory,Math.max(n.step, Math.min(n.extra, (n.kinds & 1) != 0 ? 1.25f : 2f))) : 1f) * (1f + cushion);
-    }
-
-    /** What the turrets at one way in take off one kind that walks, with the ones at home that everybody has to pass. */
-    private float taken(Neck n, UnitType u, CoreBuild core, int wave){
-        float take = 0, held = Neck.kind(u) == 1 ? held(n, wave) : 0;
-        for(ItemTurret.ItemTurretBuild t : turrets()){
-            BulletType b = t.hasAmmo() ? t.peekAmmo() : null;
-            if(b==null || !t.enabled) continue;
-            if(Mobility.of(u)==Mobility.ship){
-                if(!n.reaches(t)) continue;
-            }else if(!t.within(n.px * tilesize, n.py * tilesize, 28 * tilesize) && !t.within(core, 18 * tilesize)) continue;
-            float does = bite((ItemTurret)t.block, b, u);
-            //as long as the wall stands they stand before it, and whatever reaches that far goes on shooting
-            if(held > 0 && does > 0 && t.within(n.x * tilesize, n.y * tilesize, ((ItemTurret)t.block).range + b.rangeChange + 2 * tilesize)) does += AmmoWorth.against((ItemTurret)t.block, b, u) * held * (u.maxRange > ((ItemTurret)t.block).range + b.rangeChange ? 0.4f : 1f);
-            take += does * lasts(t, b);
-        }
-        return take;
-    }
-
-    /** How much of a wave a gun can keep shooting: what it holds when full, and what its belt or the hands bring meanwhile. */
-    private float lasts(ItemTurret.ItemTurretBuild t, BulletType b){
-        if(!GunRow.fed) return 1f;
-        ItemTurret k = (ItemTurret)t.block;
-        GunRow r = GunRow.of(t);
-        //hands bring a dozen rounds twenty times a minute, whoever they go to
-        float each = r != null && r.item != null ? r.supply() * b.ammoMultiplier / Math.max(1, r.many()) : 250f / Math.max(1, byHand());
-        float fight = 25f, uses = 60f / k.reload * b.reloadMultiplier * k.ammoPerShot;
-        return Mathf.clamp((k.maxAmmo * 0.8f + each / 60f * fight) / Math.max(0.1f, uses * fight), 0.3f, 1f);
-    }
-
-    /** What all turrets together take off one kind. */
-    private float taken(boolean air, UnitType u, CoreBuild core){
-        boolean outside = Neck.all(core).any();
-        float take = 0;
-        for(ItemTurret.ItemTurretBuild t : turrets()){
-            BulletType b = t.hasAmmo() ? t.peekAmmo() : null;
-            if(b == null || air && !Skies.on && outside && !t.within(core, 35 * tilesize)) continue;
-            take += bite((ItemTurret)t.block, b, u) * (air && Skies.on ? Skies.share(t.team, u, t.x, t.y, ((ItemTurret)t.block).range + b.rangeChange) : 1f);
-        }
-        return take;
-    }
-
     /** Better drills in the place of the old ones, a few at a time, once there are turrets enough. */
     private boolean upgrade(CoreBuild core){
         Better b = better(core, 0);
@@ -1581,7 +1514,7 @@ public class Solo extends Algo{
         return true;
     }
 
-    private boolean feed(CoreBuild core){
+    boolean feed(CoreBuild core){
         if(state.tick < notBefore.get("feed", -1e9)) return false;
         if(turrets().size >= 4 && may("depot") && misses.get("depot", 0) < 4){
             String box = Depot.wanted(core);
@@ -1646,7 +1579,7 @@ public class Solo extends Algo{
         if(branches && can.any()){
             can.sort(b -> rank.get(b,Float.MAX_VALUE));
             best = null;
-            Grid g = new Grid();
+            Grid g = Grid.survey();
             int asked = 0, probes=0;
             float benefit=0;
             for(Building b : can){
@@ -1666,8 +1599,8 @@ public class Solo extends Algo{
                 var targets=near.select(t->((ItemTurret)t.block).ammoTypes.containsKey(i))
                     .map(t->new BuildPlan(t.tile.x,t.tile.y,0,t.block));
                 if(++probes>4) break;
-                Shells.Result route=Shells.spread(new Grid(),i,targets,source);
-                if(route.fed==0 || route.plans.isEmpty() || !Plant.fits(route.plans)) continue;
+                Shells.Result route=Shells.spread(Grid.survey(),i,targets,source);
+                if(route.fed==0 || route.plans.isEmpty() || !Plant.fits(route.plans,true)) continue;
                 float value=route.fed/(4f+0.15f*route.plans.size);
                 if(value>benefit){
                     best=b;
@@ -1699,40 +1632,7 @@ public class Solo extends Algo{
         Auto.log(name,"supply at "+at.x+","+at.y,detail);
     }
 
-    /** seconds that the walls at that place hold up such a wave, with everything shooting at them that finds room to */
-    private float held(Neck n, int wave){
-        if(!Seal.thickOn) return 0;
-        return held(standing(n), wave, n);
-    }
-
-    private float held(float health, int wave, Neck n){
-        float dps = 0, many = 0;
-        for(SpawnGroup g : Broods.all()) if(!g.type.flying){
-            float k = g.getSpawned(wave) * (g.spawn == -1 ? n.crowd : 1);
-            dps += k * g.type.dpsEstimate;
-            many += k;
-        }
-        //they shoot at two or three places at once, and no more than a dozen of them have room to
-        return dps <= 0 ? 0 : Math.min(45f, health * 1.5f / (dps * Math.min(1f, 12f / many)));
-    }
-
-    private final ObjectFloatMap<Neck> stood = new ObjectFloatMap<>();
-    private double stoodAt = -1e9;
-
-    private float standing(Neck n){
-        if(state.tick < stoodAt || state.tick - stoodAt > 60 * 4){
-            stoodAt = state.tick;
-            stood.clear();
-        }
-        if(!stood.containsKey(n)) stood.put(n, Seal.standing(n));
-        return stood.get(n, 0f);
-    }
-
     private static final boolean wallsFirst = !Boolean.getBoolean("claudectl.gunsfirst");
-
-    private int watched(Neck n){
-        return turrets().count(t -> t.within(n.px * tilesize, n.py * tilesize, 28 * tilesize));
-    }
 
     /**
      * Rows of wall that have to stand before so many guns get another one: the wall is there to be shot at, the guns do the
@@ -1767,7 +1667,7 @@ public class Solo extends Algo{
         if(share && (turn || state.tick < rest)) return 0;
         Neck n = gate();
         if(n == null) return 0;
-        int must = must(watched(n)) + (n.extra > 1.15f ? 2 : 0);
+        int must = must(defense.watched(n)) + (n.extra > 1.15f ? 2 : 0);
         if(must == 0 || Seal.stands(n, must) >= must) return 0;
         for(int r = 1; r <= must; r++){
             Seq<BuildPlan> l = Seal.thick(core, r, false);
@@ -1785,9 +1685,9 @@ public class Solo extends Algo{
         if(n == null) n = Neck.found().find(k -> (k.kinds & 1) != 0);
         if(n == null) return 0;
         int stock = core.items.get(Seal.wallAt(core, 1).requirements[0].item), late = Seal.squares ? state.wave < 5 ? 2 : state.wave < 10 ? 4 : 6 : state.wave < 5 ? 1 : state.wave < 10 ? 2 : state.wave < 16 ? 4 : 6;
-        int want = Math.max(must(watched(n)), late) + (n.extra > 1.15f ? 2 : 0);
+        int want = Math.max(must(defense.watched(n)), late) + (n.extra > 1.15f ? 2 : 0);
         //a full store has nothing better to do, as long as there is room and it still helps
-        if(stock > core.storageCapacity * 0.5f && held(n, state.wave + ahead) < 40f) want = Math.max(want, Seal.squares ? 8 : 12);
+        if(stock > core.storageCapacity * 0.5f && defense.held(n, state.wave + ahead) < 40f) want = Math.max(want, Seal.squares ? 8 : 12);
         for(int r = 1; r <= want; r++){
             Seq<BuildPlan> l = Seal.thick(core, r, false);
             if(l.any()) return pays(l, core, r <= 2 ? 120 : 400) ? r : 0;

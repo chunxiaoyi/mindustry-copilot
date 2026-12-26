@@ -1051,6 +1051,11 @@ public class Cmd{
         }
 
         leftovers(a, "set", "carry", "near", "r", "drill", "pays", "belt", "to", "least", "post");
+        if(!dry && !verb.equals("rebuild") && (verb.equals("battery") ?
+            GunRow.defer(want) : Auto.board.clearance.defer(want))){
+            b.waitForSite();
+            return;
+        }
         OrderedMap<String, Seq<String>> no = new OrderedMap<>();
         Seq<BuildPlan> later = new Seq<>();
         ObjectSet<Building> going = Plan.going();

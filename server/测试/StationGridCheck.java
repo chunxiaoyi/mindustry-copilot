@@ -114,7 +114,8 @@ public class StationGridCheck{
         }
         expect(turbines.size>=6 && (strong?panels==0:panels>=6),"wrong starter");
         float far=0,watts=0;
-        int merged=0;
+        int merged=0, clearances=0;
+        var crew=new MainLine(new Solo());
         for(int i=1;i<=10800;i++){
             double before=state.tick;
             Pilot.tick();
@@ -123,6 +124,12 @@ public class StationGridCheck{
             if(state.tick==before) state.tick++;
             far=Math.max(far,unit.dst(core));
             local.supply(core);
+            // In a live match Solo also services selected footprints. A
+            // post-start grid connection may now require clearing a wreck.
+            if(Auto.board.clearance.pending()){
+                crew.survey(core,Auto.board);
+                if(crew.prepare(core,false)) clearances++;
+            }
             if(merged==0 && !turbines.contains(p->p.tile().block()!=Blocks.steamGenerator ||
                 p.tile().build.power.graph!=old.power.graph)) merged=i;
             if(i>7200) for(BuildPlan p:turbines){
@@ -131,8 +138,9 @@ public class StationGridCheck{
                 watts+=g.getPowerProduction()/60f;
             }
         }
-        System.out.printf("strong=%b spare=%.1f/s panels=%d joined=%d ticks steam=%.1f/s distance=%.1f tiles%n",
-            strong,spare,panels,merged,watts,far/tilesize);
+        System.out.printf("strong=%b spare=%.1f/s panels=%d joined=%d ticks steam=%.1f/s distance=%.1f tiles clearances=%d%n",
+            strong,spare,panels,merged,watts,far/tilesize,clearances);
+        expect(!Auto.board.clearance.pending(),"unfinished power route clearance");
         expect(merged>0 && !turbines.contains(p->p.tile().build.power.graph!=old.power.graph),"grid not joined");
         expect(far>tilesize && Pilot.queueEmpty() && watts>1500,"failed to commission new station");
     }

@@ -78,6 +78,15 @@ public class Ctl{
         final long queuedAt = Time.millis();
         int index;
         boolean failed;
+        boolean clearing;
+
+        void waitForSite(){
+            clearing=true;
+            // A later command may assume that the previous building exists.
+            // Stop this batch and ask the planner for a fresh, complete order.
+            index=lines.length;
+            print("waiting for site clearance, replan after removal");
+        }
         /** ordered in this batch and not looked at yet for what it does to the belts around it */
         final Seq<BuildPlan> placed = new Seq<>();
         /** place it even when something would jam */

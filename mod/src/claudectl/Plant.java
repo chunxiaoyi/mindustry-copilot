@@ -141,7 +141,7 @@ public class Plant{
                 for(BuildPlan b : p.plans) if(Plan.available(b.block) != null && !(Kit.lab && helper(b.block))) problems.addUnique(Plan.available(b.block));
                 problems.addAll(p.problems);
                 notes.addAll(p.notes);
-                base = new Grid();
+                base = Grid.survey();
             }
             case 2 -> ask();
             case 3 -> {
@@ -693,7 +693,7 @@ public class Plant{
         OrderedMap<String, Integer> no = new OrderedMap<>();
         for(BuildPlan p : o.plans){
             if(Kit.lab && helper(p.block)) continue;
-            String w = Plan.whyNot(p.block, p.x, p.y, p.rotation, null);
+            String w = Plan.survey(p.block, p.x, p.y, p.rotation, null);
             if(w != null) no.put(w.replaceAll(" at \\d+,\\d+$", ""), no.get(w.replaceAll(" at \\d+,\\d+$", ""), 0) + 1);
             before.add(p);
         }
@@ -1124,6 +1124,11 @@ public class Plant{
         if(pick < 1 || pick > last.offers.size) throw new CmdError("there are only " + last.offers.size + " places to pick from");
         Offer f = last.offers.get(pick - 1);
         if(!f.whole && !"ok".equals(o.get("anyway"))) throw new CmdError("nothing was ordered, it wouldn't work yet:\n" + last.problems.toString("\n", p -> "⚠ " + p) + (last.problems.any() ? "\n" : "") + last.detail(f));
+        if(Auto.board.clearance.defer(f.plans)){
+            last=null;
+            b.waitForSite();
+            return;
+        }
         Job j = new Job("plant " + last.schematic.name() + " at " + f.spot.x + "," + f.spot.y, f.plans, null).of(f.spot).start();
         j.share = f.share;
         j.limit = f.limit;
@@ -1143,8 +1148,13 @@ public class Plant{
 
     /** Whether all of it can be ordered right now: nothing stands or is queued there by now that isn't ours. */
     static boolean fits(Seq<BuildPlan> l){
+        return fits(l,false);
+    }
+
+    static boolean fits(Seq<BuildPlan> l,boolean preview){
         if(net.active()) for(Player q : Groups.player) if(q != player && q.team() == player.team()) for(BuildPlan p : q.getPreviewPlans()) if(p != null && p.block != null && !p.breaking && l.contains(b -> Plan.overlap(b.block, b.x, b.y, p.block, p.x, p.y))) return false;
-        return !l.contains(p -> !(Kit.lab && helper(p.block)) && (taken(p) || Plan.whyNot(p.block, p.x, p.y, p.rotation, null) != null));
+        return !l.contains(p -> !(Kit.lab && helper(p.block)) && (taken(p) ||
+            (preview ? Plan.survey(p.block,p.x,p.y,p.rotation,null) : Plan.whyNot(p.block,p.x,p.y,p.rotation,null))!=null));
     }
 
     /** Whether something stands in the place of a plan that isn't known to be ours. The game would replace a belt with a belt without asking. */

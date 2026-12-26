@@ -292,9 +292,17 @@ public class Econ extends Algo{
         Auto.log(name, "role " + role.name().toLowerCase(), stage == 9 ? "finishes " + doing.what : "nothing open");
     }
 
+    // Matching block types alone would count an abandoned factory as
+    // finished, or even count a neighbour's multiblock at the wrong anchor.
+    static boolean stands(BuildPlan p){
+        Building b=world.build(p.x,p.y);
+        return b!=null && b.team==player.team() && b.block==p.block && b.tile.x==p.x && b.tile.y==p.y;
+    }
+
     private boolean begun(Board board){
         Board.Need n = board.get(build);
-        return n != null && n.taken != null || doing.plans.contains(p -> world.build(p.x, p.y) != null && (world.build(p.x, p.y).block == p.block || world.build(p.x, p.y) instanceof ConstructBuild));
+        return n != null && n.taken != null || doing.plans.contains(p -> stands(p) ||
+            world.build(p.x,p.y) instanceof ConstructBuild c && c.team==player.team() && c.current==p.block && !c.activeDeconstruct);
     }
 
     /** Takes an order back without leaving half a belt: the crew clears its queue and what is half up, and what it finished goes again. What anybody else put there stays. */
@@ -371,7 +379,7 @@ public class Econ extends Algo{
         Board.Need n = board.get(mend);
         if(n != null){
             //what the crew took on is in the own queue, so only the tiles themselves say how far it is
-            n.plans.removeAll(p -> world.build(p.x, p.y) != null && world.build(p.x, p.y).block == p.block);
+            n.plans.removeAll(Econ::stands);
             if(n.plans.isEmpty()) board.drop(mend);
             else{
                 n.until = state.tick + lasts;
@@ -791,10 +799,7 @@ public class Econ extends Algo{
                 stage = 0;
                 return;
             }
-            boolean stands = !doing.plans.contains(p -> {
-                Building b = world.build(p.x, p.y);
-                return b == null || b.block != p.block;
-            });
+            boolean stands = !doing.plans.contains(p -> !stands(p));
             if(!stands && state.tick - checked > 60){
                 checked = state.tick;
                 String who = rival(doing);
@@ -903,7 +908,7 @@ public class Econ extends Algo{
     /** Keeps what it asked for on the board. */
     private void keep(Board board){
         if(doing != null && stage == 9){
-            boolean stands = !doing.plans.contains(p -> world.build(p.x, p.y) == null || world.build(p.x, p.y).block != p.block);
+            boolean stands = !doing.plans.contains(p -> !stands(p));
             if(!stands){
                 BuildPlan p = doing.plans.first();
                 Board.Need n = board.post(name, build, Board.Kind.BUILD, p.x, p.y, 35, lasts, doing.what);
@@ -1000,7 +1005,7 @@ public class Econ extends Algo{
 
     /** Why the crew leaves an order alone, by the same questions it asks itself; null when it is only a matter of time. */
     private @Nullable String blocked(Seq<BuildPlan> plans){
-        Seq<BuildPlan> open = plans.select(p -> world.build(p.x, p.y) == null || world.build(p.x, p.y).block != p.block), ok = new Seq<>();
+        Seq<BuildPlan> open = plans.select(p -> !stands(p)), ok = new Seq<>();
         for(BuildPlan p : open){
             Slice.breathe();
             String no = Plan.whyNot(p.block, p.x, p.y, p.rotation, ok, name);
@@ -1014,9 +1019,9 @@ public class Econ extends Algo{
         int[] n = new int[content.items().size];
         for(Board.Need b : Auto.board.all(Board.Kind.BUILD)) for(BuildPlan p : b.plans){
             Building o = world.build(p.x, p.y);
-            if(p.breaking || p.block == null || o != null && o.block == p.block) continue;
+            if(p.breaking || p.block == null || stands(p)) continue;
             //what is half up is half paid
-            float left = o instanceof ConstructBuild c && c.current == p.block ? 1f - c.progress : 1f;
+            float left = o instanceof ConstructBuild c && c.team==player.team() && c.current==p.block && !c.activeDeconstruct ? 1f-c.progress : 1f;
             for(ItemStack s : p.block.requirements) n[s.item.id] += Math.round(s.amount * state.rules.buildCostMultiplier * left);
         }
         promised = n;
@@ -1287,8 +1292,7 @@ public class Econ extends Algo{
     private static boolean brings(BuildPlan p, @Nullable Item item, float gives){
         Block b = p.block;
         if(p.breaking || b == null || !(item == null ? gives > 0 && b instanceof PowerGenerator : b instanceof Drill d ? EconFlow.digs(d, p.x, p.y) == item : b instanceof GenericCrafter c && c.outputItems != null && Structs.contains(c.outputItems, o -> o.item == item))) return false;
-        Building o = world.build(p.x, p.y);
-        if(o != null && o.block == b) return false;
+        if(stands(p)) return false;
         for(Teams.BlockPlan l : player.team().data().plans) if(l.x == p.x && l.y == p.y && l.block == b) return false;
         return true;
     }

@@ -97,7 +97,8 @@ class Spot{
         }
         if(Lane.busy() && Lane.owner == this) return false;
         if(found == null) return true;
-        //the game went on while it was looking
+        // The steward issues the parts separately. Do not hand it a site
+        // while even one part still depends on a projected demolition.
         String no = null;
         for(BuildPlan p : found.all()) if(no == null) no = Plan.whyNot(p.block, p.x, p.y, p.rotation, null);
         if(no == null) return true;
@@ -194,10 +195,14 @@ class Spot{
     }
 
     private boolean solid(int x, int y){
-        Tile t = world.rawTile(x, y);
-        if(t.build != null || t.block() != Blocks.air && !t.block().alwaysReplace) return true;
-        if(!t.floor().placeableOn || t.floor().isDeep() || t.floor().isLiquid && t.floor().damageTaken > 0) return true;
-        return world.getDarkness(x, y) >= 3;
+        return !usableGround(world.rawTile(x, y));
+    }
+
+    /** Demolishing a ruin cannot change its floor or reveal unseen ore. */
+    static boolean usableGround(Tile t){
+        return SiteClearance.space(t) && t.floor().placeableOn && !t.floor().isDeep() &&
+            !(t.floor().isLiquid && t.floor().damageTaken > 0) && world.getDarkness(t.x,t.y)<3 &&
+            (!state.rules.fog || !state.rules.staticFog || fogControl.isDiscovered(player.team(),t.x,t.y));
     }
 
     /** Whether its drills would dig what they dug where the sheet was made. */
@@ -229,7 +234,7 @@ class Spot{
         for(int x = 0; x < w; x++) for(int y = 0; y < h; y++){
             if((y & 63) == 0) Slice.breathe();
             Tile t = world.rawTile(x, y);
-            if(t.build == null && t.block() == Blocks.air && (t.overlay().itemDrop == i || t.overlay().itemDrop == null && t.floor().itemDrop == i)) n[x / k + y / k * (w / k + 1)]++;
+            if(t.drop() == i && usableGround(t)) n[x / k + y / k * (w / k + 1)]++;
         }
         Seq<float[]> all = new Seq<>();
         for(int x = 0; x <= w / k; x++) for(int y = 0; y <= h / k; y++){
@@ -263,7 +268,7 @@ class Spot{
         laid.clear();
         shut.clear();
         for(BuildPlan p : at.plans){
-            String no = Plan.whyNot(p.block, p.x, p.y, p.rotation, null);
+            String no = Plan.survey(p.block, p.x, p.y, p.rotation, null);
             if(no != null) throw new CmdError(no);
         }
         take(at.plans);
@@ -364,7 +369,7 @@ class Spot{
         int dir = p.side, ox = p.x + Geometry.d4x(dir), oy = p.y + Geometry.d4y(dir);
         Seq<BuildPlan> l = new Seq<>();
         BuildPlan mouth = new BuildPlan(p.x, p.y, out ? dir : (dir + 2) % 4, belt);
-        String no = Plan.whyNot(belt, p.x, p.y, mouth.rotation, laid);
+        String no = Plan.survey(belt, p.x, p.y, mouth.rotation, laid);
         if(no != null) throw new CmdError(no);
         Seq<BuildPlan> not = avoid(p);
         not.add(mouth);
@@ -392,13 +397,13 @@ class Spot{
         int n = 0;
         for(Point2 e : edge){
             if(n >= 4) break;
-            if(Plan.whyNot(Blocks.unloader, e.x, e.y, 0, laid) != null) continue;
+            if(Plan.survey(Blocks.unloader, e.x, e.y, 0, laid) != null) continue;
             //away from other lines: it gives to everything it touches
             boolean lonely = true;
             int dir = -1;
             for(int d = 0; d < 4; d++){
                 int x = e.x + Geometry.d4x(d), y = e.y + Geometry.d4y(d);
-                Building b = world.build(x, y);
+                Building b = SiteClearance.standing(world.build(x, y));
                 if(b == core) dir = (d + 2) % 4;
                 else if(b != null || laid.contains(q -> q.x == x && q.y == y)) lonely = false;
             }
@@ -406,7 +411,7 @@ class Spot{
             n++;
             int sx = e.x + Geometry.d4x(dir), sy = e.y + Geometry.d4y(dir);
             BuildPlan u = new BuildPlan(e.x, e.y, 0, Blocks.unloader, i), first = new BuildPlan(sx, sy, dir, belt);
-            if(Plan.whyNot(belt, sx, sy, dir, laid) != null) continue;
+            if(Plan.survey(belt, sx, sy, dir, laid) != null) continue;
             int keep = laid.size;
             try{
                 laid.add(u);
@@ -433,7 +438,7 @@ class Spot{
         int dir = p.side, ox = p.x + Geometry.d4x(dir), oy = p.y + Geometry.d4y(dir);
         Block belt = belt(rate);
         BuildPlan mouth = new BuildPlan(p.x, p.y, (dir + 2) % 4, belt);
-        String no = Plan.whyNot(belt, p.x, p.y, mouth.rotation, laid);
+        String no = Plan.survey(belt, p.x, p.y, mouth.rotation, laid);
         if(no != null) throw new CmdError(no);
         Seq<BuildPlan> not = avoid(p);
         not.add(mouth);
@@ -623,7 +628,7 @@ class Spot{
             float value = 0;
             for(Vec2 v : patches(coal, nx, ny, 3)) for(int x = (int)v.x - 9; x <= v.x + 9; x++) for(int y = (int)v.y - 9; y <= v.y + 9; y++){
                 Slice.breathe();
-                if(Plan.whyNot(gen, x, y, 0, not) != null) continue;
+                if(Plan.survey(gen, x, y, 0, not) != null) continue;
                 Seq<BuildPlan> l = new Seq<>();
                 l.add(new BuildPlan(x, y, 0, gen));
                 float dug = 0;
@@ -639,7 +644,7 @@ class Spot{
                     if(dug >= burns * 0.95f) break;
                     Seq<BuildPlan> with = new Seq<>(not);
                     with.addAll(l);
-                    if(Plan.whyNot(d, c[0], c[1], 0, with) != null || Plan.spills(d, c[0], c[1], coal)) continue;
+                    if(Plan.survey(d, c[0], c[1], 0, with) != null || Plan.spills(d, c[0], c[1], coal)) continue;
                     l.add(new BuildPlan(c[0], c[1], 0, d));
                     dug += c[2] * tile;
                 }
@@ -667,7 +672,7 @@ class Spot{
             BuildPlan g = gens.first();
             for(int dx = -r; dx <= r; dx++) for(int dy = -r; dy <= r; dy++){
                 int x = g.x + dx, y = g.y + dy, k = 0;
-                if(!reaches(node, x, y, gen, g.x, g.y) || Plan.whyNot(node, x, y, 0, not) != null) continue;
+                if(!reaches(node, x, y, gen, g.x, g.y) || Plan.survey(node, x, y, 0, not) != null) continue;
                 for(BuildPlan o : gens) if(reaches(node, x, y, gen, o.x, o.y)) k++;
                 if(k <= most) continue;
                 most = k;
@@ -720,7 +725,7 @@ class Spot{
                 Slice.breathe();
                 int x = from.x + dx, y = from.y + dy;
                 if(!reaches(node, x, y, from.block, from.x, from.y)) continue;
-                if(Plan.whyNot(node, x, y, 0, avoid(null)) != null) continue;
+                if(Plan.survey(node, x, y, 0, avoid(null)) != null) continue;
                 Seq<BuildPlan> g = around(sun, k, node, x, y);
                 if(g != null){
                     best = g;
@@ -748,7 +753,7 @@ class Spot{
         for(int r = 1; r <= node.laserRange + s && l.size < k; r++) for(int dx = -r; dx <= r && l.size < k; dx++) for(int dy = -r; dy <= r && l.size < k; dy++){
             if(Math.max(Math.abs(dx), Math.abs(dy)) != r) continue;
             int px = x + dx, py = y + dy;
-            if(!reaches(node, x, y, sun, px, py) || Plan.whyNot(sun, px, py, 0, not) != null) continue;
+            if(!reaches(node, x, y, sun, px, py) || Plan.survey(sun, px, py, 0, not) != null) continue;
             BuildPlan p = new BuildPlan(px, py, 0, sun);
             l.add(p);
             not.add(p);
@@ -787,7 +792,7 @@ class Spot{
                 Slice.breathe();
                 int x = from.x + dx, y = from.y + dy;
                 float d = Mathf.dst(x, y, gx, gy);
-                if(d >= top || !reaches(node, x, y, from.block, from.x, from.y) || Plan.whyNot(node, x, y, 0, not) != null) continue;
+                if(d >= top || !reaches(node, x, y, from.block, from.x, from.y) || Plan.survey(node, x, y, 0, not) != null) continue;
                 if(node.size > 1 && PowerNode.insulated(from.x, from.y, x, y)) continue;
                 top = d;
                 best = new BuildPlan(x, y, 0, node, new Point2[]{new Point2(from.x - x, from.y - y)});

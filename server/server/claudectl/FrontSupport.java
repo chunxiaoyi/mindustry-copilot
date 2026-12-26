@@ -18,23 +18,15 @@ import static mindustry.Vars.*;
 /** Small, independent jobs for a defended sector. No scripted coordinates or map assumptions. */
 final class FrontSupport{
     private double survey;
-    private Building gun, plant;
-    private int attempts;
-    private boolean drilling;
-    private int drillX, drillY;
-    private boolean producing;
     private double works;
     private double coverAt;
-    private double miningAt;
-    private double watchAt, pairAt, bankAt;
+    private double watchAt, pairAt, bankAt, continuityAt;
     private int nextBank;
     private Building hangar, second, third;
 
     void reset(){
-        gun = plant = null;
-        survey = attempts = 0;
-        producing = drilling = false;
-        bankAt = pairAt = watchAt = miningAt = coverAt = works = 0;
+        survey = 0;
+        continuityAt = bankAt = pairAt = watchAt = coverAt = works = 0;
         nextBank=0;
         hangar = second = third = null;
     }
@@ -57,8 +49,8 @@ final class FrontSupport{
         if(!Neck.found().contains(n -> (n.kinds & 4) != 0 && !n.water.isEmpty())) return null;
         if(Leaks.now>0 && Leaks.x>=0){
             Tile leak=world.tileWorld(Leaks.x,Leaks.y);
-            if(leak!=null && leak.floor().isLiquid && Solo.turrets().count(g -> g.hasAmmo() &&
-                ((ItemTurret)g.block).targetGround && g.within(leak.worldx(),leak.worldy(),g.range()-tilesize))<3) return leak;
+            if(leak!=null && leak.floor().isLiquid && Firepower.installed().count(g -> Firepower.ground(g) &&
+                ((Turret)g.block).targetGround && Firepower.reaches(g,leak.worldx(),leak.worldy(),tilesize))<3) return leak;
         }
         float naval = 0, land = 0, reach = 0;
         for(var e : Solo.coming()) if(e.value > 0 && !e.key.flying && e.key.canAttack){
@@ -74,7 +66,7 @@ final class FrontSupport{
 
     static Tile intercept(CoreBuild core, float reach){
         float danger = Math.min(42,Math.max(12,reach+core.block.size/2f));
-        var guns = Solo.turrets();
+        var guns = Firepower.installed();
         Tile chosen = null;
         float best = Float.MAX_VALUE;
         for(Neck n : Neck.found()) if((n.kinds & 4) != 0 && !n.water.isEmpty()){
@@ -91,8 +83,8 @@ final class FrontSupport{
             }
             if(target == null) continue;
             float score = offset*0.2f;
-            for(var g : guns) if(((ItemTurret)g.block).targetGround && g.hasAmmo() &&
-                g.within(target.worldx(),target.worldy(),g.range()-tilesize)) score += g.block.size;
+            for(var g : guns) if(((Turret)g.block).targetGround && Firepower.ground(g) &&
+                Firepower.reaches(g,target.worldx(),target.worldy(),tilesize)) score += g.block.size;
             if(score < best){
                 best = score;
                 chosen = target;
@@ -148,7 +140,7 @@ final class FrontSupport{
     /** The surviving drills and the rebuild queue describe one district even
      * after its original four-drill cluster has been cut in half. Protection
      * can include allies; ownership of their buildings never changes. */
-    static RaidSite damagedPost(CoreBuild core,Seq<ItemTurret.ItemTurretBuild> guns){
+    static RaidSite damagedPost(CoreBuild core,Seq<? extends Turret.TurretBuild> guns){
         Seq<Building> mines=new Seq<>();
         Seq<Damage> hits=new Seq<>();
         for(Building b:core.team.data().buildings){
@@ -164,8 +156,8 @@ final class FrontSupport{
         float best=0,dx=0,dy=0;
         Building chosen=null;
         for(Building b:mines){
-            if(GunRow.posted(b.tile.x,b.tile.y)>0 || guns.contains(g -> g.hasAmmo() &&
-                ((ItemTurret)g.block).targetGround && g.within(b,g.range()-4*tilesize))) continue;
+            if(GunRow.posted(b.tile.x,b.tile.y)>0 || guns.contains(g -> Firepower.ground(g) &&
+                ((Turret)g.block).targetGround && g.within(b,g.range()-4*tilesize))) continue;
             int count=0, drills=0;
             float score=0,sx=0,sy=0;
             for(Damage h:hits){
@@ -213,7 +205,7 @@ final class FrontSupport{
     boolean banks(CoreBuild core){
         if(state.tick<bankAt || SeaLanes.approaches().isEmpty() || !Pilot.queueEmpty()) return false;
         bankAt=state.tick+300;
-        var guns=Solo.turrets();
+        var guns=Firepower.installed();
         if(guns.size<4 || core.healthf()<0.85f || core.items.get(Items.copper)<500 ||
             core.items.get(Items.lead)<200) return false;
         Seq<Tile> gaps=new Seq<>();
@@ -227,9 +219,9 @@ final class FrontSupport{
             float distance=core.dst(t)/tilesize;
             if(distance>39) continue;
             int strength=0, empty=0;
-            for(var g:guns) if(g.enabled && ((ItemTurret)g.block).targetGround &&
-                g.within(t,g.range()-2*tilesize)){
-                if(g.hasAmmo() && g.peekAmmo().collidesGround) strength+=g.block.size;
+            for(var g:guns) if(g.enabled && ((Turret)g.block).targetGround &&
+                Firepower.reaches(g,t.worldx(),t.worldy(),2*tilesize)){
+                if(Firepower.ground(g) && g.peekAmmo().collidesGround) strength+=g.block.size;
                 else empty++;
             }
             // An empty battery needs its feeder restored, not a duplicate.
@@ -247,8 +239,8 @@ final class FrontSupport{
                 if(Plan.available(gun)!=null || !Plan.pays(gun,2)) continue;
                 // The first pair guards the last stretch. A second pair
                 // should open fire earlier, with a separate supply lane.
-                boolean reinforce=guns.contains(g->g.hasAmmo() && g.block.size>=2 &&
-                    g.peekAmmo().collidesGround && g.within(target,g.range()-2*tilesize));
+                boolean reinforce=guns.contains(g->Firepower.ground(g) && g.block.size>=2 &&
+                    g.peekAmmo().collidesGround && Firepower.reaches(g,target.worldx(),target.worldy(),2*tilesize));
                 // The nearest buildable tile might not fit a whole pair, a
                 // wall and a feeder. Retry a different depth and either flank
                 // on later passes without searching the whole bank per tick.
@@ -256,11 +248,19 @@ final class FrontSupport{
                     int shift=trial==0 ? 0 : switch(round%3){case 0 -> 0; case 1 -> 6; default -> -6;};
                     Tile anchor=Solo.bankSpot(gun,core,new Seq<>(),target,trial==0?reinforce:!reinforce,shift);
                     if(anchor==null) continue;
+                    var prior=Auto.board.clearance.work;
                     if(GunRow.pair(gun,anchor,facing(anchor,target),core,target)){
                         Auto.log("solo","naval approach","ordered from bank near "+anchor.x+","+anchor.y+
                             " facing "+target.x+","+target.y+" with "+gun.name);
                         bankAt=state.tick+900;
                         return true;
+                    }
+                    // The winning position may require removing a wreck. Do
+                    // not spend its budget on a different shore in the meantime.
+                    if(prior!=Auto.board.clearance.work){
+                        nextBank=round;
+                        bankAt=state.tick+60;
+                        return false;
                     }
                     if(++attempts>=6) return false;
                 }
@@ -273,13 +273,13 @@ final class FrontSupport{
     boolean watch(Solo solo,CoreBuild core){
         if(state.tick<watchAt || !solo.may("shore post") || !Neck.found().contains(n->(n.kinds&4)!=0)) return false;
         watchAt=state.tick+900;
-        var guns=Solo.turrets();
+        var guns=Firepower.installed();
         if(guns.size<8 || core.items.get(Items.copper)<700) return false;
         Tile target=null, anchor=null;
         if(Leaks.now>0 && Leaks.x>=0){
             target=world.tileWorld(Leaks.x,Leaks.y);
-            if(target!=null && target.floor().isLiquid && guns.count(g->g.hasAmmo() &&
-                ((ItemTurret)g.block).targetGround && g.within(Leaks.x,Leaks.y,g.range()-tilesize))<2){
+            if(target!=null && target.floor().isLiquid && guns.count(g->Firepower.ground(g) &&
+                ((Turret)g.block).targetGround && Firepower.reaches(g,Leaks.x,Leaks.y,tilesize))<2){
                 anchor=Solo.bankSpot((ItemTurret)Blocks.salvo,core,new Seq<>(),target);
                 if(anchor==null && guns.size>=12 && Plan.pays(Blocks.salvo,3))
                     anchor=remotePost(core,(ItemTurret)Blocks.salvo,target);
@@ -288,7 +288,7 @@ final class FrontSupport{
         if(anchor==null){
             // Do not spend the opening budget on distant posts before the front is supplied.
             if(Leaks.now>0 || core.healthf()<0.9f || guns.size<22 || core.items.get(Items.graphite)<400 || core.team.data().plans.size>12 ||
-                guns.count(g->g.hasAmmo() && ((ItemTurret)g.block).targetGround)<12) return false;
+                guns.count(g->Firepower.ground(g) && ((Turret)g.block).targetGround)<12) return false;
             RaidSite raid=damagedPost(core,guns);
             if(raid!=null){
                 ItemTurret salvo=(ItemTurret)Blocks.salvo;
@@ -301,7 +301,7 @@ final class FrontSupport{
             target=null;
             var mines=core.team.data().buildings.select(b -> b instanceof Drill.DrillBuild && Deed.holds(b) && !b.within(core,32*tilesize));
             for(Building b:mines){
-                if(GunRow.posted(b.tile.x,b.tile.y)>0 || guns.contains(g -> g.hasAmmo() && g.within(b,g.range()-4*tilesize)) ||
+                if(GunRow.posted(b.tile.x,b.tile.y)>0 || guns.contains(g -> Firepower.ground(g) && g.within(b,g.range()-4*tilesize)) ||
                     mines.count(o -> o.within(b,14*tilesize))<4) continue;
                 anchor=b.tile;
                 break;
@@ -316,6 +316,21 @@ final class FrontSupport{
             return solo.order("shore post","battery duo 4 post="+anchor.x+","+anchor.y);
         }
         return false;
+    }
+
+    /** Existing, paid-for rows sometimes leave a diagonal seam between two faces. */
+    WallContinuity.Proposal inspectWalls(Solo solo,CoreBuild core){
+        if(state.tick<continuityAt || !Pilot.queueEmpty() || !solo.may("continuity")) return null;
+        continuityAt=state.tick+360;
+        return WallContinuity.propose(core);
+    }
+
+    boolean continuity(Solo solo,WallContinuity.Proposal proposal){
+        if(proposal==null || !Pilot.queueEmpty() || !solo.may("continuity")) return false;
+        Seq<BuildPlan> walls=proposal.commit();
+        if(walls.isEmpty()) return false;
+        Cmd.handed=walls;
+        return solo.order("continuity","handed close exposed wall seams");
     }
 
     /** Rows move or fill up, and a gun bought on its own never belonged to a row. Protect both. */
@@ -357,7 +372,7 @@ final class FrontSupport{
             if(walls.size >= 8) break;
         }
         GunRow.funded(walls, 20);
-        if(walls.isEmpty()) return false;
+        if(walls.isEmpty() || Auto.board.clearance.defer(walls)) return false;
         coverAt = state.tick + 1200;
         Cmd.handed = walls;
         return solo.order("shore", "handed cover exposed shore guns");
@@ -551,149 +566,53 @@ final class FrontSupport{
         return solo.order("support", "handed " + purpose);
     }
 
-    static boolean onDeposit(Building b){
-        if(b.team != Team.derelict || !b.isValid() ||
-            !(b.block instanceof mindustry.world.blocks.defense.Wall || b.block instanceof mindustry.world.blocks.distribution.Conveyor)
-            || b.items != null && b.items.total() != 0) return false;
-        for(int x = Plan.lo(b.block, b.tile.x); x <= Plan.hi(b.block, b.tile.x); x++)
-            for(int y = Plan.lo(b.block, b.tile.y); y <= Plan.hi(b.block, b.tile.y); y++){
-                Item item = world.tile(x, y).drop();
-                if(item != null && !item.lowPriority && item != Items.scrap) return true;
-            }
+    /** Recover only the three heavy weapons kept by the shared survey.
+     * Other wrecks, including old power plants and drills, are free sites. */
+    static boolean recoverable(Building b, CoreBuild core){
+        if(!SiteClearance.repairable(b) || !Auto.board.clearance.unclaimed(b) ||
+            !(b.block instanceof Turret turret) ||
+            !new BuildPlan(b.tile.x,b.tile.y,b.rotation,b.block).isDerelictRepair() ||
+            Plan.whyNot(b.block,b.tile.x,b.tile.y,b.rotation,null)!=null) return false;
+        if(b.within(core,turret.range)) return true;
+        for(Neck n:Neck.all(core)) if(b.within(n.x*tilesize,n.y*tilesize,turret.range-tilesize)) return true;
         return false;
     }
 
-    /** Idle reclamation still gets first choice of productive drill sites. */
-    boolean mines(CoreBuild core){
-        if(state.tick < miningAt || Team.derelict.data().buildings.isEmpty()) return false;
-        miningAt = state.tick + 1800;
-        Seq<Building> near = Team.derelict.data().buildings.select(b -> b.within(core, 32 * tilesize));
-        near.sort(b -> b.dst2(core));
-        if(core.items.get(Items.copper) < 500) return false;
-        near.sort(b -> -b.block.size);
-        for(Building b : near){
-            if(!(b.block instanceof Drill drill) || !claimable(b) || Neck.exposed(b.tile.x, b.tile.y, 0)) continue;
-            Building source = null;
-            if(drill.consPower != null){
-                for(Building s : core.team.data().buildings){
-                    if(s.block != Blocks.steamGenerator || !Deed.holds(s) ||
-                        Power.spare(s) < drill.consPower.usage + 4) continue;
-                    if(source == null || s.dst2(b) < source.dst2(b)) source = s;
+    boolean restore(Solo solo,CoreBuild core){
+        if(state.tick<survey || !solo.may("salvage") || !Pilot.queueEmpty()) return false;
+        survey=state.tick+1200;
+        if(coolant(solo,core)) return true;
+        for(Building b:Team.derelict.data().buildings){
+            if(!recoverable(b,core)) continue;
+            var plans=Seq.with(new BuildPlan(b.tile.x,b.tile.y,b.rotation,b.block));
+            if(b.block instanceof ItemTurret t && Solo.ammo(t,core)==null && !((ItemTurret.ItemTurretBuild)b).hasAmmo()) continue;
+            if(b.block.consPower!=null){
+                Building source=null;
+                for(Building s:core.team.data().buildings){
+                    if(s.power==null || !s.within(b,32*tilesize) || Power.spare(s)<b.block.consPower.usage ||
+                        !(s.block instanceof mindustry.world.blocks.power.PowerNode ||
+                          s.block instanceof mindustry.world.blocks.power.PowerGenerator)) continue;
+                    if(source==null || s.dst2(b)<source.dst2(b)) source=s;
                 }
-                if(source == null) continue;
+                if(source==null) continue;
+                try{ Spot.connect(source,plans.first(),plans); }catch(CmdError e){ continue; }
+                if(plans.contains(p->p.block!=b.block && Neck.exposed(p.x,p.y,0))) continue;
+                if(!Budget.shortage(Plan.cost(plans.select(p->p.block!=b.block))).isEmpty()) continue;
             }
-            for(Item item : new Item[]{Items.thorium, Items.coal, Items.titanium, Items.lead, Items.copper}){
-                if(core.items.get(item) > core.storageCapacity * 0.65f ||
-                    Plan.oreCount(drill, b.tile.x, b.tile.y, item) < drill.size || Plan.spills(drill, b.tile.x, b.tile.y, item)) continue;
-                Seq<BuildPlan> order = Seq.with(claim(b));
-                var edges = Seq.with(Edges.getEdges(drill.size));
-                edges.sort(e -> core.dst2((b.tile.x + e.x) * tilesize, (b.tile.y + e.y) * tilesize));
-                for(Point2 e : edges) try{
-                    int x = b.tile.x + e.x, y = b.tile.y + e.y;
-                    if(world.build(x, y) != null || Plan.whyNot(Blocks.conveyor, x, y, 0, order) != null) continue;
-                    Plan.Route route = Plan.route(Blocks.conveyor, x, y, core.tile.x, core.tile.y, order, item, 100);
-                    if(route.plans.isEmpty() || route.length > 1.5f * b.dst(core) / tilesize + 6) continue;
-                    Seq<BuildPlan> l = order.copy().addAll(route.plans);
-                    if(source != null) Spot.connect(source, l.first(), l);
-                    if(l.size > 50 || Gives.meets(l, true) != null || !claimable(b) || !Pilot.queueEmpty()) break;
-                    for(ItemStack s : Plan.cost(l).toSeq()) if(core.items.get(s.item) < s.amount * 2) return false;
-                    String err = Plan.order(l, false, "cmd", "salvage");
-                    if(err == null){
-                        Auto.log("solo", "salvage", "reclaim " + drill.name + " for " + item.name);
-                        return true;
-                    }
-                    break;
-                }catch(CmdError ignored){}
-            }
+            Cmd.handed=plans;
+            return solo.order("salvage","handed restore "+b.block.name);
         }
         return false;
     }
 
-    private static boolean claimable(Building b){
-        return b.team == Team.derelict && b.isValid() && b.tile != null
-            && new BuildPlan(b.tile.x, b.tile.y, b.rotation, b.block).isDerelictRepair()
-            && Plan.whyNot(b.block, b.tile.x, b.tile.y, b.rotation, null) == null;
-    }
-
-    private static BuildPlan claim(Building b){
-        return new BuildPlan(b.tile.x, b.tile.y, b.rotation, b.block);
-    }
-
-    private static boolean nearFront(Building b, CoreBuild core){
-        float reach = ((ItemTurret)b.block).range;
-        if(b.within(core, reach)) return true;
-        for(Neck n : Neck.all(core)) if(b.within(n.x * tilesize, n.y * tilesize, reach - tilesize)) return true;
+    private boolean coolant(Solo solo,CoreBuild core){
+        // A repaired Meltdown needs coolant before it can fire. Ammunition
+        // for the other two guns is handled by the ordinary Solo courier.
+        for(Building b:core.team.data().buildings) if(b.block==Blocks.meltdown && Deed.holds(b) &&
+            b.liquids!=null && b.liquids.currentAmount()<0.01f && b.power!=null && b.power.status>0.5f &&
+            !b.proximity.contains(n->n.team==core.team && n.block.hasLiquids))
+            return solo.order("salvage","water "+b.tile.x+","+b.tile.y);
         return false;
-    }
-
-    boolean restore(Solo solo, CoreBuild core){
-        if(state.tick < survey || !solo.may("salvage") || core.items.get(Items.thorium) < 80) return false;
-        survey = state.tick + 1800;
-        if(gun != null && (!gun.isValid() || gun.team != core.team)) gun = null;
-        if(gun == null){
-            for(Building b : Team.derelict.data().buildings){
-                if(b.block != Blocks.spectre || !nearFront(b, core) || !claimable(b)) continue;
-                //Only a same-block derelict repair is free. Re-check ownership before planning the mine.
-                gun = b;
-                attempts = 0;
-                producing = drilling = false;
-                plant = null;
-                Seq<BuildPlan> plans = Seq.with(claim(b));
-                if(indexer.hasOre(Items.thorium) && Plan.available(Blocks.laserDrill) == null){
-                    for(Building r : Team.derelict.data().buildings){
-                        if(r.block != Blocks.rtgGenerator || !r.within(gun, 40 * tilesize) || !claimable(r)) continue;
-                        if(plant == null || r.dst2(gun) < plant.dst2(gun)) plant = r;
-                    }
-                    if(plant != null) plans.add(claim(plant));
-                }
-                Cmd.handed = plans;
-                return solo.order("salvage", "handed reclaim derelict spectre" + (plant != null ? " and RTG" : ""));
-            }
-            return false;
-        }
-        if(plant == null || !plant.isValid() || plant.team != core.team) return false;
-        if(drilling){
-            Building site = world.build(drillX, drillY);
-            if(site == null || site.team != core.team || site.block != Blocks.laserDrill || site.power.graph != plant.power.graph){
-                Pilot.supplies.remove(plant);
-            }else if(site.efficiency > 0 && !producing){
-                producing = true;
-                Auto.log("solo", "local thorium", "laser drill operating at " + drillX + "," + drillY);
-            }
-            return false;
-        }
-        if(attempts >= 4 || !(gun instanceof ItemTurret.ItemTurretBuild battery) || !battery.hasAmmo()) return false;
-        attempts++;
-        survey = state.tick + 60 * 100;
-        try{
-            return Neck.coveredBy(battery, () -> {
-                Seq<BuildPlan> route = supply(core, gun, plant);
-                if(route == null) throw new CmdError("no affordable and clean route");
-                if(!Pilot.queueEmpty() || !plant.isValid() || plant.team != core.team) return false;
-                for(BuildPlan p : route){
-                    //Leave a full tile around anchors. The outer cells of a large block may touch the limit.
-                    for(int x = Plan.lo(p.block, p.x); x <= Plan.hi(p.block, p.x); x++)
-                        for(int y = Plan.lo(p.block, p.y); y <= Plan.hi(p.block, p.y); y++)
-                            if(Neck.exposed(x, y, 0) || world.build(x, y) != null)
-                                throw new CmdError("exposed or occupied tile " + x + "," + y);
-                    if(p.block == Blocks.laserDrill){
-                        drillX = p.x;
-                        drillY = p.y;
-                    }
-                }
-                String error = Plan.order(route, false, "cmd", null);
-                if(error != null) throw new CmdError(error);
-                drilling = true;
-                Pilot.supplies.put(plant, Seq.with(Items.thorium));
-                Auto.log("solo", "local thorium", "ordered laser drill to spectre with RTG, " + Plan.costText(route));
-                return true;
-            });
-        }catch(CmdError e){
-            Tile ore = indexer.findClosestOre(gun.x, gun.y, Items.thorium);
-            boolean beyond = ore != null && Neck.outside(ore.x, ore.y);
-            Auto.log("solo", "local thorium", e.getMessage() + (beyond ? " outside the line" : ""));
-            return false;
-        }
     }
 
     static Seq<BuildPlan> supply(CoreBuild core, Building gun, Building plant){

@@ -55,7 +55,7 @@ final class Depot{
             float v = 10;
             for(int tx = ax; tx < ax + 4; tx++) for(int ty = ay; ty < ay + 4; ty++){
                 Tile t = world.tile(tx, ty);
-                boolean box = tx >= bx && tx < bx + 2 && ty >= by && ty < by + 2, can = t != null && t.build == null && !t.solid() && t.floor().placeableOn && !t.floor().isDeep();
+                boolean box = tx >= bx && tx < bx + 2 && ty >= by && ty < by + 2, can = SiteClearance.space(t) && t.floor().placeableOn && !t.floor().isDeep();
                 if(box && (!can || valuable(t))) v = -99;
                 else if(!can) v -= 1.2f;
                 else if(t.overlay().itemDrop != null) v -= 0.7f;
@@ -136,9 +136,8 @@ final class Depot{
             for(int i=Plan.lo(block,x);i<=Plan.hi(block,x);i++) for(int j=Plan.lo(block,y);j<=Plan.hi(block,y);j++){
                 Tile t=world.tile(i,j);
                 if(t==null || valuable(t) || !t.floor().placeableOn || t.floor().isDeep()) return 0;
-                if(t.build==null){
-                    if(t.solid()) return 0;
-                }else if(block==Blocks.vault && (t.block()==Blocks.conveyor || t.block()==Blocks.titaniumConveyor)){
+                if(SiteClearance.space(t)) continue;
+                if(block==Blocks.vault && t.team()==c.team && (t.block()==Blocks.conveyor || t.block()==Blocks.titaniumConveyor)){
                     tail=true;
                 }else return 0;
             }
