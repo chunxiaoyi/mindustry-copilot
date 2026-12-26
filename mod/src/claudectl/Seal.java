@@ -198,7 +198,7 @@ class Seal{
     static Seq<Neck> look(CoreBuild c, int limit){
         Seq<Neck> found = foot(c, limit);
         pending = false;
-        if(waysOn) for(int kind : new int[]{2, 4}) others(c, kind, found);
+        if(waysOn) for(Mobility mode : new Mobility[]{Mobility.legs,Mobility.ship,Mobility.hover}) others(c, mode, found);
         return found;
     }
 
@@ -212,7 +212,8 @@ class Seal{
      * so there the guns alone have to do it: they stand as far out as there is safe ground beside that way. When it leads
      * past guns that hold a gate anyway, these are the ones.
      */
-    private static void others(CoreBuild c, int kind, Seq<Neck> found){
+    private static void others(CoreBuild c, Mobility mode, Seq<Neck> found){
+        int kind=mode.bit;
         Seq<Tile> starts = new Seq<>();
         for(SpawnGroup g : Broods.all()){
             if(g.type.flying || Neck.kind(g.type) != kind) continue;
@@ -221,7 +222,7 @@ class Seal{
             if(comes) for(Tile t : spawner.getSpawns()) if((g.spawn == -1 || g.spawn == t.pos()) && (kind != 4 || t.floor().isLiquid)) starts.addUnique(t);
         }
         if(starts.isEmpty() || steps == null || net.client()) return;
-        Pathfinder.Flowfield f = pathfinder.getField(state.rules.waveTeam, kind == 2 ? Pathfinder.costLegs : Pathfinder.costNaval, Pathfinder.fieldCore);
+        Pathfinder.Flowfield f = pathfinder.getField(state.rules.waveTeam, mode.cost, Pathfinder.fieldCore);
         for(Tile s : starts){
             Slice.breathe();
             Seq<Tile> way = new Seq<>();
@@ -229,7 +230,7 @@ class Seal{
             for(int i = 0; i < 6000; i++){
                 Tile o = pathfinder.getTargetTile(t, f);
                 //ships go as far as the water does
-                if(o == null || o == t || kind == 4 && (!o.floor().isLiquid || o.build instanceof CoreBuild)) break;
+                if(o == null || o == t || !mode.terrain(o) || kind == 4 && o.build instanceof CoreBuild) break;
                 way.add(o);
                 t = o;
             }
@@ -239,6 +240,8 @@ class Seal{
             }
             int end = way.size - 1;
             Neck by = found.find(n -> {
+                if((n.kinds & kind)==0) return false;
+                if(mode==Mobility.ship) return n.joins(way);
                 for(int i = Math.max(0, end - 200); i <= end - 6; i++) if(Mathf.dst(way.get(i).x, way.get(i).y, n.px, n.py) < 10) return true;
                 return false;
             });

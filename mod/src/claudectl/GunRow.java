@@ -28,6 +28,7 @@ class GunRow{
     /** tiles of a lane at most, and how few are still worth one */
     static final int most = 15, least = 6;
     private static Object map;
+    private static double refusedAt;
     /** while it plans for itself its own ground is free */
     private static boolean own;
 
@@ -69,6 +70,7 @@ class GunRow{
         all.clear();
         Neck.reset();
         map = null;
+        refusedAt = -1e9;
     }
 
     private static void look(){
@@ -171,9 +173,25 @@ class GunRow{
         return false;
     }
 
+    // Judge development by the battery already in service. A temporary
+    // shortage of graphite does not make a developed base an opening again.
+    static boolean established(CoreBuild core){
+        if(core==null) return false;
+        int heavy=0;
+        for(Building b:core.team.data().buildings) if(b instanceof ItemTurret.ItemTurretBuild && b.block.size>=2){
+            if(++heavy>=6 || state.wave>=10 && heavy>=2) return true;
+        }
+        return false;
+    }
+
+    static boolean starter(Block b){
+        return b instanceof ItemTurret && b.size==1;
+    }
+
     /** Never queue repairs behind a gun that needs graphite we no longer have. Leave deferred plans in team history. */
     static void funded(Seq<BuildPlan> plans, int limit){
         CoreBuild core = player.team().core();
+        if(plans.contains(p -> starter(p.block)) && established(core)) plans.removeAll(p -> starter(p.block));
         if(core == null || state.rules.infiniteResources || plans.isEmpty()) return;
         ItemSeq used = new ItemSeq();
         float scale = state.rules.buildCostMultiplier;
@@ -1029,12 +1047,14 @@ class GunRow{
     private Seq<BuildPlan> grow(ItemTurret t,int n,int retries,boolean allowWater){
         Seq<BuildPlan> l = new Seq<>();
         Seq<int[]> at = free(t);
+        CoreBuild core = player.team().core();
+        boolean fixed = onsite && established(core);
+        if(fixed && item==null && guns().any()) return l;
         if(onsite && item == null && !post) n = Math.min(n, Math.max(0, 2 - many()));
         at.truncate(n);
         int far = -1;
         for(int[] s : at) far = Math.max(far, s[2]);
         if(item != null) lay(far, l);
-        CoreBuild core = player.team().core();
         int front=seaSide();
         int before=l.size;
         if(allowWater && !post && front!=0 && hasScreen() && core!=null && at.any() && t.coolant!=null &&
@@ -1066,15 +1086,25 @@ class GunRow{
         if(cooled && item!=null && !state.rules.infiniteResources && !core.team.rules().infiniteResources){
             for(ItemStack price:Plan.cost(l).toSeq()) if(core.items.get(price.item)<price.amount) return grow(t,n,retries,false);
         }
+        // An item remembered by the row is not proof its inlet survived.
+        if(fixed && item!=null && at.any() && !serves(core,l,at)){
+            if(at.size>1) return grow(t,1,retries,allowWater);
+            if(state.tick-refusedAt>=600){
+                Auto.log("solo","battery at "+x+","+y,"hold extension, check "+item.name+" feed and build cost");
+                refusedAt=state.tick;
+            }
+            return new Seq<>();
+        }
         //Try to buy the inlet and the first guns together, before further construction can cut the route.
-        if(onsite && !post && core != null && item == null && far >= 0 && guns().isEmpty()){
+        if(onsite && (!post || fixed) && core != null && item == null && far >= 0 && guns().isEmpty()){
             double previous = since;
             // A drill must see the planned walls and guns as occupied too. Try a dedicated
             // deposit before falling back to the small hand-fed emergency pair.
-            for(int attempt = 0; attempt < (neck!=null ? 2 : 1); attempt++){
+            for(int attempt = 0; attempt < (fixed ? 3 : neck!=null ? 2 : 1); attempt++){
                 try{
                     Seq<BuildPlan> supplied = attempt == 0 ? store(core,new Seq<>(),null,l,far)
-                        : dug(new Seq<>(),null,Math.min(120,each * at.size),l,far);
+                        : attempt==1 ? dug(new Seq<>(),null,Math.min(120,each * at.size),l,far)
+                        : way(core,l,far);
                     if(supplied != null && (attempt == 0 || supplied.size <= l.size+40) && serves(core,supplied,at)){
                         rememberSource(supplied,true);
                         return supplied;
@@ -1115,7 +1145,11 @@ class GunRow{
             }
             // A single emergency pair is affordable to hand-feed. Never
             // repeat it along the same approach after a supply search failed.
-            if(unfed(neck,this)){
+            if(fixed || unfed(neck,this)){
+                if(fixed && state.tick-refusedAt>=600){
+                    Auto.log("solo","battery at "+x+","+y,"defer "+t.name+", no funded clean ammunition route from core, mine or belt");
+                    refusedAt=state.tick;
+                }
                 all.remove(this,true);
                 return new Seq<>();
             }
@@ -1153,6 +1187,7 @@ class GunRow{
     /** One without a belt that has turrets, null when all are served. */
     static @Nullable GunRow hungry(){
         look();
+        GunRow weak=null;
         for(GunRow b : all){
             //its line was shot to pieces or never came to be
             if(b.item != null && state.tick - b.since > 60 * 150 && b.guns().any() && !b.runs()){
@@ -1160,9 +1195,12 @@ class GunRow{
                 Building tap = b.source == -1 ? null : world.build(b.source);
                 if(tap == null || tap.config() != b.item || world.build(b.x, b.y) == null || player.team().core().items.has(b.item)) b.item = null;
             }
-            if((b.item == null && b.guns().size >= 2 || b.thirsty()) && b.held() && state.tick >= b.later) return b;
+            if(state.tick < b.later) continue;
+            // A shifted front must not orphan a surviving inland battery.
+            if(b.item==null && b.guns().any() && (b.held() || !Neck.outside(b.x,b.y))) return b;
+            if(weak==null && b.thirsty() && b.held()) weak=b;
         }
-        return null;
+        return weak;
     }
 
     /** what a gun shoots away in a minute of an ordinary fight, spread over the time between two waves */
@@ -1178,6 +1216,7 @@ class GunRow{
             measured = state.tick;
             Building b = world.build(x, y);
             supply = b == null ? 0 : rate(b, item, null);
+            if(supply==0 && b!=null) supply=rate(new Grid().flow(),b,item,null);
         }
         return supply;
     }
@@ -1250,6 +1289,35 @@ class GunRow{
         return at.block instanceof Conveyor c ? Math.min(sum, c.displayedSpeed * 60f) : sum;
     }
 
+    // A bridge can feed a router, not just a conveyor. Trace directed edges
+    // when the local estimate misses such a chain. Items left on a broken
+    // belt do not constitute a source. This is a budget, not measured output.
+    static float rate(Flow flow,Building at,Item i,@Nullable ObjectSet<Building> through){
+        float local=rate(at,i,through);
+        if(local>0) return local;
+        Flow.Node start=flow.at(at.tile.x,at.tile.y);
+        long bit=Flow.bit(i);
+        if(start==null || start.items!=bit) return 0;
+        Seq<Flow.Node> open=Seq.with(start);
+        ObjectSet<Flow.Node> seen=new ObjectSet<>();
+        float estimate=0;
+        while(open.any()){
+            Flow.Node n=open.pop();
+            if(!seen.add(n) || n.build==null || n.build.team!=at.team || !n.build.enabled) continue;
+            if(through!=null) through.add(n.build);
+            if(n.block==Blocks.unloader && n.config==i && n.set==0 && !n.shut &&
+                n.build.proximity.contains(b->b.team==at.team && b.block instanceof mindustry.world.blocks.storage.StorageBlock &&
+                    b.items!=null && b.items.has(i))) estimate=120;
+            else if(n.build instanceof Drill.DrillBuild drill && drill.dominantItem==i)
+                estimate+=DrillFlow.capacity(drill)/Math.max(1,drill.proximity.count(b->Flow.carrier(b.block)));
+            else if(n.block instanceof GenericCrafter c && c.outputItem!=null && c.outputItem.item==i)
+                estimate+=3600f/c.craftTime*c.outputItem.amount*n.build.efficiency;
+            else if(Flow.carrier(n.block)) for(int k=0;k<n.from.size;k++)
+                if((n.fromItems.get(k)&bit)!=0) open.add(n.from.get(k));
+        }
+        return Math.min(120,estimate);
+    }
+
     private boolean runs(){
         Flow.Node n = new Grid().flow().at(x, y);
         return n != null && item != null && (n.items & Flow.bit(item)) != 0;
@@ -1272,7 +1340,7 @@ class GunRow{
         try{
             Item had = before = item;
             double was = since;
-            Seq<BuildPlan> l = way(core);
+            Seq<BuildPlan> l = way(core,new Seq<>(),0);
             if(onsite){
                 float cost = 0;
                 for(BuildPlan p : l) for(ItemStack k : p.block.requirements) if(k.item == Items.copper) cost += k.amount * state.rules.buildCostMultiplier;
@@ -1312,7 +1380,7 @@ class GunRow{
     private final IntIntMap refused = new IntIntMap();
 
     /** The lane as far as turrets stand, and the way to it from the closest belt that carries nothing but what they shoot. */
-    private Seq<BuildPlan> way(CoreBuild core){
+    private Seq<BuildPlan> way(CoreBuild core,Seq<BuildPlan> pending,int extent){
         if(gates() && !Plan.pays(Blocks.underflowGate, 4)) throw new CmdError("the core can't pay the gates of such a row yet");
         Seq<Turret.TurretBuild> guns = guns();
         Flow flow = new Grid().flow();
@@ -1322,13 +1390,14 @@ class GunRow{
             Flow.Node n = flow.at(b.tile.x, b.tile.y);
             if(n == null || Long.bitCount(n.items) != 1) continue;
             Item i = content.items().find(o -> n.items == Flow.bit(o));
-            if(i != null && !guns.contains(t -> !(t.block instanceof ItemTurret k) || !k.ammoTypes.containsKey(i))) belts.put(b, i);
+            if(i != null && !guns.contains(t -> !(t.block instanceof ItemTurret k) || !k.ammoTypes.containsKey(i)) &&
+                !pending.contains(p -> p.block instanceof ItemTurret k && !k.ammoTypes.containsKey(i))) belts.put(b, i);
         }
         Seq<Building> near = belts.keys().toSeq().sort(b -> b.dst2(x * tilesize, y * tilesize));
         Building lane = item == null ? null : world.build(x - Geometry.d4x(d), y - Geometry.d4y(d));
         boolean second = fed && lane != null && lane.team == player.team();
         CmdError none = null;
-        if(onsite){
+        if(onsite && pending.isEmpty()){
             float want = Math.min(200, each * Math.max(6, guns.size));
             //from the middle of a match on the store is full: that shoots further than any mine
             if(second || rich(core, guns)) try{
@@ -1340,7 +1409,7 @@ class GunRow{
             }
             //until then a few drills right beside the guns: a short line that hangs on nothing else. Only a good belt that passes close by is better
             Building by = near.isEmpty() ? null : near.first();
-            if(state.tick >= digAgain && (second || by == null || !by.within(x * tilesize, y * tilesize, 8 * tilesize) || rate(by, belts.get(by), null) < want)) try{
+            if(state.tick >= digAgain && (second || by == null || !by.within(x * tilesize, y * tilesize, 8 * tilesize) || rate(flow,by, belts.get(by), null) < want)) try{
                 Seq<BuildPlan> l = pure(dug(guns, second ? lane : null, want));
                 //when the order is refused after all the other ways get their turn
                 digAgain = state.tick + 60 * 180;
@@ -1355,14 +1424,14 @@ class GunRow{
         if(fed){
             float want = Math.min(200, each * Math.max(6, guns.size));
             ObjectSet<Building> own = new ObjectSet<>();
-            float now = second ? rate(lane, item, own) : 0;
+            float now = second ? rate(flow,lane, item, own) : 0;
             if(second) near.removeAll(b -> belts.get(b) != item || own.contains(b));
             //one place every few tiles is enough to ask
             Seq<Building> some = new Seq<>();
             for(Building b : near) if(some.size < 60 && !some.contains(o -> o.within(b, 4 * tilesize))) some.add(b);
             ObjectFloatMap<Building> cost = new ObjectFloatMap<>();
             for(Building b : some){
-                float r = rate(b, belts.get(b), null);
+                float r = rate(flow,b, belts.get(b), null);
                 //the way counts, and what it brings counts as far as it is needed
                 cost.put(b, r < Math.max(10, now * 1.3f) ? 1e9f : (b.dst(x * tilesize, y * tilesize) / tilesize + 15) / Math.min(r, want));
             }
@@ -1377,7 +1446,7 @@ class GunRow{
                 Auto.log("solo", "from the core", "no belt for the " + this + ": " + e.getMessage());
             }
             if(second && some.isEmpty()) throw new CmdError("no belt brings more " + item.name + " than the one that is there");
-            if(some.any()) near = some;
+            if(some.any() || pending.any() || established(core)) near = some;
         }
         CmdError no = none;
         //a few drills of its own are cheaper than a belt from the other end of the base
@@ -1402,8 +1471,8 @@ class GunRow{
             if(++tries > 8) break;
             own = true;
             try{
-                Seq<BuildPlan> l = new Seq<>();
-                int far = 0;
+                Seq<BuildPlan> l = new Seq<>(pending);
+                int far = extent;
                 for(int[] s : slots()) if(world.build(s[0], s[1]) instanceof Turret.TurretBuild) far = Math.max(far, s[2]);
                 lay(far, l);
                 Grid g = new Grid();
@@ -1428,6 +1497,7 @@ class GunRow{
                     to.end(x - Geometry.d4x(d), y - Geometry.d4y(d), d);
                 }
                 Track.Line line = Track.find(g, from, to, Blocks.conveyor);
+                if(pending.any() && line.plans.contains(p->Plan.whyNot(p.block,p.x,p.y,p.rotation,l)!=null)) continue;
                 l.addAll(line.plans);
                 pure(l);
                 item = i;

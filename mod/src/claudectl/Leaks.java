@@ -31,9 +31,16 @@ final class Leaks{
         float stood;
         int x, y;
         boolean in;
+        mindustry.world.Tile previous, entry;
     }
 
     private static final IntMap<Foe> foes = new IntMap<>();
+
+    static mindustry.world.Tile entry(Unit u){
+        Foe f=foes.get(u.id);
+        if(f==null || f.entry==null) return world.tileWorld(u.x,u.y);
+        return f.entry;
+    }
     /** per way in: what was shot down there in this wave in health, and that times how long it took */
     private static final ObjectFloatMap<Neck> down = new ObjectFloatMap<>(), took = new ObjectFloatMap<>();
     /** as long as they may take to die: the wall has to stand that long */
@@ -58,24 +65,30 @@ final class Leaks{
     private Leaks(){
     }
 
-    /** Ships may flank a land cut without ever crossing its outside mask. Only
-     * count a breach well behind an actual naval line, once per unit. */
-    static Neck bypass(Unit u,Seq<Neck> ways){
-        if(Neck.kind(u.type)!=4 || through.contains(u.id)) return null;
-        var c=state.rules.defaultTeam.core();
-        if(c==null || !u.within(c,36*tilesize)) return null;
+    /** Credit a bypass only to the corresponding approach. A ship never
+     * crosses a land cut just because it enters an adjacent deep tile. */
+    static Neck nearest(Unit u,Seq<Neck> ways){
         Neck nearest=null;
         float distance=Float.MAX_VALUE;
-        for(Neck n:ways) if((n.kinds&4)!=0){
+        for(Neck n:ways) if(n.takes(u.type)){
             float d=Mathf.dst2(n.x,n.y,u.tileX(),u.tileY());
             if(d<distance){ nearest=n; distance=d; }
         }
+        return nearest;
+    }
+
+    static Neck bypass(Unit u,Seq<Neck> ways){
+        if(Neck.kind(u.type)==1 || u.isFlying() || through.contains(u.id)) return null;
+        var c=state.rules.defaultTeam.core();
+        if(c==null || !u.within(c,36*tilesize)) return null;
+        Neck nearest=nearest(u,ways);
         if(nearest==null) return null;
         float bank=c.dst(nearest.px*tilesize,nearest.py*tilesize);
         return u.dst(c)+6*tilesize<bank ? nearest : null;
     }
 
     static void reset(){
+        DefenseSectors.reset();
         outside.clear();
         through.clear();
         foes.clear();
@@ -96,10 +109,9 @@ final class Leaks{
         if(state.tick < next) return null;
         next = state.tick + 15;
         Seq<Neck> l = Neck.found();
-        if(l.isEmpty()) return null;
         Unit first = null;
         for(Unit u : Groups.unit){
-            if(u.team != state.rules.waveTeam || u.type.flying) continue;
+            if(u.team != state.rules.waveTeam) continue;
             Foe f = foes.get(u.id);
             float hp = u.health + u.shield;
             if(f == null){
@@ -107,10 +119,15 @@ final class Leaks{
                 f.full = f.last = hp;
             }
             f.seen = state.tick;
+            if(!f.in && world.tileWorld(u.x,u.y)!=null && (f.previous==null || !u.within(f.previous,9*tilesize))){
+                f.entry=f.previous;
+                f.previous=world.tileWorld(u.x,u.y);
+            }
+            if(u.type.flying || u.isFlying()) continue;
             if(hp > f.full) f.full = hp;
             //in a crowd the guns shoot at one after the other: who waits at the wall for his turn counts from when he got there
             if(f.hit < 0){
-                Neck n = l.select(o -> o.takes(u.type)).min(o -> Mathf.dst2(o.x, o.y, u.tileX(), u.tileY()));
+                Neck n = nearest(u,l);
                 if(n != null && Mathf.dst(n.x, n.y, u.tileX(), u.tileY()) < (hp < f.full - 1f ? 45 : crowd ? 12 : -1)){
                     f.hit = state.tick;
                     f.at = n;
@@ -120,13 +137,16 @@ final class Leaks{
             f.x = u.tileX();
             f.y = u.tileY();
             Neck bypass = bypass(u,l);
-            if(bypass==null && Neck.outside(u.tileX(), u.tileY())){
+            if(bypass==null && (Neck.kind(u.type)!=1 || Neck.outside(u.tileX(), u.tileY()))){
                 if(outside.add(u.id)) came += u.health + u.shield;
                 continue;
             }
             if(bypass!=null && outside.add(u.id)) came+=u.health+u.shield;
-            if(!outside.contains(u.id) || !through.add(u.id)) continue;
-            Neck n = bypass!=null ? bypass : l.min(o -> Mathf.dst2(o.x, o.y, u.tileX(), u.tileY()));
+            if(!outside.contains(u.id) || through.contains(u.id)) continue;
+            Neck n = bypass!=null ? bypass : nearest(u,l);
+            if(n==null) continue;
+            through.add(u.id);
+            if(world.tileWorld(u.x,u.y)!=null) DefenseSectors.fail(Mobility.of(u.type),world.tileWorld(u.x,u.y),entry(u),null);
             f.in = true;
             //stopped by the wall and in after all, or no wall in the way at all
             if(Neck.kind(u.type) == 1){

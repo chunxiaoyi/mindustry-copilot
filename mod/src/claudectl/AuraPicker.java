@@ -7,6 +7,7 @@ import mindustry.entities.units.*;
 import mindustry.gen.*;
 import mindustry.type.*;
 import mindustry.world.*;
+import mindustry.world.blocks.defense.ForceProjector;
 import mindustry.world.blocks.power.*;
 
 import java.util.*;
@@ -217,6 +218,15 @@ class AuraPicker{
         if(halo[s.kind.family].harms(s.kind, s.x, s.y)){
             if(remember) refuse(b, at, "would starve a reactor", false);
             return false;
+        }
+        if(b instanceof ForceProjector shield){
+            Seq<BuildPlan> walls=AuraScreen.propose(site,shield,s.x,s.y,others);
+            if(walls==null){
+                if(remember) refuse(b,at,"no wall in front",false);
+                return false;
+            }
+            others.addAll(walls);
+            s.with.addAll(walls);
         }
         s.wire = cheat ? new AuraSite.Wire() : site.wire(b, s.x, s.y, others, grown, s.kind.draw);
         s.asks = s.needs = s.kind.draw;

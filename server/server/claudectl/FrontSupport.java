@@ -26,14 +26,16 @@ final class FrontSupport{
     private double works;
     private double coverAt;
     private double miningAt;
-    private double watchAt, pairAt;
+    private double watchAt, pairAt, bankAt;
+    private int nextBank;
     private Building hangar, second, third;
 
     void reset(){
         gun = plant = null;
         survey = attempts = 0;
         producing = drilling = false;
-        pairAt = watchAt = miningAt = coverAt = works = 0;
+        bankAt = pairAt = watchAt = miningAt = coverAt = works = 0;
+        nextBank=0;
         hangar = second = third = null;
     }
 
@@ -206,6 +208,67 @@ final class FrontSupport{
         return target==null?null:new RaidSite(mine,target);
     }
 
+    /** Do not wait for a ship to enter the base. Land cuts and the shortest
+     * currently active path do not describe every navigable approach. */
+    boolean banks(CoreBuild core){
+        if(state.tick<bankAt || SeaLanes.approaches().isEmpty() || !Pilot.queueEmpty()) return false;
+        bankAt=state.tick+300;
+        var guns=Solo.turrets();
+        if(guns.size<4 || core.healthf()<0.85f || core.items.get(Items.copper)<500 ||
+            core.items.get(Items.lead)<200) return false;
+        Seq<Tile> gaps=new Seq<>();
+        var scores=new ObjectFloatMap<Tile>();
+        Seq<Tile> approaches=SeaLanes.approaches().copy();
+        for(var s:DefenseSectors.active()) if(s.mode==Mobility.ship && s.failures>0){
+            approaches.addUnique(s.breach);
+            if(s.failures>=2) approaches.addUnique(s.entry);
+        }
+        for(Tile t:approaches){
+            float distance=core.dst(t)/tilesize;
+            if(distance>39) continue;
+            int strength=0, empty=0;
+            for(var g:guns) if(g.enabled && ((ItemTurret)g.block).targetGround &&
+                g.within(t,g.range()-2*tilesize)){
+                if(g.hasAmmo() && g.peekAmmo().collidesGround) strength+=g.block.size;
+                else empty++;
+            }
+            // An empty battery needs its feeder restored, not a duplicate.
+            int pressure=DefenseSectors.pressure(Mobility.ship,t);
+            if(empty>=2 || strength>=(state.wave<10 && pressure==0 ? 4 : 8)+Math.max(0,pressure-1)*2) continue;
+            gaps.add(t);
+            scores.put(t,distance+strength*1.5f-20*pressure);
+        }
+        gaps.sort(t->scores.get(t,0));
+        int attempts=0, round=nextBank++;
+        for(Tile target:gaps){
+            for(Block block:new Block[]{Blocks.cyclone,Blocks.salvo}){
+                if(block==Blocks.cyclone && (state.wave<10 || core.items.get(Items.metaglass)<500)) continue;
+                ItemTurret gun=(ItemTurret)block;
+                if(Plan.available(gun)!=null || !Plan.pays(gun,2)) continue;
+                // The first pair guards the last stretch. A second pair
+                // should open fire earlier, with a separate supply lane.
+                boolean reinforce=guns.contains(g->g.hasAmmo() && g.block.size>=2 &&
+                    g.peekAmmo().collidesGround && g.within(target,g.range()-2*tilesize));
+                // The nearest buildable tile might not fit a whole pair, a
+                // wall and a feeder. Retry a different depth and either flank
+                // on later passes without searching the whole bank per tick.
+                for(int trial=0;trial<2;trial++){
+                    int shift=trial==0 ? 0 : switch(round%3){case 0 -> 0; case 1 -> 6; default -> -6;};
+                    Tile anchor=Solo.bankSpot(gun,core,new Seq<>(),target,trial==0?reinforce:!reinforce,shift);
+                    if(anchor==null) continue;
+                    if(GunRow.pair(gun,anchor,facing(anchor,target),core,target)){
+                        Auto.log("solo","naval approach","ordered from bank near "+anchor.x+","+anchor.y+
+                            " facing "+target.x+","+target.y+" with "+gun.name);
+                        bankAt=state.tick+900;
+                        return true;
+                    }
+                    if(++attempts>=6) return false;
+                }
+            }
+        }
+        return false;
+    }
+
     /** Mining districts inside a coarse land perimeter can still be reached by ships or aircraft. */
     boolean watch(Solo solo,CoreBuild core){
         if(state.tick<watchAt || !solo.may("shore post") || !Neck.found().contains(n->(n.kinds&4)!=0)) return false;
@@ -248,7 +311,7 @@ final class FrontSupport{
         int dir=target==null?facing(core.tile,anchor):facing(anchor,target);
         if(Plan.available(Blocks.salvo)==null && GunRow.pair((ItemTurret)Blocks.salvo,anchor,dir,core,target)) return true;
         // A remote outpost can use short-range local ammunition, without a belt across the map.
-        if(target==null && GunRow.posted(anchor.x,anchor.y)==0 && Plan.pays(Blocks.duo,6)){
+        if(target==null && !GunRow.established(core) && GunRow.posted(anchor.x,anchor.y)==0 && Plan.pays(Blocks.duo,6)){
             watchAt=state.tick+2700;
             return solo.order("shore post","battery duo 4 post="+anchor.x+","+anchor.y);
         }
@@ -283,7 +346,7 @@ final class FrontSupport{
             // Only close a second face once a working inlet is actually present.
             if(walls.size<8 && gun.hasAmmo() && gun.proximity.contains(b -> b.team==gun.team &&
                 b.block instanceof mindustry.world.blocks.distribution.Conveyor && b.front()==gun)){
-                int sides=Neck.faces(gun.tile.x,gun.tile.y,gun.range()/tilesize,7).mask();
+                int sides=Neck.faces(gun.tile.x,gun.tile.y,gun.range()/tilesize,Mobility.surface).mask();
                 for(int k=0;k<4;k++) if(k!=side && (sides&(1<<k))!=0){
                     int first=walls.size;
                     protect(gun,k,wall,walls);

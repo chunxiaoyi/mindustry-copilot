@@ -139,7 +139,16 @@ final class Skies{
     static @Nullable Tile best(Team us, float range, Seq<? extends Building> guns, CoreBuild core){
         Seq<Line> l = lines(us);
         if(l.isEmpty()) return null;
-        float all = l.sumf(o -> o.weight), value = 0;
+        float all=0, value=0;
+        float[] weights=new float[l.size];
+        for(int i=0;i<l.size;i++){
+            Line path=l.get(i);
+            int pressure=0;
+            for(var s:DefenseSectors.active()) if(s.mode==Mobility.air &&
+                path.within(s.breach.worldx(),s.breach.worldy(),12*tilesize)>0)
+                pressure=Math.max(pressure,s.failures);
+            all+=weights[i]=path.weight*(1+pressure);
+        }
         float[] has = new float[l.size];
         for(int i = 0; i < l.size; i++) for(Building b : guns) has[i] += l.get(i).within(b.x, b.y, range) / (1.2f * range);
         Tile best = null;
@@ -148,7 +157,7 @@ final class Skies{
             float home = t.dst(core) / tilesize;
             if(home > 60 || Neck.outside(x, y) || t.solid() && t.build == null) continue;
             float v = 0;
-            for(int i = 0; i < l.size; i++) v += l.get(i).weight / all * l.get(i).within(t.worldx(), t.worldy(), range * 0.9f) / (1.8f * range) / (1f + 0.25f * has[i]);
+            for(int i = 0; i < l.size; i++) v += weights[i] / all * l.get(i).within(t.worldx(), t.worldy(), range * 0.9f) / (1.8f * range) / (1f + 0.25f * has[i]);
             v -= 0.006f * home;
             if(v > value){
                 value = v;

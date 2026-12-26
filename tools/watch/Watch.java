@@ -6,6 +6,17 @@ import java.util.zip.*;
 
 /** Starts the 160.9 servers that 对局.txt names, each of them can go to every map of 地图.txt (/map 7 in the chat), for people to join and watch. In the chat: /speed 8 changes gear, /to 20 runs ahead to wave 20. Closing the window stops them. */
 public class Watch{
+    static int available(int first){
+        for(int port=first;port>0 && port<=65535 && port<=first+20;port++){
+            try(var tcp=new java.net.ServerSocket(port);var udp=new java.net.DatagramSocket(port)){
+                return port;
+            }catch(IOException busy){
+                // Mindustry needs both transports. Never probe an existing session by joining it.
+            }
+        }
+        return -1;
+    }
+
     public static void main(String[] a) throws Exception{
         Path home = Path.of("").toAbsolutePath(), jar = home.resolve("server-release.jar"), mod;
         try(var l = Files.list(home)){ mod = l.filter(p -> p.getFileName().toString().matches("claude-control.*\\.jar")).findFirst().orElseThrow(); }
@@ -18,12 +29,13 @@ public class Watch{
             line = line.replace("\uFEFF", "").trim();
             if(line.isEmpty() || line.startsWith("#")) continue;
             String[] w = line.split("\\s+");
-            try(var probe = new java.net.Socket("127.0.0.1", Integer.parseInt(w[0]))){
-                System.out.println("端口 " + w[0] + " 还被旧的观战窗口占着，这一场没开。关掉旧窗口再点一次开看。");
+            int firstPort=Integer.parseInt(w[0]),port=available(firstPort);
+            if(port<0){
+                System.out.println("从 " + firstPort + " 起没有空闲端口，这一场没开。");
                 continue;
-            }catch(IOException free){
-                //nobody listens there
             }
+            if(port!=firstPort) System.out.println("端口 " + firstPort + " 已占用，本场改用 " + port + "。");
+            w[0]=Integer.toString(port);
             Path d = home.resolve("运行").resolve(w[0]), bench = d.resolve("config/claude-control/bench");
             Files.createDirectories(d.resolve("config/mods")); Files.createDirectories(d.resolve("config/maps")); Files.createDirectories(bench);
             Files.copy(mod, d.resolve("config/mods/claude-control.jar"), StandardCopyOption.REPLACE_EXISTING);

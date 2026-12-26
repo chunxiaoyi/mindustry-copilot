@@ -142,17 +142,17 @@ final class LocalIndustry{
             b == Blocks.bridgeConduit || b == Blocks.liquidJunction;
     }
 
-    private static boolean clear(Block b, int x, int y){
+    static boolean clear(Block b, int x, int y){
         for(int i = Plan.lo(b,x); i <= Plan.hi(b,x); i++) for(int j = Plan.lo(b,y); j <= Plan.hi(b,y); j++){
             Tile t = world.tile(i,j);
-            if(t == null || t.build != null && (!Auto.board.managed || Auto.board.clearance.blocker(t.build)==null) ||
+            if(t == null || SeaLanes.exposed(i,j) || t.build != null && (!Auto.board.managed || Auto.board.clearance.blocker(t.build)==null) ||
                 t.drop() != null && !t.drop().lowPriority ||
                 t.floor().attributes.get(mindustry.world.meta.Attribute.heat) > 0) return false;
         }
         return true;
     }
 
-    private static boolean canAdd(Block b, int x, int y, int d, Seq<BuildPlan> l){
+    static boolean canAdd(Block b, int x, int y, int d, Seq<BuildPlan> l){
         return clear(b,x,y) && Plan.whyNot(b,x,y,d,l,"cmd",new Seq<>()) == null;
     }
 
@@ -176,44 +176,12 @@ final class LocalIndustry{
         return total;
     }
 
-    private static boolean startPower(Seq<BuildPlan> l){
-        BuildPlan root = l.find(p -> p.block == Blocks.powerNode);
-        if(root == null) return false;
-        root.config = null;
-        for(int r = 3; r <= 9; r++) for(int i = -r; i <= r; i++) for(int j = -r; j <= r; j++){
-            if(Math.max(Math.abs(i),Math.abs(j)) != r) continue;
-            int x = root.x+i, y = root.y+j;
-            if(!canAdd(Blocks.powerNodeLarge,x,y,0,l)) continue;
-            Seq<Point2> links = Seq.with(new Point2(-i,-j));
-            boolean valid = true;
-            for(BuildPlan p : l) if(p.block == Blocks.impulsePump){
-                if(Math.hypot(p.x-x,p.y-y) > 15) valid = false;
-                links.add(new Point2(p.x-x,p.y-y));
-            }
-            if(!valid) continue;
-            int size = l.size;
-            BuildPlan hub = new BuildPlan(x,y,0,Blocks.powerNodeLarge);
-            l.add(hub);
-            for(int a = -3; a <= 3 && l.size < size+9; a++) for(int b = -3; b <= 3 && l.size < size+9; b++){
-                if(!canAdd(Blocks.solarPanel,x+a,y+b,0,l)) continue;
-                l.add(new BuildPlan(x+a,y+b,0,Blocks.solarPanel));
-                links.add(new Point2(a,b));
-            }
-            if(l.size < size+7){
-                l.truncate(size);
-                continue;
-            }
-            l.remove(hub,true);
-            hub.config = links.toArray(Point2.class);
-            l.add(hub);
-            return true;
-        }
-        return false;
-    }
+    private StationGrid stationGrid;
 
     Seq<BuildPlan> steam(CoreBuild c){
         int best = 0;
         Seq<BuildPlan> chosen = null;
+        Seq<Building> supply=StationGrid.sources(c);
         var s = station;
         for(int r = 0; r < 4; r++){
             if(r > 0) s = Schematics.rotate(s,1);
@@ -234,8 +202,12 @@ final class LocalIndustry{
                     l.removeAll(p -> p.block == Blocks.message);
                     int water = pumps(l);
                     int score = Math.min(water,24)*10 - (int)Math.hypot(i,j);
-                    if(water < 17 || score <= best) continue;
-                    if(!startPower(l)) continue;
+                    if(water < 17 || score+StationGrid.maxBonus <= best) continue;
+                    StationGrid grid=StationGrid.plan(l,supply);
+                    if(grid==null || score+grid.bonus()<=best) continue;
+                    grid.append(l);
+                    stationGrid=grid;
+                    score+=grid.bonus();
                     best = score;
                     chosen = l;
                 }
@@ -353,6 +325,7 @@ final class LocalIndustry{
         if(generator == null || state.tick < supplyAt) return;
         supplyAt = state.tick + 180;
         finishLinks(core);
+        if(stationGrid!=null && stationGrid.join(ours(generator,core))) stationGrid=null;
         if(factory == null) return;
         Building f = ours(factory,core), a = ours(second,core), m = ours(third,core);
         if(f == null || a == null || m == null || f.front() != a || a.front() != m || f.power.graph.getLastPowerProduced() < 10) return;
@@ -403,8 +376,7 @@ final class LocalIndustry{
         Seq<BuildPlan> l;
         if(generator == null){
             if(searched || core.items.get(Items.graphite) < 850 || core.items.get(Items.metaglass) < 900 ||
-                core.items.get(Items.silicon) < 1800 || state.rules.solarMultiplier <= 0 ||
-                state.rules.lighting && state.rules.ambientLight.a >= 0.99f) return false;
+                core.items.get(Items.silicon) < 1800) return false;
             searched = true;
             l = steam(core);
         }else{
@@ -415,6 +387,8 @@ final class LocalIndustry{
         String step = generator == null ? "steam" : "builders";
         if(l == null){
             Auto.log("solo",step,"no safe site");
+            // Daylight or a new grid may make the next cold start possible.
+            if(generator==null) searched=false;
             next = state.tick + 7200;
             return false;
         }

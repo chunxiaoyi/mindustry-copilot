@@ -34,7 +34,8 @@ class AuraDanger{
     final AuraScars scars;
 
     /** the ways in for what walks, climbs and swims; they change slowly, so the next rounds take them over */
-    private Field[] ways = new Field[3];
+    private static final Mobility[] surface = {Mobility.foot,Mobility.legs,Mobility.ship,Mobility.hover};
+    private final Field[] ways = new Field[surface.length];
     private String cores = "";
     private final ObjectSet<UnitType> kinds = new ObjectSet<>();
     private final Seq<int[]> from = new Seq<>();
@@ -81,11 +82,11 @@ class AuraDanger{
         }else if(stage == 2){
             for(int end = Math.min(turrets.size, next + 10); next < end; next++) guard(turrets.get(next));
             if(next >= turrets.size) go(3);
-        }else if(stage < 6){
+        }else if(stage < 3+surface.length){
             int way = stage - 3;
             float reach = 0, hp = 0, speed = 0;
             int n = 0;
-            for(UnitType t : kinds) if(!t.flying && way(t) == way){
+            for(UnitType t : kinds) if(Mobility.of(t) == surface[way]){
                 reach = Math.max(reach, t.maxRange);
                 hp += health.get(t, 0f);
                 speed += t.speed;
@@ -93,29 +94,31 @@ class AuraDanger{
             }
             if(reach <= 0 || next >= from.size) go(stage + 1);
             else{
-                if(ways[way] == null) ways[way] = new Field(way);
+                if(ways[way] == null) ways[way] = new Field(surface[way]);
                 if(!ways[way].step(until)) return false;
-                walk(ways[way].dist, from.get(next)[0], from.get(next)[1], Math.max(3f, reach / tilesize), hp, speed / n);
+                int[] s=from.get(next);
+                if(surface[way].terrain(world.tile(s[0],s[1])))
+                    walk(ways[way].dist, s[0], s[1], Math.max(3f, reach / tilesize), hp, speed / n);
                 next++;
             }
-        }else if(stage == 6){
+        }else if(stage == 3+surface.length){
             if(next < planes.size){
                 for(int[] s : from) fly(planes.get(next), s);
                 next++;
             }else{
                 for(Watch.Loss l : Watch.losses) spot(l.x, l.y, 10f, 0.3f);
                 for(int i = 0; i < risk.length; i++) risk[i] = Mathf.clamp(risk[i], base, 1f);
-                go(7);
+                go(stage+1);
             }
-        }else if(stage == 7){
+        }else if(stage == 4+surface.length){
             for(int end = Math.min(ours.size, next + 3000); next < end; next++) open += at(ours.get(next)) * ours.get(next).block.size * ours.get(next).block.size;
             if(next >= ours.size){
                 //they live for a part of the time only
                 share = open <= 0f ? 0f : all * AuraWorth.fight / open;
-                go(8);
+                go(stage+1);
             }
         }
-        return stage > 7;
+        return stage > 4+surface.length;
     }
 
     private void go(int to){
@@ -206,11 +209,6 @@ class AuraDanger{
         return guard[air][x + y * w] * hits * tiles * tilesize / Math.max(speed, 0.05f) / 60f;
     }
 
-    /** 0 walks, 1 climbs over walls, 2 swims */
-    private static int way(UnitType t){
-        return t.naval ? 2 : t.allowLegStep && t.legPhysicsLayer || t.flowfieldPathType == mindustry.ai.Pathfinder.costLegs ? 1 : 0;
-    }
-
     /** two tiles to a square */
     private static final int fine = 2;
 
@@ -219,7 +217,8 @@ class AuraDanger{
      * the sturdier the further.
      */
     private class Field{
-        final int fw = Mathf.ceil(world.width() / (float)fine), fh = Mathf.ceil(world.height() / (float)fine), way;
+        final int fw = Mathf.ceil(world.width() / (float)fine), fh = Mathf.ceil(world.height() / (float)fine);
+        final Mobility way;
         final int[] dist = new int[fw * fh];
         final double made = state.tick;
         /** price of a square, 0 when nobody gets through */
@@ -229,17 +228,17 @@ class AuraDanger{
         private int row;
         private boolean begun;
 
-        Field(int way){
+        Field(Mobility way){
             this.way = way;
             Arrays.fill(dist, Integer.MAX_VALUE);
         }
 
         private float cost(Tile t){
-            boolean solid = t.solid(), rock = solid && t.build == null;
-            if(way == 1) return t.legSolid() ? -1f : solid ? 6f : 1f;
+            if(!way.terrain(t)) return -1;
+            boolean solid = t.solid();
+            if(way == Mobility.legs) return solid ? 6f : 1f;
             float walls = solid && t.build != null && !(t.build instanceof CoreBuild) ? Math.min(t.build.health / 40f, 80f) * 5f : 0f;
-            if(way == 2) return !t.floor().isLiquid || rock ? -1f : 1f + walls;
-            return rock || t.floor().isDeep() ? -1f : 1f + walls + (t.floor().damageTaken > 0 ? 30f : 0f);
+            return 1f + walls + (way==Mobility.foot && t.floor().damageTaken > 0 ? 30f : 0f);
         }
 
         boolean step(long until){
@@ -260,7 +259,17 @@ class AuraDanger{
             }
             if(!begun){
                 begun = true;
-                for(Building b : player.team().cores()) for(int x = Plan.lo(b.block, b.tile.x); x <= Plan.hi(b.block, b.tile.x); x++) for(int y = Plan.lo(b.block, b.tile.y); y <= Plan.hi(b.block, b.tile.y); y++){
+                // The core is usually inland. Starting a naval search there
+                // leaves every water cell at infinity.
+                if(way==Mobility.ship){
+                    if(player.team().core()!=null) SeaLanes.survey(player.team().core());
+                    for(Tile t:SeaLanes.approaches()){
+                        int at=t.x/fine+t.y/fine*fw;
+                        if(cost[at]==0 || dist[at]==0) continue;
+                        dist[at]=0;
+                        q.add(new long[]{0,at});
+                    }
+                }else for(Building b : player.team().cores()) for(int x = Plan.lo(b.block, b.tile.x); x <= Plan.hi(b.block, b.tile.x); x++) for(int y = Plan.lo(b.block, b.tile.y); y <= Plan.hi(b.block, b.tile.y); y++){
                     int at = x / fine + y / fine * fw;
                     dist[at] = 0;
                     q.add(new long[]{0, at});

@@ -37,12 +37,37 @@ class Neck{
     float leaked;
     /** those of the last wave that stood at the wall for a while and came in then, and those that never stopped */
     int broke, ran;
-    /** who comes this way: 1 on foot, 2 on legs that step over walls and rocks, 4 by water. No wall holds the last two up */
+    /** Mobility mask for surface routes. Flyers have their own paths in Skies. */
     int kinds = 1;
     /** Last stretch of a route that does not cross a walkable gate. */
     IntSeq approach = new IntSeq();
     /** Last navigable tiles all the way to shore, for guns defending a breach behind the first row. */
     IntSeq water = new IntSeq();
+
+    /** A bank may be 13 tiles off the path. Compare waterways themselves.
+     * A shared bend alone does not make two inlets the same approach. */
+    boolean joins(Seq<Tile> route){
+        int run=0;
+        for(int j=Math.max(0,route.size-40);j<route.size;j++){
+            Tile t=route.get(j);
+            if(water.contains(t.x+t.y*world.width())){
+                if(++run>=10) return true;
+            }else run=0;
+        }
+        return false;
+    }
+
+    boolean reaches(ItemTurretBuild gun){
+        if(water.isEmpty()) return false;
+        var turret=(mindustry.world.blocks.defense.turrets.ItemTurret)gun.block;
+        float reach=gun.range(), min=turret.minRange;
+        for(int j=0;j<water.size;j++){
+            int p=water.get(j);
+            float d=gun.dst2(p%world.width()*tilesize,p/world.width()*tilesize);
+            if(d>=min*min && d<=reach*reach) return true;
+        }
+        return false;
+    }
 
     void shippingLane(Seq<Tile> way){
         for(int j = Math.max(0,way.size-64); j < way.size; j++){
@@ -112,7 +137,7 @@ class Neck{
 
     Bearing from(int sx,int sy,int kind){
         int bx=x-sx, by=y-sy, best=bx*bx+by*by;
-        if((kind&6)!=0){
+        if((kind & (Mobility.surface & ~1))!=0){
             IntSeq path=(kind&4)!=0 && !water.isEmpty()?water:approach;
             // A route, when known, replaces the virtual point used to seed
             // the search. The seed itself may be on the opposite bank.
@@ -148,7 +173,7 @@ class Neck{
     static Faces faces(int x,int y,float range,int kinds){
         float limit=(range+3)*(range+3), best=limit;
         int primary=-1, mask=0;
-        for(Neck n:found) for(int k=1;k<=4;k*=2){
+        for(Neck n:found) for(int k=1;k<=Mobility.hover.bit;k*=2){
             if((kinds&n.kinds&k)==0) continue;
             Bearing b=n.from(x,y,k);
             int d=b.distance2();
@@ -186,6 +211,7 @@ class Neck{
     }
 
     static void reset(){
+        SeaLanes.reset();
         beyond = null;
         open = strong = false;
         map = null;
@@ -220,13 +246,13 @@ class Neck{
     }
 
     static int kind(UnitType t){
-        return t.flowfieldPathType == mindustry.ai.Pathfinder.costLegs ? 2 : t.flowfieldPathType == mindustry.ai.Pathfinder.costNaval ? 4 : 1;
+        return Mobility.of(t).bit;
     }
 
-    /** Whether that kind comes through here. One whose way isn't known may turn up anywhere. */
+    /** Unknown routes must be budgeted separately, never credited to a land wall. */
     boolean takes(UnitType t){
         int k = kind(t);
-        return (kinds & k) != 0 || !found.contains(n -> (n.kinds & k) != 0);
+        return (kinds & k) != 0;
     }
 
     static Seq<Neck> found(){
@@ -249,6 +275,7 @@ class Neck{
         Seq<Neck> old = found.copy(), l;
         busy = true;
         try{
+            SeaLanes.survey(c);
             //what was built out there makes that ground dearer by and by: the line follows only when it is strong enough to
             int far = limit;
             if(same && firm && !strong && old.any()) far = Math.min(limit, old.max(n -> n.steps).steps + 8);
@@ -264,13 +291,13 @@ class Neck{
         //the rows know theirs by the object, and a few tiles to the side are no reason to start another
         if(same) for(int i = 0; i < found.size; i++){
             //in a wide place they cross once here and once there: it is the same place all the same, and the guns belong to it
-            Neck n = found.get(i), o = old.find(k -> (k.kinds & 1) == (n.kinds & 1) && Math.abs(k.x - n.x) + Math.abs(k.y - n.y) <= Math.max(12, Math.min(30, n.width + 8)));
+            Neck n = found.get(i), o = old.find(k -> (k.kinds & n.kinds) != 0 && (k.kinds & 1) == (n.kinds & 1) && Math.abs(k.x - n.x) + Math.abs(k.y - n.y) <= Math.max(12, Math.min(30, n.width + 8)));
             if(o != null){
                 o.kinds = n.kinds;
                 o.approach = n.approach;
                 o.water = n.water;
                 //the line itself has moved: a wall and guns for the place where it was are of no use any more
-                if((o.kinds & 1) != 0 && !Seal.lies(o.x, o.y)){
+                if((o.kinds & 1) == 0 || !Seal.lies(o.x, o.y)){
                     o.x = n.x;
                     o.y = n.y;
                     o.px = n.px;

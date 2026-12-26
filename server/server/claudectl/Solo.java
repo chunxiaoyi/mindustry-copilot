@@ -263,6 +263,7 @@ public class Solo extends Algo{
             lastRebuild = state.tick;
             if(order("rebuild", "rebuild funded")) return;
         }
+        if(support.banks(core)) return;
         if(feed(core)) return;
         if(support.watch(this,core)) return;
         if(support.shore(this, core)) return;
@@ -552,7 +553,9 @@ public class Solo extends Algo{
         if(need <= 0) return 1;
         if(misses.get("post", 0) >= 3) return -1;
         if(state.tick < notBefore.get("post", -1e9) || core.items.get(Items.copper) < 40 * need + 60) return 2;
-        return order("post", "battery duo " + need + " post=" + x + "," + y) ? 0 : 2;
+        boolean established=GunRow.established(core);
+        if(established && (!Plan.pays(Blocks.salvo,2) || Plan.available(Blocks.salvo)!=null)) return 2;
+        return order("post", "battery " + (established?"salvo 2":"duo "+need) + " post=" + x + "," + y) ? 0 : 2;
     }
 
     boolean press(CoreBuild core, @Nullable Lode v, Drill d){
@@ -1375,6 +1378,10 @@ public class Solo extends Algo{
                 foes.add(new float[]{hp * (g.spawn == -1 ? from : 1), taken(air, g.type, core), each});
             }
             if(each && !air && Neck.all(core).any()){
+                // Keep unlocated threats in the general budget until the engine
+                // supplies their route. No wall bonus for a missing route.
+                boolean unlocated=Broods.all().contains(g->!g.type.flying && hardness(g,wave)>0 &&
+                    !Neck.found().contains(n->n.takes(g.type)));
                 int sum = 0;
                 for(Neck k : Neck.all(core)){
                     Seq<float[]> here = new Seq<>();
@@ -1393,7 +1400,7 @@ public class Solo extends Algo{
                     }
                 }
                 most = Math.max(most, Math.min(40, sum));
-                continue;
+                if(!unlocated) continue;
             }
             for(int n = 0; n <= 40; n++){
                 float need = 0;
@@ -1453,7 +1460,8 @@ public class Solo extends Algo{
 
     /** How many times what was reckoned one way in has to hold: a little to spare everywhere. Where somebody gets through the wall grows first, only what no wall stops asks for guns. */
     private float asked(Neck n){
-        return (Leaks.on ? Math.max(n.step, Math.min(n.extra, (n.kinds & 1) != 0 ? 1.25f : 2f)) : 1f) * (1f + cushion);
+        float memory=1f+0.35f*DefenseSectors.pressure(n);
+        return (Leaks.on ? Math.max(memory,Math.max(n.step, Math.min(n.extra, (n.kinds & 1) != 0 ? 1.25f : 2f))) : 1f) * (1f + cushion);
     }
 
     /** What the turrets at one way in take off one kind that walks, with the ones at home that everybody has to pass. */
@@ -1461,7 +1469,10 @@ public class Solo extends Algo{
         float take = 0, held = Neck.kind(u) == 1 ? held(n, wave) : 0;
         for(ItemTurret.ItemTurretBuild t : turrets()){
             BulletType b = t.hasAmmo() ? t.peekAmmo() : null;
-            if(b == null || !t.within(n.px * tilesize, n.py * tilesize, 28 * tilesize) && !t.within(core, 18 * tilesize)) continue;
+            if(b==null || !t.enabled) continue;
+            if(Mobility.of(u)==Mobility.ship){
+                if(!n.reaches(t)) continue;
+            }else if(!t.within(n.px * tilesize, n.py * tilesize, 28 * tilesize) && !t.within(core, 18 * tilesize)) continue;
             float does = bite((ItemTurret)t.block, b, u);
             //as long as the wall stands they stand before it, and whatever reaches that far goes on shooting
             if(held > 0 && does > 0 && t.within(n.x * tilesize, n.y * tilesize, ((ItemTurret)t.block).range + b.rangeChange + 2 * tilesize)) does += AmmoWorth.against((ItemTurret)t.block, b, u) * held * (u.maxRange > ((ItemTurret)t.block).range + b.rangeChange ? 0.4f : 1f);
@@ -1594,30 +1605,38 @@ public class Solo extends Algo{
             Flow.Node n = flow.at(t.tile.x, t.tile.y);
             return n == null || Flow.gets(n) == 0;
         });
-        if(dry.size < 3){
+        if(dry.isEmpty() || dry.size < 3 && !GunRow.established(core)){
             notBefore.put("feed", state.tick + 600);
             return false;
         }
-        //the ones that stand together with most others, a box around them says which
-        ItemTurret.ItemTurretBuild mid = dry.max(t -> dry.count(o -> o.within(t, 6 * tilesize)));
-        Seq<ItemTurret.ItemTurretBuild> near = dry.select(o -> o.within(mid, 6 * tilesize));
-        int x0 = near.min(t -> t.tile.x).tile.x, x1 = near.max(t -> t.tile.x).tile.x, y0 = near.min(t -> t.tile.y).tile.y, y1 = near.max(t -> t.tile.y).tile.y;
+        return feedGroup(core,flow,dry);
+    }
+
+    // Group by ammunition first. A single Salvo next to six Cyclones should
+    // not keep selecting thorium for the entire district.
+    boolean feedGroup(CoreBuild core,Flow flow,Seq<ItemTurret.ItemTurretBuild> dry){
+        var mid=dry.max(t -> (1f+DefenseSectors.priority(t))*dry.sumf(o -> o.within(t,6*tilesize) ? (o.hasAmmo()?1:2)*o.block.size : 0));
+        var near=dry.select(o -> o.within(mid,9*tilesize));
+        ObjectFloatMap<Item> demand=new ObjectFloatMap<>();
+        for(var gun:near) for(Item i:((ItemTurret)gun.block).ammoTypes.keys()){
+            if(gun.block==Blocks.scatter && i!=Items.metaglass && core.items.get(Items.metaglass)>=120) continue;
+            demand.increment(i,0f,(gun.hasAmmo()?1f:2f)*gun.block.size);
+        }
         Building best = null;
         Item with = null;
         float score = Float.POSITIVE_INFINITY;
         Seq<Building> can = new Seq<>();
+        ObjectFloatMap<Building> rank=new ObjectFloatMap<>();
         for(Building b : player.team().data().buildings){
             if(!(b instanceof Conveyor.ConveyorBuild) || misses.get("branch " + b.pos(), 0) > 0) continue;
             Flow.Node n = flow.at(b.tile.x, b.tile.y);
             if(n == null || Long.bitCount(n.items) != 1) continue;
             Item i = null;
             for(Item o : content.items()) if(n.items == Flow.bit(o)) i = o;
-            Item shell = i;
-            if(i == null || !near.contains(t -> ((ItemTurret)t.block).ammoTypes.containsKey(shell)
-                && (t.block != Blocks.scatter || shell == Items.metaglass || core.items.get(Items.metaglass) < 120))) continue;
-            float d = b.dst(mid) / tilesize;
-            if(branches && d < 60) can.add(b);
-            if(d < score && d < 60){
+            if(i == null || !demand.containsKey(i) || !b.within(mid,60*tilesize)) continue;
+            float d = (b.dst(mid) / tilesize+12)/demand.get(i,1);
+            if(branches){can.add(b);rank.put(b,d);}
+            if(d < score){
                 score = d;
                 best = b;
                 with = i;
@@ -1625,36 +1644,60 @@ public class Solo extends Algo{
         }
         //most tiles of a belt have something beside them that a router would feed as well: ask before one is named
         if(branches && can.any()){
-            can.sort(b -> b.dst2(mid));
+            can.sort(b -> rank.get(b,Float.MAX_VALUE));
             best = null;
             Grid g = new Grid();
-            int asked = 0;
+            int asked = 0, probes=0;
+            float benefit=0;
             for(Building b : can){
                 Flow.Node n = flow.at(b.tile.x, b.tile.y);
                 Item i = content.items().find(o -> n.items == Flow.bit(o));
                 if(++asked > 120) break;
+                Port source;
                 try{
-                    Ends.source(g, i, new int[]{b.tile.x, b.tile.y}, false);
+                    source=Ends.source(g, i, new int[]{b.tile.x, b.tile.y}, false);
                 }catch(CmdError no){
                     continue;
                 }
                 //one that brings a handful of shells is no better than two hands
-                if(GunRow.rate(b, i, null) < Math.min(60, 4f * near.size)) continue;
-                best = b;
-                with = i;
-                break;
+                if(GunRow.rate(flow,b, i, null) < Math.min(60, 4f * near.count(t->((ItemTurret)t.block).ammoTypes.containsKey(i)))) continue;
+                // A clean tap can still be boxed in a tile later. Compare
+                // a handful of actual routes before choosing a branch.
+                var targets=near.select(t->((ItemTurret)t.block).ammoTypes.containsKey(i))
+                    .map(t->new BuildPlan(t.tile.x,t.tile.y,0,t.block));
+                if(++probes>4) break;
+                Shells.Result route=Shells.spread(new Grid(),i,targets,source);
+                if(route.fed==0 || route.plans.isEmpty() || !Plant.fits(route.plans)) continue;
+                float value=route.fed/(4f+0.15f*route.plans.size);
+                if(value>benefit){
+                    best=b;
+                    with=i;
+                    benefit=value;
+                }
+                if(route.fed>=Math.min(6,targets.size)) break;
             }
         }
         if(best == null){
+            supplyNote(mid.tile,"no clean branch with a live source for "+near.size+" guns");
             notBefore.put("feed", state.tick + 1200);
             return false;
         }
+        Item shell=with;
+        near.removeAll(t->!((ItemTurret)t.block).ammoTypes.containsKey(shell));
+        supplyNote(mid.tile,with.name+" from "+best.tile.x+","+best.tile.y+" for "+near.size+" compatible guns");
+        int x0=near.min(t->t.tile.x).tile.x,x1=near.max(t->t.tile.x).tile.x,y0=near.min(t->t.tile.y).tile.y,y1=near.max(t->t.tile.y).tile.y;
         //each place is tried once, when it doesn't work the next one along the belt gets its turn
         misses.put("branch " + best.pos(), 1);
         return order("feed", "ammo " + x0 + "," + y0 + " " + x1 + "," + y1 + " item=" + with.name + " from=" + best.tile.x + "," + best.tile.y);
     }
 
     private static final boolean branches = !Boolean.getBoolean("claudectl.nobranch");
+
+    private void supplyNote(Tile at,String detail){
+        if(!may("supply note")) return;
+        notBefore.put("supply note",state.tick+600);
+        Auto.log(name,"supply at "+at.x+","+at.y,detail);
+    }
 
     /** seconds that the walls at that place hold up such a wave, with everything shooting at them that finds room to */
     private float held(Neck n, int wave){
@@ -1831,8 +1874,11 @@ public class Solo extends Algo{
         ItemTurret pick = null, wish = null;
         float score = 0, hope = 0;
         int guns = turrets().size;
+        boolean established=GunRow.established(core);
+        if(established && GunRow.starter(force)) force=null;
         keep.clear();
         for(Block b : content.blocks()){
+            if(established && GunRow.starter(b)) continue;
             if(!(b instanceof ItemTurret t) || t.size > 3 || (air ? !t.targetAir : !t.targetGround) || Plan.available(t) != null || force != null && b != force && (air ? force.targetAir : force.targetGround)) continue;
             Item a = ammo(t, core);
             if(a == null || core.items.get(a) < 200 && drills(a) == 0 && !a.name.equals("graphite")) continue;
@@ -1886,7 +1932,10 @@ public class Solo extends Algo{
             if(strength(true) >= 1f && strength(false) >= 1f) return false;
         }
         liked = pick != null ? pick : wish;
-        if(pick == null) return quiet("no gun" + air, "nothing that the core can pay" + (air ? " against what flies" : ""));
+        if(pick == null){
+            if(established) supplyNote(core.tile,"hold starter purchases, no affordable upgrade with ammunition");
+            return quiet("no gun" + air, "nothing that the core can pay" + (air ? " against what flies" : ""));
+        }
         if(!air){
             int walls = wallsDue(core);
             if(walls < 0) quiet("no gun" + air, "the walls come first");
@@ -1913,6 +1962,10 @@ public class Solo extends Algo{
         if(at.any() && Neck.found().contains(q -> (q.kinds & 4) != 0)){
             if(!may("turret " + pick.name)) return false;
             if(!air && support.pair(pick,at.first(),core,naval)) return true;
+            if(established){
+                supplyNote(at.first(),"skip hand-fed "+pick.name+", no supplied position");
+                return false;
+            }
             Seq<BuildPlan> plans = FrontSupport.singles(pick,at,core,naval);
             if(plans.size > at.size){
                 Cmd.handed = plans;
@@ -1920,7 +1973,7 @@ public class Solo extends Algo{
             }
             for(int i = 0; i < at.size; i++) at.set(i,world.tile(plans.get(i).x,plans.get(i).y));
         }
-        return at.any() && order("turret " + pick.name, at.toString("\n", t -> "build " + what.name + " " + t.x + "," + t.y));
+        return !established && at.any() && order("turret " + pick.name, at.toString("\n", t -> "build " + what.name + " " + t.x + "," + t.y));
     }
 
     /** The gun that does most against what is coming, whatever it costs, of those this map has the material for: that material is worth digging. */
@@ -2034,11 +2087,21 @@ public class Solo extends Algo{
         if(foe == null) return false;
         Unit f = foe;
         int cover = turrets().count(t -> t.hasAmmo() && (f.isFlying() ? ((ItemTurret)t.block).targetAir : ((ItemTurret)t.block).targetGround) && (t.within(core, ((ItemTurret)t.block).range + core.hitSize() / 2f) || t.within(f, ((ItemTurret)t.block).range)));
-        ItemTurret gun = (ItemTurret)Blocks.duo;
-        if(cover >= 2 || Plan.available(gun) != null || ammo(gun, core) == null) return false;
+        if(cover >= 2) return false;
         //out of the way of what stands there, as far towards him as the guns still cover the core
         float a = core.angleTo(f), out = core.block.size / 2f + 4f;
         int gx = Math.round(core.tile.x + Angles.trnsx(a, out)), gy = Math.round(core.tile.y + Angles.trnsy(a, out));
+        if(GunRow.established(core)){
+            // This path is used only with the normal guard disabled. Rescue
+            // is a live breach, so the first rounds may still arrive by hand.
+            var choice=Guard.battery(core,f.type,core.tile,gx,gy,Math.max(1f,f.health/6f));
+            if(choice==null) return false;
+            var spots=choice.at();
+            spots.truncate(2-cover);
+            return order("rescue",spots.toString("\n",t->"build "+choice.gun().name+" "+t.x+","+t.y+" first"));
+        }
+        ItemTurret gun = (ItemTurret)Blocks.duo;
+        if(Plan.available(gun) != null || ammo(gun, core) == null) return false;
         Seq<Tile> at = new Seq<>();
         for(int r = 0; r < 8 && at.size < 2 - cover; r++) for(int x = gx - r; x <= gx + r; x++) for(int y = gy - r; y <= gy + r; y++){
             if(Math.max(Math.abs(x - gx), Math.abs(y - gy)) != r || at.size >= 2 - cover) continue;
@@ -2051,17 +2114,23 @@ public class Solo extends Algo{
     }
 
     static @Nullable Tile bankSpot(ItemTurret gun, CoreBuild core, Seq<Tile> taken, Tile target){
+        return bankSpot(gun,core,taken,target,false,0);
+    }
+
+    static @Nullable Tile bankSpot(ItemTurret gun, CoreBuild core, Seq<Tile> taken, Tile target,boolean reinforce,int flank){
+        int limit=reinforce?30:22;
         float reach = gun.range/tilesize - 1;
         float distance = core.dst(target.worldx(),target.worldy())/tilesize;
-        if(distance > reach + 22 || distance < 1) return null;
-        float forward = Mathf.clamp(distance - reach*0.7f,9,19);
-        int gx = Math.round(core.tile.x + (target.x-core.tile.x)*forward/distance);
-        int gy = Math.round(core.tile.y + (target.y-core.tile.y)*forward/distance);
+        if(distance > reach + limit || distance < 1) return null;
+        float forward = Mathf.clamp(distance - reach*(reinforce?0.38f:0.7f),9,limit-3);
+        float dx=target.x-core.tile.x,dy=target.y-core.tile.y;
+        int gx = Math.round(core.tile.x + (dx*forward-dy*flank)/distance);
+        int gy = Math.round(core.tile.y + (dy*forward+dx*flank)/distance);
         for(int r = 0; r <= 7; r++) for(int x = gx-r; x <= gx+r; x++) for(int y = gy-r; y <= gy+r; y++){
             if(Math.max(Math.abs(x-gx),Math.abs(y-gy)) != r || Mathf.dst(x,y,target.x,target.y) > reach) continue;
             Tile t = world.tile(x,y);
             if(t == null || t.build != null || t.within(core,(core.block.size/2f+2.5f+gun.size/2f)*tilesize)
-                || !t.within(core,22*tilesize) || taken.contains(o -> Math.max(Math.abs(o.x-t.x),Math.abs(o.y-t.y)) < gun.size)) continue;
+                || !t.within(core,limit*tilesize) || taken.contains(o -> Math.max(Math.abs(o.x-t.x),Math.abs(o.y-t.y)) < gun.size)) continue;
             if(Plan.whyNot(gun,x,y,0,null) == null) return t;
         }
         return null;

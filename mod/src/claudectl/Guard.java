@@ -46,7 +46,7 @@ final class Guard extends Algo{
 
     private double wait = -1e9;
     private double review;
-    private double postAt;
+    private double postAt,rowAt;
     private record Change(ItemTurretBuild old, ItemTurret gun, int pos, double expires){}
     private @Nullable Change change;
     private int stopped, lastLeaks;
@@ -62,7 +62,7 @@ final class Guard extends Algo{
     public void reset(){
         change = null;
         review = 0;
-        postAt=0;
+        postAt=rowAt=0;
         wait = -1e9;
         stopped = lastLeaks = 0;
         mine.clear();
@@ -130,8 +130,9 @@ final class Guard extends Algo{
         float best=Float.MAX_VALUE;
         Tile chosen=null;
         ItemTurret kind=null;
+        boolean established=GunRow.established(core);
         for(Block b:content.blocks()){
-            if(!(b instanceof ItemTurret gun) || gun.size>2 || gun.consPower!=null ||
+            if(!(b instanceof ItemTurret gun) || established && GunRow.starter(b) || gun.size>2 || gun.consPower!=null ||
                 (air?!gun.targetAir:!gun.targetGround) || Plan.available(gun)!=null || !Plan.pays(gun,1)) continue;
             Item ammo=shell(gun,core);
             if(ammo==null || !funded(gun,ammo)) continue;
@@ -269,8 +270,10 @@ final class Guard extends Algo{
         Item with = null;
         int many = 0;
         float px = 0, py = 0, value = -1;
+        boolean established=GunRow.established(core);
         for(Block b : content.blocks()){
-            if(!(b instanceof ItemTurret t) || t.size > 2 || (air ? !t.targetAir : !t.targetGround) || Plan.available(t) != null) continue;
+            if(!(b instanceof ItemTurret t) || established && GunRow.starter(b) || t.size > (established?3:2) ||
+                (air ? !t.targetAir : !t.targetGround) || Plan.available(t) != null) continue;
             Item a = shell(t, core);
             if(a == null) continue;
             BulletType with_ = t.ammoTypes.get(a);
@@ -304,10 +307,10 @@ final class Guard extends Algo{
         }
         //no time for a place on the way: right beside the core then
         if(kind == null){
-            kind = (ItemTurret)Blocks.duo;
+            kind = (ItemTurret)(established?Blocks.salvo:Blocks.duo);
             with = shell(kind, core);
-            if(with == null || !core.items.has(kind.requirements, 1)) return;
-            many = 2;
+            if(with == null || Plan.available(kind)!=null || !Plan.pays(kind,1)) return;
+            many = Plan.pays(kind,2)?2:1;
             float a = core.angleTo(first.u);
             px = core.x + Angles.trnsx(a, core.hitSize() / 2f + 5 * tilesize);
             py = core.y + Angles.trnsy(a, core.hitSize() / 2f + 5 * tilesize);
@@ -390,8 +393,9 @@ final class Guard extends Algo{
     private static @Nullable Battery battery(CoreBuild core, UnitType u, Tile target, int gx,int gy,float need,
                                              @Nullable ItemTurretBuild old){
         Battery best=null;
+        boolean established=GunRow.established(core);
         for(Block block:content.blocks()){
-            if(!(block instanceof ItemTurret gun) || gun.size>3 || gun.consPower!=null ||
+            if(!(block instanceof ItemTurret gun) || established && GunRow.starter(block) || gun.size>3 || gun.consPower!=null ||
                 Plan.available(gun)!=null || !Plan.pays(gun,1)) continue;
             Item item=shell(gun,core);
             if(item==null) continue;
@@ -579,6 +583,14 @@ final class Guard extends Algo{
             if(choice==null) continue;
             ItemTurret k=choice.gun;
             Seq<Tile> at=choice.at;
+            if(GunRow.established(core) && Role.handed && Auto.board.managed){
+                // No live breach here. A permanent order must include its ammunition.
+                if(state.tick<rowAt || !Pilot.queueEmpty()) return;
+                rowAt=state.tick+600;
+                int dir=new Neck.Bearing(at.first().x-core.tile.x,at.first().y-core.tile.y).direction();
+                if(GunRow.pair(k,at.first(),dir,core,target)) wait=state.tick+1200;
+                return;
+            }
             if(!put(k,at,60*20)) continue;
             Auto.log(name, "home guard", at.size + " more " + k.name + " beside the core, against a " + u.name + " that slips through");
             return;

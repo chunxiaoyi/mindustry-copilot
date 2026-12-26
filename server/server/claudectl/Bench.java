@@ -514,6 +514,10 @@ public class Bench{
         return seed;
     }
 
+    static int matchId(){
+        return id;
+    }
+
     static String build(){
         return version;
     }

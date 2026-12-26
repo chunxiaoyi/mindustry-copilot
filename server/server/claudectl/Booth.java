@@ -35,6 +35,7 @@ import static mindustry.Vars.*;
  */
 final class Booth{
     static final boolean on = Boolean.getBoolean("claudectl.booth");
+    private static final BoothTrace trace = on ? new BoothTrace() : null;
 
     private static final Seq<Player> guests = new Seq<>();
     /** number, name, English name, file, remark */
@@ -57,6 +58,7 @@ final class Booth{
 
     static void init(){
         if(!on) return;
+        trace.listen();
         Fi list = new Fi("maps.txt");
         if(list.exists()) for(String l : list.readString("UTF-8").split("\n")) if(!l.isBlank() && !l.startsWith("#")) maps.add(l.replace("\uFEFF", "").trim().split("\\s*\\|\\s*"));
         try(var in = Booth.class.getResourceAsStream("/icons/icons.properties")){
@@ -82,6 +84,8 @@ final class Booth{
         Events.on(WorldLoadEvent.class, e -> {
             let = guns = others = gate = 0;
             wave = 0;
+            bare = false;
+            lastMap = null;
             open = null;
             System.clearProperty("watch.annotating");
             arrived = Time.millis() + 2500;
@@ -213,7 +217,8 @@ final class Booth{
     static void leak(@Nullable Unit u){
         if(!on || u == null) return;
         Seq<Neck> l = Neck.found();
-        Neck n = l.min(o -> Mathf.dst2(o.x, o.y, u.tileX(), u.tileY()));
+        Neck n = Leaks.nearest(u,l);
+        if(n==null) return;
         Call.sendMessage("[scarlet]第 " + state.wave + " 波漏进圈了[white]，第一只是 " + sign(u.type.name) + "，在外口 " + (l.indexOf(n) + 1) + " (" + u.tileX() + "," + u.tileY() + ")。打 /leak 去看");
         if(slow && !System.getProperty("watch.speed", "1").equals("0")) System.setProperty("watch.slow", "1");
     }
@@ -284,21 +289,29 @@ final class Booth{
             int tx = World.toTile(x), ty = World.toTile(y);
             String name = edition + num() + "-" + title.replaceAll("[^\\p{L}\\p{N}]+", "") + "-第" + state.wave + "波";
             SaveIO.save(dir.child(name + ".msav"));
-            Fi log = Core.settings.getDataDirectory().child("claude-control").child("auto.log"), web = new Fi("web/log-1.txt");
+            Fi log = Core.settings.getDataDirectory().child("claude-control").child("auto.log"), web = new Fi("web/log-"+Bench.matchId()+".txt");
             var s = new StringBuilder();
             s.append(title).append(" · ").append(state.map.plainName()).append(" · seed ").append(Bench.seed()).append(" · version ").append(Bench.build()).append(" · wave ").append(state.wave).append(" · tick ").append((long)state.tick)
+                .append(" · match ").append(trace.match())
                 .append("\npointed at ").append(tx).append(',').append(ty).append(" · view ").append(World.toTile(p.con.viewX)).append(',').append(World.toTile(p.con.viewY)).append(" size ").append((int)(p.con.viewWidth / tilesize)).append('x').append((int)(p.con.viewHeight / tilesize));
             Building b = world.build(tx, ty);
             Tile at = world.tile(tx, ty);
             s.append("\nthere: ").append(b != null ? b.block.name + " of " + b.team.name + ", health " + Math.round(b.healthf() * 100) + "%, items " + (b.items == null ? "none" : b.items.toString()) : at == null ? "nothing" : at.floor().name + " " + at.overlay().name + " " + at.block().name)
-                .append(Neck.outside(tx, ty) ? " · outside the line" : " · inside the line");
+                .append(" · ").append(BoothTrace.risk(tx,ty));
             var near = new ObjectIntMap<String>();
             for(Building o : state.rules.defaultTeam.data().buildings) if(o.within(x, y, 15 * tilesize)) near.increment(o.block.name, 0, 1);
             s.append("\nwithin 15 tiles: ").append(near);
             s.append("\nline: ").append(Neck.found().toString(" | ")).append('\n').append(Seal.text());
             s.append("\nrows: ").append(GunRow.all.toString(" | "));
             s.append("\nleaks this wave ").append(Leaks.now).append(", in the match ").append(Leaks.all).append(Leaks.x < 0 ? "" : ", the last at " + World.toTile(Leaks.x) + "," + World.toTile(Leaks.y));
+            for(var sector:DefenseSectors.active()) if(sector.failures>0){
+                s.append("\nsector ").append(sector.mode).append(" entry ").append(sector.entry.x).append(',').append(sector.entry.y)
+                    .append(" breach ").append(sector.breach.x).append(',').append(sector.breach.y)
+                    .append(" pressure ").append(sector.failures).append(" last wave ").append(sector.lastFailed);
+                if(sector.firstHit!=null) s.append(" first impact ").append(sector.firstHit.x).append(',').append(sector.firstHit.y);
+            }
             s.append("\n\n== screen\n").append(Strings.stripColors(head()));
+            s.append("\n\n== trace\n").append(trace.report(tx,ty));
             s.append("\n\n== waves\n").append(tail(web, 60_000)).append("\n\n== diary\n").append(tail(log, 60_000)).append('\n');
             open = dir.child(name + ".txt");
             open.writeString(s.toString(), false, "UTF-8");

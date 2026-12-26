@@ -346,6 +346,12 @@ public class EconSite{
             for(BuildPlan p : s.t.plans){
                 int px = p.x + s.x, py = p.y + s.y;
                 if(!g.fits(p.block, px, py)) return false;
+                if(Auto.board.managed && (p.block instanceof GenericCrafter ||
+                    p.block instanceof mindustry.world.blocks.power.PowerGenerator)){
+                    for(int x=Plan.lo(p.block,px);x<=Plan.hi(p.block,px);x++)
+                        for(int y=Plan.lo(p.block,py);y<=Plan.hi(p.block,py);y++)
+                            if(SeaLanes.exposed(x,y)) return false;
+                }
                 int x0 = Plan.lo(p.block, px), x1 = Plan.hi(p.block, px), y0 = Plan.lo(p.block, py), y1 = Plan.hi(p.block, py);
                 if(p.block instanceof Pump && !(p.block instanceof SolidPump)){
                     int l = g.wet[px + py * g.w];

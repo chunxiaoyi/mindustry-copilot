@@ -155,8 +155,9 @@ final class MainLine{
     private int jump(ItemTurret kind, float enough, CoreBuild core){
         float gap = Math.max(0.3f, state.rules.waveSpacing / 3600f), best = 0;
         int guns = 0, end = Skip.end();
+        ItemTurret fallback=(ItemTurret)(GunRow.established(core)?Blocks.salvo:Blocks.duo);
         for(int w = state.wave + 2; w <= Math.min(state.wave + 14, end); w++){
-            int n = s.count(kind.targetGround ? kind : (ItemTurret)Blocks.duo, w, 1.15f * s.heap(w), core, true, false) + s.count(kind.targetAir ? kind : (ItemTurret)Blocks.duo, w, 1.15f * s.heap(w), core, false, true) - 1;
+            int n = s.count(kind.targetGround ? kind : fallback, w, 1.15f * s.heap(w), core, true, false) + s.count(kind.targetAir ? kind : fallback, w, 1.15f * s.heap(w), core, false, true) - 1;
             float up = n <= 1 ? 0 : 0.5f + 0.1f * n + later(new Offer("guns", () -> false).block(kind, n), null);
             if(n >= 40 || up > 60) break;
             int left = w - state.wave;
@@ -185,7 +186,9 @@ final class MainLine{
         int wave = breaks(enough);
         //a gun that doesn't reach who breaks through is no gun
         boolean air = wave > 0 && s.at(true, wave) < s.at(false, wave);
-        ItemTurret kind = s.liked instanceof ItemTurret t && (wave == 0 || (air ? t.targetAir : t.targetGround)) ? t : (ItemTurret)Blocks.duo;
+        boolean established=GunRow.established(core);
+        ItemTurret kind = s.liked instanceof ItemTurret t && (!established || !GunRow.starter(t)) &&
+            (wave == 0 || (air ? t.targetAir : t.targetGround)) ? t : (ItemTurret)(established?Blocks.salvo:Blocks.duo);
         int need = wave == 0 ? 0 : s.count(kind, wave, enough, core, !air, air);
         float left = wave == 0 ? 99 : Math.max(0, until(wave));
 
@@ -239,7 +242,8 @@ final class MainLine{
         s.force = null;
         if(Solo.shells && need > 0 && !jump && ready > left){
             for(Block b : content.blocks()){
-                if(!(b instanceof ItemTurret t) || t == kind || t.size > 3 || (air ? !t.targetAir : !t.targetGround) || Plan.available(t) != null || Solo.ammo(t, core) == null) continue;
+                if(!(b instanceof ItemTurret t) || t == kind || established && GunRow.starter(t) || t.size > 3 ||
+                    (air ? !t.targetAir : !t.targetGround) || Plan.available(t) != null || Solo.ammo(t, core) == null) continue;
                 int n = s.count(t, wave, enough, core, !air, air);
                 Offer o = new Offer("guns", () -> s.gun(core)).block(t, n);
                 float r = 0.8f + 0.1f * n + later(o, null) + (n >= 40 ? 10 : 0);
@@ -286,6 +290,7 @@ final class MainLine{
         if(s.gun(core)) return true;
         //the best one waits for something that is short: the rest of the store needn't
         s.force = s.plenty(core);
+        if(established && GunRow.starter(s.force)) s.force=null;
         return s.force != null && s.gun(core);
     }
 

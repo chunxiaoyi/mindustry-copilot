@@ -46,10 +46,12 @@ public class Aura extends Algo{
         @Nullable AuraHalo.Spot spot;
         /** goes back to where it stood before it was shot */
         boolean back;
+        /** The crew gets only the walls until all of them really stand. */
+        boolean screening;
         String key, what;
         int x, y;
         final Seq<BuildPlan> plans = new Seq<>();
-        /** goes up once the store in plans stands and holds everything: a dome without one of its items does nothing */
+        /** Withheld until the store is filled or the physical screen is complete. */
         final Seq<BuildPlan> later = new Seq<>();
         float urgency;
         /** what it brings a minute in the money of the account book, below 0 when nobody has worked it out, and what it draws a second */
@@ -591,6 +593,14 @@ public class Aura extends Algo{
         AuraHalo.Kind k = AuraHalo.now(b);
         AuraHalo.Spot s = new AuraHalo.Spot(k, b.tile.x, b.tile.y, b);
         if(!dry) serve(b);
+        if(!dry && role==Role.ALONE && b.block instanceof ForceProjector shield && Deed.holds(b)){
+            String key="aura:screen:"+b.pos();
+            if(!wants.contains(w->w.key.equals(key))){
+                Seq<BuildPlan> walls=AuraScreen.propose(site,shield,b.tile.x,b.tile.y,pick.plans);
+                if(walls!=null && walls.any() && free(walls) && lacks(walls,1)==null)
+                    ask(board,null,key,"cover "+b.block.name+"@"+s.x+","+s.y,walls,50f,s.x,s.y,-1f,0f);
+            }
+        }
         if(!dry && !pick.cheat){
             float gain = h.gain(k, s.x, s.y);
             shelve(b, k, gain);
@@ -659,7 +669,10 @@ public class Aura extends Algo{
         w.what = what;
         w.x = x;
         w.y = y;
-        w.plans.addAll(plans);
+        if(s!=null && s.kind.family==AuraHalo.SHIELD && plans.contains(p->p.block instanceof Wall)){
+            w.screening=true;
+            for(BuildPlan p:plans) (p.block instanceof Wall ? w.plans : w.later).add(p);
+        }else w.plans.addAll(plans);
         w.urgency = urgency;
         w.since = state.tick;
         wants.add(w);
@@ -1008,6 +1021,7 @@ public class Aura extends Algo{
                 if(claimed(p) || Role.busy(p.block, p.x, p.y) || Plan.whyNot(p.block, p.x, p.y, 0, ok) != null) wait = 60 * 60;
                 ok.add(p);
             }
+            if(!plans.contains(p->p.block instanceof Wall) && !AuraScreen.covered(s.kind.block,s.x,s.y)) wait=60*60;
             if(wait == 0) wait = Mathf.ceil(hold(s.x, s.y));
             if(wait == 0 && site.stirs(plans) && !Flow.check(plans, false).isEmpty()) wait = 60 * 60 * 10;
             if(wait > 0){
@@ -1114,7 +1128,7 @@ public class Aura extends Algo{
     /** What goes up later is on the board as well, so that the others see that the place is spoken for. Taken by us: the crew leaves it alone. */
     private void hold(Board board, Want w){
         if(w.later.isEmpty()) return;
-        Board.Need n = board.post(name, w.key + ":later", Board.Kind.BUILD, w.spot.x, w.spot.y, w.urgency, ttl, "the place of the " + w.spot.kind.block.name + "@" + w.spot.x + "," + w.spot.y + ", goes up once its store is full");
+        Board.Need n = board.post(name, w.key + ":later", Board.Kind.BUILD, w.spot.x, w.spot.y, w.urgency, ttl, "the place of the " + w.spot.kind.block.name + "@" + w.spot.x + "," + w.spot.y + (w.screening ? ", waits for the walls" : ", goes up once its store is full"));
         n.plans = w.later;
         n.taken = name;
     }
@@ -1182,7 +1196,27 @@ public class Aura extends Algo{
         prove(board);
         starve(board);
         for(Want w : wants.copy()){
+            if(w.plans.contains(p->!begun(p) && !AuraScreen.covered(p.block,p.x,p.y))){
+                drop(board,w,60*5);
+                continue;
+            }
             if(!w.plans.contains(p -> !stands(p)) && w.later.any()){
+                if(w.screening){
+                    if(!AuraScreen.covered(w.spot.kind.block,w.spot.x,w.spot.y) || !free(w.later)
+                        || lacks(w.later,1)!=null || miss(w)>0f){
+                        drop(board,w,60*5);
+                        continue;
+                    }
+                    off(board,w);
+                    w.plans.clear();
+                    w.plans.addAll(w.later);
+                    w.later.clear();
+                    w.screening=false;
+                    w.since=state.tick;
+                    w.worked=0;
+                    post(board,w);
+                    continue;
+                }
                 Larder s = larder(w);
                 off(board, w);
                 hold(board, w);
@@ -1380,6 +1414,7 @@ public class Aura extends Algo{
             String why = null;
             if(Plan.available(p.block) != null) why = Plan.available(p.block);
             else if(p.block instanceof PowerNode && Neck.exposedRelay(p.block,p.x,p.y)) why = "relay outside the current walls";
+            else if(!AuraScreen.covered(p.block,p.x,p.y)) why = "no wall in front of the projector";
             else if(AuraSite.landing(p.block, p.x, p.y)) why = "every wave that lands breaks it again";
             else if(AuraSite.shot(fire, p.block, p.x, p.y)) why = "a turret of an enemy base reaches it";
             else if(f.times > 3) why = "it fell " + f.times + " times in ten minutes";

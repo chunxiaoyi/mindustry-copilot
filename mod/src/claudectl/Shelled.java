@@ -111,6 +111,7 @@ class Shelled{
     static void listen(){
         if(listening) return;
         listening = true;
+        DefenseSectors.listen();
         Events.on(WorldLoadEvent.class, e -> reset());
         Events.on(BlockDestroyEvent.class, e -> {
             if(e.tile == null || player == null || e.tile.team() != player.team()) return;
