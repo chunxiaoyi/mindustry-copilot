@@ -134,14 +134,22 @@ def compare(step):
 if __name__ == "__main__":
     os.chdir(ROOT)
     parser = argparse.ArgumentParser()
-    parser.add_argument("steps", nargs="+", choices=["test", "dump", "audit", "dev", "holdout", "fresh", "oil", "grid"])
+    parser.add_argument("steps", nargs="+", choices=["test", "motion", "dump", "audit", "dev", "holdout", "fresh", "oil", "belts", "grid"])
     steps = parser.parse_args().steps
     TMP.mkdir(parents=True, exist_ok=True)
     compile_java(any(step != "test" for step in steps))
+    if set(steps) & {"motion", "dev", "holdout", "fresh", "grid"}:
+        path = next(p for _, p, _ in maps() if p.name == "fork.msav")
+        lines = java("claudectl.RigMotion", f"map={path.as_posix()} clear=0 seed=1002")
+        if not any(line.startswith("MOTION pass=true ") for line in lines):
+            sys.exit("Missing industrial rig mobility proof")
+        print(*lines, sep="\n")
     for step in steps:
         if step == "test":
             subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "planner"], check=True)
             print(*java("PlannerTest"), sep="\n")
+        elif step == "motion":
+            continue
         elif step == "dump":
             dump()
         elif step == "audit":
@@ -149,6 +157,8 @@ if __name__ == "__main__":
             print(*java("claudectl.RegionBench", f"map={first.as_posix()} audit=1"), sep="\n")
         elif step == "oil":
             print(*java("OilBench"), sep="\n")
+        elif step == "belts":
+            print(*java("BeltBench"), sep="\n")
         elif step == "grid":
             path = next(p for _, p, _ in maps() if p.name == "taintedWoods.msav")
             for arm in ("spot", "regions"):

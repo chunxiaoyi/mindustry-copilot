@@ -102,6 +102,7 @@ public class PlannerTest {
     public static void main(String[] args) {
         supply();
         regions();
+        CorridorsTest.run();
         System.out.println(checks + " planner checks passed");
     }
 }
