@@ -58,6 +58,7 @@ public class Econ extends Algo{
     static volatile Thread reader;
 
     final EconBooks books = new EconBooks();
+    private @Nullable EconUpgrade installed;
     @Nullable EconGround ground;
     Seq<EconSite.Danger> dangers = new Seq<>();
     @Nullable EconModel model;
@@ -194,6 +195,7 @@ public class Econ extends Algo{
     @Override
     public void reset(){
         books.reset();
+        installed=null;
         ground = null;
         model = null;
         granted.clear();
@@ -489,7 +491,11 @@ public class Econ extends Algo{
     public void run(Board board){
         CoreBuild core = player.team().core();
         if(core == null || EconStep.belt(60) == null || EconStep.bridge() == null) return;
-        if(board.managed && stage==0 && (state.tick<60*90 || !board.canExpand())) return;
+        // Measurements continue even when the frontline has paused construction.
+        if(board.managed && stage==0 && (state.tick<60*90 || !board.canExpand())){
+            books.sample(System.nanoTime()+500_000);
+            return;
+        }
         undone(board);
         //nothing to think about: every other round is enough for the books
         if(stage == 0 && state.tick < rest || stage == 9) if((round++ & 1) == 0) return;
@@ -504,6 +510,7 @@ public class Econ extends Algo{
         }
         if(stage == 0){
             if(state.tick < rest || !books.look(end)) return;
+            if(installed!=null && installed.finish(books,core,board)) installed=null;
             //the first minute the machines were hardly watched
             if(books.machs.size > 0 && !books.machs.values().toArray().contains(m -> m.n >= EconBooks.enough) || flow == null || state.tick < 60 * 30) return;
             //with a factory running, the first minute tells who takes what out of the core again
@@ -720,6 +727,8 @@ public class Econ extends Algo{
             }
             saving = null;
             since = state.tick;
+            if(doing instanceof EconStep.Make m && m.upgrade!=null)
+                Auto.log(name,"blueprint upgrade",m.upgrade.report());
             if(doing.item != null){
                 Proof p = proofs.get(doing.item, Proof::new);
                 //orders that follow each other closely can only be judged together
@@ -768,6 +777,8 @@ public class Econ extends Algo{
                 if(n != null && n.taken == null) board.drop(build);
                 //it stands as ordered and is everybody's now: nothing of it will be taken down again
                 if(late == null && undoing.isEmpty()) release();
+                if(installed==null && doing instanceof EconStep.Make m && m.upgrade!=null)
+                    installed=new EconUpgrade(m.upgrade,doing.plans,core);
                 if(doing.item != null){
                     Proof p = proofs.get(doing.item, Proof::new);
                     p.promised += doing.gain();
@@ -825,6 +836,17 @@ public class Econ extends Algo{
         best = plots.min(p -> p.time);
         EconStep q = best == null || best.time >= idle * (1f - worth) ? null : best.steps.find(o -> !o.allowed());
         free = plots.select(p -> p.allowed() && (q == null || spares(p.steps.first(), q))).min(p -> p.time);
+        // Only compare affordable designs that meet the same delivery deadline.
+        // Among those, maximise the extra product over the next ten minutes.
+        if(free!=null && free.time<never*0.5f && Auto.board.managed && installed==null){
+            float limit=Math.min(free.time*1.1f,idle*(1f-worth)), gain=0;
+            for(Plot p:plots) if(p.time<=limit && p.allowed() && p.steps.size==1 &&
+                p.steps.first() instanceof EconStep.Make m && m.item==aim && m.upgrade!=null &&
+                (q==null || spares(m,q))){
+                float extra=EconUpgrade.extra(m.upgrade,600f);
+                if(extra>gain){ gain=extra; free=p; }
+            }
+        }
         if(trace != null){
             Seq<Plot> l = plots.copy();
             l.sort(p -> p.time);

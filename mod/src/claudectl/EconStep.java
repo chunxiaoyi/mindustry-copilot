@@ -498,6 +498,8 @@ abstract class EconStep{
 
     /** A blueprint with its belts and wires. */
     static final class Make extends EconStep{
+        @Nullable EconUpgrade.Quote upgrade;
+        @Nullable EconBooks.Line joinedLine(){ return join; }
         final EconPrint p;
         private final Seq<EconSite.Dig> digs = new Seq<>();
         private final Seq<Econ.Ends> takes = new Seq<>();
@@ -633,6 +635,7 @@ abstract class EconStep{
             needs = needed;
             loose = apart;
             finish();
+            if(Auto.board.managed) upgrade=EconUpgrade.compare(e,this);
             return true;
         }
 
