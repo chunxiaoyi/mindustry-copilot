@@ -53,7 +53,7 @@ public class Bench{
                 if(w[i].startsWith("win=")) e.win = Integer.parseInt(w[i].substring(4));
                 else if(w[i].startsWith("swarm=")){
                     e.swarm = Swarm.parse(w[i].substring(6));
-                    if(e.swarm < 1) throw new IllegalArgumentException("swarm must be 1.." + Swarm.limit);
+                    if(e.swarm == -1) throw new IllegalArgumentException("swarm must be it or 1.." + Swarm.limit);
                 }
             }
             return e;
@@ -584,9 +584,12 @@ public class Bench{
         put(o, "wave", wave);
         if(lived){
             put(o, "copilots", Swarm.initial);
+            put(o, "swarmAuto", Swarm.automatic);
+            put(o, "swarmPeak", Swarm.peak);
             put(o, "swarmChanged", Swarm.changed);
             put(o, "helperBuilt", Swarm.built);
             put(o, "helperFlownMin", Swarm.minFlown());
+            put(o, "helperDeaths", Swarm.deaths);
             put(o, "built", built);
             put(o, "lost", lost);
             put(o, "razed", razed);
@@ -674,6 +677,7 @@ public class Bench{
             put(o, "buildings", player.team().data().buildings.size);
             put(o, "flown", Math.round(flown));
             put(o, "copilots", Swarm.count());
+            put(o, "swarmAuto", Swarm.automatic);
             put(o, "swarmChanged", Swarm.changed);
             put(o, "helperBuilt", Swarm.built);
             put(o, "core", player.team().core() == null ? 0 : Math.round(player.team().core().healthf() * 100));

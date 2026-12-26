@@ -73,7 +73,7 @@ final class Booth{
             e.player.team(Team.derelict);
             Core.app.post(() -> seat(e.player));
             arrived = Time.millis() + 1500;
-            e.player.sendMessage("[accent]观战席  WASD 飞，滚轮缩放。不对劲就鼠标指着按 P，抓拍加暂停，再打一句话\n[lightgray]/swarm 4 四人协作  /swarm 1 单人  /speed 8 换挡  /map 7 换图  /gate 看外口  /leak 看漏点  /help 全部命令");
+            e.player.sendMessage("[accent]观战席  WASD 飞，滚轮缩放。不对劲就鼠标指着按 P，抓拍加暂停，再打一句话\n[lightgray]/swarm it 自动调人数  /swarm 4 四人协作  /swarm 1 单人  /speed 8 换挡  /map 7 换图  /gate 看外口  /leak 看漏点  /help 全部命令");
         });
         Events.on(PlayerLeave.class, e -> {
             guests.remove(e.player);
@@ -200,7 +200,7 @@ final class Booth{
         String gear = System.getProperty("watch.speed", "1");
         var s = new StringBuilder("[accent]").append(title).append("[white]  第 [accent]").append(state.wave).append("[white] 波  ")
             .append((int)(state.tick / 3600)).append(" 分 ").append((int)(state.tick / 60 % 60)).append(" 秒  ").append(state.isPaused() ? "[scarlet]暂停[white]" : gear + " 倍");
-        s.append("  Copilot ×").append(Swarm.count());
+        s.append(Swarm.automatic ? "  Copilot 自动 ×" : "  Copilot ×").append(Swarm.count());
         s.append("\n核心 ").append(k == null ? 0 : Math.round(k.healthf() * 100)).append("%  敌人 ").append(state.enemies)
             .append("  炮 ").append(all).append("（带子送 ").append(all - hand).append("，人肉补 ").append(hand).append(empty == 0 ? "" : "[scarlet]，没弹 " + empty + "[white]").append("）");
         s.append("\n掉炮 ").append(Shelled.gunsLost).append("  掉建筑 ").append(Shelled.othersLost).append("  这波漏进圈 ").append(Leaks.now == 0 ? "0" : "[scarlet]" + Leaks.now + "[white]");

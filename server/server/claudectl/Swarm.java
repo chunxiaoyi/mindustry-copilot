@@ -19,15 +19,21 @@ import static mindustry.Vars.*;
 /** One planner, one queue and one stockpile. Each extra player works from a revocable copy of one
  * approved order. Never move the original out of the lead player's queue, even during respawn. */
 final class Swarm{
-    static final int limit = 8;
+    static final int limit = 8, adaptive = -2;
+    static boolean automatic;
+    static int peak;
+    private static int lossCheck;
+    private static double sample, quiet, caution;
     private static int session = 1, desired = 1;
-    static int initial = 1, built;
+    static int initial = 1, built, deaths;
     static boolean changed;
     private static final Seq<Helper> workers = new Seq<>();
     private static final IntSet claimed = new IntSet();
+    private static final Menders.Threats danger = new Menders.Threats();
+    private static double scanned;
 
     static void init(){
-        netServer.clientCommands.<Player>register("swarm", "[count]", "查看或设置协作总人数（1 至 " + limit + "）", (args, p) -> {
+        netServer.clientCommands.<Player>register("swarm", "[count]", "查看或设置协作总人数（it 自动，1 至 " + limit + "）", (args, p) -> {
             if(args.length > 0 && !Booth.on && !p.admin){
                 p.sendMessage("请由服务器管理员调整协作人数");
                 return;
@@ -48,9 +54,17 @@ final class Swarm{
             }
         });
         Events.run(Trigger.beforeGameUpdate, Swarm::tick);
+        Events.on(UnitDestroyEvent.class, e -> {
+            for(Helper w : workers) if(w.body == e.unit){
+                deaths++;
+                w.retry = state.tick + 240;
+                break;
+            }
+        });
     }
 
     static int parse(String s){
+        if("it".equalsIgnoreCase(s)) return adaptive;
         if(s == null || !s.matches("[1-9][0-9]?")) return -1;
         int n = Integer.parseInt(s);
         return n <= limit ? n : -1;
@@ -59,12 +73,18 @@ final class Swarm{
     static String command(String arg){
         if(!arg.isEmpty()){
             int n = parse(arg);
-            if(n < 1) return "请输入 /swarm 1 到 /swarm " + limit + " 之间的整数";
+            if(n == -1) return "请输入 /swarm it 或 /swarm 1 到 /swarm " + limit + " 之间的整数";
             if(!Seat.wanted) return "主机甲已被管理员停用";
+            boolean was = automatic;
+            automatic = n == adaptive;
+            if(Bench.now != null && (was != automatic || !automatic && desired != n)) changed = true;
             session = n;
-            resize(n);
+            if(automatic){
+                sample = quiet = 0;
+                adjust();
+            }else resize(n);
         }
-        return "Copilot 协作目标 " + desired + " 人，当前 " + count() + " 人，本局助手完成 " + built + " 座建筑";
+        return "Copilot " + (automatic ? "自动" : "固定") + " " + desired + " 人，当前 " + count() + " 人，本局助手完成 " + built + " 座建筑";
     }
 
     static int count(){
@@ -72,18 +92,69 @@ final class Swarm{
     }
 
     static void begin(int requested){
-        initial = desired = requested > 0 ? requested : session;
+        int mode = requested == 0 ? session : requested;
+        automatic = mode == adaptive;
+        peak = initial = desired = automatic ? 1 : mode;
+        sample = quiet = caution = lossCheck = 0;
         changed = false;
-        built = 0;
+        built = deaths = 0;
+        scanned = -1e9;
     }
 
     private static void resize(int n){
         if(n != desired && Bench.now != null){
-            changed = true;
             Bench.note("swarm " + desired + " -> " + n);
         }
         desired = n;
+        peak = Math.max(peak, n);
         sync();
+    }
+
+    /** Paid, independent work in seconds for one builder. No second bill for an already claimed site.
+     * Allow time for a new pilot to reach the work. Hold the seats through gaps between batches. */
+    static int need(Unit lead, CoreBuild core){
+        if(lead == null || core == null || !lead.canBuild() || lead.plans.size < 2 || state.rules.instantBuild) return 1;
+        int[] left = new int[content.items().size];
+        for(Item item : content.items()) left[item.id] = core.items.get(item);
+        int sites = 0, visited = 0;
+        float effort = 0;
+        boolean free = state.rules.infiniteResources || core.team.rules().infiniteResources;
+        float price = state.rules.buildCostMultiplier;
+        outer: for(BuildPlan q : lead.plans){
+            if(++visited > 160) break;
+            if(!safe(q)) continue;
+            float fraction = q.build() instanceof ConstructBuild b ? 1f - b.progress : 1f;
+            if(!free){
+                for(ItemStack s : q.block.requirements)
+                    if(left[s.item.id] < Math.round(s.amount * price * fraction)) continue outer;
+                for(ItemStack s : q.block.requirements) left[s.item.id] -= Math.round(s.amount * price * fraction);
+            }
+            effort += q.block.buildTime * fraction * price;
+            sites++;
+        }
+        float seconds = effort / (60 * Math.max(0.1f, state.rules.buildSpeed(core.team) * lead.type.buildSpeed));
+        return Math.min(limit, Math.min(1 + sites / 2, Math.max(1, (int)Math.ceil(seconds / 8f))));
+    }
+
+    private static void adjust(){
+        if(!automatic || !Seat.seated() || state.tick < sample) return;
+        sample = state.tick + 120;
+        if(deaths - lossCheck >= 2){
+            caution = state.tick + 60 * 30;
+            lossCheck = deaths;
+        }
+        int target = !Auto.on || Auto.halted != null || player.dead() ? 1 : need(player.unit(), player.team().core());
+        if(state.tick < caution) target = 1;
+        if(target >= desired){
+            quiet = 0;
+            if(target > desired) resize(Math.min(desired + 2, target));
+        }else if(quiet == 0) quiet = state.tick + 60 * 15;
+        else if(state.tick >= quiet || state.tick < caution){
+            //Give an active builder a chance to finish. The original plan remains on the lead if it leaves.
+            if(workers.any() && workers.peek().source != null && state.tick < quiet + 600 && state.tick >= caution) return;
+            resize(Math.max(target, desired - 2));
+            quiet = 0;
+        }
     }
 
     static void sync(){
@@ -128,6 +199,7 @@ final class Swarm{
 
     private static void tick(){
         if(!Seat.seated() || !Seat.wanted || !net.server()) return;
+        adjust();
         if(workers.size + 1 != desired) sync();
         if(workers.isEmpty()) return;
         for(int i = 0; i < workers.size; i++){
@@ -135,6 +207,8 @@ final class Swarm{
             //An admin kick must not be undone by normal respawn. Keep the lower numbered seats.
             if(!w.pilot.isAdded() || w.pilot.con.kicked || w.pilot.team() != player.team()){
                 session = w.number - 1;
+                automatic = false;
+                changed = true;
                 resize(session);
                 return;
             }
@@ -142,6 +216,10 @@ final class Swarm{
         CoreBuild core = player.team().core();
         boolean active = Auto.on && Auto.halted == null && core != null && !state.gameOver;
         Unit lead = player.dead() ? null : player.unit();
+        if(active && (state.tick - scanned >= 15 || state.tick < scanned)){
+            danger.look();
+            scanned = state.tick;
+        }
         claimed.clear();
         if(lead != null && lead.buildPlan() != null) claimed.add(pos(lead.buildPlan()));
         for(Helper w : workers) w.check(lead, active);
@@ -177,6 +255,7 @@ final class Swarm{
         int finished;
         float distance, lastX, lastY;
         double until, retry, mineAt;
+        boolean returning;
         Tile ore;
 
         Helper(int number){
@@ -207,13 +286,20 @@ final class Swarm{
             }else{
                 body = u;
                 source = copy = null;
-                retry = mineAt = 0;
+                mineAt = 0;
+                returning = false;
                 ore = null;
             }
             lastX = u.x;
             lastY = u.y;
             if(!active){
                 stop(u);
+                return;
+            }
+            if(u.healthf() < 0.45f || danger.fire(u.x, u.y, u.isFlying()) > 0) returning = true;
+            if(returning || source != null && !approachable(u, source)){
+                stop(u);
+                retry = state.tick + 45;
                 return;
             }
             if(source == null) return;
@@ -234,21 +320,39 @@ final class Swarm{
                 if(++i > 128) break;
                 if(claimed.contains(pos(q)) || !safe(q) || Pilot.cantAfford(q, core)) continue;
                 float d = Math.max(0, u.dst(q) - u.type.buildRange * 0.8f) + i * 2;
-                if(d >= score) continue;
+                if(d >= score || !approachable(u, q)) continue;
                 score = d;
                 best = q;
             }
             //With only a large building left, several players can work on the same construction site.
             if(best == null && lead.activelyBuilding()){
                 BuildPlan q = lead.buildPlan();
-                if(q != null && q.block != null && q.block.buildTime >= 120 && q.build() instanceof ConstructBuild && safe(q)) best = q;
+                if(q != null && q.block != null && q.block.buildTime >= 120 && q.build() instanceof ConstructBuild && safe(q) && approachable(u, q)) best = q;
             }
             if(best == null) retry = state.tick + 10;
             return best;
         }
 
+        /** Stop inside build range, never at the job itself. Check the path to that stand, not the target tile. */
+        boolean approachable(Unit u, BuildPlan q){
+            float dx = q.tile().worldx() - u.x, dy = q.tile().worldy() - u.y;
+            float len = arc.math.Mathf.len(dx, dy), walk = len - Pilot.buildRange(u) * 0.86f;
+            if(walk <= 0) return true;
+            int steps = Math.min(16, 1 + (int)(walk / (6 * tilesize)));
+            float step = walk / len / steps;
+            for(int i = 1; i <= steps; i++)
+                if(danger.fire(u.x + dx * step * i, u.y + dy * step * i, u.isFlying()) > 0) return false;
+            return true;
+        }
+
         void work(Unit lead, CoreBuild core){
             Unit u = pilot.unit();
+            if(returning){
+                approach(u, core.x, core.y, tilesize * 2);
+                if(u.within(core, tilesize * 5) && u.healthf() > 0.75f) returning = false;
+                Pilot.shoot(pilot, u, null);
+                return;
+            }
             if(source == null && u.plans.isEmpty()){
                 source = next(u, lead, core);
                 if(source != null){
@@ -262,7 +366,7 @@ final class Swarm{
             u.updateBuilding(source != null);
             u.mineTile = null;
             if(source != null){
-                approach(u, source.tile().worldx(), source.tile().worldy(), Pilot.buildRange(u) * 0.78f);
+                approach(u, source.tile().worldx(), source.tile().worldy(), Pilot.buildRange(u) * 0.86f);
             }else if(u.canMine()){
                 //Use only ore close enough for the core to pull it in. No unpaid transfers or remote inventory edits.
                 if(state.tick >= mineAt){
@@ -275,7 +379,7 @@ final class Swarm{
                     approach(u, ore.worldx(), ore.worldy(), u.type.mineRange * 0.6f);
                     if(u.within(ore, u.type.mineRange) && u.within(core, mineTransferRange)
                         && Pilot.room(core, u.getMineResult(ore), 1)) u.mineTile = ore;
-                }
+                }else approach(u, core.x, core.y, 9 * tilesize);
             }
             Pilot.shoot(pilot, u, null);
         }

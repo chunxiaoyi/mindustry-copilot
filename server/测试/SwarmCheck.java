@@ -81,6 +81,8 @@ public class SwarmCheck extends ServerLauncher{
                 chat(" 4", 1);
                 lead.admin = true;
             }
+            Vars.netServer.clientCommands.handleMessage("/swarm it", lead);
+            expect(Groups.player.size() >= 1 && Groups.player.size() <= 8, "adaptive size");
             chat(" 4", 4);
             chat("", 4);
             chat(" 4", 4);
