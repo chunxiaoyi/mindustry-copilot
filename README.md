@@ -24,6 +24,7 @@ tools/check.sh                      # 无窗口核对，约 1 分钟
 | 规划和执行的接口（提议） | [docs/planner-interface.md](docs/planner-interface.md) |
 | 写一个新算法 | [docs/design/algorithm-interface.md](docs/design/algorithm-interface.md) |
 | 老玩家怎么玩 | [docs/knowledge/](docs/knowledge/) |
+| 布桥、塑钢带和质驱的实际吞吐量 | [v160.9 核心送料实测](docs/knowledge/logistics-v160.9.md) |
 | 还没做的 | [docs/design/todo.md](docs/design/todo.md)、[docs/handover/](docs/handover/) |
 | 哪些东西不在仓库、怎么拿 | [THIRD_PARTY.md](THIRD_PARTY.md) |
 
