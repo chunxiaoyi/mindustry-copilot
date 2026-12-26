@@ -44,7 +44,8 @@ public class Watch{
             Path out = d.resolve("out.log");
             String library = System.getProperty("claudectl.localIndustry", "");
             if(!library.isBlank()) library = home.resolve(library).normalize().toString();
-            Process p = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-Xmx1200m", "-Dclaudectl.fast=true", "-Dclaudectl.booth=true", "-Dclaudectl.localIndustry=" + library, "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", home + File.pathSeparator + jar, "WatchServer")
+            String edition = w.length > 4 ? w[4] : home.getFileName().toString();
+            Process p = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-Xmx1200m", "-Dclaudectl.fast=true", "-Dclaudectl.booth=true", "-Dwatch.edition=" + edition, "-Dclaudectl.localIndustry=" + library, "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", home + File.pathSeparator + jar, "WatchServer")
                 .directory(d.toFile()).redirectErrorStream(true).redirectOutput(out.toFile()).start();
             all.add(p);
             for(int i = 0; i < 240 && p.isAlive() && !new String(Files.readAllBytes(out), StandardCharsets.UTF_8).contains("Server loaded"); i++) Thread.sleep(250);

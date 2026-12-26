@@ -54,6 +54,29 @@ public class DefenseCheck{
         if(!ok) throw new AssertionError(what);
     }
 
+    static void captureNames(){
+        try{
+            expect(Booth.captureEdition("观战-GPT-守波02").equals("守波02-"), "folder edition");
+            expect(Booth.captureEdition("观战12").isEmpty(), "old launcher without edition");
+            Fi dir = Core.settings.getDataDirectory().child("问题");
+            dir.mkdirs();
+            String stem = Booth.captureEdition("协作04") + "01-23号沉没码头-第1波";
+            Fi note = dir.child(stem+".txt");
+            note.writeString("note");
+            dir.child(stem+".msav").writeString("save");
+            dir.child("01.png").writeString("shot");
+            var pack = Booth.class.getDeclaredMethod("pack", Fi.class, String.class);
+            pack.setAccessible(true);
+            pack.invoke(null, note, "01");
+            try(var z = new java.util.zip.ZipFile(dir.child("协作04-01-23号沉没码头-第1波.zip").file())){
+                expect(z.size()==3 && z.getEntry(stem+".png")!=null && z.getEntry(stem+".msav")!=null
+                    && z.getEntry(stem+".txt")!=null, "same watch edition inside and outside the archive");
+            }
+        }catch(Exception e){
+            throw new AssertionError(e);
+        }
+    }
+
     static Building put(Block block, int x, int y){
         world.tile(x, y).setBlock(block, us, 0);
         return world.build(x, y);
@@ -471,5 +494,6 @@ public class DefenseCheck{
         glass();
         Seat.player.clearUnit();
         expect(GunRow.gaps().isEmpty(), "defer repairs until the builder respawns");
+        captureNames();
     }
 }

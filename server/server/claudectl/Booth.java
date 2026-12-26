@@ -271,16 +271,17 @@ final class Booth{
             dir.mkdirs();
             //pressed twice without a word in between: it is the same thing, and the later one counts
             boolean again = open != null || bare && lastMap == state.map && state.tick >= lastTick && state.tick - lastTick < 60 * 40;
-            if(again) for(Fi f : dir.list()) if(f.name().startsWith(num() + "-") || f.name().equals(num() + ".png")) f.delete();
+            String edition = captureEdition(System.getProperty("watch.edition", ""));
+            if(again) for(Fi f : dir.list()) if(f.name().startsWith(edition + num() + "-") || f.name().equals(num() + ".png")) f.delete();
             open = null;
-            if(!again) do shots++; while(dir.list(f -> f.getName().startsWith(num())).length > 0);
+            if(!again) do shots++; while(dir.list(f -> f.getName().startsWith(edition + num() + "-") || f.getName().startsWith(num() + ".")).length > 0);
             bare = false;
             lastMap = state.map;
             lastTick = state.tick;
             //whoever started this server takes a picture of the game when it sees this file
             dir.child(num() + ".shot").writeString("");
             int tx = World.toTile(x), ty = World.toTile(y);
-            String name = num() + "-" + title.replaceAll("[^\\p{L}\\p{N}]+", "") + "-第" + state.wave + "波";
+            String name = edition + num() + "-" + title.replaceAll("[^\\p{L}\\p{N}]+", "") + "-第" + state.wave + "波";
             SaveIO.save(dir.child(name + ".msav"));
             Fi log = Core.settings.getDataDirectory().child("claude-control").child("auto.log"), web = new Fi("web/log-1.txt");
             var s = new StringBuilder();
@@ -316,6 +317,12 @@ final class Booth{
             Log.err("[booth]", t);
             p.sendMessage("[scarlet]这条没存下来：" + t);
         }
+    }
+
+    // The screenshot helper receives ASCII numbers. Only completed filenames carry the edition.
+    static String captureEdition(String label){
+        var m = java.util.regex.Pattern.compile("(协作|守波)\\s*([0-9]{1,6})(?![0-9])").matcher(label);
+        return m.find() ? m.group(1) + m.group(2) + "-" : "";
     }
 
     private static String num(){
