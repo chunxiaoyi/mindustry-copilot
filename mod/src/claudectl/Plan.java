@@ -214,11 +214,17 @@ public class Plan{
     /** Only a dry run supplies a list of ruins. All commit paths use the
      * ordinary engine checks above, even for the very same plan. */
     static String whyNot(Block b,int x,int y,int rot,Seq<BuildPlan> others,String by,@Nullable Seq<Building> ruins){
+        return whyNot(b,x,y,rot,others,by,ruins,false);
+    }
+
+    static String whyNot(Block b,int x,int y,int rot,Seq<BuildPlan> others,String by,@Nullable Seq<Building> ruins,boolean urgent){
         Team team = player.team();
         String av = available(b);
         if(av != null) return av;
         Tile tile = world.tile(x, y);
         if(tile == null) return "outside the map (" + world.width() + "x" + world.height() + ")";
+        var hold=Auto.board.works.claim(b,x,y,by);
+        if(hold!=null && !urgent) return "reserved by "+hold.key+" at "+x+","+y;
         BuildPlan outlet=Auto.board.discharge;
         if(outlet!=null && (b.solid || b.acceptsPayload || b.outputsPayload) &&
             overlap(b,x,y,outlet.block,outlet.x,outlet.y)) return "reserved unit discharge";
@@ -357,6 +363,12 @@ public class Plan{
      * @return why not, null when it is queued
      */
     static @Nullable String order(Seq<BuildPlan> plans, boolean front, String by, @Nullable String key){
+        return order(plans,front,by,key,false);
+    }
+
+    static @Nullable String order(Seq<BuildPlan> plans, boolean front, String by, @Nullable String key, boolean urgent){
+        // A rejected competing quote cannot trigger removal at our site.
+        if(!urgent) try{Auto.board.works.check(plans,by);}catch(CmdError e){return e.getMessage();}
         if(Auto.board.clearance.defer(plans)) return "waiting for site clearance, replan after removal";
         Seq<BuildPlan> ok = new Seq<>();
         String no = null;
@@ -364,20 +376,22 @@ public class Plan{
         for(BuildPlan p : plans){
             Slice.breathe();
             flows |= Flow.carrier(p.block);
-            String w = whyNot(p.block, p.x, p.y, p.rotation, ok, by);
+            String w = whyNot(p.block, p.x, p.y, p.rotation, ok, by,null,urgent);
             if(w == null) ok.add(p);
             else if(no == null) no = p.block.name + "@" + p.x + "," + p.y + ": " + w;
         }
         if(ok.isEmpty()) return no == null ? "nothing to build" : no;
+        Seq<BuildPlan> join = new Seq<>();
         if(flows){
             if(no != null) return "without all pieces it would spill, " + no;
-            Seq<BuildPlan> join = new Seq<>();
             String jam = Flow.jam(ok, join);
             if(jam != null) return jam;
-            if(join.any() && join.size < ok.size){
-                ok.removeAll(join);
-                Pilot.last.add(new Pilot.Last(ok.copy(), join, by, key));
-            }
+        }
+        if(urgent) Auto.board.works.preempt(ok,by);
+        else try{Auto.board.works.check(ok,by);}catch(CmdError e){return e.getMessage();}
+        if(join.any() && join.size < ok.size){
+            ok.removeAll(join);
+            Pilot.last.add(new Pilot.Last(ok.copy(), join, by, key));
         }
         commit(ok, front, by, key);
         return null;
@@ -576,7 +590,7 @@ public class Plan{
                 if(free[i] == 0){
                     Tile t = world.rawTile(x, y);
                     boolean ok = !blockedTiles.contains(i) && SiteClearance.space(t) &&
-                        (over || !DefenseSafety.blocked(DefenseSafety.Use.supply,x,y)) &&
+                        !Auto.board.works.occupied(x,y) && (over || !DefenseSafety.blocked(DefenseSafety.Use.supply,x,y)) &&
                         (t.build == null ? Build.validPlaceIgnoreUnits(belt, player.team(), x, y, 0, true, true) :
                             survey(belt, x, y, 0, null) == null);
                     free[i] = (byte)(ok ? 1 : 2);
@@ -708,7 +722,7 @@ public class Plan{
             int k = id % 3, d = (id / 3) % 4, pos = id / 12, x = pos % w, y = pos / w;
             int nx = x + Geometry.d4x(d), ny = y + Geometry.d4y(d);
 
-            if(dst == null ? (x == tx && y == ty && k != JUNC) : world.build(nx, ny) == dst && enters(dst, nx, ny, d)){
+                if(dst == null ? (x == tx && y == ty && k != JUNC) : world.build(nx, ny) == dst && enters(dst, nx, ny, d) && CoreHub.permitted(dst,carry,x,y,d)){
                 goal = id;
                 break;
             }

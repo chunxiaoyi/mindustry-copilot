@@ -50,6 +50,16 @@ final class SupplyMeter{
         return l.read();
     }
 
+    /** One sample at a consumer, prior to window averaging. -1 means
+     * unknown. A caller still has to establish which lane supplied it. */
+    static float arrival(Building dest,Item item){
+        if(!dest.isValid() || stale(dest.team) || last!=state.tick) return -1;
+        var l=register(dest,item,true);
+        if(l==null) return -1;
+        l.wanted=state.tick;
+        return l.arrival;
+    }
+
     static void tick(Team team){
         if(team==null) return;
         double now=state.tick;
@@ -155,6 +165,7 @@ final class SupplyMeter{
         final double began=state.tick;
         double wanted=-1e9;
         float before,progress,dry,demand;
+        float arrival=-1;
         int shots;
         boolean mixed,displaced,active,reported,recovered;
         final float[] receipts=new float[11],ticks=new float[11];
@@ -237,6 +248,7 @@ final class SupplyMeter{
             float delta=now-before+used;
             before=now;
             float got=delta>.00001f?delta:0;
+            arrival=got;
             receipts[bin]+=got;
             ticks[bin]+=dt;
             uncertain[bin]|=!exact || delta<-.0001f;
@@ -261,8 +273,9 @@ final class SupplyMeter{
     /** A dry input can precede any noticeable fall in the core's stock.
      * Refer the downstream product to Doctor, never order a fix on this evidence alone. */
     static void outages(Team team,Seq<Item> wanted,int extra){
-        if(stale(team)) return;
         int limit=wanted.size+extra;
+        if(SupplyPlan.feedback) Auto.board.supply.outages(team.core(),wanted,limit);
+        if(stale(team)) return;
         for(Line l:lines){
             if(l.dry<600 || !l.b.enabled || !l.b.isValid() || l.b.team!=team ||
                !(l.b.block instanceof GenericCrafter g) || g.outputItems==null) continue;

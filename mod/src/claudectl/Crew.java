@@ -46,6 +46,7 @@ public class Crew extends Algo{
         if(dead && !player.dead()) for(BuildPlan p : player.unit().plans)
             if(!p.breaking && p.initialized && Plan.isFor(p, doing.by, doing.key) && world.build(p.x, p.y) instanceof ConstructBuild c && c.current == p.block && c.team == player.team()) half.add(new BuildPlan(p.x, p.y));
         Plan.retract(doing.by, doing.key);
+        Auto.board.works.assign(doing.key,null,0);
         if(half.any()) Plan.commit(half, true, doing.by, null);
         if(errand != null) errand.cancel();
         errand = null;
@@ -60,7 +61,7 @@ public class Crew extends Algo{
             Board.Need d = doing;
             if(board.get(d.key) != d || !d.go()){
                 Auto.log(name, d + (board.get(d.key) != d ? " isn't wanted any more" : " has to wait"), "stopped and took back what was queued for it");
-                quit(board.get(d.key) != d);
+                quit(board.get(d.key) != d && !(board.works.enabled() && d.key.equals(Econ.build)));
             }else if(finished(d)){
                 boolean good = errand == null || errand.end.equals("done");
                 Auto.log(name, d.toString(), good ? "done after " + (int)((state.tick - since) / 60) + " s" + (errand == null ? "" : ", " + errand.delivered + " " + d.item.name) : errand.end);
@@ -101,6 +102,7 @@ public class Crew extends Algo{
         since = moved = (long)state.tick;
         left = left(n);
         n.taken = "my own unit";
+        board.works.assign(n.key,n.taken,1);
         Auto.log(name, n + ", urgency " + Math.round(board.order(n)), n.kind.name().toLowerCase() + (n.plans.isEmpty() ? "" : " " + n.plans.size + " pieces"));
     }
 
@@ -111,7 +113,8 @@ public class Crew extends Algo{
             if(board.defer(n)) continue;
             //what a person queued goes first, unless it burns
             if(n.kind != Board.Kind.SUPPLY && board.urgency(n) < 80f && !player.dead() && player.unit().plans.indexOf(p -> "cmd".equals(Plan.owner(p))) >= 0) continue;
-            if(n.kind == Board.Kind.BUILD && player.unit().canBuild() && affordable(board, n) && n.plans.contains(p -> todo(p) && Plan.whyNot(p.block, p.x, p.y, p.rotation, null, n.by) == null)) return n;
+            if(n.kind == Board.Kind.BUILD && player.unit().canBuild() && affordable(board, n) &&
+                n.plans.contains(p -> todo(p) && Plan.whyNot(p.block,p.x,p.y,p.rotation,null,n.by,null,emergency(n))==null)) return n;
             if(n.kind == Board.Kind.REMOVE && player.unit().canBuild()){
                 if(n.plans.contains(Crew::todo)) return n;
                 BuildPlan p = n.plans.find(q -> world.build(q.x, q.y) != null);
@@ -138,7 +141,7 @@ public class Crew extends Algo{
     private static boolean affordable(Board board, Board.Need n){
         if(state.rules.infiniteResources) return true;
         boolean pressing = n.reflex || board.urgency(n) >= 80f;
-        for(ItemStack s : Judge.cost(n)) if(core().items.get(s.item) - (pressing || board.led() ? 0 : Book.floor(s.item)) < s.amount) return false;
+        for(ItemStack s : Judge.cost(n)) if(core().items.get(s.item) - (pressing || board.led() ? 0 : Book.floor(s.item)+board.works.held(s.item,n.key)) < s.amount) return false;
         return true;
     }
 
@@ -196,6 +199,10 @@ public class Crew extends Algo{
             }
             return n2 > 0 ? null : no == null ? "nothing of ours stands there" : no;
         }
-        return Plan.order(n.plans.select(Crew::todo), true, n.by, n.key);
+        return Plan.order(n.plans.select(Crew::todo),true,n.by,n.key,emergency(n));
+    }
+
+    private static boolean emergency(Board.Need n){
+        return !n.key.equals(Econ.build) && (n.reflex || Auto.board.urgency(n)>=80);
     }
 }

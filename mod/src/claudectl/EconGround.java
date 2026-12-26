@@ -68,6 +68,8 @@ public class EconGround{
             //what is ordered already
             if(!player.dead()) for(BuildPlan p : player.unit().plans) if(!p.breaking) block(p);
             for(BuildPlan p : Pilot.waiting) if(!p.breaking) block(p);
+            for(BuildPlan p : Pilot.held) if(!p.breaking) block(p);
+            for(var set:Pilot.last) for(var p:set.join) if(!p.breaking) block(p);
             for(Board.Need n : Auto.board.all(Board.Kind.BUILD)) if(!n.by.equals("econ")) for(BuildPlan p : n.plans) if(!p.breaking) block(p);
         }
         if(stage == 1){

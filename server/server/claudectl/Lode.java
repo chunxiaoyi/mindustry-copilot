@@ -30,10 +30,14 @@ final class Lode{
     static final float visit = 3f;
     /** The line or linked store selected by ways. Null means the core itself. */
     @Nullable Building to;
+    private CoreHub.Intake intake;
+    private Item product;
 
     boolean validDestination(CoreBuild core){
+        if(intake!=null) return intake.live(core,product);
         if(to==null) return true;
         if(!to.isValid() || to.team!=core.team) return false;
+        if(product!=null) return CoreHub.capacity(core,to,product)>0;
         return !(to instanceof mindustry.world.blocks.storage.StorageBlock.StorageBuild box)
             || box.linkedCore==core && box.items==core.items;
     }
@@ -89,8 +93,10 @@ final class Lode{
         for(int i = 0; i < w * h; i++){
             Tile t = world.tiles.geti(i);
             byte g = 0;
-            if(t.build != null) g = (byte)(t.build.team == player().team() && t.build.block instanceof Conveyor ? 2 : 1);
-            else if(t.solid() && !t.block().alwaysReplace || t.floor().isDeep() && !Blocks.conveyor.floating || t.floor() == Blocks.empty) g = 1;
+            if(CoreHub.on && Auto.board.managed && Auto.board.reserved(t.x,t.y)) g=1;
+            else if(t.build != null && (!CoreHub.on || SiteClearance.standing(t.build)!=null))
+                g = (byte)(t.build.team == player().team() && t.build.block instanceof Conveyor ? 2 : 1);
+            else if(t.build==null && t.solid() && !t.block().alwaysReplace || t.floor().isDeep() && !Blocks.conveyor.floating || t.floor() == Blocks.empty) g = 1;
             else if(Shelled.reached(t.x, t.y) || GunRow.holds(t.x, t.y) || !Neck.open && Neck.outside(t.x, t.y)) g = 1;
             ground[i] = g;
         }
@@ -173,7 +179,17 @@ final class Lode{
         IntSeq from = new IntSeq();
         IntFloatMap room = new IntFloatMap();
         IntMap<Building> dock=new IntMap<>();
-        if(doors) for(Building store:Solo.stores(core)) for(Point2 e : Edges.getEdges(store.block.size)){
+        boolean hub=CoreHub.on && Auto.board.managed;
+        IntMap<CoreHub.Intake> intakes=new IntMap<>();
+        if(doors && hub){
+            for(var edge:CoreHub.intakes(core,u.out,null)){
+                int p=edge.x()+edge.y()*w;
+                if(intakes.containsKey(p)) continue;
+                intakes.put(p,edge);
+                from.add(p);
+                if(edge.store()!=core) dock.put(p,edge.store());
+            }
+        }else if(doors) for(Building store:Solo.stores(core)) for(Point2 e : Edges.getEdges(store.block.size)){
             int x = store.tile.x + e.x, y = store.tile.y + e.y;
             if(x >= 0 && y >= 0 && x < w && y < h && ground[x + y * w] == 0 && !from.contains(x+y*w)){
                 from.add(x + y * w);
@@ -182,8 +198,20 @@ final class Lode{
         }
         for(Solo.Trunk t : lines) for(Building b : t.belts) if(!b.within(core, 5 * tilesize) && t.room > 0){
             int p = b.tile.x + b.tile.y * w;
+            float spare=t.room;
+            if(hub){
+                if(t.item!=u.out) continue;
+                spare=Math.min(spare,CoreHub.capacity(core,b,t.item)-t.load);
+                if(spare<=0) continue;
+                boolean side=false;
+                for(int dir=0;dir<4;dir++) if(CoreHub.side(b,t.item,b.tileX()-Geometry.d4x(dir),b.tileY()-Geometry.d4y(dir),dir)){
+                    side=true;
+                    break;
+                }
+                if(!side) continue;
+            }
             if(!room.containsKey(p)) from.add(p);
-            room.put(p, Math.max(room.get(p, 0f), t.room));
+            room.put(p, Math.max(room.get(p, 0f), spare));
         }
         if(from.isEmpty()) return null;
         ways(from, Plan.pays(Blocks.itemBridge, 2));
@@ -262,6 +290,7 @@ final class Lode{
                     if(home[out] == Integer.MAX_VALUE) break;
                     int goal = end[out];
                     float dug = Math.min(ore * tile, u.eats), take = room.containsKey(goal) ? room.get(goal, 0f) : Float.MAX_VALUE;
+                    if(hub) take=Math.min(take,EconBooks.carries(Blocks.conveyor));
                     float made = Math.min(dug * u.ratio, take), late = home[out] / 8f / 60f + 0.2f;
                     if(best != null && made / u.ratio * worth * (u.ahead - late) <= best.score) continue;
                     float cost = 0, wait = 0, len = along + home[out];
@@ -291,6 +320,8 @@ final class Lode{
                     best.out = beyond;
                     best.score = score;
                     best.to = room.containsKey(goal) ? world.tiles.geti(goal).build : dock.get(goal);
+                    best.intake=intakes.get(goal);
+                    best.product=hub?u.out:null;
                 }
             }
         }

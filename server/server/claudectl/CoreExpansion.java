@@ -20,7 +20,8 @@ final class CoreExpansion{
             return new BuildPlan(belt.tile.x,belt.tile.y,rotation,belt.block);
         }
         boolean ours(){
-            return belt.isValid() && Deed.holds(belt) && back.isValid() && back.front()==belt;
+            return belt.isValid() && Deed.holds(belt) && back.isValid() && back.front()==belt &&
+                (!CoreHub.on || CoreExpansion.belt(back) && available(belt) && available(back));
         }
     }
     private record Cut(Depot.Slot slot,Seq<Building> tail,Seq<Gate> gates){}
@@ -36,6 +37,11 @@ final class CoreExpansion{
     private static boolean belt(Building b){
         return b instanceof ConveyorBuild && (b.block==Blocks.titaniumConveyor || b.block==Blocks.conveyor)
             && b.enabled && Deed.holds(b) && !Role.busy(b.block,b.tile.x,b.tile.y);
+    }
+
+    private static boolean available(Building b){
+        return !CoreHub.on || !Auto.board.managed || !Auto.board.reserved(b.tileX(),b.tileY()) &&
+            Auto.board.claimed(b.block,b.tileX(),b.tileY(),"storage")==null;
     }
 
     private static boolean enters(Building b,Building to){
@@ -66,7 +72,8 @@ final class CoreExpansion{
                 if(tail.contains(source,true) || !enters(source,b)) continue;
                 if(!belt(source)) return null;
                 Building feeder=source.back();
-                if(!belt(feeder) || feeder.front()!=source || feeder.rotation!=source.rotation ||
+                if(!belt(feeder) || feeder.front()!=source || feeder.rotation!=source.rotation || !available(feeder) ||
+                    !available(source) ||
                     Auto.board.claimed(source.block,source.tile.x,source.tile.y,"storage")!=null) return null;
                 for(Building p:source.proximity) if(p!=feeder && enters(p,source)) return null;
                 gates.add(new Gate(source,feeder,source.rotation));

@@ -94,6 +94,12 @@ final class GlobalStrategy{
     }
 
     boolean invest(Solo solo,CoreBuild core){
+        var jobs=Auto.board.works;
+        jobs.enter(LocalIndustry.investment);
+        try{return investNow(solo,core);}finally{jobs.leave();}
+    }
+
+    private boolean investNow(Solo solo,CoreBuild core){
         var board=Auto.board;
         if(!board.managed) return false;
         if(!board.canExpand() || !Role.handed || !Pilot.queueEmpty() || board.clearance.pending() ||
@@ -156,6 +162,8 @@ final class GlobalStrategy{
     boolean expand(Solo solo,CoreBuild core){
         if(!Auto.board.canExpand() || goal!=null && commissioned==null ||
             solo.units.needsAmmo() && state.enemies>0) return false;
-        return solo.industry.expand(core);
+        var jobs=Auto.board.works;
+        jobs.enter(LocalIndustry.expansion);
+        try{return solo.industry.expand(core);}finally{jobs.leave();}
     }
 }

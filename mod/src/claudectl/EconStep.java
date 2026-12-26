@@ -518,6 +518,9 @@ abstract class EconStep{
     /** A blueprint with its belts and wires. */
     static final class Make extends EconStep{
         @Nullable EconUpgrade.Quote upgrade;
+        private @Nullable BridgeIntake bridges;
+        private @Nullable BridgeIntake.Lane trial;
+        @Nullable BridgeIntake.Lane terminal;
         @Nullable EconBooks.Line joinedLine(){ return join; }
         final EconPrint p;
         private final Seq<EconSite.Dig> digs = new Seq<>();
@@ -596,7 +599,7 @@ abstract class EconStep{
                         join=null;
                     }
                     ends = join != null ? e.joins(join, least) : e.mouths(item);
-                    if(ends.goals.size == 0) return fails("no way into the core for " + item.name);
+                    if(ends.goals.size == 0 && !bridgeEnds()) return fails("no way into the core for " + item.name);
                 }
                 feed = new float[p.in.size];
                 core = new boolean[p.in.size];
@@ -699,13 +702,15 @@ abstract class EconStep{
                 //two that work are enough to choose from
                 if(plans.any() && s >= 1) break;
             }
-            if(plans.isEmpty() && fallback!=null){
+            if(plans.isEmpty() && (fallback!=null || bridgeEnds())){
                 // A free mouth need not be reachable. Expanding into an
                 // existing line is safe only at its checked spare throughput.
-                join=fallback;
-                fallback=null;
-                ends=e.joins(join,joinRate);
-                if(ends.goals.size==0) return fails("no room left on "+item.name+" line");
+                if(fallback!=null){
+                    join=fallback;
+                    fallback=null;
+                    ends=e.joins(join,joinRate);
+                    if(ends.goals.size==0 && !bridgeEnds()) return fails("no room left on "+item.name+" line");
+                }
                 s=0;
                 stage=1;
                 digs.clear();
@@ -717,7 +722,16 @@ abstract class EconStep{
             needs = needed;
             loose = apart;
             finish();
-            if(Auto.board.managed) upgrade=EconUpgrade.compare(e,this);
+            if(Auto.board.managed && terminal==null) upgrade=EconUpgrade.compare(e,this);
+            return true;
+        }
+
+        // Use phase fabric and extra power only after ordinary entrances and
+        // existing belt merges have failed. The same Fit/Road still runs.
+        private boolean bridgeEnds(){
+            if(from<0 || bridges!=null || (bridges=BridgeIntake.find(e,item,belt))==null) return false;
+            ends=bridges.ends;
+            join=fallback=null;
             return true;
         }
 
@@ -753,6 +767,7 @@ abstract class EconStep{
                     if(Econ.trace != null) Econ.trace.get("no way out for " + item.name + " from " + o.x + "," + o.y + " to " + ends.goals.size + " ends, pops " + road.pops);
                     return false;
                 }
+                if(bridges!=null && (trial=bridges.connect(road.path))==null) return false;
                 for(BuildPlan b : q.run) draft.add(new BuildPlan(b.x + x.x, b.y + x.y, b.rotation, belt));
                 draft.add(o);
                 draft.addAll(road.path);
@@ -761,7 +776,7 @@ abstract class EconStep{
                 BuildPlan end = road.path.isEmpty() ? o : road.path.peek();
                 away=ProductionLoad.lane(ends.room.get(Point2.pack(end.x,end.y),EconBooks.carries(belt)),road.path);
                 if(!(load(x.dug,away,0)>0)) return false;
-                if(join == null) bounds.add(new BuildPlan(end.x, end.y, 0, null, item.name + " in at " + end.x + "," + end.y));
+                if(join == null && trial == null) bounds.add(new BuildPlan(end.x, end.y, 0, null, item.name + " in at " + end.x + "," + end.y));
                 road = null;
                 port = 0;
             }
@@ -822,6 +837,7 @@ abstract class EconStep{
             float v = (from < 0 ? p.rate.power * s : out) / (EconRate.effort(draft) / e.speed() + e.waitFor(Plan.cost(draft)) + 1200f);
             if(plans.any() && v <= best) return;
             best = v;
+            terminal = trial;
             share = s;
             rate = out;
             needed = needs;

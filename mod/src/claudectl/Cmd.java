@@ -1051,6 +1051,9 @@ public class Cmd{
         }
 
         leftovers(a, "set", "carry", "near", "r", "drill", "pays", "belt", "to", "least", "post");
+        boolean urgent=!dry && Auto.board.works.enabled() && !Auto.board.canExpand() &&
+            (verb.equals("battery") || verb.equals("rebuild"));
+        if(!dry && !urgent) Auto.board.works.check(want,"cmd");
         if(!dry && !verb.equals("rebuild") && (verb.equals("battery") ?
             GunRow.defer(want) : Auto.board.clearance.defer(want))){
             b.waitForSite();
@@ -1060,7 +1063,7 @@ public class Cmd{
         Seq<BuildPlan> later = new Seq<>();
         ObjectSet<Building> going = Plan.going();
         for(BuildPlan p : want){
-            String w = checked ? null : Plan.whyNot(p.block, p.x, p.y, p.rotation, ok);
+            String w = checked ? null : Plan.whyNot(p.block,p.x,p.y,p.rotation,ok,"cmd",null,urgent);
             if(w == null) ok.add(p);
             else if(Plan.fitsLater(p.block, p.x, p.y, going, later)) later.add(p);
             else no.get(want.size > 1 ? w.replaceAll(" at \\d+,\\d+$", "") : w, Seq::new).add(p.x + "," + p.y);
@@ -1094,7 +1097,11 @@ public class Cmd{
                 s.append(" · a unit stands at ").append(p.x).append(',').append(p.y).append(", that piece waits");
                 break;
             }
-            if(!dry) Plan.commit(ok, front);
+            if(!dry){
+                if(urgent) Auto.board.works.preempt(ok,"cmd");
+                else Auto.board.works.check(ok,"cmd");
+                Plan.commit(ok, front);
+            }
         }
         if(later.size > 0){
             s.append(ok.size > 0 ? "\n" : "").append(dry ? "would wait" : "waits").append(" until what stands there is removed: ").append(names(later.map(p -> p.block.name)));

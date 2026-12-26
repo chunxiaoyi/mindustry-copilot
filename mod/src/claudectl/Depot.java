@@ -99,6 +99,7 @@ final class Depot{
     }
 
     static boolean linked(CoreBuild c,Building b){
+        if(CoreHub.on) return CoreHub.store(c,b);
         return b == c || b instanceof StorageBlock.StorageBuild s && s.linkedCore == c;
     }
 
@@ -153,7 +154,8 @@ final class Depot{
             // Check every cell even if the engine, the order book and our ownership all agree.
             for(int i=Plan.lo(block,x);i<=Plan.hi(block,x);i++) for(int j=Plan.lo(block,y);j<=Plan.hi(block,y);j++){
                 Tile t=world.tile(i,j);
-                if(t==null || !terminal && t.build!=null || valuable(t) || CoreSide.holds(i,j) || Neck.exposed(i,j)) return false;
+                if(t==null || !terminal && t.build!=null || valuable(t) || CoreSide.holds(i,j) || Neck.exposed(i,j) ||
+                    CoreHub.on && Auto.board.managed && Auto.board.reserved(i,j)) return false;
             }
             if(Pilot.waiting.contains(this::clashes) || Pilot.held.contains(this::clashes)
                 || Auto.board.claimed(block,x,y,"depot")!=null) return false;
@@ -180,7 +182,8 @@ final class Depot{
                         || t.block()==Blocks.overflowGate || t.block()==Blocks.underflowGate) return Integer.MIN_VALUE;
                     continue;
                 }
-                if(!mouth(c,i,j) && Plan.whyNot(Blocks.conveyor,i,j,0,null)==null) gain++;
+                if(!mouth(c,i,j) && (CoreHub.on && Auto.board.managed ? CoreHub.projected(i,j,x,y,block) :
+                    Plan.whyNot(Blocks.conveyor,i,j,0,null)==null)) gain++;
             }
             return gain;
         }

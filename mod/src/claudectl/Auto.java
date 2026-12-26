@@ -25,6 +25,9 @@ public class Auto{
         on = Core.settings.getBool("claudectl-auto", false);
         halted = Core.settings.getString("claudectl-auto-halted", null);
         Talk.init();
+        Events.on(mindustry.game.EventType.GameOverEvent.class,e->{
+            if(board.works.enabled()) log("works","final",board.works.ledger.summary());
+        });
     }
 
     public static void add(Algo a){
@@ -62,6 +65,7 @@ public class Auto{
         if(!on || halted != null || player.team().core() == null) return;
         board.tidy();
         if(board.managed){
+            board.works.tick(player.team().core());
             SupplyMeter.tick(player.team());
             board.supply.observe(player.team().core());
             board.recovery.observe(player.team().core());

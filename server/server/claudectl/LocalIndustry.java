@@ -518,16 +518,33 @@ final class LocalIndustry{
         return true;
     }
 
+    static final String investment="industry-invest", expansion="industry-expand";
     private boolean order(CoreBuild core,Seq<BuildPlan> l,String step,boolean commission){
         if(commission){
             if(!builders.affordable(core,Plan.cost(l))) return false;
         }else for(ItemStack price : Plan.cost(l).toSeq()) if(Book.free(price.item)<price.amount) return false;
         if(!Pilot.queueEmpty() || Gives.meets(l,true) != null) return false;
+        var jobs=Auto.board.works;
+        String key=commission || step.equals("steam") ? expansion : investment;
         if(Auto.board.managed){
             var area=Auto.board.clearance;
             Seq<Building> ruins=new Seq<>();
-            String why=area.inspect(clearanceFootprint(l),ruins);
+            var footprint=clearanceFootprint(l);
+            String why=area.inspect(footprint,ruins,"cmd");
+            if(why==null && jobs.enabled() && (ruins.any() || jobs.get(key)!=null)){
+                // The production planner has already checked the particular
+                // graph. Do not debit a self-starting plant as a grid load.
+                float draw=l.contains(p->p.block==Blocks.steamGenerator) ? 0 :
+                    l.sumf(p->p.block.consPower==null?0:p.block.consPower.usage*60f);
+                if(ruins.any() && area.pending()) return false;
+                why=jobs.reserve("cmd",key,null,l,core,draw,Development.inspect(core).spare()*60f,60,0,0);
+                if(why==null && footprint!=l && !jobs.access(key,footprint.peek())){
+                    jobs.cancel(key,"exit occupied",false);
+                    why="payload exit claimed";
+                }
+            }
             if(why!=null || area.schedule(l,ruins)){
+                if(why==null) jobs.clearing(key,area.work);
                 Auto.log("solo",step,why==null?"waiting for clearance":why);
                 next=state.tick+300;
                 oilAt=next;
@@ -535,6 +552,9 @@ final class LocalIndustry{
             }
         }
         String err = Plan.order(l,false,"cmd","industry");
+        // The pilot queue now owns the materials and cells. A rejected
+        // plan is retried through the same strategy with a fresh survey.
+        jobs.cancel(key,err==null?"handed to pilot":err,false);
         if(err != null){
             Auto.log("solo",step,err);
             return false;

@@ -18,11 +18,13 @@ import static mindustry.Vars.*;
 /** One stock ledger per autonomous team. Rates are per game minute. All ETAs are seconds.
  * Quotes expire. Only the crew can commit a project, and receipts never come from quotes. */
 final class SupplyPlan{
+    static final boolean feedback=!Boolean.getBoolean("claudectl.noFeedback");
     static final class Stock{
         final Item item;
         int count, previous, offers, promised, reserve, target, batch, withdrawals;
         float netLoss, draw, offered;
         boolean capped,blueprint;
+        boolean outpaced;
         double retry, commissioning, verified=-1;
         int failures;
         float lead=240;
@@ -45,6 +47,11 @@ final class SupplyPlan{
                 netLoss=Math.max(0,.65f*netLoss+.35f*Math.min(rate,
                     withdrawals<2 ? Math.max(400,netLoss*2) : Math.max(400,netLoss*3)));
                 if(netLoss<1) netLoss=0;
+                // A working line can meet its own contract while the base
+                // as a whole still draws down the stock. Keep the two
+                // results separate. Require two post-receipt observations.
+                outpaced=feedback && verified>=0 && state.tick-verified>=minutes*7200 &&
+                    !full && !capped && withdrawals>=2 && netLoss>0;
             }
             previous=count;
             capped=full;
@@ -74,6 +81,9 @@ final class SupplyPlan{
     final Seq<Goal> goals=new Seq<>();
     final Seq<Project> parallel=new Seq<>();
     private final Seq<Commission> receipts=new Seq<>();
+    private final Seq<DeliveryAudit> audits=new Seq<>();
+    private EconStep quoted;
+    private DeliveryAudit.End destination;
 
     /** Evidence for a new, independent delivery lane. Joining the middle of
      * an old trunk cannot be attributed here; Econ.prove keeps its group audit. */
@@ -125,6 +135,10 @@ final class SupplyPlan{
     }
 
     void built(EconStep s,CoreBuild c,double since,float speed){
+        built(s,c,since,speed,0);
+    }
+
+    void built(EconStep s,CoreBuild c,double since,float speed,long ticket){
         if(s.item==null || s.gain()<=0) return;
         var p=quote(s,speed);
         var status=get(s.item);
@@ -132,6 +146,16 @@ final class SupplyPlan{
         status.failures=0;
         if(s instanceof EconStep.Make) status.blueprint=true;
         status.commissioning=state.tick+60*(p.transit+p.startup+30);
+        if(feedback){
+            DeliveryAudit.End end=quoted==s ? destination : DeliveryAudit.select(s,c);
+            quoted=null;
+            destination=null;
+            // A rebooked project keeps the demand's ID and deadline. Do
+            // not let the superseded lane overwrite the new receipt state.
+            if(ticket>0) audits.removeAll(a->a.ticket==ticket);
+            audits.add(new DeliveryAudit(s,c,end,p,since,ticket,status));
+            return;
+        }
         for(var tile:s.plans){
             Building b=world.build(tile.x,tile.y);
             if(b instanceof ConveyorBuild belt && belt.next!=null && belt.next.items==c.items && belt.team==c.team &&
@@ -143,12 +167,24 @@ final class SupplyPlan{
     }
 
     void observe(CoreBuild c){
+        for(int i=audits.size-1;i>=0;i--) if(audits.get(i).update(c)) audits.remove(i);
         for(int i=receipts.size-1;i>=0;i--){
             Commission lane=receipts.get(i);
             if(lane.update(c)){
                 if(lane.verified) get(lane.item).verified=state.tick;
                 receipts.remove(i);
             }
+        }
+    }
+
+    void outages(CoreBuild c,Seq<Item> wanted,int limit){
+        for(var a:audits){
+            if(wanted.size>=limit) return;
+            if(a.needsSurvey(c)) wanted.addUnique(a.item);
+        }
+        for(var goal:goals){
+            if(wanted.size>=limit) return;
+            if(get(goal.item).outpaced) wanted.addUnique(goal.item);
         }
     }
     private double last=-1, next, report;
@@ -163,6 +199,9 @@ final class SupplyPlan{
         sources=null;
         stock.clear();
         receipts.clear();
+        audits.clear();
+        quoted=null;
+        destination=null;
         goals.clear();
         parallel.clear();
         last=-1;
@@ -178,6 +217,7 @@ final class SupplyPlan{
         Stock s=get(ore);
         int buffer=Math.max(600,s.reserve+s.promised+Math.round(s.netLoss*2));
         if(c.items.get(ore)<buffer || c.healthf()<.9f) return false;
+        if(CoreHub.on) return CoreHub.keepIntakes(c,this);
         int reserve=0;
         for(Item i:new Item[]{Items.metaglass,Items.graphite,Items.silicon}){
             var product=get(i);
@@ -246,6 +286,7 @@ final class SupplyPlan{
         for(var n:b.all(Board.Kind.BUILD)) for(var p:n.plans) charge(p,c);
         for(var p:Pilot.waiting) charge(p,c);
         for(var p:Pilot.held) charge(p,c);
+        for(var p:b.works.pending()) charge(p,c);
         if(!player.dead()) for(var p:player.unit().plans) charge(p,c);
         for(var s:stock.values()) s.promised=Math.max(s.promised,Book.promised.get(s.item));
         return true;
@@ -277,11 +318,12 @@ final class SupplyPlan{
         // The first supply for an entire battery is harder to replace than
         // marginal growth of an established supplier.
         if(ammo && s.offered<1 && base>0) priority+=20;
-        request(i,target,priority,ammo?"ammo":s.promised>0?"construction":s.withdrawals>=2?"drain":"reserve");
+        request(i,target,priority,ammo?"ammo":s.outpaced?"outpaced":s.promised>0?"construction":s.withdrawals>=2?"drain":"reserve");
     }
 
     void finish(){
-        goals.sort(g->-g.priority);
+        goals.sort(g->-g.priority-Auto.board.works.pressure(g));
+        Auto.board.works.demand(goals);
         if(state.tick>=report && goals.any()){
             report=state.tick+1800;
             Auto.log("supply","balance",goals.toString(" | ",g->{
@@ -360,6 +402,10 @@ final class SupplyPlan{
 
     void ordered(EconStep s,float speed){
         if(s.item==null || s.gain()<=0) return;
+        if(feedback){
+            quoted=s;
+            destination=DeliveryAudit.select(s,player.team().core());
+        }
         var p=quote(s,speed);
         get(s.item).lead=Math.max(60,Math.min(360,p.first()+90));
         Auto.log("supply","estimate",s.item.name+" build~"+Math.round(p.build)+"s startup~"+Math.round(p.startup)+

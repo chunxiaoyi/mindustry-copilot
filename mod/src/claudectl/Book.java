@@ -219,7 +219,7 @@ public class Book{
     }
 
     static int forProduction(Item i){
-        return Math.max(0, left(i) - floor(i) - kept.get(i));
+        return Math.max(0, left(i) - floor(i) - kept.get(i) - Auto.board.works.held(i,null));
     }
 
     /** What is there once everything that was promised is paid; what is urgent may go down to nothing. */

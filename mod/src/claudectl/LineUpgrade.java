@@ -34,6 +34,7 @@ final class LineUpgrade{
     }
 
     private static boolean store(Building b,CoreBuild core){
+        if(CoreHub.on) return CoreHub.store(core,b);
         return b==core || b instanceof StorageBuild s && s.linkedCore==core;
     }
 
@@ -108,7 +109,7 @@ final class LineUpgrade{
         var t=p.tile();
         return t.block()==Blocks.air && t.overlay().itemDrop==null && t.floor().attributes.get(Attribute.heat)<=0 &&
             !Role.busy(p.block,p.x,p.y) && Auto.board.claimed(p.block,p.x,p.y,by)==null &&
-            !DefenseSafety.blocked(DefenseSafety.Use.supply,p.x,p.y);
+            (!CoreHub.on || !Auto.board.reserved(p.x,p.y)) && !DefenseSafety.blocked(DefenseSafety.Use.supply,p.x,p.y);
     }
 
     private static Building front(BuildPlan p){
@@ -141,6 +142,11 @@ final class LineUpgrade{
                 Grid g=new Grid();
                 var src=Ends.source(g,ore,new int[]{d.tile.x,d.tile.y},false);
                 var dst=Ends.sink(g,ore,null,true);
+                if(CoreHub.on){
+                    var open=CoreHub.intakes(core,ore,null);
+                    dst.ends.removeAll(e->!open.contains(p->p.x()==e.x && p.y()==e.y && p.direction()==e.d));
+                    if(dst.ends.isEmpty()) return false;
+                }
                 var l=Track.find(g,src,dst,Blocks.titaniumConveyor);
                 // Track returns plans from the receiving end backwards.
                 var lane=l.plans;

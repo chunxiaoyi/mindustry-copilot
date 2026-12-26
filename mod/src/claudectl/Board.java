@@ -51,6 +51,7 @@ public class Board{
     final TerritoryPlan territory=new TerritoryPlan();
     final SupplyPlan supply=new SupplyPlan();
     final SupplyRecovery recovery=new SupplyRecovery();
+    final WorkOrders works=new WorkOrders(this);
     // The dedicated production line owns one discharge tile. The reservation
     // survives completion of the build queue, until the line is lost.
     BuildPlan discharge;
@@ -89,11 +90,11 @@ public class Board{
     }
 
     boolean reserved(int x,int y){
-        return managed && DefenseSafety.blocked(DefenseSafety.Use.industry,x,y);
+        return managed && (works.occupied(x,y) || DefenseSafety.blocked(DefenseSafety.Use.industry,x,y));
     }
 
     boolean reserved(mindustry.world.Block b,int x,int y){
-        return managed && DefenseSafety.blocked(DefenseSafety.use(b),x,y);
+        return managed && (works.occupied(x,y) || DefenseSafety.blocked(DefenseSafety.use(b),x,y));
     }
 
     /** It was on and has gone silent: what it allowed goes on, what it refused stays refused, and reflexes work. */
@@ -294,6 +295,8 @@ public class Board{
 
     /** Reservations count before the crew accepts a job. */
     public @Nullable Need claimed(mindustry.world.Block b,int x,int y,String by){
+        var lease=works.claim(b,x,y,by);
+        if(lease!=null) return lease;
         for(Need n:needs.values()) if(n.kind==Kind.BUILD && !n.by.equals(by))
             for(BuildPlan p:n.plans) if(!p.breaking && p.block!=null && Plan.overlap(b,x,y,p.block,p.x,p.y)) return n;
         return null;
@@ -340,6 +343,7 @@ public class Board{
     }
 
     void clear(){
+        works.reset();
         supply.reset();
         SupplyMeter.reset();
         recovery.reset();

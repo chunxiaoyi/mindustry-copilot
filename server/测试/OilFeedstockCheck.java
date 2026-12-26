@@ -61,12 +61,17 @@ public final class OilFeedstockCheck{
                 Pilot.tick();
                 Seat.player.unit().updateBuilding(true);
                 step();
+                b.works.tick(core);
                 built++;
             }
             expect(Pilot.queueEmpty() && core.items.get(Items.copper)<before &&
                 !plans.contains(p->p.tile().block()!=p.block),"incomplete paid build");
             int baseline=core.items.get(Items.silicon),first=-1;
-            b.supply.built(econ.doing,core,ordered,econ.speed());
+            long ticket=b.works.built(Econ.build);
+            var ledger=b.works.ledger.byId(ticket);
+            if(b.works.enabled()) expect(ledger!=null && ledger.item==Items.silicon && ledger.started>=ordered &&
+                ledger.built>=ledger.started && ledger.first<0 && ledger.met<0,"paid ticket before delivery");
+            b.supply.built(econ.doing,core,ordered,econ.speed(),ticket);
             var proof=b.supply.get(Items.silicon);
             expect(proof.verified<0,"construction is not delivery");
             for(int t=1;t<=3600;t++){
@@ -76,6 +81,12 @@ public final class OilFeedstockCheck{
                 if(first<0 || t-first<600) expect(proof.verified<0,"premature verification");
             }
             expect(proof.verified>=ordered+built+first+600,"missing repeated core receipts");
+            if(ledger!=null && SupplyPlan.feedback){
+                System.out.println("ticket "+ticket+" first="+ledger.first+" sustained="+ledger.met+
+                    " observed="+ledger.actual+"/min due="+ledger.deadline);
+                expect(ledger.first==ordered+built+first && ledger.met>=ledger.first+1200 &&
+                    ledger.actual+.01f>=ledger.promised,"missing sustained receipts "+ledger.reason);
+            }
             int start=core.items.get(Items.silicon);
             for(int t=0;t<3600;t++) logic.update();
             int gain=core.items.get(Items.silicon)-start;

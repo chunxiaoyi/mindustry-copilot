@@ -188,15 +188,19 @@ final class SiteClearance{
     }
 
     String inspect(Seq<BuildPlan> plans,Seq<Building> found){
+        return inspect(plans,found,"econ");
+    }
+
+    String inspect(Seq<BuildPlan> plans,Seq<Building> found,String by){
         Seq<BuildPlan> seen=new Seq<>();
         for(BuildPlan p:plans){
             if(p.breaking || p.block==null || Role.busy(p.block,p.x,p.y) ||
-                Auto.board.claimed(p.block,p.x,p.y,"econ")!=null) return "claimed site at "+p.x+","+p.y;
+                Auto.board.claimed(p.block,p.x,p.y,by)!=null) return "claimed site at "+p.x+","+p.y;
             for(int x=Plan.lo(p.block,p.x);x<=Plan.hi(p.block,p.x);x++)
                 for(int y=Plan.lo(p.block,p.y);y<=Plan.hi(p.block,p.y);y++){
                     if(world.tile(x,y)==null || Auto.board.reserved(p.block,x,y)) return "reserved or outside at "+x+","+y;
                 }
-            String why=Plan.whyNot(p.block,p.x,p.y,p.rotation,seen,"econ",found);
+            String why=Plan.whyNot(p.block,p.x,p.y,p.rotation,seen,by,found);
             if(why!=null) return why;
             seen.add(p);
         }

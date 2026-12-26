@@ -145,6 +145,40 @@ public class Econ extends Algo{
     float[] flow;
     private double lastStock;
     private double nextSurvey;
+    private final Seq<EconStep> attempted=new Seq<>();
+
+    /** A stale quote is not a reason to discard all the other surveyed sites.
+     * Keep the same deliverable and repeat the flow and permission checks. */
+    private boolean retryCandidate(Board board,CoreBuild core,String reason){
+        attempted.addUnique(doing);
+        if(attempted.size>=3 || doing.item==null || !board.canExpand()) return false;
+        Plot next=null;
+        for(Plot candidate:plots){
+            var other=candidate.steps.first();
+            if(other.item!=doing.item || attempted.contains(s->s==other || s.what!=null && s.what.equals(other.what) &&
+                s.plans.size==other.plans.size && sameFootprint(s.plans,other.plans)) || other.fail!=null ||
+                other.loose || !(other.gain()>0) || candidate.time>=idle*(1f-worth) ||
+                !candidate.allowed() || other.cost==null || other.needs>Math.max(0,spare)) continue;
+            if(!state.rules.infiniteResources && !core.items.has(other.cost)) continue;
+            if(next==null || candidate.time<next.time) next=candidate;
+        }
+        if(next==null) return false;
+        Auto.log(name,"rebook "+doing.item.name,reason+" -> "+next.steps.first().what);
+        doing=next.steps.first();
+        hoped=next.time;
+        after=EconFlow.slowly(doing.plans,0);
+        stage=6;
+        return true;
+    }
+
+    private static boolean sameFootprint(Seq<BuildPlan> a,Seq<BuildPlan> b){
+        for(int i=0;i<a.size;i++){
+            var p=a.get(i);
+            var q=b.get(i);
+            if(p.x!=q.x || p.y!=q.y || p.block!=q.block || p.rotation!=q.rotation) return false;
+        }
+        return true;
+    }
 
     /** One or two steps in a row and when the goal is reached that way. */
     static final class Plot{
@@ -202,6 +236,7 @@ public class Econ extends Algo{
 
     @Override
     public void reset(){
+        attempted.clear();
         books.reset();
         clearing=null;
         beforeClear=null;
@@ -309,6 +344,7 @@ public class Econ extends Algo{
 
     /** Takes an order back without leaving half a belt: the crew clears its queue and what is half up, and what it finished goes again. What anybody else put there stays. */
     void giveUp(Board board){
+        board.works.cancel(build,"withdrawn",false);
         //two at once are never open, but the first may still be coming down
         if(late != null) release();
         late = doing;
@@ -510,6 +546,11 @@ public class Econ extends Algo{
 
     @Override
     public void run(Board board){
+        board.works.enter(build);
+        try{advance(board);}finally{board.works.leave();}
+    }
+
+    private void advance(Board board){
         CoreBuild core = player.team().core();
         if(core == null || EconStep.belt(60) == null || EconStep.bridge() == null) return;
         if(board.managed && state.tick>=nextSurvey){
@@ -517,7 +558,16 @@ public class Econ extends Algo{
             var wanted=board.supply.goals.map(SupplyPlan.Goal::item);
             wanted.truncate(5);
             SupplyMeter.outages(core.team,wanted,2);
+            board.supply.outages(core,wanted,9);
             if(wanted.any() || core.team.data().plans.size>0) board.recovery.survey(core,wanted.toArray(Item.class));
+        }
+        if(board.works.enabled() && stage==9 && doing!=null && board.works.get(build)==null){
+            // A lost receiver, permissions change or timeout ended this attempt.
+            // Preserve completed structures and let Crew release only its own queue.
+            release();
+            doing=null;
+            stage=0;
+            rest=state.tick+60;
         }
         // Measurements continue even when the frontline has paused construction.
         if(board.managed && stage==0 && (state.tick<60*90 || !board.canExpand())){
@@ -536,8 +586,11 @@ public class Econ extends Algo{
                 rest=0;
                 clearing=null;
             }else if(state.tick>clearing.deadline || board.clearance.work!=clearing){
+                board.works.cancel(build,"clearance expired",false);
                 clearing=null;
                 beforeClear=null;
+            }else if(board.works.enabled()){
+                return;
             }
         }
         //nothing to think about: every other round is enough for the books
@@ -568,6 +621,14 @@ public class Econ extends Algo{
             table = null;
             learn(core);
             aimAt(core);
+            var previous=board.works.get(build);
+            if(previous!=null && previous.goal!=null && goal==null && feed==null){
+                if(core.items.get(previous.goal)<previous.target){
+                    now=previous.goal;
+                    until=previous.target;
+                    wanted=true;
+                }else board.works.cancel(build,"demand met elsewhere",false);
+            }
             if(now == null){
                 heads = false;
                 said = "nothing to balance here yet";
@@ -577,6 +638,21 @@ public class Econ extends Algo{
             }
             dangers = EconSite.dangers();
             bare = bare(core);
+            // Recompute the local solution first. Its route has already
+            // bought a clearance window. Reloaded flow, budget, permissions,
+            // live blocks and destinations must all pass again in stage 7.
+            if(previous!=null && previous==board.works.get(build) && previous.selected!=null &&
+                previous.clearing!=null && previous.clearing.clear() && previous.goal==now &&
+                board.canExpand() && !board.recovery.waiting(now) && previous.valid(core) &&
+                previous.selected.allowed() && waitFor(previous.selected.cost)<=600 && previous.watts<=Math.max(0,spare)){
+                doing=previous.selected;
+                previous.selected=null;
+                aim=now;
+                attempted.clear();
+                after=EconFlow.slowly(doing.plans,0);
+                stage=6;
+                return;
+            }
             if(role == Role.KEEP){
                 //says what is wrong, and leaves everything as it is
                 aim = now;
@@ -640,6 +716,8 @@ public class Econ extends Algo{
                 var next=board.supply.fallback(now,core);
                 if(next!=null && !looked.contains(s->s.item==now && s.fail==null)){
                     var failed=looked.find(s->s.item==now && s.fail!=null);
+                    board.works.delay(now,failed==null?"no supplier":failed.fail);
+                    board.works.cancel(build,"no supplier after survey",false);
                     board.supply.delay(now,25,failed==null?"no supplier":failed.fail);
                     now=aim=next.item();
                     until=need=next.target();
@@ -729,6 +807,8 @@ public class Econ extends Algo{
                     if(board.managed){
                         EconStep failed=looked.find(s->s.item==now && s.fail!=null);
                         String reason=board.recovery.reason(now);
+                        board.works.delay(now,(reason==null?"":reason+" ")+(failed==null?"no improving plan":failed.fail));
+                        board.works.cancel(build,"no feasible layout",false);
                         board.supply.delay(now,30,(reason==null?"":reason+" ")+
                             (failed==null?"no improving plan":failed.fail)+" candidates="+looked.count(s->s.item==now));
                     }
@@ -740,9 +820,11 @@ public class Econ extends Algo{
             }
             hasty = false;
             if(board.get(tell) != null) board.drop(tell);
+            attempted.clear();
             doing = take.steps.first();
             if(board.managed && goal==null && feed==null &&
                 (board.recovery.waiting(now) || core.items.get(now)>=until)){
+                board.works.cancel(build,"demand covered",false);
                 doing=null;
                 rest=state.tick+120;
                 stage=0;
@@ -776,6 +858,8 @@ public class Econ extends Algo{
             String bad = harm(doing), who = rival(doing);
             after = null;
             if(bad == null && (who != null || busy(doing.plans))){
+                board.works.clash(doing.item,who==null?"occupied":who);
+                board.works.cancel(build,"occupied",false);
                 Auto.log(name, doing.what, "not posted: " + (who == null ? "somebody works there" : "somebody is at it already, " + who));
                 later.put(doing.key, (float)state.tick + leave);
                 doing = null;
@@ -790,11 +874,22 @@ public class Econ extends Algo{
             var prior=board.clearance.work;
             Seq<Building> ruins=new Seq<>();
             if(bad==null) bad=board.managed ? board.clearance.inspect(doing.plans,ruins) : taken(doing,board);
+            if(bad==null && !BridgeIntake.valid(doing)) bad="bridge destination changed";
+            if(bad==null && board.works.enabled()){
+                if(!board.canExpand() || Role.now!=Role.ALONE || !Role.handed){
+                    rest=state.tick+60;
+                    stage=0;
+                    doing=null;
+                    return;
+                }
+                if(ruins.any() && board.clearance.pending()) bad="another site clearing";
+                else bad=board.works.select(doing,core,speed(),spare,now,until);
+            }
             if(bad==null && board.managed && board.clearance.schedule(doing.plans,ruins)){
-                // Only an order with actual blockers must wait. A second
-                // search remains free to find a usable site in the meantime.
+                // Keep the selected footprint while clearance is in progress.
                 if(prior!=board.clearance.work){
                     clearing=board.clearance.work;
+                    board.works.clearing(clearing);
                     beforeClear=describeSite(doing);
                     Auto.log(name,doing.what,"preparing site, "+clearing.ruins.size+" blockers");
                 }
@@ -805,6 +900,11 @@ public class Econ extends Algo{
             }
             if(bad != null){
                 if(trace != null) trace.get("refused, " + bad + ": " + doing.plans.toString(" ", p -> p.block.name + "@" + p.x + "," + p.y + ">" + p.rotation));
+                if(board.works.enabled()){
+                    board.works.clash(doing.item,bad);
+                    board.works.cancel(build,"replan",false);
+                    if(retryCandidate(board,core,bad)) return;
+                }
                 refuse(doing, "not posted: ", bad);
                 doing = null;
                 rest = state.tick + 60 * 2;
@@ -816,6 +916,7 @@ public class Econ extends Algo{
                 //an order that can't be paid yet would only stand in the way of something better that comes up meanwhile
                 if(saving == null || !saving.key.equals(doing.key)) Auto.log(name, doing.what, "saves up for it, " + (int)(w / 60) + " s");
                 saving = doing;
+                board.works.cancel(build,"waiting for budget",false);
                 say();
                 doing = null;
                 rest = state.tick + Math.min(w - 60 * 5, 60 * 20);
@@ -868,7 +969,7 @@ public class Econ extends Algo{
                 }
             }
             if(stands){
-                if(board.managed) board.supply.built(doing,core,since,speed());
+                if(board.managed) board.supply.built(doing,core,since,speed(),board.works.built(build));
                 //the crew ends what it has taken on by itself, and says so in the diary
                 if(n != null && n.taken == null) board.drop(build);
                 //it stands as ordered and is everybody's now: nothing of it will be taken down again
@@ -947,8 +1048,9 @@ public class Econ extends Algo{
             boolean stands = !doing.plans.contains(p -> !stands(p));
             if(!stands){
                 BuildPlan p = doing.plans.first();
-                Board.Need n = board.post(name, build, Board.Kind.BUILD, p.x, p.y, 35, lasts, doing.what);
+                Board.Need n = board.post(name, build, Board.Kind.BUILD, p.x, p.y, board.works.urgency(build), lasts, doing.what);
                 if(n.plans.isEmpty()) n.plans.addAll(doing.plans);
+                board.works.posted(build);
                 //prices change, so the offer is made anew every time; what the book can't put a figure on goes by its urgency
                 float brings = (doing.item == null ? 0 : Book.flow(doing.item, doing.gain())) + (doing.gives > 0 ? Book.power(doing.gives) : 0);
                 n.bid(brings > 0 ? brings : -1).draws(doing.needs > 1 ? doing.needs : 0).grid(doing.needs > 1 ? hub : null);
@@ -1552,6 +1654,7 @@ public class Econ extends Algo{
     Ends mouths(Item item){
         Ends e = new Ends();
         float most = EconBooks.carries(EconStep.belt(9999));
+        if(CoreHub.on && Auto.board.managed) return CoreHub.mouths(ground,item,most);
         for(Building b : stores()) around(b, (x, y, d) -> {
             int i = x + y * ground.w;
             if(ground.free[i] && (ground.beside[i] & EconGround.SPILL) == 0 && (ground.dumps[i] & ~EconFlow.bit(item)) == 0) e.add(x, y, d, most);
@@ -1615,7 +1718,7 @@ public class Econ extends Algo{
                     EconFlow.Node o = books.flow.at(x + Geometry.d4x(k), y + Geometry.d4y(k));
                     if(o != null && o != n && EconFlow.carrier(o.block) && !l.nodes.contains(o, true)) only = false;
                 }
-                if(only) e.add(x, y, d, r);
+                if(only && (!CoreHub.on || !Auto.board.managed || CoreHub.feed(l,n.build,x,y,d))) e.add(x, y, d, r);
             }
         }
         return e;
