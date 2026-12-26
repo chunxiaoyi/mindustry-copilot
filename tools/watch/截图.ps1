@@ -8,6 +8,7 @@ public class Win{
   public struct Rect{ public int L, T, R, B; }
   public struct Pt{ public int X, Y; }
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint process);
   [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out Rect r);
   [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref Pt p);
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
@@ -23,7 +24,11 @@ while($true){
     $h = [Win]::GetForegroundWindow()
     $s = New-Object System.Text.StringBuilder 256
     [void][Win]::GetWindowText($h, $s, 256)
-    if($s.ToString() -notlike "*Mindustry*"){ Write-Output "$name skipped: the window in front is not the game"; continue }
+    if($name -notmatch '^(?:[0-9]+|[a-f0-9-]{36})\.png$'){ continue }
+    if($s.ToString() -notmatch '^Mindustry(?:$|[ |:-])'){ Write-Output "$name skipped: the window in front is not the game"; continue }
+    [uint32]$gameProcess = 0
+    [void][Win]::GetWindowThreadProcessId($h,[ref]$gameProcess)
+    if((Get-Process -Id $gameProcess -ErrorAction Stop).ProcessName -notin @('Mindustry','javaw','java')){ continue }
     $r = New-Object Win+Rect
     $p = New-Object Win+Pt
     [void][Win]::GetClientRect($h, [ref]$r)
@@ -32,9 +37,14 @@ while($true){
     if($w -lt 50 -or $t -lt 50){ Write-Output "$name skipped: no window to take"; continue }
     $b = New-Object System.Drawing.Bitmap $w, $t
     $g = [System.Drawing.Graphics]::FromImage($b)
-    $g.CopyFromScreen($p.X, $p.Y, 0, 0, $b.Size)
-    $b.Save((Join-Path $dir $name), [System.Drawing.Imaging.ImageFormat]::Png)
-    $g.Dispose(); $b.Dispose()
+    try{
+      if([Win]::GetForegroundWindow() -ne $h){ continue }
+      $g.CopyFromScreen($p.X, $p.Y, 0, 0, $b.Size)
+      if([Win]::GetForegroundWindow() -ne $h){ continue }
+      $target = Join-Path $dir $name
+      $b.Save("$target.part", [System.Drawing.Imaging.ImageFormat]::Png)
+      [System.IO.File]::Move("$target.part", $target)
+    }finally{ $g.Dispose(); $b.Dispose() }
     Write-Output "$name taken, $w x $t"
   }catch{ Write-Output "$name failed: $_" }
 }

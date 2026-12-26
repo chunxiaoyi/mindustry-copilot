@@ -21,10 +21,22 @@ public class Watch{
         Path home = Path.of("").toAbsolutePath(), jar = home.resolve("server-release.jar"), mod;
         try(var l = Files.list(home)){ mod = l.filter(p -> p.getFileName().toString().matches("claude-control.*\\.jar")).findFirst().orElseThrow(); }
         List<Process> all = Collections.synchronizedList(new ArrayList<>());
+        List<Process> servers = new ArrayList<>();
         Path notes = home.resolve("问题");
         Files.createDirectories(notes);
         pictures(home, notes, all);
         Runtime.getRuntime().addShutdownHook(new Thread(() -> all.forEach(Process::destroyForcibly)));
+        // Only project watch kits have this opt-in local collector. It has no game control channel.
+        if(Files.isRegularFile(home.resolve("feedback.py")) && home.getFileName().toString().startsWith("观战-GPT-")){
+            try{
+                Process inbox = new ProcessBuilder("python", "-B", "-X", "utf8", "feedback.py", "watch")
+                    .directory(home.toFile()).redirectErrorStream(true).redirectOutput(home.resolve("收件.log").toFile()).start();
+                all.add(inbox);
+                inbox.onExit().thenRun(() -> System.out.println("本机收件已停止，ZIP 仍保留，详见收件.log。"));
+            }catch(IOException unavailable){
+                System.out.println("本机收件器未启动，问题 ZIP 可稍后补收。");
+            }
+        }
         for(String line : Files.readAllLines(home.resolve("对局.txt"), StandardCharsets.UTF_8)){
             line = line.replace("\uFEFF", "").trim();
             if(line.isEmpty() || line.startsWith("#")) continue;
@@ -62,7 +74,9 @@ public class Watch{
             String catalog=System.getProperty("claudectl.catalog","");
             if(!catalog.isBlank()) catalog=home.resolve(catalog).normalize().toString();
             var jobs=Arrays.asList(w[3].split("\\+"));
+            String instance = UUID.randomUUID().toString();
             Process p = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
+                "-Dwatch.instance=" + instance,
                 "-Xmx1200m", "-Dclaudectl.fast=true", "-Dclaudectl.booth=true", "-Dwatch.edition=" + edition,
                 "-Dclaudectl.localIndustry=" + library, "-Dclaudectl.localFuel=" + fuel, "-Dclaudectl.catalog=" + catalog,
                 "-Dclaudectl.localPlanning=" + (jobs.contains("econ") || jobs.contains("aura")),
@@ -70,15 +84,33 @@ public class Watch{
                 "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", home + File.pathSeparator + jar, "WatchServer")
                 .directory(d.toFile()).redirectErrorStream(true).redirectOutput(out.toFile()).start();
             all.add(p);
-            for(int i = 0; i < 240 && p.isAlive() && !new String(Files.readAllBytes(out), StandardCharsets.UTF_8).contains("Server loaded"); i++) Thread.sleep(250);
+            servers.add(p);
+            if(!await(p,out,"Server loaded")){
+                System.out.println("服务端未载入，详见 " + out);
+                if(p.isAlive()) p.destroyForcibly();
+                continue;
+            }
             Writer in = new OutputStreamWriter(p.getOutputStream(), StandardCharsets.UTF_8);
             in.write("config port " + w[0] + "\nconfig name " + home.getFileName() + " " + name + (w[3].contains("skip") ? " 跳波" : "") + "\n"); in.flush();
             Thread.sleep(500);
             in.write("claude bench on\n"); in.flush();
-            System.out.println((p.isAlive() && !new String(Files.readAllBytes(out), StandardCharsets.UTF_8).contains("Port " + w[0] + " already in use") ? "开好了  " : "没起来  ") + name + (w[3].contains("skip") ? "（跳波）" : "") + "   地址 127.0.0.1:" + w[0]);
+            if(!await(p,out,"WATCH_READY " + instance + " " + port + "\n")){
+                System.out.println("未能确认观战端口，详见 " + out);
+                if(p.isAlive()) p.destroyForcibly();
+                continue;
+            }
+            System.out.println("开好了  " + name + (w[3].contains("skip") ? "（跳波）" : "") + "   地址 127.0.0.1:" + w[0]);
         }
         System.out.println("\n打开游戏，加入游戏，添加服务器，填上面的地址。\n/swarm it 自动调人数，/swarm 4 四人协作，/swarm 1 单人，/swarm 查看人数。换图和重开保留人数，关闭服务器后恢复默认单人。\n聊天里打 /speed 8 换挡（1 2 3 4 6 8 10 12 16 32 64），+ 和 - 可连发，++ 和 -- 跨两挡，+++ 和 --- 跨三挡，/speed 0 暂停，/to 20 快进到第 20 波。\n/maps 看有哪些图，/map 7 换到 7 号，/next 下一张，/again 重来。看到不对劲，鼠标指着按 P，再打一句话，每按一次 P 在「问题」文件夹里存一个文件，带截图。输了或赢了会自己换下一张。看够了关掉这个窗口就全停。");
-        for(Process p : List.copyOf(all)) if(!p.info().command().orElse("").toLowerCase().contains("powershell")) p.waitFor();
+        for(Process p : servers) p.waitFor();
+    }
+
+    static boolean await(Process process, Path log, String signal) throws Exception{
+        for(int i=0; i<240 && process.isAlive(); i++){
+            if(new String(Files.readAllBytes(log),StandardCharsets.UTF_8).replace("\r","").contains(signal)) return true;
+            Thread.sleep(250);
+        }
+        return false;
     }
 
     /** A picture of the game's window for every note, taken by Windows itself. Only when the game is the window in front, nothing else of the screen. */
@@ -92,6 +124,8 @@ public class Watch{
                 while(p.isAlive()){
                     try(var l = Files.newDirectoryStream(notes, "*.shot")){
                         for(Path f : l){
+                            if(!f.getFileName().toString().matches("(?:[0-9]+|[0-9a-f-]{36})\\.shot")) continue;
+                            if(System.currentTimeMillis()-Files.getLastModifiedTime(f).toMillis() > 3000) continue;
                             in.write(f.getFileName().toString().replace(".shot", ".png") + "\n");
                             in.flush();
                             Files.deleteIfExists(f);

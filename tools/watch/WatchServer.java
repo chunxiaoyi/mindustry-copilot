@@ -34,6 +34,7 @@ public class WatchServer extends ServerLauncher{
 
     /** ticks a real second over the last few seconds */
     static float rate = 60;
+    static boolean announced;
 
     public static void main(String[] a){
         try{
@@ -101,6 +102,7 @@ public class WatchServer extends ServerLauncher{
         });
         //without the slash it works as well
         Vars.netServer.admins.addChatFilter((p, t) -> {
+            if(Boolean.getBoolean("watch.annotating")) return t;
             var m = java.util.regex.Pattern.compile("^\\s*(?:加速|倍速|速度)\\s*([0-9.]+)\\s*[x倍]?\\s*$").matcher(t);
             if(m.matches()){
                 String n = m.group(1);
@@ -241,6 +243,10 @@ public class WatchServer extends ServerLauncher{
     }
 
     private static void frame(){
+        if(!announced && Vars.net.server() && Vars.state.isGame() && Vars.state.map != null){
+            announced = true;
+            System.out.println("WATCH_READY " + System.getProperty("watch.instance", "-") + " " + Administration.Config.port.num());
+        }
         //the seats of the watchers ask for a gear as well: a pause for a note, slowly when somebody gets through
         String want = System.clearProperty("watch.want");
         if(want != null){

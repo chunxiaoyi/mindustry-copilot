@@ -1,5 +1,7 @@
 # Mindustry Copilot 协作
 
+- 接手观战或测试时先读[项目架构](docs/design/architecture.md)和[测试系统交接](docs/design/testing-handoff.md)。处理按 P 留言、旧 ZIP 或原问题复测时按[复盘手册](docs/design/mindustry-review/SKILL.md)核对本地收件与历史。仅收件时不提前复盘。
+
 - 接手项目、上下文压缩后恢复工作、重构算法前，先查阅[项目主架构](docs/design/architecture.md)，按主文档定位职责，再看对应专题和九轮访谈。防御、生产、兵种的专题编号继续保留。
 
 - 接手兵种系统先读 [兵种系统实现与续作指南](docs/design/units.md)。按 01～20 统一编号继续做。生产、防御和进攻共用一份兵力账。保留 Herd 和各执行器的控制权保护，开关、订单、出厂、派遣与实收分别核实。

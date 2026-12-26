@@ -49,11 +49,16 @@ final class Booth{
 
     /** the moment that waits for its sentence */
     private static @Nullable Fi open;
+    private static WatchMark pending;
     private static String before = "1";
     private static @Nullable Player who;
     private static int shots;
 
     private Booth(){
+    }
+
+    static String runId(){
+        return trace.match();
     }
 
     static void init(){
@@ -84,9 +89,7 @@ final class Booth{
         Events.on(WorldLoadEvent.class, e -> {
             let = guns = others = gate = 0;
             wave = 0;
-            bare = false;
-            lastMap = null;
-            open = null;
+            if(open != null) close("");
             System.clearProperty("watch.annotating");
             arrived = Time.millis() + 2500;
             Core.app.post(Booth::name);
@@ -103,14 +106,15 @@ final class Booth{
         });
         //whatever is written while a moment waits belongs to it
         netServer.admins.addChatFilter((p, t) -> {
-            if(open == null || !guests.contains(p)) return t;
-            Core.app.post(() -> close(t.trim()));
+            if(open == null || who != p) return t;
+            Fi target = open;
+            Core.app.post(() -> { if(open == target) close(t); });
             return null;
         });
         var c = netServer.clientCommands;
         c.<Player>register("bug", "[text...]", "记一条问题：图号、波数、坐标、整张地图都存下来", (a, p) -> {
             if(open == null) shoot(p, p.con.viewX, p.con.viewY, a.length == 0 ? null : a[0]);
-            else close(a.length == 0 ? "" : a[0]);
+            else if(who == p) close(a.length == 0 ? "" : a[0]);
         });
         c.<Player>register("gate", "[number]", "看外口，再打一次看下一个", (a, p) -> {
             Seq<Neck> l = Neck.found();
@@ -273,26 +277,30 @@ final class Booth{
     /** Everything about this moment into the file, and the match waits for what there is to say about it. */
     private static void shoot(Player p, float x, float y, @Nullable String text){
         if(!state.isGame()) return;
+        String resume = open == null ? System.getProperty("watch.speed", "1") : before;
+        if(open != null) close("");
         try{
             Fi dir = new Fi(System.getProperty("claudectl.bugs", "../../问题"));
             dir.mkdirs();
-            //pressed twice without a word in between: it is the same thing, and the later one counts
-            boolean again = open != null || bare && lastMap == state.map && state.tick >= lastTick && state.tick - lastTick < 60 * 40;
             String edition = captureEdition(System.getProperty("watch.edition", ""));
-            if(again) for(Fi f : dir.list()) if(f.name().startsWith(edition + num() + "-") || f.name().equals(num() + ".png")) f.delete();
-            open = null;
-            if(!again) do shots++; while(dir.list(f -> f.getName().startsWith(edition + num() + "-") || f.getName().startsWith(num() + ".")).length > 0);
-            bare = false;
-            lastMap = state.map;
-            lastTick = state.tick;
-            //whoever started this server takes a picture of the game when it sees this file
-            dir.child(num() + ".shot").writeString("");
+            shots = WatchMark.reserve(dir, edition, shots);
             int tx = World.toTile(x), ty = World.toTile(y);
             String name = edition + num() + "-" + title.replaceAll("[^\\p{L}\\p{N}]+", "") + "-第" + state.wave + "波";
-            SaveIO.save(dir.child(name + ".msav"));
+            before = resume;
+            pending = new WatchMark(trace.match(), edition, shots, tx, ty, resume);
+            try{ pending.request(dir); }
+            catch(RuntimeException ex){
+                p.sendMessage("[scarlet]截图请求写入失败，仍可留言。");
+            }
+            try{ SaveIO.save(dir.child(name + ".msav")); }
+            catch(Exception ex){
+                pending.saveFailed = true;
+                p.sendMessage("[scarlet]存档失败，仍可留言。");
+                Log.warn("[booth] save failed: @", ex.toString());
+            }
             Fi log = Core.settings.getDataDirectory().child("claude-control").child("auto.log"), web = new Fi("web/log-"+Bench.matchId()+".txt");
             var s = new StringBuilder();
-            s.append(title).append(" · ").append(state.map.plainName()).append(" · seed ").append(Bench.seed()).append(" · version ").append(Bench.build()).append(" · wave ").append(state.wave).append(" · tick ").append((long)state.tick)
+            s.append(title).append(" · ").append(state.map == null ? "" : state.map.plainName()).append(" · seed ").append(Bench.seed()).append(" · version ").append(Bench.build()).append(" · wave ").append(state.wave).append(" · tick ").append((long)state.tick)
                 .append(" · match ").append(trace.match())
                 .append("\npointed at ").append(tx).append(',').append(ty).append(" · view ").append(World.toTile(p.con.viewX)).append(',').append(World.toTile(p.con.viewY)).append(" size ").append((int)(p.con.viewWidth / tilesize)).append('x').append((int)(p.con.viewHeight / tilesize));
             Building b = world.build(tx, ty);
@@ -318,7 +326,6 @@ final class Booth{
             open.writeString(s.toString(), false, "UTF-8");
             notes = "";
             who = p;
-            if(!again) before = System.getProperty("watch.speed", "1");
             if(text != null && !text.isBlank()){
                 close(text);
                 return;
@@ -328,13 +335,15 @@ final class Booth{
             p.sendMessage("[accent]第 " + shots + " 条抓拍好了，(" + tx + "," + ty + ")，已暂停。打一句话说明，回车后接着跑，没什么要说就打个 1");
         }catch(Throwable t){
             open = null;
+            pending = null;
+            who = null;
             System.clearProperty("watch.annotating");
             Log.err("[booth]", t);
             p.sendMessage("[scarlet]这条没存下来：" + t);
         }
     }
 
-    // The screenshot helper receives ASCII numbers. Only completed filenames carry the edition.
+    // Screenshot requests use opaque ASCII identifiers, independent of edition and map.
     static String captureEdition(String label){
         var m = java.util.regex.Pattern.compile("(协作|守波)\\s*([0-9]{1,6}(?:\\.[0-9]{1,3})?)(?![.0-9])").matcher(label);
         return m.find() ? m.group(1) + m.group(2) + "-" : "";
@@ -356,9 +365,13 @@ final class Booth{
         open = null;
         System.clearProperty("watch.annotating");
         try{
-            bare = text.length() < 2;
+            WatchMark mark = pending;
+            who = null;
+            pending = null;
+            boolean bare = text.isBlank() || text.trim().equals("1");
             f.writeString((bare ? "(no words)" : text) + "\n\n" + f.readString("UTF-8"), false, "UTF-8");
-            String no = num();
+            mark.write(f, text);
+            String no = mark.token;
             //the picture may still be on its way
             Timer.schedule(() -> {
                 try{
@@ -368,33 +381,32 @@ final class Booth{
                     Call.sendMessage("[scarlet]这条没打成包：" + t);
                 }
             }, 1.5f);
-            Call.sendMessage("[accent]记下了 [white]" + (bare ? "没写说明（马上再按一次 P 会顶掉这条）" : text));
+            Call.sendMessage("[accent]第 " + mark.number + " 条已记录，正在归档 [white]" + (bare ? "（无说明）" : text));
         }catch(Throwable t){
             Log.err("[booth]", t);
             Call.sendMessage("[scarlet]这条没存全：" + t);
         }
-        if(System.getProperty("watch.speed", "1").equals("0") || "0".equals(System.getProperty("watch.want"))) System.setProperty("watch.want", before.equals("0") ? "1" : before);
+        System.setProperty("watch.want", before);
     }
-
-    /** the last one was closed without a word, and where that was */
-    private static boolean bare;
-    private static Object lastMap;
-    private static double lastTick;
 
     /** One moment, one file: the words, the map and the picture. It is put in place only when it is whole. */
     private static void pack(Fi text, String no) throws IOException{
         if(!text.exists()) return;
         Fi dir = text.parent(), to = dir.child(text.nameWithoutExtension() + ".zip"), part = dir.child(no + ".part"), map = dir.child(text.nameWithoutExtension() + ".msav"), shot = dir.child(no + ".png");
+        Fi manifest = dir.child(text.nameWithoutExtension() + ".json");
+        boolean pictured = shot.exists();
         try(var z = new ZipOutputStream(part.write(false), StandardCharsets.UTF_8)){
-            for(Fi f : new Fi[]{text, map, shot}){
+            for(Fi f : new Fi[]{text, map, manifest, shot}){
+                if(f == shot && !pictured) continue;
                 if(!f.exists()) continue;
-                z.putNextEntry(new ZipEntry(f == shot ? text.nameWithoutExtension() + ".png" : f.name()));
+                z.putNextEntry(new ZipEntry(f == shot ? text.nameWithoutExtension() + ".png" : f == manifest ? "mark.json" : f.name()));
                 z.write(f.readBytes());
                 z.closeEntry();
             }
         }
-        java.nio.file.Files.move(part.file().toPath(), to.file().toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-        Call.sendMessage("[lightgray]" + dir.name() + "\\" + to.name());
-        for(Fi f : new Fi[]{text, map, shot, dir.child(no + ".shot")}) f.delete();
+        java.nio.file.Files.move(part.file().toPath(), to.file().toPath());
+        Call.sendMessage("[lightgray]" + dir.name() + "\\" + to.name() + (pictured ? "" : "（缺截图，迟到可补）"));
+        for(Fi f : new Fi[]{text, map, manifest, dir.child(no + ".shot")}) f.delete();
+        if(pictured) shot.delete();
     }
 }

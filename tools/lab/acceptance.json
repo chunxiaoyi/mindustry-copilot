@@ -1,0 +1,14 @@
+[
+  {"id":"lead-kick","inject":"lead-kick","map":"Fork","seed":1033,"minutes":1,"win":2,"swarm":2,"test":true},
+  {"id":"lead-removed","inject":"lead-removed","map":"Fork","seed":1033,"minutes":1,"win":2,"swarm":2,"test":true},
+  {"id":"helper-kick","inject":"helper-kick","map":"Fork","seed":1033,"minutes":1,"win":2,"swarm":2,"test":true},
+  {"id":"helper-removed","inject":"helper-removed","map":"Fork","seed":1033,"minutes":1,"win":2,"swarm":2,"test":true},
+  {"id":"helper-team","inject":"helper-team","map":"Fork","seed":1033,"minutes":1,"win":2,"swarm":2,"test":true},
+  {"id":"helper-kick-finish","inject":"helper-kick-finish","map":"Fork","seed":1033,"minutes":1,"win":2,"swarm":2,"test":true},
+  {"id":"helper-death","inject":"helper-death","map":"Fork","seed":1033,"minutes":1,"win":2,"swarm":2,"test":true},
+  {"id":"helper-shrink","inject":"helper-shrink","map":"Fork","seed":1033,"minutes":1,"win":2,"swarm":2,"test":true},
+  {"id":"helper-crash","inject":"helper-crash","map":"Fork","seed":1033,"minutes":1,"win":2,"swarm":2,"test":true},
+  {"id":"standard","map":"Fork","seed":1033,"minutes":8,"win":2,"swarm":2,"test":true},
+  {"id":"paced","map":"Fork","seed":1033,"minutes":1,"clock":"normal","test":true},
+  {"id":"normal-waves","map":"Fork","seed":1033,"minutes":70,"win":30,"swarm":1}
+]

@@ -66,18 +66,21 @@ public class BoothTraceCheck{
         expect(!match.equals(trace.match()) && !trace.report(50,40).contains("dagger"),"new match, no previous enemies");
         System.out.println("window, first hit, turret, grid, bullet, pause, overflow and map reset passed");
         if(args.length>0) capture(trace,args[0]);
+        else if(Boolean.getBoolean("lab.capture")) capture(trace,null);
     }
 
     static void capture(BoothTrace trace,String path) throws Exception{
-        logic.reset();
-        mindustry.io.SaveIO.load(new Fi(path));
-        state.set(GameState.State.playing);
-        seat();
+        if(path != null){
+            logic.reset();
+            mindustry.io.SaveIO.load(new Fi(path));
+            state.set(GameState.State.playing);
+            seat();
+        }else yard();
         Neck.reset();
         Neck.all(us.core());
         SeaLanes.survey(us.core());
         trace.sample();
-        expect(BoothTrace.risk(253,208).contains("岸边海防预留区"),"reserve the actual marked shore");
+        if(path != null) expect(BoothTrace.risk(253,208).contains("岸边海防预留区"),"reserve the actual marked shore");
         var out=Core.settings.getDataDirectory().child("trace-test");
         System.setProperty("claudectl.bugs",out.absolutePath());
         System.setProperty("watch.edition","协作07");
@@ -94,19 +97,37 @@ public class BoothTraceCheck{
         shoot.setAccessible(true);
         close.setAccessible(true);
         pack.setAccessible(true);
-        shoot.invoke(null,guest,253f*tilesize,208f*tilesize,null);
+        System.setProperty("watch.speed","12");
+        shoot.invoke(null,guest,(path==null?40f:253f)*tilesize,(path==null?40f:208f)*tilesize,null);
         expect("true".equals(System.getProperty("watch.annotating")),"P pauses for the note");
         close.invoke(null,"一条反馈");
         var note=out.list(f->f.getName().endsWith(".txt"))[0];
-        out.child("01.png").writeString("screenshot placeholder");
-        pack.invoke(null,note,"01");
+        String token=out.list(f->f.getName().endsWith(".shot"))[0].nameWithoutExtension();
+        out.child(token+".png").writeBytes(java.util.Base64.getDecoder().decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="));
+        pack.invoke(null,note,token);
         try(ZipFile zip=new ZipFile(out.child(note.nameWithoutExtension()+".zip").file())){
-            expect(zip.size()==3 && zip.getEntry(note.nameWithoutExtension()+".png")!=null
+            expect(zip.size()==4 && zip.getEntry("mark.json")!=null && zip.getEntry(note.nameWithoutExtension()+".png")!=null
                 && zip.getEntry(note.nameWithoutExtension()+".msav")!=null,"original three files");
             String text=new String(zip.getInputStream(zip.getEntry(note.name())).readAllBytes(),StandardCharsets.UTF_8);
             expect(text.startsWith("一条反馈") && text.contains("== trace\nmatch "+trace.match())
-                && text.contains("== diary") && text.contains("岸边海防预留区") && !text.contains("TEST_PRIVATE_"),"anonymous embedded trace");
-            System.out.println("P, single sentence and ZIP passed, "+BoothTrace.risk(253,208));
+                && text.contains("== diary") && (path==null || text.contains("岸边海防预留区")) && !text.contains("TEST_PRIVATE_"),"anonymous embedded trace");
+            System.out.println("P, single sentence and ZIP passed");
         }
+        shoot.invoke(null,guest,40f*tilesize,40f*tilesize,null);
+        System.setProperty("watch.speed","0");
+        shoot.invoke(null,guest,41f*tilesize,40f*tilesize,null);
+        close.invoke(null,"墙");
+        expect("12".equals(System.getProperty("watch.want")),"restore speed on double P");
+        shoot.invoke(null,guest,42f*tilesize,40f*tilesize,"1");
+        boolean empty=false,word=false,skipped=false;
+        for(Fi m:out.list(f->f.getName().endsWith(".json"))){
+            var d=new arc.util.serialization.JsonReader().parse(m).get("data");
+            String status=d.getString("note_state");
+            empty|=status.equals("empty");
+            word|=status.equals("text") && d.getString("note").equals("墙");
+            skipped|=status.equals("skipped");
+            pack.invoke(null,out.child(m.nameWithoutExtension()+".txt"),d.getString("mark_id"));
+        }
+        expect(empty && word && skipped && out.list(f->f.getName().endsWith(".zip")).length==4,"independent marks");
     }
 }
