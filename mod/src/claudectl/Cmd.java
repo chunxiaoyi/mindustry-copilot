@@ -896,8 +896,7 @@ public class Cmd{
                     if(r == null) throw new CmdError("no row of turrets at a narrow way in needs a wall");
                     //as many as can be paid now, the middle first
                     Seq<BuildPlan> l = r.wall();
-                    ItemStack price = l.first().block.requirements[0];
-                    l.truncate(Math.max(3, (c.items.get(price.item) - 40) / Math.max(1, price.amount)));
+                    GunRow.funded(l,40);
                     want.addAll(l);
                     head = "wall for the " + r;
                 }else{

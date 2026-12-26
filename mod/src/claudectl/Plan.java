@@ -77,15 +77,19 @@ public class Plan{
     private static final Map<BuildPlan, Building> debris = new WeakHashMap<>();
 
     static boolean clearRuin(Building ruin){
-        if(player.dead() || !player.unit().canBuild() || ruin.team != Team.derelict || !ruin.isValid()) return false;
+        return !player.dead() && salvage(player.unit(),ruin)!=null;
+    }
+
+    static @Nullable BuildPlan salvage(Unit u, Building ruin){
+        if(u==null || u.dead || u.team!=player.team() || !u.canBuild() || ruin.team != Team.derelict || !ruin.isValid()) return null;
         int x = ruin.tile.x, y = ruin.tile.y;
-        if(!Build.validBreak(player.team(), x, y) || world.build(x, y) != ruin) return false;
-        for(BuildPlan q : player.unit().plans) if(q.x == x && q.y == y) return false;
+        if(!Build.validBreak(player.team(), x, y) || world.build(x, y) != ruin) return null;
+        for(BuildPlan q : u.plans) if(q.x == x && q.y == y) return null;
         BuildPlan p = new BuildPlan(x, y);
         own(p, "salvage");
         debris.put(p, ruin);
-        player.unit().addBuild(p, true);
-        return true;
+        u.addBuild(p, true);
+        return p;
     }
 
     /** the command said `over`: also touch what isn't known to be ours */

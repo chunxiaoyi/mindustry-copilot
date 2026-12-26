@@ -121,6 +121,8 @@ public class Solo extends Algo{
         then = null;
         GunRow.reset();
         support.reset();
+        main.resetIdle();
+        fuel=new OilSteam();
         industry = new LocalIndustry();
         Skies.reset();
     }
@@ -245,12 +247,14 @@ public class Solo extends Algo{
             if(order("rebuild", "rebuild funded")) return;
         }
         if(feed(core)) return;
+        if(support.watch(this,core)) return;
         if(support.shore(this, core)) return;
         if(industry.expand(core)) return;
         if(priced){
             int rich = 0;
             for(String i : new String[]{"graphite", "titanium", "silicon"}) if(core.items.get(content.item(i)) > 1500) rich++;
-            main.run(core, margin * (1f + (wallsFirst ? 0f : rich * 0.5f)));
+            boolean ordered = main.run(core, margin * (1f + (wallsFirst ? 0f : rich * 0.5f)));
+            if(hand && !ordered && sent==null) main.idle(core);
             turn = false;
             return;
         }
@@ -292,6 +296,7 @@ public class Solo extends Algo{
         if(lead < 30 && pb < Math.min(1000, core.storageCapacity / 2) && pb < 2 * cu + 200 && dig("lead", 6)) return;
         if(drills(content.item("titanium")) < 10 && dig("titanium", 5)) return;
         if(!weak && core.items.get(content.item("graphite")) >= (siliconNext(core) ? 220 : 40)) upgrade(core);
+        if(hand && sent==null) main.idle(core);
     }
 
     /** The first line that says what was refused, when that isn't the first of all. */
@@ -809,6 +814,7 @@ public class Solo extends Algo{
      * takes power from coal where possible, otherwise from a ring of panels. Materials are brought by hand.
      */
     private LocalIndustry industry = new LocalIndustry();
+    private OilSteam fuel = new OilSteam();
     private boolean workers(CoreBuild core){
         if(!(Blocks.airFactory instanceof UnitFactory f) || Plan.available(f) != null || UnitTypes.mono.isBanned() || !UnitTypes.mono.unlockedNowHost()) return false;
         UnitFactory.UnitFactoryBuild there = null;
@@ -866,6 +872,20 @@ public class Solo extends Algo{
             }
             //A bare x,y ends the description in Cmd.words and becomes an unexpected argument.
             return order("carriers", "handed factory for small carriers, its power from " + gens + " generators on coal@" + pit.x + "," + pit.y);
+        }
+        if(misses.get("carriers",0)==0){
+            Seq<BuildPlan> oil=fuel.hangar(core);
+            if(oil!=null){
+                if(ask){
+                    hangar=new Hangar();
+                    for(ItemStack k:Plan.cost(oil).toSeq()) hangar.takes.put(k.item,k.amount);
+                    for(BuildPlan p:oil) hangar.work+=p.block.buildTime/3600f;
+                    hangar.go=() -> workers(core);
+                    return false;
+                }
+                Cmd.handed=oil;
+                return order("carriers",oil.size<=2?"handed hangar on spare steam power":"handed oil to coal steam module and hangar");
+            }
         }
         if(!(Blocks.solarPanel instanceof mindustry.world.blocks.power.SolarGenerator sun) || Plan.available(sun) != null) return false;
         float light = state.rules.solarMultiplier * Math.max(0f, 1f + Attribute.light.env() - (state.rules.lighting ? state.rules.ambientLight.a : 0f));
@@ -1847,6 +1867,7 @@ public class Solo extends Algo{
         ItemTurret what = pick;
         if(at.any() && Neck.found().contains(q -> (q.kinds & 4) != 0)){
             if(!may("turret " + pick.name)) return false;
+            if(!air && support.pair(pick,at.first(),core,naval)) return true;
             Seq<BuildPlan> plans = FrontSupport.singles(pick,at,core,naval);
             if(plans.size > at.size){
                 Cmd.handed = plans;

@@ -296,6 +296,61 @@ final class MainLine{
         return best;
     }
 
+    private double salvageAt;
+
+    void resetIdle(){
+        salvageAt=0;
+    }
+
+    /** Only after the planner declined a job. Compare one trip with continued mining,
+     * using the same shortage prices for both and counting only usable refunds. */
+    void idle(CoreBuild c){
+        if(state.tick<salvageAt || Seat.player.dead() || !Pilot.queueEmpty() || state.gameOver) return;
+        salvageAt=state.tick+180;
+        Unit u=Seat.player.unit();
+        if(Team.derelict.data().buildings.isEmpty() || !u.canBuild() ||
+            Groups.unit.contains(e -> e.team==state.rules.waveTeam && e.within(c,48*tilesize))) return;
+        Item mine=byHand(c);
+        float base=Math.max(0.00001f,Math.max(price.get(Items.copper,0),price.get(Items.lead,0)));
+        float best=mine==null ? 0f : u.type.mineSpeed*state.rules.unitMineSpeed(c.team) /
+            (50f+(u.type.mineHardnessScaling ? mine.hardness*15f : 0)) * (1+price.get(mine,0)/base);
+        Building job=null;
+        float mining=best;
+        Seq<Building> extra=new Seq<>();
+        ObjectFloatMap<Building> scores=new ObjectFloatMap<>();
+        for(Building b:Team.derelict.data().buildings){
+            if(!FrontSupport.scrap(b,c) || !Build.validBreak(c.team,b.tile.x,b.tile.y)) continue;
+            float value=0;
+            boolean needed=false;
+            for(ItemStack q:b.block.requirements){
+                int refund=Math.min(Math.max(0,c.storageCapacity-c.items.get(q.item)),
+                    (int)(Math.round(q.amount*state.rules.buildCostMultiplier)*state.rules.deconstructRefundMultiplier));
+                if(q.item==mine && refund>0) needed=true;
+                value+=refund*(0.5f+Math.min(4,price.get(q.item,0)/base));
+            }
+            if(mine!=null && c.items.get(mine)<180 && !needed) continue;
+            value+=FrontSupport.onDeposit(b)?24f:1.5f*b.block.size*b.block.size;
+            float ticks=12+u.dst(b)/Math.max(0.1f,u.type.speed)+
+                0.5f*b.block.buildTime/Math.max(0.05f,u.type.buildSpeed*state.rules.buildSpeed(c.team));
+            if(value/ticks<=mining) continue;
+            if(Swarm.automatic || Swarm.count()>1){
+                extra.add(b);
+                scores.put(b,value/ticks);
+            }
+            if(value/ticks>best){ best=value/ticks; job=b; }
+        }
+        if(job!=null && Plan.clearRuin(job)){
+            Pilot.digItem=null;
+            Pilot.digTile=null;
+            if(extra.any()){
+                extra.remove(job,true);
+                extra.sort(b -> -scores.get(b,0));
+                Swarm.offer(extra);
+            }
+            Auto.log("solo","salvage","idle removal "+job.block.name+" at "+job.tile.x+","+job.tile.y);
+        }
+    }
+
     /** What it reckoned with, once a minute. */
     private void tell(int guns, float left, int need, ItemTurret kind, float ready, Seq<Offer> l){
         told = state.tick;

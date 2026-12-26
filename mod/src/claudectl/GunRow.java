@@ -40,6 +40,13 @@ class GunRow{
     @Nullable Neck neck;
     /** guns on both sides of the belt, or on one of them only where there is no room for more */
     int side;
+    // The row keeps the same frontage while it grows. The wet strip is optional.
+    private int wet;
+    private int seaSide(){
+        if(neck==null || (neck.kinds&4)==0) return 0;
+        int k=(d+1)%4;
+        return (neck.x-x)*Geometry.d4x(k)+(neck.y-y)*Geometry.d4y(k)>=0 ? 1 : -1;
+    }
     /** it looks after something that lies outside the line, and nothing else */
     boolean post;
 
@@ -266,7 +273,14 @@ class GunRow{
             //at a narrow way in the first ones stand in the middle of it
             if(neck != null){
                 Front f = cover && !post ? Front.of(neck) : null;
-                l.sort(f == null ? s -> Math.abs(s[2] - middle()) : s -> Math.abs(s[2] - middle()) - 60f * f.worth(s[0], s[1], gun instanceof Turret t ? t.range / tilesize - 1 : 12));
+                int bank=seaSide(), k=(d+1)%4;
+                boolean first=bank!=0 && many()<2;
+                l.sort(s -> {
+                    int across=(s[0]-x)*Geometry.d4x(k)+(s[1]-y)*Geometry.d4y(k);
+                    // Do not offer a bare belt to the enemy while the front row is empty.
+                    float behind=across*bank<0 && first ? 64 : 0;
+                    return behind+Math.abs(s[2]-middle())-(f==null ? 0 : 60f*f.worth(s[0],s[1],gun instanceof Turret t?t.range/tilesize-1:12));
+                });
             }
             return l;
         }finally{
@@ -327,13 +341,14 @@ class GunRow{
         final float[] need;
         float all;
 
-        Front(IntSeq l){
+        Front(IntSeq l, boolean bank){
             int step = Math.max(1, l.size / 48), n = (l.size + step - 1) / step, w = world.width();
             x = new int[n];
             y = new int[n];
             need = new float[n];
             Seq<Turret.TurretBuild> guns = new Seq<>();
-            for(Building b : player.team().data().buildings) if(b instanceof Turret.TurretBuild t) guns.add(t);
+            for(Building b : player.team().data().buildings) if(b instanceof Turret.TurretBuild t &&
+                (!bank || !(t.block instanceof ItemTurret k) || k.targetGround && t.hasAmmo())) guns.add(t);
             for(int i = 0; i < n; i++){
                 x[i] = l.get(i * step) % w;
                 y[i] = l.get(i * step) / w;
@@ -346,9 +361,9 @@ class GunRow{
         static @Nullable Front of(Neck n){
             IntSeq l = Seal.front(n);
             if(l.isEmpty()) return null;
-            Front f = new Front(l);
+            Front f = new Front(l,(n.kinds & 4) != 0);
             f.bank = (n.kinds & 1) == 0;
-            if(f.bank && !n.approach.isEmpty()) f.approach = n;
+            if(f.bank && (!n.approach.isEmpty() || !n.water.isEmpty())) f.approach = n;
             return f;
         }
 
@@ -444,9 +459,16 @@ class GunRow{
                     GunRow row = new GunRow(cx, cy, d, size, n);
                     row.side = side == 0 ? 0 : side == 1 ? 1 : -1;
                     if(screen != null){
+                        // Keep the inlet inland. A one-sided battery must stand BETWEEN
+                        // its supply lane and the enemy, never on the far side of the lane.
+                        float ex = front.approach.x-mx, ey = front.approach.y-my;
+                        float facing = ex*px+ey*py, endOn = ex*dx+ey*dy;
+                        if(row.side*facing < 0 || row.side != 0 && facing == 0) continue;
+                        if(endOn < 0) u -= 4f * -endOn / Math.max(1,Mathf.len(ex,ey));
+                        if(Math.abs(endOn) > Math.abs(facing)) u -= 6f;
                         int breaks = screen.solve(row, front.approach, null);
-                        // A viable alternative nearby wins. Never sacrifice an entire firing arc for a wall.
-                        if(breaks > 0) u -= Math.min(8f, 2f + 14f * breaks / n);
+                        if(breaks > 0) u -= Math.min(22f, 8f + 24f * breaks / n);
+                        if(screen.thin(row,facing >= 0 ? 1 : -1)) u -= 4f;
                     }
                     if(u > value && (screen == null || front.gun == null || row.buildable(front.gun))){
                         value = u;
@@ -568,6 +590,47 @@ class GunRow{
         return b;
     }
 
+    /** A short section at a bend when the full battery won't fit. A real source,
+     * both ports and the protected lane must be accepted as one construction order. */
+    static boolean pair(ItemTurret t,Tile near,int dir,CoreBuild core,Tile threat){
+        if(dir<0 || t.size<2 || !Plan.pays(t,2) || !Plan.pays(Blocks.unloader,2)) return false;
+        int tries=0;
+        for(int r=0;r<=4;r++) for(int dx=-r;dx<=r;dx++) for(int dy=-r;dy<=r;dy++){
+            if(Math.max(Math.abs(dx),Math.abs(dy))!=r) continue;
+            int x=near.x+dx, y=near.y+dy;
+            if(core.within(x*tilesize,y*tilesize,(core.block.size/2f+t.size+3)*tilesize)) continue;
+            for(int sign:new int[]{1,-1}){
+                int d=(dir+(sign>0?3:1))%4;
+                GunRow row=new GunRow(x,y,d,t.size,t.size);
+                boolean ok=true;
+                for(int a=-1;a<t.size && ok;a++) for(int b=a<0?0:-t.size;b<=(a<0?0:t.size);b++){
+                    Tile tile=world.tile(row.tx(a,b),row.ty(a,b));
+                    if(tile==null || tile.build!=null || tile.drop()!=null && !tile.drop().lowPriority ||
+                        tile.floor().attributes.get(mindustry.world.meta.Attribute.heat)>0 ||
+                        tile.within(core,(core.block.size/2f+2.5f)*tilesize)){ok=false;break;}
+                }
+                if(!ok || !row.buildable(t)) continue;
+                int[] gun=row.slots().get(sign>0?0:1);
+                if(threat!=null && Mathf.dst(gun[0],gun[1],threat.x,threat.y)>t.range/tilesize-1) continue;
+                Seq<BuildPlan> walls=new Seq<>();
+                if(new Screen(core).solve(row,sign,walls)!=0) continue;
+                thicken(walls,0,dir,core);
+                Seq<BuildPlan> batch=row.grow(t,2);
+                if(row.item!=null && batch.count(p->p.block==t)==2){
+                    batch.addAll(walls);
+                    if(row.serves(core,batch,row.slots()) && Pilot.queueEmpty() && Plan.order(batch,false,"cmd","pair")==null){
+                        row.post=true;
+                        all.add(row);
+                        Auto.log("solo","bank pair","served "+t.name+" at "+x+","+y);
+                        return true;
+                    }
+                }
+                if(++tries>=2) return false;
+            }
+        }
+        return false;
+    }
+
     private boolean by(int x, int y){
         return Mathf.dst(tx(length / 2, 0), ty(length / 2, 0), x, y) < 24;
     }
@@ -609,7 +672,7 @@ class GunRow{
         CoreBuild core = player.team().core();
         if(post && core != null) return shield(core);
         if(neck == null || core == null) return l;
-        if((neck.kinds & 1) == 0 && !neck.approach.isEmpty()) return screen(core);
+        if((neck.kinds & 1) == 0 && (!neck.approach.isEmpty() || !neck.water.isEmpty())) return screen(core);
         l.addAll(Seal.missing(core, true));
         l.removeAll(p -> Mathf.dst(p.x, p.y, neck.x, neck.y) > 40);
         l.sort(p -> Mathf.dst2(p.x, p.y, neck.x, neck.y));
@@ -642,7 +705,8 @@ class GunRow{
             if(known >= 0) return known;
             // 0 blocked, 1 reusable, 2 new, 3 ordinary sand. Avoid covering deposits or a thermal vent.
             int v = 0;
-            if(reserved != null && reserved.contains(p -> p.x == x && p.y == y && p.block instanceof mindustry.world.blocks.defense.Wall)){
+            if(reserved != null && reserved.contains(p -> p.block instanceof mindustry.world.blocks.defense.Wall &&
+                Plan.overlap(Blocks.copperWall,x,y,p.block,p.x,p.y))){
                 v = 1;
             }else if(t.build != null){
                 if(t.team() == player.team() && t.block() instanceof mindustry.world.blocks.defense.Wall) v = 1;
@@ -651,6 +715,13 @@ class GunRow{
                 && Plan.whyNot(wall,x,y,0,reserved) == null) v = t.drop() == null ? 2 : 3;
             tiles.put(key,v);
             return v;
+        }
+
+        boolean thin(GunRow row, int sign){
+            int edge = sign*(row.size+1);
+            for(int a=0;a<row.length;a++) if(cell(row.tx(a,edge),row.ty(a,edge))==0 ||
+                cell(row.tx(a,edge+sign),row.ty(a,edge+sign))==0) return true;
+            return false;
         }
 
         /** Number of exposed or disconnected columns. Optional output contains only missing pieces. */
@@ -672,7 +743,7 @@ class GunRow{
         }
 
         private int solve(GunRow row, int sign, @Nullable Seq<BuildPlan> out){
-            int edge = (sign * row.side < 0 ? 0 : row.size) + 1;
+            int edge = (sign * row.side < 0 ? 0 : row.size) + (row.wet==sign?2:1);
             int end = -1;
             for(int a = 0; a < row.length; a++){
                 masks[a] = 0;
@@ -732,8 +803,125 @@ class GunRow{
 
     private Seq<BuildPlan> screen(CoreBuild core){
         Seq<BuildPlan> plans = new Seq<>();
-        new Screen(core).solve(this,neck,plans);
+        Screen scan = new Screen(core);
+        scan.solve(this,neck,plans);
+        int dir = (d+1)%4, m = length/2;
+        int sign = (neck.x-tx(m,0))*Geometry.d4x(dir)+(neck.y-ty(m,0))*Geometry.d4y(dir) >= 0 ? 1 : -1;
+        thicken(plans,0,sign>0 ? dir : (dir+2)%4,core);
+        // Reinforce only a functioning, closed frontage. One layer is a full 2x2 wall.
+        if(seaSide()!=0 && item!=null && many()>=2 && Plan.pays(scan.wall,80)){
+            int layers=many()>=4 && Plan.pays(scan.wall,160)?3:2;
+            reinforce(core,plans,sign,layers);
+        }
+        // Protect both ends, leaving the two inlet tiles and the entire central lane free.
+        for(int a : new int[]{-1,length}){
+            int start = plans.size;
+            for(int c=1;c<=size+1;c++){
+                if(wet==sign && c==size+1) continue;
+                int x=tx(a,c*sign), y=ty(a,c*sign);
+                if(scan.cell(x,y)>1 && Plan.whyNot(scan.wall,x,y,0,plans)==null)
+                    plans.add(new BuildPlan(x,y,0,scan.wall));
+            }
+            thicken(plans,start,a<0 ? (d+2)%4 : d,core);
+        }
         return plans;
+    }
+
+    void reinforce(CoreBuild c,Seq<BuildPlan> plans,int sign,int layers){
+        Block small=wallOf(c);
+        Block big=small==Blocks.thoriumWall?Blocks.thoriumWallLarge:
+            small==Blocks.titaniumWall?Blocks.titaniumWallLarge:Blocks.copperWallLarge;
+        if(Plan.available(big)!=null) return;
+        int start=size+1+(wet==sign?1:0);
+        for(int depth=2;depth<2*layers;depth+=2){
+            next: for(int a=0;a+1<length;a+=2){
+                int first=(start+depth)*sign;
+                for(int u=a;u<=a+1;u++) for(int v=0;v<2;v++){
+                    int x=tx(u,first-v*sign-sign),y=ty(u,first-v*sign-sign);
+                    Building prior=world.build(x,y);
+                    // Wait until the supporting layer has actually been built.
+                    if(prior==null || prior.team!=c.team || !(prior.block instanceof mindustry.world.blocks.defense.Wall)) continue next;
+                    Tile t=world.tile(tx(u,first+v*sign),ty(u,first+v*sign));
+                    if(t==null || t.build!=null || t.floor().isDeep() || t.drop()!=null && !t.drop().lowPriority ||
+                        t.floor().attributes.get(mindustry.world.meta.Attribute.heat)>0) continue next;
+                }
+                int x=Math.min(tx(a,first),tx(a+1,first+sign)), y=Math.min(ty(a,first),ty(a+1,first+sign));
+                if(Plan.whyNot(big,x,y,0,plans)==null) plans.add(new BuildPlan(x,y,0,big));
+            }
+        }
+    }
+
+    /** A short line from an independent water pump. Keep the rear face available
+     * for another row. No tapping or reconfiguring existing liquid networks. */
+    Seq<BuildPlan> water(int sign){
+        if(sign==0 || size<2 || sign*side<0) return null;
+        int c=(size+1)*sign;
+        for(int step:new int[]{1,-1}){
+            int inlet=step==1?-1:length;
+            Tile t=world.tile(tx(inlet,c),ty(inlet,c));
+            if(t==null || t.build!=null || t.floor().liquidDrop!=Liquids.water ||
+                Plan.whyNot(Blocks.mechanicalPump,t.x,t.y,0,null)!=null) continue;
+            var l=Seq.with(new BuildPlan(t.x,t.y,0,Blocks.mechanicalPump));
+            for(int a=inlet+step;a>=0 && a<length;a+=step){
+                int x=tx(a,c),y=ty(a,c),dir=step==1?d:(d+2)%4;
+                Tile o=world.tile(x,y);
+                Block b=a%size==(step==1?size-1:0)?Blocks.liquidRouter:Blocks.conduit;
+                if(o==null || o.build!=null || o.drop()!=null && !o.drop().lowPriority ||
+                    o.floor().attributes.get(mindustry.world.meta.Attribute.heat)>0 || Plan.whyNot(b,x,y,dir,l)!=null) break;
+                l.add(new BuildPlan(x,y,dir,b));
+            }
+            if(l.size!=length+1) continue;
+            // Protect other liquids, especially unfiltered tank/router outputs.
+            boolean safe=true;
+            for(BuildPlan p:l) for(int r=0;r<4;r++){
+                Building b=world.build(p.x+Geometry.d4x(r),p.y+Geometry.d4y(r));
+                if(b!=null && b.block.hasLiquids && !(b instanceof Turret.TurretBuild)) safe=false;
+            }
+            if(safe) return l;
+        }
+        return null;
+    }
+
+    /** Tile a screen with 2x2 walls first. Try all four alignments even for a lone
+     * end or corner. Keep a 1x1 only for an early shortage or a physically tight gap. */
+    static void thicken(Seq<BuildPlan> plans, int start, int dir, CoreBuild core){
+        if(start>=plans.size || dir<0) return;
+        Block k=plans.get(start).block;
+        Block big=k==Blocks.thoriumWall ? Blocks.thoriumWallLarge : k==Blocks.titaniumWall ?
+            Blocks.titaniumWallLarge : k==Blocks.copperWall ? Blocks.copperWallLarge : null;
+        if(big==null || Plan.available(big)!=null) return;
+        if(state.wave<=3 && !Plan.pays(big,4)) return;
+        int dx=Geometry.d4x(dir),dy=Geometry.d4y(dir);
+        for(int i=start;i<plans.size;i++){
+            BuildPlan a=plans.get(i);
+            if(a.block!=k) continue;
+            int best=0;
+            BuildPlan chosen=null;
+            for(int x=a.x-1;x<=a.x;x++) for(int y=a.y-1;y<=a.y;y++){
+                boolean free=true;
+                for(int u=x;u<=x+1;u++) for(int v=y;v<=y+1;v++){
+                    Tile t=world.tile(u,v);
+                    if(t==null || t.build!=null || t.floor().isDeep() || t.drop()!=null && !t.drop().lowPriority ||
+                        t.floor().attributes.get(mindustry.world.meta.Attribute.heat)>0) free=false;
+                }
+                if(!free) continue;
+                Seq<BuildPlan> rest=new Seq<>();
+                for(int j=0;j<plans.size;j++){
+                    BuildPlan p=plans.get(j);
+                    if(j<start || p.block!=k || !Plan.overlap(big,x,y,k,p.x,p.y)) rest.add(p);
+                }
+                int score=(plans.size-rest.size)*4+(2*(x-a.x)+1)*dx+(2*(y-a.y)+1)*dy;
+                if(score<=best || Plan.whyNot(big,x,y,0,rest)!=null) continue;
+                best=score;
+                chosen=new BuildPlan(x,y,0,big);
+            }
+            if(chosen==null) continue;
+            plans.set(i,chosen);
+            for(int j=plans.size-1;j>i;j--){
+                BuildPlan p=plans.get(j);
+                if(p.block==k && Plan.overlap(big,chosen.x,chosen.y,k,p.x,p.y)) plans.remove(j);
+            }
+        }
     }
 
     /** Asks as whoever this ground is kept for. */
@@ -761,6 +949,21 @@ class GunRow{
         int far = -1;
         for(int[] s : at) far = Math.max(far, s[2]);
         if(item != null) lay(far, l);
+        CoreBuild core = player.team().core();
+        int front=seaSide();
+        if(front!=0 && core!=null && item==null && at.any() && guns().isEmpty() && t.coolant!=null &&
+            core.items.get(Items.metaglass)>=300 && core.items.get(Items.copper)>800){
+            Seq<BuildPlan> water=water(front);
+            if(water!=null){
+                wet=front;
+                if(new Screen(core).solve(this,neck,null)==0) l.addAll(water);
+                else wet=0;
+            }
+            if(wet==0 && side==0){
+                water=water(-front);
+                if(water!=null){ wet=-front; l.addAll(water); }
+            }
+        }
         //two or three walls and the gun behind them, then the next such piece: each of them holds by itself
         Seq<BuildPlan> wall = wall();
         // Build the short stretch in front of the guns we can buy right now.
@@ -771,11 +974,11 @@ class GunRow{
         });
         wall.reverse();
         for(int[] s : at){
-            for(int k = 0; k < 3 && wall.any(); k++) l.add(wall.pop());
+            int count = neck != null && (neck.kinds & 4)!=0 ? size+1 : 3;
+            for(int k = 0; k < count && wall.any(); k++) l.add(wall.pop());
             l.add(new BuildPlan(s[0], s[1], 0, t));
         }
         //Try to buy the inlet and the first guns together, before further construction can cut the route.
-        CoreBuild core = player.team().core();
         if(onsite && !post && core != null && item == null && far >= 0 && guns().isEmpty()){
             boolean bank = neck != null && (neck.kinds & 4) != 0;
             double previous = since;
@@ -1202,8 +1405,7 @@ class GunRow{
                              : new Item[]{Items.metaglass, Items.thorium, Items.graphite, Items.silicon, Items.copper}){
             if(i == Items.thorium && (!thorium(core, (ItemTurret)Blocks.salvo)
                 || all.contains(r -> r != this && r.item == Items.thorium && r.held()) && core.items.get(i) < 2000)) continue;
-            if(i == Items.metaglass && guns.contains(t -> t.block != Blocks.scatter)) continue;
-            if(pending.contains(p -> p.block instanceof ItemTurret t && (!t.ammoTypes.containsKey(i) || i == Items.metaglass && t != Blocks.scatter))) continue;
+            if(pending.contains(p -> p.block instanceof ItemTurret t && !t.ammoTypes.containsKey(i))) continue;
             if(into != null && i != item || guns.contains(t -> !(t.block instanceof ItemTurret k) || !k.ammoTypes.containsKey(i))) continue;
             if(core.items.get(i) < Math.min(i == Items.metaglass ? 240 : i == Items.thorium ? 600 : i == Items.copper ? 2000 : 2500, core.storageCapacity * 0.5f)) continue;
             with = i;

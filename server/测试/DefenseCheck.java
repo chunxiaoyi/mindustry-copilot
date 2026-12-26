@@ -129,9 +129,10 @@ public class DefenseCheck{
         expect(!w.contains(p -> p.y == 35 && (p.x == 26 || p.x == 28)), "leave deep water and ore clear");
         for(int k = 24; k < 30; k++){
             int x = k;
-            expect(w.contains(p -> p.x == x && p.y >= 33 && p.y <= 35), "every column of the bank covered");
+            expect(w.contains(p -> x>=Plan.lo(p.block,p.x) && x<=Plan.hi(p.block,p.x) && p.y >= 33 && p.y <= 35), "every column of the bank covered");
         }
-        expect(w.contains(p -> p.x == 25 && p.y == 34) && w.contains(p -> p.x == 27 && p.y == 34), "connected bends");
+        expect(w.contains(p -> Plan.overlap(p.block,p.x,p.y,Blocks.copperWall,25,34)) &&
+            w.contains(p -> Plan.overlap(p.block,p.x,p.y,Blocks.copperWall,27,34)), "connected bends");
         put(Blocks.copperWall, 26, 34);
         expect(!row.wall().contains(p -> p.x == 26 && p.y == 34), "reuse the wall already there");
         var core = us.core();
@@ -167,6 +168,48 @@ public class DefenseCheck{
             }
             expect(covered == across(land) && covered == across(built), "wall feasibility versus flood fill "+mask);
         }
+    }
+
+    static void largeWall(){
+        logic.reset();
+        Rules rules=new Rules();
+        rules.defaultTeam=us;
+        rules.canGameOver=rules.waves=false;
+        state.rules=rules;
+        world.loadGenerator(48,48,tiles->{
+            for(int x=0;x<48;x++) for(int y=0;y<48;y++) tiles.set(x,y,new Tile(x,y,Blocks.stone,Blocks.air,Blocks.air));
+            tiles.get(5,5).setBlock(Blocks.coreShard,us,0);
+        });
+        logic.play();
+        var c=us.core();
+        Seat.player=Player.create();
+        Seat.player.team(us);
+        Seat.player.unit(UnitTypes.alpha.spawn(us,c.x,c.y));
+        c.items.set(Items.copper,3000);
+        GunRow r=new GunRow(20,20,0,2,6);
+        Seq<BuildPlan> front=new Seq<>();
+        for(int x=20;x<26;x++) front.add(new BuildPlan(x,23,0,Blocks.copperWall));
+        GunRow.thicken(front,0,1,c);
+        for(int i=0;i<3;i++){
+            expect(front.size==3,"one large wall per two tiles");
+            for(BuildPlan p:front){
+                expect(p.block==Blocks.copperWallLarge && p.y==23+i*2,"every layer is two tiles thick");
+                put(p.block,p.x,p.y);
+            }
+            front.clear();
+            r.reinforce(c,front,1,3);
+        }
+        expect(front.isEmpty(),"six tiles of wall complete");
+        world.tile(19,17).setFloor(Blocks.water.asFloor());
+        c.items.set(Items.metaglass,500);
+        c.items.set(Items.lead,500);
+        var wet=r.water(-1);
+        expect(wet!=null && wet.size==7 && wet.count(p->p.block==Blocks.liquidRouter)==3,"rear cooling line");
+        world.tile(19,17).setFloor(Blocks.tar.asFloor());
+        expect(r.water(-1)==null,"oil must never enter coolant");
+        var end=Seq.with(new BuildPlan(33,12,0,Blocks.copperWall));
+        GunRow.thicken(end,0,0,c);
+        expect(end.first().block==Blocks.copperWallLarge,"even a lone end is a large wall if possible");
     }
 
     static boolean across(int bits){
@@ -495,5 +538,6 @@ public class DefenseCheck{
         Seat.player.clearUnit();
         expect(GunRow.gaps().isEmpty(), "defer repairs until the builder respawns");
         captureNames();
+        largeWall();
     }
 }

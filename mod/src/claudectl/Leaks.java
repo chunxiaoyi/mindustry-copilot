@@ -58,6 +58,23 @@ final class Leaks{
     private Leaks(){
     }
 
+    /** Ships may flank a land cut without ever crossing its outside mask. Only
+     * count a breach well behind an actual naval line, once per unit. */
+    static Neck bypass(Unit u,Seq<Neck> ways){
+        if(Neck.kind(u.type)!=4 || through.contains(u.id)) return null;
+        var c=state.rules.defaultTeam.core();
+        if(c==null || !u.within(c,36*tilesize)) return null;
+        Neck nearest=null;
+        float distance=Float.MAX_VALUE;
+        for(Neck n:ways) if((n.kinds&4)!=0){
+            float d=Mathf.dst2(n.x,n.y,u.tileX(),u.tileY());
+            if(d<distance){ nearest=n; distance=d; }
+        }
+        if(nearest==null) return null;
+        float bank=c.dst(nearest.px*tilesize,nearest.py*tilesize);
+        return u.dst(c)+6*tilesize<bank ? nearest : null;
+    }
+
     static void reset(){
         outside.clear();
         through.clear();
@@ -102,12 +119,14 @@ final class Leaks{
             if(f.x == u.tileX() && f.y == u.tileY()) f.stood += 15;
             f.x = u.tileX();
             f.y = u.tileY();
-            if(Neck.outside(u.tileX(), u.tileY())){
+            Neck bypass = bypass(u,l);
+            if(bypass==null && Neck.outside(u.tileX(), u.tileY())){
                 if(outside.add(u.id)) came += u.health + u.shield;
                 continue;
             }
+            if(bypass!=null && outside.add(u.id)) came+=u.health+u.shield;
             if(!outside.contains(u.id) || !through.add(u.id)) continue;
-            Neck n = l.min(o -> Mathf.dst2(o.x, o.y, u.tileX(), u.tileY()));
+            Neck n = bypass!=null ? bypass : l.min(o -> Mathf.dst2(o.x, o.y, u.tileX(), u.tileY()));
             f.in = true;
             //stopped by the wall and in after all, or no wall in the way at all
             if(Neck.kind(u.type) == 1){

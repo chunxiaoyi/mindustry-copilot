@@ -26,13 +26,14 @@ final class FrontSupport{
     private double works;
     private double coverAt;
     private double miningAt;
+    private double watchAt, pairAt;
     private Building hangar, second, third;
 
     void reset(){
         gun = plant = null;
         survey = attempts = 0;
         producing = drilling = false;
-        miningAt = coverAt = works = 0;
+        pairAt = watchAt = miningAt = coverAt = works = 0;
         hangar = second = third = null;
     }
 
@@ -65,6 +66,11 @@ final class FrontSupport{
      * Leave mixed fronts alone when the main danger is still on land. */
     static Tile intercept(CoreBuild core){
         if(!Neck.found().contains(n -> (n.kinds & 4) != 0 && !n.water.isEmpty())) return null;
+        if(Leaks.now>0 && Leaks.x>=0){
+            Tile leak=world.tileWorld(Leaks.x,Leaks.y);
+            if(leak!=null && leak.floor().isLiquid && Solo.turrets().count(g -> g.hasAmmo() &&
+                ((ItemTurret)g.block).targetGround && g.within(leak.worldx(),leak.worldy(),g.range()-tilesize))<3) return leak;
+        }
         float naval = 0, land = 0, reach = 0;
         for(var e : Solo.coming()) if(e.value > 0 && !e.key.flying && e.key.canAttack){
             float health = e.key.health * e.value;
@@ -106,6 +112,57 @@ final class FrontSupport{
         return chosen;
     }
 
+    boolean pair(ItemTurret gun,Tile spot,CoreBuild core,Tile target){
+        if(state.tick<pairAt || gun.size<2 || !Plan.pays(gun,2)) return false;
+        int dir=incoming(spot.x,spot.y,gun.range/tilesize);
+        if(dir<0 && target!=null) dir=facing(spot,target);
+        if(dir<0) return false;
+        pairAt=state.tick+900;
+        return GunRow.pair(gun,spot,dir,core,target);
+    }
+
+    private static int facing(Tile at,Tile target){
+        int dx=target.x-at.x, dy=target.y-at.y;
+        return Math.abs(dx)>Math.abs(dy)?(dx>0?0:2):(dy>0?1:3);
+    }
+
+    /** Mining districts inside a coarse land perimeter can still be reached by ships or aircraft. */
+    boolean watch(Solo solo,CoreBuild core){
+        if(state.tick<watchAt || !solo.may("shore post") || !Neck.found().contains(n->(n.kinds&4)!=0)) return false;
+        watchAt=state.tick+900;
+        var guns=Solo.turrets();
+        if(guns.size<8 || core.items.get(Items.copper)<700) return false;
+        Tile target=null, anchor=null;
+        if(Leaks.now>0 && Leaks.x>=0){
+            target=world.tileWorld(Leaks.x,Leaks.y);
+            if(target!=null && target.floor().isLiquid && guns.count(g->g.hasAmmo() &&
+                ((ItemTurret)g.block).targetGround && g.within(Leaks.x,Leaks.y,g.range()-tilesize))<2)
+                anchor=Solo.bankSpot((ItemTurret)Blocks.salvo,core,new Seq<>(),target);
+        }
+        if(anchor==null){
+            // Do not spend the opening budget on distant posts before the front is supplied.
+            if(guns.size<22 || core.items.get(Items.graphite)<400 || core.team.data().plans.size>12 ||
+                guns.count(g->g.hasAmmo() && ((ItemTurret)g.block).targetGround)<12) return false;
+            target=null;
+            var mines=core.team.data().buildings.select(b -> b instanceof Drill.DrillBuild && Deed.holds(b) && !b.within(core,32*tilesize));
+            for(Building b:mines){
+                if(guns.contains(g -> g.hasAmmo() && g.within(b,g.range()-4*tilesize)) ||
+                    mines.count(o -> o.within(b,14*tilesize))<4) continue;
+                anchor=b.tile;
+                break;
+            }
+        }
+        if(anchor==null) return false;
+        int dir=target==null?facing(core.tile,anchor):facing(anchor,target);
+        if(Plan.available(Blocks.salvo)==null && GunRow.pair((ItemTurret)Blocks.salvo,anchor,dir,core,target)) return true;
+        // A remote outpost can use short-range local ammunition, without a belt across the map.
+        if(target==null && GunRow.posted(anchor.x,anchor.y)==0 && Plan.pays(Blocks.duo,6)){
+            watchAt=state.tick+2700;
+            return solo.order("shore post","battery duo 4 post="+anchor.x+","+anchor.y);
+        }
+        return false;
+    }
+
     /** Rows move or fill up, and a gun bought on its own never belonged to a row. Protect both. */
     boolean shore(Solo solo, CoreBuild core){
         if(state.tick < coverAt || !solo.may("shore")) return false;
@@ -124,7 +181,9 @@ final class FrontSupport{
             if(!Deed.holds(gun) || gun.team != core.team) continue;
             int side = incoming(gun.tile.x,gun.tile.y,gun.range()/tilesize);
             if(side < 0) continue;
+            int start = walls.size;
             protect(gun, side, wall, walls);
+            GunRow.thicken(walls,start,side,core);
             if(walls.size >= 8) break;
         }
         GunRow.funded(walls, 20);
@@ -144,7 +203,7 @@ final class FrontSupport{
                 int x = px + dx * r, y = py + dy * r;
                 Tile t = world.tile(x, y);
                 if(t == null) break;
-                if(plans.contains(p -> p.x == x && p.y == y) ||
+                if(plans.contains(p -> Plan.overlap(p.block,p.x,p.y,wall,x,y)) ||
                     t.team() == gun.team && t.block() instanceof mindustry.world.blocks.defense.Wall){
                     pick = 0;
                     break;
@@ -197,15 +256,19 @@ final class FrontSupport{
             Seq<BuildPlan> shield = new Seq<>();
             if(cost < Float.MAX_VALUE) screen.single(gun,best.x,best.y,dir,shield);
             order.insert(idx,best);
+            int start = order.size;
             order.addAll(shield);
+            GunRow.thicken(order,start,dir,core);
         }
         // Reserve the cost of all weapons first. Never queue a wall that would strand a gun.
         if(!state.rules.infiniteResources && !core.team.rules().infiniteResources){
             Seq<BuildPlan> weapons = order.copy();
             weapons.truncate(sites.size);
             int left = core.items.get(wall.requirements[0].item) - Plan.cost(weapons).get(wall.requirements[0].item);
-            int price = Math.max(1,Math.round(wall.requirements[0].amount * state.rules.buildCostMultiplier));
-            order.truncate(sites.size + Math.max(0,(left-40)/price));
+            for(int k=sites.size;k<order.size;k++){
+                left -= Math.round(order.get(k).block.requirements[0].amount * state.rules.buildCostMultiplier);
+                if(left<40){ order.truncate(k); break; }
+            }
         }
         return order;
     }
@@ -235,8 +298,9 @@ final class FrontSupport{
                 }else if(f == null && upgrade(solo, core, hangar, Blocks.additiveReconstructor, UnitTypes.poly)) return true;
             }
         }
-        if(core.items.get(Items.metaglass) < 360 && core.items.get(Items.graphite) >= 80 &&
-            !team.buildings.contains(b -> b.block == Blocks.kiln) && team.buildings.contains(b -> b.block == Blocks.scatter)){
+        boolean glassBattery=team.buildings.contains(b -> b.block==Blocks.cyclone);
+        if(core.items.get(Items.metaglass) < (glassBattery?900:360) && core.items.get(Items.graphite) >= 80 &&
+            !team.buildings.contains(b -> b.block == Blocks.kiln) && (glassBattery || team.buildings.contains(b -> b.block == Blocks.scatter))){
             Tile lead = indexer.findClosestOre(core.x, core.y, Items.lead);
             if(lead != null && lead.within(core, 48 * tilesize)){
                 works = state.tick + 5400;
@@ -326,20 +390,30 @@ final class FrontSupport{
         return false;
     }
 
-    /** Only idle time. Keep productive ruins, even if they are too expensive to power now. */
+    /** Spend a small part of the idle mining budget on nearby debris. Never take
+     * a claimed building, a loaded container, a live objective or a teammate's plan. */
+    static boolean scrap(Building b, CoreBuild core){
+        if(b.team!=Team.derelict || !b.isValid() || !b.within(core,32*tilesize)
+            || b.block instanceof mindustry.world.blocks.storage.CoreBlock || b.block instanceof Turret
+            || b.block==Blocks.rtgGenerator || b.block instanceof mindustry.world.blocks.ConstructBlock
+            || b.block.privileged || b.block.requirements.length==0 || b.items!=null && b.items.total()>0
+            || b.liquids!=null && b.liquids.currentAmount()>0 || Neck.exposed(b.tile.x,b.tile.y,0)) return false;
+        for(Player p:Groups.player) if(p.team()==core.team && !p.dead()){
+            for(BuildPlan q:p.unit().plans) if(q.block!=null && Plan.overlap(q.block,q.x,q.y,b.block,b.tile.x,b.tile.y)) return false;
+            if(p.previewPlansCurrent!=null) for(BuildPlan q:p.previewPlansCurrent)
+                if(q.block!=null && Plan.overlap(q.block,q.x,q.y,b.block,b.tile.x,b.tile.y)) return false;
+        }
+        for(var p:core.team.data().plans) if(Plan.overlap(p.block,p.x,p.y,b.block,b.tile.x,b.tile.y)) return false;
+        return true;
+    }
+
+
+    /** Idle reclamation still gets first choice of productive drill sites. */
     boolean mines(CoreBuild core){
         if(state.tick < miningAt || Team.derelict.data().buildings.isEmpty()) return false;
         miningAt = state.tick + 1800;
         Seq<Building> near = Team.derelict.data().buildings.select(b -> b.within(core, 32 * tilesize));
         near.sort(b -> b.dst2(core));
-        int cleared = 0;
-        for(Building b : near){
-            if(onDeposit(b) && !Neck.exposed(b.tile.x, b.tile.y, 0) && Plan.clearRuin(b) && ++cleared == 4) break;
-        }
-        if(cleared > 0){
-            Auto.log("solo", "salvage", "free ore beneath " + cleared + " abandoned walls or belts");
-            return true;
-        }
         if(core.items.get(Items.copper) < 500) return false;
         near.sort(b -> -b.block.size);
         for(Building b : near){

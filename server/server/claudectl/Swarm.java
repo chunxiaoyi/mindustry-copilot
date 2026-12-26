@@ -29,6 +29,18 @@ final class Swarm{
     static boolean changed;
     private static final Seq<Helper> workers = new Seq<>();
     private static final IntSet claimed = new IntSet();
+    private static final Seq<Building> salvage = new Seq<>();
+    private static double validUntil;
+    static int cleared;
+
+    static void offer(Seq<Building> sites){
+        salvage.clear();
+        for(Building b:sites){
+            if(salvage.size>=limit*2) break;
+            salvage.addUnique(b);
+        }
+        validUntil=state.tick+180;
+    }
     private static final Menders.Threats danger = new Menders.Threats();
     private static double scanned;
 
@@ -45,9 +57,16 @@ final class Swarm{
             begin(0);
         });
         Events.on(BlockBuildEndEvent.class, e -> {
-            if(e.breaking || e.unit == null || workers.isEmpty()) return;
+            if(e.unit == null || workers.isEmpty()) return;
             Player p = e.unit.getPlayer();
             for(Helper w : workers) if(w.pilot == p){
+                if(e.breaking){
+                    if(w.removal!=null){
+                        cleared++;
+                        Auto.log("swarm","salvage","helper "+w.number+" cleared "+w.removal.x+","+w.removal.y);
+                    }
+                    break;
+                }
                 w.finished++;
                 built++;
                 break;
@@ -84,7 +103,7 @@ final class Swarm{
                 adjust();
             }else resize(n);
         }
-        return "Copilot " + (automatic ? "自动" : "固定") + " " + desired + " 人，当前 " + count() + " 人，本局助手完成 " + built + " 座建筑";
+        return "Copilot " + (automatic ? "自动" : "固定") + " " + desired + " 人，当前 " + count() + " 人，本局助手完成 " + built + " 座建筑，清理 " + cleared + " 处废墟";
     }
 
     static int count(){
@@ -98,6 +117,8 @@ final class Swarm{
         sample = quiet = caution = lossCheck = 0;
         changed = false;
         built = deaths = 0;
+        salvage.clear();
+        validUntil=cleared=0;
         scanned = -1e9;
     }
 
@@ -144,6 +165,8 @@ final class Swarm{
             lossCheck = deaths;
         }
         int target = !Auto.on || Auto.halted != null || player.dead() ? 1 : need(player.unit(), player.team().core());
+        if(Auto.on && Auto.halted==null && !player.dead() && state.tick<validUntil && !state.rules.instantBuild)
+            target=Math.max(target,1+Math.min(3,salvage.size/3));
         if(state.tick < caution) target = 1;
         if(target >= desired){
             quiet = 0;
@@ -151,7 +174,7 @@ final class Swarm{
         }else if(quiet == 0) quiet = state.tick + 60 * 15;
         else if(state.tick >= quiet || state.tick < caution){
             //Give an active builder a chance to finish. The original plan remains on the lead if it leaves.
-            if(workers.any() && workers.peek().source != null && state.tick < quiet + 600 && state.tick >= caution) return;
+            if(workers.any() && (workers.peek().source != null || workers.peek().removal!=null) && state.tick < quiet + 600 && state.tick >= caution) return;
             resize(Math.max(target, desired - 2));
             quiet = 0;
         }
@@ -185,6 +208,7 @@ final class Swarm{
     static void clear(){
         while(workers.any()) retire();
         claimed.clear();
+        salvage.clear();
     }
 
     static int minFlown(){
@@ -251,7 +275,7 @@ final class Swarm{
         final Player pilot;
         final Vec2 move = new Vec2();
         Unit body;
-        BuildPlan source, copy;
+        BuildPlan source, copy, removal;
         int finished;
         float distance, lastX, lastY;
         double until, retry, mineAt;
@@ -265,7 +289,8 @@ final class Swarm{
 
         void stop(Unit u){
             if(copy != null) u.plans.remove(copy, true);
-            source = copy = null;
+            if(removal!=null) u.plans.remove(removal,true);
+            removal = source = copy = null;
             u.mineTile = null;
             u.controlWeapons(true, false);
             pilot.shooting = false;
@@ -274,7 +299,7 @@ final class Swarm{
         void check(Unit lead, boolean active){
             if(pilot.dead()){
                 body = null;
-                source = copy = null;
+                removal = source = copy = null;
                 return;
             }
             Unit u = pilot.unit();
@@ -285,7 +310,7 @@ final class Swarm{
                 if(d < 80) distance += d / tilesize;
             }else{
                 body = u;
-                source = copy = null;
+                removal = source = copy = null;
                 mineAt = 0;
                 returning = false;
                 ore = null;
@@ -301,6 +326,13 @@ final class Swarm{
                 stop(u);
                 retry = state.tick + 45;
                 return;
+            }
+            if(removal!=null){
+                Plan.guard(u);
+                if(u.plans.indexOf(removal,true)<0) removal=null;
+                else if(state.tick>=until || !removal.initialized && (lead==null || state.tick>=validUntil ||
+                    lead.plans.indexOf(q -> !q.breaking)>=0 || !approachable(u,removal))) stop(u);
+                else claimed.add(pos(removal));
             }
             if(source == null) return;
             if(lead == null || lead.plans.indexOf(source, true) < 0 || u.plans.indexOf(copy, true) < 0
@@ -363,9 +395,24 @@ final class Swarm{
                     until = state.tick + 60 * 20;
                 }
             }
-            u.updateBuilding(source != null);
+            // Idle offers are actual derelicts, never a copy of another player's demolition.
+            if(source==null && removal==null && lead!=null && state.tick<validUntil && state.tick>=retry-10 &&
+                u.plans.isEmpty() && lead.plans.indexOf(q -> !q.breaking)<0 && u.canBuild()){
+                while(salvage.any()){
+                    Building b=salvage.remove(0);
+                    if(!FrontSupport.scrap(b,core) || claimed.contains(b.pos()) || !approachable(u,new BuildPlan(b.tile.x,b.tile.y))) continue;
+                    removal=Plan.salvage(u,b);
+                    if(removal==null) continue;
+                    claimed.add(pos(removal));
+                    until=state.tick+60*20;
+                    break;
+                }
+            }
+            u.updateBuilding(source != null || removal!=null);
             u.mineTile = null;
-            if(source != null){
+            if(removal!=null){
+                approach(u,removal.tile().worldx(),removal.tile().worldy(),Pilot.buildRange(u)*0.86f);
+            }else if(source != null){
                 approach(u, source.tile().worldx(), source.tile().worldy(), Pilot.buildRange(u) * 0.86f);
             }else if(u.canMine()){
                 //Use only ore close enough for the core to pull it in. No unpaid transfers or remote inventory edits.
