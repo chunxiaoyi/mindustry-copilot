@@ -550,9 +550,14 @@ class Spot{
 
     /** Something that needs power, a station of its own on the coal at cx,cy, and the line from there. Coal costs nothing, panels cost silicon. */
     static Seq<BuildPlan> lit(BuildPlan what, float need, int cx, int cy, Func<Item, Integer> purse){
+        return lit(what, need, cx, cy, purse, new Seq<>());
+    }
+
+    static Seq<BuildPlan> lit(BuildPlan what, float need, int cx, int cy, Func<Item, Integer> purse, Seq<BuildPlan> clear){
         PowerNode node = (PowerNode)Blocks.powerNode;
         if(Plan.available(node) != null) throw new CmdError("no power nodes here");
         Spot s = new Spot(null, 1f, purse);
+        s.take(clear);
         s.take(Seq.with(what));
         Seq<BuildPlan> l = new Seq<>(), line = new Seq<>();
         s.fire(need, node, null, cx, cy, l);
@@ -651,6 +656,18 @@ class Spot{
         }
     }
 
+    /** Wire a new consumer to an existing supply, keeping all of the planned ore line clear. */
+    static void connect(Building supply, BuildPlan consumer, Seq<BuildPlan> plans){
+        Spot s = new Spot(null, 1f, i -> 0);
+        s.take(plans);
+        Seq<BuildPlan> wires = new Seq<>();
+        Block node = Plan.available(Blocks.powerNodeLarge) == null && Plan.pays(Blocks.powerNodeLarge, 4)
+            ? Blocks.powerNodeLarge : Blocks.powerNode;
+        s.chain((PowerNode)node, new BuildPlan(supply.tile.x, supply.tile.y, supply.rotation, supply.block),
+            consumer.x, consumer.y, consumer.block, wires);
+        plans.addAll(wires);
+    }
+
     private static float light(){
         return Math.max(0.05f, state.rules.solarMultiplier * (state.rules.lighting ? 1f - state.rules.ambientLight.a : 1f));
     }
@@ -712,14 +729,16 @@ class Spot{
         float fx = x * 8 + n.offset, fy = y * 8 + n.offset, tx = bx * 8 + b.offset, ty = by * 8 + b.offset;
         float dx = Math.max(0, Math.abs(fx - tx) - b.size * 4f), dy = Math.max(0, Math.abs(fy - ty) - b.size * 4f);
         float range = n.laserRange * 8f + n.size * 4f - 8f;
-        return dx * dx + dy * dy <= range * range;
+        //A large node exactly tangent to a generator's hitbox fails the engine's overlap test.
+        return n.size == 1 ? dx * dx + dy * dy <= range * range : dx * dx + dy * dy < range * range;
     }
 
     /** Nodes from the plug towards a building of the grid, each linked to the one before. */
     private void chain(PowerNode node, BuildPlan plug, int gx, int gy, Block grid, Seq<BuildPlan> out){
         BuildPlan from = plug;
         for(int k = 0; k < 40; k++){
-            boolean near = reaches(node, gx, gy, node, from.x, from.y) && from != plug;
+            boolean near = from != plug && (node.size == 1 ? reaches(node, gx, gy, node, from.x, from.y)
+                : reaches(node, from.x, from.y, grid, gx, gy) && !PowerNode.insulated(from.x, from.y, gx, gy));
             if(near){
                 Point2[] old = (Point2[])from.config;
                 from.config = Seq.with(old).add(new Point2(gx - from.x, gy - from.y)).toArray(Point2.class);
@@ -736,6 +755,7 @@ class Spot{
                 int x = from.x + dx, y = from.y + dy;
                 float d = Mathf.dst(x, y, gx, gy);
                 if(d >= top || !reaches(node, x, y, from.block, from.x, from.y) || Plan.whyNot(node, x, y, 0, not) != null) continue;
+                if(node.size > 1 && PowerNode.insulated(from.x, from.y, x, y)) continue;
                 top = d;
                 best = new BuildPlan(x, y, 0, node, new Point2[]{new Point2(from.x - x, from.y - y)});
             }

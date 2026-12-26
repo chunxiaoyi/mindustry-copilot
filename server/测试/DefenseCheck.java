@@ -89,6 +89,89 @@ public class DefenseCheck{
         }
     }
 
+    static void bank(){
+        GunRow row = new GunRow(24, 30, 0, 2, 6);
+        Neck n = row.neck = new Neck();
+        n.kinds = 4;
+        n.x = n.px = 26;
+        n.y = 39;
+        n.py = 30;
+        n.approach.add(n.x + n.y * world.width());
+        expect(GunRow.bankCoverage(n, (ItemTurret)Blocks.fuse) > 0, "short bank in reach");
+        n.py = 20;
+        expect(GunRow.bankCoverage(n, (ItemTurret)Blocks.fuse) == 0, "do not favor a short barrel across a wide channel");
+        world.tile(26, 35).setFloor(Blocks.deepwater.asFloor());
+        world.tile(28, 35).setOverlay(Blocks.oreThorium);
+        Seq<BuildPlan> w = row.wall();
+        expect(!w.contains(p -> p.y == 35 && (p.x == 26 || p.x == 28)), "leave deep water and ore clear");
+        for(int k = 24; k < 30; k++){
+            int x = k;
+            expect(w.contains(p -> p.x == x && p.y >= 33 && p.y <= 35), "every column of the bank covered");
+        }
+        expect(w.contains(p -> p.x == 25 && p.y == 34) && w.contains(p -> p.x == 27 && p.y == 34), "connected bends");
+        put(Blocks.copperWall, 26, 34);
+        expect(!row.wall().contains(p -> p.x == 26 && p.y == 34), "reuse the wall already there");
+    }
+
+    static void escort(ItemTurret.ItemTurretBuild gun){
+        try{
+            var map = Neck.class.getDeclaredField("map");
+            var outside = Neck.class.getDeclaredField("beyond");
+            map.setAccessible(true);
+            outside.setAccessible(true);
+            map.set(null, world.tiles);
+            Bits mask = new Bits();
+            mask.set(18 + 21 * world.width());
+            mask.set(46 + 46 * world.width());
+            outside.set(null, mask);
+            expect(Neck.exposed(18, 21), "default closed");
+            expect(Neck.coveredBy(gun, () -> !Neck.exposed(18, 21) && Neck.exposed(46, 46)), "allow only the tiles under cover");
+            expect(Neck.exposed(18, 21), "no exception leaks to other orders");
+            gun.ammo.clear();
+            gun.totalAmmo = 0;
+            expect(Neck.coveredBy(gun, () -> Neck.exposed(18, 21)), "empty gun offers no protection");
+        }catch(ReflectiveOperationException ex){
+            throw new AssertionError(ex);
+        }finally{
+            Neck.reset();
+        }
+    }
+
+    /** Pre-place the proposed route in a small blank world. No carrier, core tap or hand feeding. */
+    static void localSupply(){
+        logic.reset();
+        Rules r = new Rules();
+        r.defaultTeam = us;
+        r.canGameOver = r.waves = false;
+        state.rules = r;
+        world.loadGenerator(48, 48, tiles -> {
+            for(int x = 0; x < 48; x++) for(int y = 0; y < 48; y++){
+                boolean ore = x >= 7 && x <= 12 && y >= 33 && y <= 38;
+                tiles.set(x, y, new Tile(x, y, Blocks.stone, ore ? Blocks.oreThorium : Blocks.air, Blocks.air));
+            }
+            tiles.get(8, 8).setBlock(Blocks.coreShard, us, 0);
+        });
+        logic.play();
+        Seat.player = Player.create();
+        Seat.player.team(us);
+        var c = us.core();
+        Seat.player.unit(UnitTypes.alpha.spawn(us, c.x, c.y));
+        for(Item i : content.items()) c.items.set(i, 500);
+        var gun = (ItemTurret.ItemTurretBuild)put(Blocks.spectre, 24, 22);
+        var plant = put(Blocks.rtgGenerator, 39, 12);
+        expect(Solo.ammo((ItemTurret)Blocks.salvo, c) == Items.thorium, "prefer a stocked local source over silicon");
+        Seq<BuildPlan> orders = FrontSupport.supply(c, gun, plant);
+        expect(orders != null && orders.count(p -> p.block == Blocks.laserDrill) == 1, "one local mine");
+        for(BuildPlan p : orders) world.tile(p.x, p.y).setBlock(p.block, us, p.rotation);
+        for(BuildPlan p : orders) if(p.config != null) world.build(p.x, p.y).configured(Seat.player.unit(), p.config);
+        var drill = orders.find(p -> p.block == Blocks.laserDrill);
+        expect(world.build(drill.x, drill.y).power.graph == plant.power.graph, "actual live power link");
+        expect(gun.totalAmmo == 0, "start with empty gun");
+        plant.items.add(Items.thorium, 5);
+        for(int t = 0; t < 3600 && gun.totalAmmo == 0; t++) logic.update();
+        expect(gun.totalAmmo > 0 && gun.peekAmmo() == ((ItemTurret)Blocks.spectre).ammoTypes.get(Items.thorium), "ore reaches the turret");
+    }
+
     static void check(){
         logic.reset();
         Rules rules = new Rules();
@@ -114,9 +197,14 @@ public class DefenseCheck{
         expect(Solo.ammo((ItemTurret)Blocks.scatter, core) == Items.metaglass, "glass before lead");
         core.items.set(Items.metaglass, 0);
         expect(Solo.ammo((ItemTurret)Blocks.scatter, core) == Items.lead, "no glass left");
+        core.items.set(Items.thorium, 120);
+        expect(Solo.ammo((ItemTurret)Blocks.spectre, core) == Items.thorium, "supply a reclaimed turret first");
+        expect(!GunRow.thorium(core, (ItemTurret)Blocks.salvo), "do not promise scarce thorium to a whole battery");
+        core.items.set(Items.thorium, 0);
         put(Blocks.airFactory, 10, 10);
         expect(GunRow.holds(12, 10) && !GunRow.holds(10, 12), "one exit reserved");
         breach();
+        bank();
         Seq<BuildPlan> jobs = Seq.with(new BuildPlan(2, 3, 0, Blocks.salvo), new BuildPlan(4, 5, 0, Blocks.copperWall));
         GunRow.funded(jobs, 12);
         expect(jobs.size == 1 && jobs.first().block == Blocks.copperWall, "do not wait for graphite to repair a wall");
@@ -156,5 +244,7 @@ public class DefenseCheck{
         expect(row.reserveAmmo(core) && tap.config() == Items.copper && row.item == Items.copper, "switch a dedicated exhausted line");
         for(int i = 0; i < 240; i++) logic.update();
         expect(gun.hasAmmo(), "copper actually arrived");
+        escort(gun);
+        localSupply();
     }
 }

@@ -255,7 +255,7 @@ class Shelled{
         if(reached(b, x, y)) return "enemy turrets or a wave coming out of the ground reach " + x + "," + y;
         //what holds the line is there to be shot at
         if(GunRow.line(b, x, y)) return null;
-        if(!Neck.open && Neck.outside(x, y)) return x + "," + y + " lies outside, on the enemy's side of the turrets";
+        if(Neck.exposed(x, y)) return x + "," + y + " lies outside, on the enemy's side of the turrets";
         if(raided(x, y)) return x + "," + y + " lies outside, and every wave runs it over: the line has to move out first";
         if(lost(x, y)) return "given up: a turret of theirs shoots down what stands round " + x + "," + y;
         return sore(x, y) ? "what stands at " + x + "," + y + " gets shot down again and again" : null;

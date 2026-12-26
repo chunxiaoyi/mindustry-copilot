@@ -43,6 +43,7 @@ public class Solo extends Algo{
     /** idle hands dig */
     static final boolean hand = !Boolean.getBoolean("claudectl.nohand");
     private final MainLine main = new MainLine(this);
+    private final FrontSupport support = new FrontSupport();
 
     /** Whether the turrets would hold so many times what the next waves bring, with shells in them and nothing lost lately. */
     boolean spare(float times){
@@ -119,6 +120,7 @@ public class Solo extends Algo{
         judged = 0;
         then = null;
         GunRow.reset();
+        support.reset();
         Skies.reset();
     }
 
@@ -131,6 +133,9 @@ public class Solo extends Algo{
     public void run(Board board){
         CoreBuild core = player.team().core();
         if(core == null || player.dead()) return;
+        if(!Blaze.tiles().isEmpty()) support.fire();
+        if(player.team().data().plans.size >= 12 && (player.team().data().countType(UnitTypes.poly) > 0 || player.team().data().countType(UnitTypes.mega) > 0))
+            for(Algo a : Auto.algos) if(a.name.equals("hands")) a.on = true;
         //idle hands dig: half as much again as the first mine brings, and it costs nothing
         if(hand){
             Item by = Pilot.queueEmpty() && sent == null ? main.byHand(core) : null;
@@ -225,6 +230,8 @@ public class Solo extends Algo{
             laying = -1;
         }
 
+        if(support.restore(this, core)) return;
+        if(support.reinforce(this, core)) return;
         if(player.team().data().plans.size > 0 && state.tick - lastRebuild > 1800){
             lastRebuild = state.tick;
             if(order("rebuild", "rebuild funded")) return;
@@ -1056,6 +1063,7 @@ public class Solo extends Algo{
     }
 
     static @Nullable Item ammo(ItemTurret t, CoreBuild core){
+        if((t == Blocks.spectre || t == Blocks.salvo || t == Blocks.fuse) && GunRow.thorium(core, t)) return Items.thorium;
         if(t == Blocks.scatter && core.items.get(Items.metaglass) >= 120 && t.ammoTypes.containsKey(Items.metaglass)) return Items.metaglass;
         Item best = null;
         float score = 0;
@@ -1775,6 +1783,10 @@ public class Solo extends Algo{
             }
             //every further one needs ground and shells: with many of them standing it had better be a strong one
             float v = take / all / (share + upkeep + place + 0.002f * guns);
+            if(!air && force == null && t == Blocks.fuse && Neck.found().contains(GunRow.aim)){
+                float cover = GunRow.bankCoverage(GunRow.aim, t);
+                if(cover >= 0) v *= cover < 0.35f ? cover : 0.7f + 0.65f * cover;
+            }
             if(wait > 0){
                 v /= 1 + wait / 4;
                 if(v > hope){

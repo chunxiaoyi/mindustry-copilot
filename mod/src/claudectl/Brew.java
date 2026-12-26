@@ -78,6 +78,10 @@ final class Brew{
     }
 
     Brew(GenericCrafter m, @Nullable Drill want, int nearX, int nearY, int radius, int tx, int ty){
+        this(m, want, nearX, nearY, radius, tx, ty, false);
+    }
+
+    Brew(GenericCrafter m, @Nullable Drill want, int nearX, int nearY, int radius, int tx, int ty, boolean separatePower){
         ItemStack[] two = ores(m);
         if(two == null || m.outputItems == null || m.outputItems.length != 1) throw new CmdError(m.name + " doesn't live on two ores, use a blueprint for it");
         String av = Plan.available(m);
@@ -97,7 +101,7 @@ final class Brew{
         eatB = two[1 - first].amount * 3600f / m.craftTime;
         float power = m.consPower == null ? 0 : m.consPower.usage * 60f;
         ConsumeGenerator gen = (ConsumeGenerator)Blocks.combustionGenerator;
-        boolean own = power > 0;
+        boolean own = power > 0 && !separatePower;
         if(own && (a.flammability < 0.2f || Plan.available(gen) != null || gen.powerProduction * 60f < power * 0.95f)) throw new CmdError("nothing beside it makes the " + (int)power + " power/s that " + m.name + " needs");
         burns = own ? 3600f / gen.itemDuration : 0;
         Drill da = drill(a, eatA + burns, want), db = drill(b, eatB, want);

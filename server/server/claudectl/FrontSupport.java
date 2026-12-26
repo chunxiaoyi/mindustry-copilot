@@ -1,0 +1,242 @@
+package claudectl;
+
+import arc.math.geom.*;
+import arc.struct.*;
+import mindustry.content.*;
+import mindustry.entities.units.*;
+import mindustry.game.*;
+import mindustry.gen.*;
+import mindustry.type.*;
+import mindustry.world.consumers.*;
+import mindustry.world.*;
+import mindustry.world.blocks.defense.turrets.*;
+import mindustry.world.blocks.production.*;
+import mindustry.world.blocks.storage.CoreBlock.*;
+
+import static mindustry.Vars.*;
+
+/** Small, independent jobs for a defended sector. No scripted coordinates or map assumptions. */
+final class FrontSupport{
+    private double survey;
+    private Building gun, plant;
+    private int attempts;
+    private boolean drilling;
+    private int drillX, drillY;
+    private boolean producing;
+    private double works;
+    private Building hangar, second, third;
+
+    void reset(){
+        gun = plant = null;
+        survey = attempts = 0;
+        producing = drilling = false;
+        works = 0;
+        hangar = second = third = null;
+    }
+
+    void fire(){
+        for(Algo a : Auto.algos) if(!a.on && (a.name.equals("fire") || a.name.equals("crew") || a.name.equals("lifeline"))){
+            a.on = true;
+            Auto.log("solo", "fire", "enabled " + a.name);
+        }
+    }
+
+    /** A second site needs an actual material or workload shortage. Never consume the last mono. */
+    boolean reinforce(Solo solo, CoreBuild core){
+        if(state.tick < works || !solo.may("support")) return false;
+        works = state.tick + 900;
+        var team = core.team.data();
+        if(team.countType(UnitTypes.mono) < 3 || core.items.get(Items.copper) < 800 || core.items.get(Items.lead) < 400) return false;
+        int backlog = team.plans.size;
+        if(backlog >= 12 && core.items.get(Items.silicon) >= 300 && core.items.get(Items.graphite) >= 140){
+            if(hangar == null || !hangar.isValid()) hangar = team.buildings.find(b -> b.block == Blocks.airFactory && Deed.holds(b));
+            if(hangar != null && hangar.team == core.team && Deed.holds(hangar)){
+                Building f = hangar.front();
+                if(f != null && f.block == Blocks.additiveReconstructor && f.team == core.team && Deed.holds(f)){
+                    second = f;
+                    Building next = f.front();
+                    if(next != null && next.block == Blocks.multiplicativeReconstructor && next.team == core.team && Deed.holds(next)) third = next;
+                    if(team.countType(UnitTypes.poly) >= 2 && third == null && next == null && backlog >= 30
+                        && upgrade(solo, core, f, Blocks.multiplicativeReconstructor, UnitTypes.mega)) return true;
+                    if(team.countType(UnitTypes.poly) + team.countType(UnitTypes.mega) < 5){
+                        Pilot.supplies.put(hangar, Seq.with(Items.silicon, Items.lead));
+                        feedFactory(second);
+                        if(third != null && third.isValid() && Deed.holds(third)) feedFactory(third);
+                    }
+                }else if(f == null && upgrade(solo, core, hangar, Blocks.additiveReconstructor, UnitTypes.poly)) return true;
+            }
+        }
+        if(core.items.get(Items.metaglass) < 240 && core.items.get(Items.graphite) >= 80 &&
+            !team.buildings.contains(b -> b.block == Blocks.kiln) && team.buildings.contains(b -> b.block == Blocks.scatter)){
+            Tile lead = indexer.findClosestOre(core.x, core.y, Items.lead);
+            Tile coal = indexer.findClosestOre(core.x, core.y, Items.coal);
+            if(lead != null && coal != null && lead.within(core, 48 * tilesize) && coal.within(lead, 40 * tilesize)){
+                works = state.tick + 5400;
+                try{
+                    Brew glass = new Brew((GenericCrafter)Blocks.kiln, null, lead.x, lead.y, 12, core.tile.x, core.tile.y, true);
+                    BuildPlan kiln = glass.plans.find(p -> p.block == Blocks.kiln);
+                    if(kiln == null) return false;
+                    glass.plans.remove(kiln, true);
+                    Seq<BuildPlan> orders = Spot.lit(kiln, kiln.block.consPower.usage * 60, coal.x, coal.y, core.items::get, glass.plans);
+                    orders.addAll(glass.plans);
+                    return buy(solo, core, orders, "local glass for scatter");
+                }catch(CmdError e){
+                    Auto.log("solo", "glass", e.getMessage());
+                }
+            }
+        }
+        return false;
+    }
+
+    private static void feedFactory(Building b){
+        Seq<Item> items = new Seq<>();
+        for(Consume c : b.block.consumers) if(c instanceof ConsumeItems req)
+            for(ItemStack stack : req.items) items.add(stack.item);
+        if(items.any()) Pilot.supplies.put(b, items);
+    }
+
+    private boolean upgrade(Solo solo, CoreBuild core, Building from, Block to, UnitType type){
+        if(type.isBanned() || !type.unlockedNowHost() || Plan.available(to) != null || !Plan.pays(to, 2)) return false;
+        int d = from.rotation, dx = Geometry.d4x(d), dy = Geometry.d4y(d), distance = (to.size + from.block.size) / 2;
+        int x = from.tile.x + dx * distance, y = from.tile.y + dy * distance;
+        int ox = x + dx * (to.size / 2 + 1), oy = y + dy * (to.size / 2 + 1);
+        if(Plan.whyNot(to, x, y, d, null) != null || Plan.whyNot(Blocks.copperWall, ox, oy, 0, null) != null) return false;
+        Tile coal = indexer.findClosestOre(from.x, from.y, Items.coal);
+        if(coal == null || !coal.within(from, 38 * tilesize)) return false;
+        works = state.tick + 3600;
+        try{
+            BuildPlan pad = new BuildPlan(x, y, d, to);
+            Seq<BuildPlan> orders = Spot.lit(pad, to.consPower.usage * 60, coal.x, coal.y, core.items::get,
+                Seq.with(new BuildPlan(ox, oy, 0, Blocks.copperWall)));
+            if(orders.count(p -> p.block == Blocks.combustionGenerator) < to.consPower.usage) return false;
+            if(!buy(solo, core, orders, "construction help from " + type.name)) return false;
+            Pilot.supplies.put(hangar, Seq.with(Items.silicon, Items.lead));
+            return true;
+        }catch(CmdError e){
+            Auto.log("solo", "builders", e.getMessage());
+            return false;
+        }
+    }
+
+    private static boolean buy(Solo solo, CoreBuild core, Seq<BuildPlan> orders, String purpose){
+        if(orders.size > 90) return false;
+        for(ItemStack price : Plan.cost(orders).toSeq()) if(core.items.get(price.item) < price.amount * 1.5f) return false;
+        if(Gives.meets(orders, true) != null) return false;
+        Cmd.handed = orders;
+        return solo.order("support", "handed " + purpose);
+    }
+
+    private static boolean claimable(Building b){
+        return b.team == Team.derelict && b.isValid() && b.tile != null
+            && new BuildPlan(b.tile.x, b.tile.y, b.rotation, b.block).isDerelictRepair()
+            && Plan.whyNot(b.block, b.tile.x, b.tile.y, b.rotation, null) == null;
+    }
+
+    private static BuildPlan claim(Building b){
+        return new BuildPlan(b.tile.x, b.tile.y, b.rotation, b.block);
+    }
+
+    private static boolean nearFront(Building b, CoreBuild core){
+        float reach = ((ItemTurret)b.block).range;
+        if(b.within(core, reach)) return true;
+        for(Neck n : Neck.all(core)) if(b.within(n.x * tilesize, n.y * tilesize, reach - tilesize)) return true;
+        return false;
+    }
+
+    boolean restore(Solo solo, CoreBuild core){
+        if(state.tick < survey || !solo.may("salvage") || core.items.get(Items.thorium) < 80) return false;
+        survey = state.tick + 1800;
+        if(gun != null && (!gun.isValid() || gun.team != core.team)) gun = null;
+        if(gun == null){
+            for(Building b : Team.derelict.data().buildings){
+                if(b.block != Blocks.spectre || !nearFront(b, core) || !claimable(b)) continue;
+                //Only a same-block derelict repair is free. Re-check ownership before planning the mine.
+                gun = b;
+                attempts = 0;
+                producing = drilling = false;
+                plant = null;
+                Seq<BuildPlan> plans = Seq.with(claim(b));
+                if(indexer.hasOre(Items.thorium) && Plan.available(Blocks.laserDrill) == null){
+                    for(Building r : Team.derelict.data().buildings){
+                        if(r.block != Blocks.rtgGenerator || !r.within(gun, 40 * tilesize) || !claimable(r)) continue;
+                        if(plant == null || r.dst2(gun) < plant.dst2(gun)) plant = r;
+                    }
+                    if(plant != null) plans.add(claim(plant));
+                }
+                Cmd.handed = plans;
+                return solo.order("salvage", "handed reclaim derelict spectre" + (plant != null ? " and RTG" : ""));
+            }
+            return false;
+        }
+        if(plant == null || !plant.isValid() || plant.team != core.team) return false;
+        if(drilling){
+            Building site = world.build(drillX, drillY);
+            if(site == null || site.team != core.team || site.block != Blocks.laserDrill || site.power.graph != plant.power.graph){
+                Pilot.supplies.remove(plant);
+            }else if(site.efficiency > 0 && !producing){
+                producing = true;
+                Auto.log("solo", "local thorium", "laser drill operating at " + drillX + "," + drillY);
+            }
+            return false;
+        }
+        if(attempts >= 4 || !(gun instanceof ItemTurret.ItemTurretBuild battery) || !battery.hasAmmo()) return false;
+        attempts++;
+        survey = state.tick + 60 * 100;
+        try{
+            return Neck.coveredBy(battery, () -> {
+                Seq<BuildPlan> route = supply(core, gun, plant);
+                if(route == null) throw new CmdError("no affordable and clean route");
+                if(!Pilot.queueEmpty() || !plant.isValid() || plant.team != core.team) return false;
+                for(BuildPlan p : route){
+                    //Leave a full tile around anchors. The outer cells of a large block may touch the limit.
+                    for(int x = Plan.lo(p.block, p.x); x <= Plan.hi(p.block, p.x); x++)
+                        for(int y = Plan.lo(p.block, p.y); y <= Plan.hi(p.block, p.y); y++)
+                            if(Neck.exposed(x, y, 0) || world.build(x, y) != null)
+                                throw new CmdError("exposed or occupied tile " + x + "," + y);
+                    if(p.block == Blocks.laserDrill){
+                        drillX = p.x;
+                        drillY = p.y;
+                    }
+                }
+                String error = Plan.order(route, false, "cmd", null);
+                if(error != null) throw new CmdError(error);
+                drilling = true;
+                Pilot.supplies.put(plant, Seq.with(Items.thorium));
+                Auto.log("solo", "local thorium", "ordered laser drill to spectre with RTG, " + Plan.costText(route));
+                return true;
+            });
+        }catch(CmdError e){
+            Tile ore = indexer.findClosestOre(gun.x, gun.y, Items.thorium);
+            boolean beyond = ore != null && Neck.outside(ore.x, ore.y);
+            Auto.log("solo", "local thorium", e.getMessage() + (beyond ? " outside the line" : ""));
+            return false;
+        }
+    }
+
+    static Seq<BuildPlan> supply(CoreBuild core, Building gun, Building plant){
+        if(Plan.available(Blocks.powerNode) != null || !Plan.pays(Blocks.laserDrill, 2)) return null;
+        //Choose an open intake facing the deposit. Neither ammo nor fuel shares a mixed belt.
+        Tile ore = indexer.findClosestOre(gun.x, gun.y, Items.thorium);
+        if(ore == null || !ore.within(gun, 44 * tilesize)) return null;
+        int dx = ore.x - gun.tile.x, dy = ore.y - gun.tile.y;
+        int side = Math.abs(dx) > Math.abs(dy) ? dx > 0 ? 0 : 2 : dy > 0 ? 1 : 3;
+        for(int turn : new int[]{0, 1, 3, 2}){
+            int d = (side + turn) & 3;
+            int tx = gun.tile.x + Geometry.d4x(d) * (gun.block.size / 2 + 1);
+            int ty = gun.tile.y + Geometry.d4y(d) * (gun.block.size / 2 + 1);
+            if(world.build(tx, ty) != null || Plan.whyNot(Blocks.conveyor, tx, ty, d ^ 2, null) != null) continue;
+            Plan.Mine m = Plan.mine(Items.thorium, (Drill)Blocks.laserDrill, Blocks.conveyor, 1, ore.x, ore.y, 20, tx, ty);
+            Seq<BuildPlan> plans = new Seq<>(m.drills);
+            plans.addAll(m.belt);
+            plans.addAll(m.route.plans);
+            for(BuildPlan p : plans) if(p.x == tx && p.y == ty && p.block == Blocks.conveyor) p.rotation = d ^ 2;
+            if(m.drills.size != 1 || plans.size > 60) continue;
+            Spot.connect(plant, m.drills.first(), plans);
+            for(ItemStack price : Plan.cost(plans).toSeq()) if(core.items.get(price.item) < price.amount) return null;
+            if(Gives.meets(plans, true) != null) continue;
+            Flow.Node target = new Flow(plans, null).at(gun.tile.x, gun.tile.y);
+            if(target != null && (Flow.gets(target) & Flow.bit(Items.thorium)) != 0) return plans;
+        }
+        return null;
+    }
+}

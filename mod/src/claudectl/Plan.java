@@ -488,7 +488,7 @@ public class Plan{
                 if(snug && !strip[i]) return false;
                 if(free[i] == 0){
                     Tile t = world.rawTile(x, y);
-                    boolean ok = !blockedTiles.contains(i) && t.build == null && (over || !Shelled.reached(x, y) && !GunRow.holds(x, y) && (Neck.open || !Neck.outside(x, y))) && Build.validPlaceIgnoreUnits(belt, player.team(), x, y, 0, true, true);
+                    boolean ok = !blockedTiles.contains(i) && t.build == null && (over || !Shelled.reached(x, y) && !GunRow.holds(x, y) && !Neck.exposed(x, y)) && Build.validPlaceIgnoreUnits(belt, player.team(), x, y, 0, true, true);
                     free[i] = (byte)(ok ? 1 : 2);
                 }
                 return free[i] == 1;

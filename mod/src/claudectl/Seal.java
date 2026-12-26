@@ -99,6 +99,7 @@ class Seal{
 
     /** Where they stand when the wall stops them: the first few tiles before it, all along that way in. Empty where no wall stops anybody. */
     static IntSeq front(Neck n){
+        if((n.kinds & 1) == 0 && !n.approach.isEmpty()) return n.approach;
         if(map != world.tiles || beyond == null || (n.kinds & 1) == 0) return new IntSeq();
         if(asked == n && askedAt == beyond) return stand;
         IntSeq l = new IntSeq(), go = new IntSeq();
@@ -257,6 +258,11 @@ class Seal{
                 n.y = o.y;
                 n.px = q.x;
                 n.py = q.y;
+                //A bank can be on either side. Aim at actual approach tiles, not an arbitrary square inland.
+                for(int j = Math.max(0, end - r - 12); j <= Math.min(end, end - r + 3); j++){
+                    Tile z = way.get(j);
+                    n.approach.add(z.x + z.y * world.width());
+                }
                 n.width = 12;
                 n.steps = steps[q.x + q.y * world.width()];
                 found.add(n);
@@ -277,7 +283,7 @@ class Seal{
                 Tile t = world.rawTile(x + a, y + b);
                 if(steps[t.x + t.y * w] >= 0 && t.floor().placeableOn && !t.floor().isDeep() && (t.build == null ? !t.solid() : t.build instanceof Turret.TurretBuild && t.team() == c.team)) free++;
             }
-            if(free >= 55) return world.rawTile(x, y);
+            if(free >= (far > 7 ? 30 : 55) && !world.rawTile(x, y).floor().isDeep()) return world.rawTile(x, y);
         }
         return null;
     }

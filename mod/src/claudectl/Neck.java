@@ -3,6 +3,7 @@ package claudectl;
 
 import arc.struct.*;
 import arc.util.*;
+import mindustry.world.blocks.defense.turrets.ItemTurret.*;
 import mindustry.type.*;
 import mindustry.world.blocks.storage.CoreBlock.*;
 
@@ -37,6 +38,8 @@ class Neck{
     int broke, ran;
     /** who comes this way: 1 on foot, 2 on legs that step over walls and rocks, 4 by water. No wall holds the last two up */
     int kinds = 1;
+    /** Last stretch of a route that does not cross a walkable gate. */
+    IntSeq approach = new IntSeq();
     /** out of how many places they come together here */
     int crowd = 1;
 
@@ -62,6 +65,31 @@ class Neck{
     /** Whether that is ground the enemy comes through before he meets the turrets. Nothing they live on may lie there. */
     static boolean outside(int x, int y){
         return beyond != null && map == world.tiles && x >= 0 && y >= 0 && x < world.width() && beyond.get(x + y * world.width());
+    }
+
+    //Only the current planning job may rely on an armed outpost. The defensive line itself stays put.
+    private static final ThreadLocal<ItemTurretBuild> escort = new ThreadLocal<>();
+
+    static <T> T coveredBy(ItemTurretBuild gun, arc.func.Prov<T> job){
+        ItemTurretBuild old = escort.get();
+        escort.set(gun);
+        try{
+            return job.get();
+        }finally{
+            if(old == null) escort.remove();
+            else escort.set(old);
+        }
+    }
+
+    static boolean exposed(int x, int y){
+        return exposed(x, y, tilesize);
+    }
+
+    static boolean exposed(int x, int y, float margin){
+        if(open || !outside(x, y)) return false;
+        ItemTurretBuild gun = escort.get();
+        return gun == null || !gun.isValid() || gun.team != player.team() || gun.healthf() < 0.9f || !gun.hasAmmo()
+            || !gun.within(x * tilesize, y * tilesize, gun.range() - margin);
     }
 
     static void reset(){
@@ -146,6 +174,7 @@ class Neck{
             Neck n = found.get(i), o = old.find(k -> (k.kinds & 1) == (n.kinds & 1) && Math.abs(k.x - n.x) + Math.abs(k.y - n.y) <= Math.max(12, Math.min(30, n.width + 8)));
             if(o != null){
                 o.kinds = n.kinds;
+                o.approach = n.approach;
                 //the line itself has moved: a wall and guns for the place where it was are of no use any more
                 if((o.kinds & 1) != 0 && !Seal.lies(o.x, o.y)){
                     o.x = n.x;
