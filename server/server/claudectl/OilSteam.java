@@ -107,6 +107,90 @@ final class OilSteam{
         return false;
     }
 
+    /** One dedicated feed, searched backwards so every conduit faces the turbine.
+     * Stop at a local shoreline. Long routes belong to the industrial planner. */
+    private static final int maxPipes=10;
+    private record Feed(BuildPlan p,Feed next,int pipes){}
+    private record Site(int oil,int centrifuge,int generator){}
+
+    private static boolean enough(Tile t,Liquid fluid,Block consumer){
+        return t.floor().liquidDrop==fluid &&
+            t.floor().liquidMultiplier*((Pump)Blocks.mechanicalPump).pumpAmount*60f>=Print.drinks(consumer,fluid);
+    }
+
+    private static boolean isolated(BuildPlan p){
+        for(BuildPlan queued:Seat.player.unit().plans)
+            if(!queued.breaking && queued.block!=null && queued.block.hasLiquids && touches(queued,p)) return false;
+        for(Point2 e:Edges.getEdges(p.block.size)){
+            Building b=world.build(p.x+e.x,p.y+e.y);
+            if(b!=null && b.team==Seat.player.team() && b.block.hasLiquids) return false;
+        }
+        return true;
+    }
+
+    private static boolean nearWater(BuildPlan gen,int limit){
+        // Most inland variants have no source within reach. Reject those before
+        // invoking the placement and reservation checks for individual pipes.
+        int x0=Plan.lo(gen.block,gen.x),x1=Plan.hi(gen.block,gen.x);
+        int y0=Plan.lo(gen.block,gen.y),y1=Plan.hi(gen.block,gen.y);
+        int range=limit+1;
+        for(int x=x0-range;x<=x1+range;x++){
+            int dy=range-Math.max(0,Math.max(x0-x,x-x1));
+            for(int y=y0-dy;y<=y1+dy;y++){
+                Tile t=world.tile(x,y);
+                if(t!=null && t.build==null && enough(t,Liquids.water,gen.block)) return true;
+            }
+        }
+        return false;
+    }
+
+    private static Feed surface(BuildPlan gen,Seq<BuildPlan> plans,int limit){
+        if(!nearWater(gen,limit)) return null;
+        Seq<Feed> q=new Seq<>();
+        IntSet seen=new IntSet();
+        q.add(new Feed(gen,null,-1));
+        for(int i=0;i<q.size;i++){
+            Feed f=q.get(i);
+            if(f.pipes>=limit) break;
+            Block b=f.p.block;
+            for(Point2 e:Edges.getEdges(b.size)){
+                int x=f.p.x+e.x,y=f.p.y+e.y;
+                Tile t=world.tile(x,y);
+                if(t==null || t.build!=null || !seen.add(t.pos())) continue;
+                int dir=e.x<Plan.lo(b,0)?0:e.x>Plan.hi(b,0)?2:e.y<Plan.lo(b,0)?1:3;
+                boolean pump=enough(t,Liquids.water,gen.block);
+                BuildPlan p=new BuildPlan(x,y,dir,pump?Blocks.mechanicalPump:Blocks.conduit);
+                if(!fits(p,plans) || !isolated(p) ||
+                    plans.contains(a->a!=gen && a.block.hasLiquids && touches(a,p))) continue;
+                Feed link=new Feed(p,f,f.pipes+1);
+                if(pump) return link;
+                q.add(link);
+            }
+        }
+        return null;
+    }
+
+    private static boolean affordable(Seq<BuildPlan> plans,CoreBuild c){
+        for(ItemStack k:Plan.cost(plans).toSeq()) if(c.items.get(k.item)<k.amount+30) return false;
+        return true;
+    }
+
+    /** Either face feeds the same grid, even before the turbine has fuel. */
+    private static boolean starter(Seq<BuildPlan> plans,BuildPlan solar,BuildPlan centrifuge,BuildPlan gen){
+        if((touches(centrifuge,solar) || touches(gen,solar)) && fits(solar,plans)){
+            plans.add(solar);
+            return true;
+        }
+        for(BuildPlan b:new BuildPlan[]{centrifuge,gen}) for(Point2 e:Edges.getEdges(b.block.size)){
+            BuildPlan p=new BuildPlan(b.x+e.x,b.y+e.y,0,Blocks.solarPanel);
+            if(fits(p,plans)){
+                plans.add(p);
+                return true;
+            }
+        }
+        return false;
+    }
+
     Seq<BuildPlan> hangar(CoreBuild c){
         // A running team-owned grid with a usable outlet comes before a second station.
         for(Building b:c.team.data().buildings){
@@ -127,38 +211,60 @@ final class OilSteam{
         }
         oil.sort(t -> t.dst2(c));
         oil.truncate(48);
-        int matches=0;
+        int matches=0,limit=maxPipes;
+        Seq<BuildPlan> best=null;
+        // The same module often appears with several different intake positions.
+        ObjectSet<Site> checked=new ObjectSet<>();
         for(Schematic s:patterns){
             Slice.breathe();
-            var cent=s.tiles.find(t -> t.block==Blocks.coalCentrifuge);
-            var intake=s.tiles.find(t -> t.block==Blocks.mechanicalPump && t.x>=cent.x-1 && t.x<=cent.x+2 &&
-                t.y>=cent.y-1 && t.y<=cent.y+2);
+            var cent=s.tiles.find(a->a.block==Blocks.coalCentrifuge);
+            var intake=s.tiles.find(a->a.block==Blocks.mechanicalPump &&
+                touches(new BuildPlan(cent.x,cent.y,0,cent.block),new BuildPlan(a.x,a.y,0,a.block)));
             if(intake==null) continue;
             outer: for(Tile t:oil){
+                if(!enough(t,Liquids.oil,cent.block)) continue;
                 Seq<BuildPlan> l=new Seq<>();
                 BuildPlan pump=null, water=null, centrifuge=null, gen=null, solar=null;
                 for(var a:s.tiles){
                     BuildPlan p=new BuildPlan(t.x+a.x-intake.x,t.y+a.y-intake.y,a.rotation,a.block);
+                    if(a!=intake && a.block instanceof Pump){
+                        water=p;
+                        continue;
+                    }
+                    if(a.block==Blocks.solarPanel){
+                        solar=p;
+                        continue;
+                    }
                     if(!fits(p,l)) continue outer;
                     l.add(p);
                     if(a==intake) pump=p;
-                    else if(a.block==Blocks.mechanicalPump){
-                        if(world.tile(p.x,p.y).floor().liquidDrop!=Liquids.water) continue outer;
-                        water=p;
-                    }else if(a.block instanceof SolidPump well){
-                        if((well.baseEfficiency+well.sumAttribute(well.attribute,p.x,p.y)/4)*well.pumpAmount*60<6) continue outer;
-                        water=p;
-                    }else if(a.block==Blocks.steamGenerator) gen=p;
-                    else if(a.block==Blocks.solarPanel) solar=p;
+                    else if(a.block==Blocks.steamGenerator) gen=p;
                     else centrifuge=p;
                 }
-                matches++;
                 if(water==null || !touches(centrifuge,pump) || !touches(centrifuge,gen) ||
-                    !touches(gen,water) || !touches(centrifuge,solar) || !factory(gen.x,gen.y,l,c)) continue;
-                for(ItemStack k:Plan.cost(l).toSeq()) if(c.items.get(k.item)<k.amount+30) continue outer;
-                return l;
+                    !isolated(pump)) continue;
+                matches++;
+                if(checked.add(new Site(t.pos(),centrifuge.tile().pos(),gen.tile().pos()))){
+                    Feed feed=surface(gen,l,limit);
+                    if(feed!=null){
+                        Seq<BuildPlan> fresh=l.copy();
+                        for(Feed f=feed;f.next!=null;f=f.next) fresh.add(f.p);
+                        if(starter(fresh,solar,centrifuge,gen) && factory(gen.x,gen.y,fresh,c) && affordable(fresh,c)){
+                            best=fresh;
+                            if(feed.pipes==0) return best;
+                            limit=feed.pipes-1;
+                        }
+                    }
+                }
+                if(best!=null || !(water.block instanceof SolidPump well) || !touches(gen,water) ||
+                    !fits(water,l) || !isolated(water) || touches(pump,water)) continue;
+                float efficiency=well.baseEfficiency+well.sumAttribute(well.attribute,water.x,water.y)/(well.size*well.size)+well.attribute.env();
+                if(efficiency*well.pumpAmount*60<Print.drinks(gen.block,Liquids.water)) continue;
+                l.add(water);
+                if(starter(l,solar,centrifuge,gen) && factory(gen.x,gen.y,l,c) && affordable(l,c)) best=l;
             }
         }
+        if(best!=null) return best;
         retry=state.tick+600;
         if(oil.any()) Auto.log("solo","fuel","oil sites "+oil.size+", fitting modules before factory "+matches);
         return null;

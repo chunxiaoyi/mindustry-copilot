@@ -39,7 +39,7 @@ final class Swarm{
             if(salvage.size>=limit*2) break;
             salvage.addUnique(b);
         }
-        validUntil=state.tick+180;
+        validUntil=state.tick+270;
     }
     private static final Menders.Threats danger = new Menders.Threats();
     private static double scanned;
@@ -331,7 +331,7 @@ final class Swarm{
                 Plan.guard(u);
                 if(u.plans.indexOf(removal,true)<0) removal=null;
                 else if(state.tick>=until || !removal.initialized && (lead==null || state.tick>=validUntil ||
-                    lead.plans.indexOf(q -> !q.breaking)>=0 || !approachable(u,removal))) stop(u);
+                    !approachable(u,removal))) stop(u);
                 else claimed.add(pos(removal));
             }
             if(source == null) return;
@@ -385,7 +385,7 @@ final class Swarm{
                 Pilot.shoot(pilot, u, null);
                 return;
             }
-            if(source == null && u.plans.isEmpty()){
+            if(source == null && removal==null && u.plans.isEmpty()){
                 source = next(u, lead, core);
                 if(source != null){
                     copy = new BuildPlan(source.x, source.y, source.rotation, source.block);
@@ -397,10 +397,10 @@ final class Swarm{
             }
             // Idle offers are actual derelicts, never a copy of another player's demolition.
             if(source==null && removal==null && lead!=null && state.tick<validUntil && state.tick>=retry-10 &&
-                u.plans.isEmpty() && lead.plans.indexOf(q -> !q.breaking)<0 && u.canBuild()){
+                u.plans.isEmpty() && u.canBuild()){
                 while(salvage.any()){
                     Building b=salvage.remove(0);
-                    if(!FrontSupport.scrap(b,core) || claimed.contains(b.pos()) || !approachable(u,new BuildPlan(b.tile.x,b.tile.y))) continue;
+                    if(!SiteClearance.eligible(b,core) || claimed.contains(b.pos()) || !approachable(u,new BuildPlan(b.tile.x,b.tile.y))) continue;
                     removal=Plan.salvage(u,b);
                     if(removal==null) continue;
                     claimed.add(pos(removal));

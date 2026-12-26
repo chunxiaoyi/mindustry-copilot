@@ -40,8 +40,6 @@ class GunRow{
     @Nullable Neck neck;
     /** guns on both sides of the belt, or on one of them only where there is no room for more */
     int side;
-    // The row keeps the same frontage while it grows. The wet strip is optional.
-    private int wet;
     private GunRow alternate;
     private int seaSide(){
         if(neck==null || (neck.kinds&4)==0) return 0;
@@ -712,7 +710,7 @@ class GunRow{
         CoreBuild core = player.team().core();
         if(post && core != null) return shield(core);
         if(neck == null || core == null) return l;
-        if((neck.kinds & 1) == 0 && (!neck.approach.isEmpty() || !neck.water.isEmpty())) return screen(core);
+        if(hasScreen()) return screen(core,new Seq<>());
         l.addAll(Seal.missing(core, true));
         l.removeAll(p -> Mathf.dst(p.x, p.y, neck.x, neck.y) > 40);
         l.sort(p -> Mathf.dst2(p.x, p.y, neck.x, neck.y));
@@ -783,7 +781,7 @@ class GunRow{
         }
 
         private int solve(GunRow row, int sign, @Nullable Seq<BuildPlan> out){
-            int edge = (sign * row.side < 0 ? 0 : row.size) + (row.wet==sign?2:1);
+            int edge = (sign * row.side < 0 ? 0 : row.size) + 1;
             int end = -1;
             for(int a = 0; a < row.length; a++){
                 masks[a] = 0;
@@ -841,13 +839,20 @@ class GunRow{
         }
     }
 
-    private Seq<BuildPlan> screen(CoreBuild core){
-        Seq<BuildPlan> plans = new Seq<>();
-        Screen scan = new Screen(core);
-        scan.solve(this,neck,plans);
+    private boolean hasScreen(){
+        return neck!=null && (neck.kinds&1)==0 && (!neck.approach.isEmpty() || !neck.water.isEmpty());
+    }
+
+    // The same footprint must constrain the thin screen, large walls, bends and
+    // end caps. A 2x2 may overhang its original wall tile on *either* side.
+    private Seq<BuildPlan> screen(CoreBuild core,Seq<BuildPlan> reserved){
+        Seq<BuildPlan> plans = new Seq<>(reserved), front = new Seq<>();
+        Screen scan = new Screen(wallOf(core),reserved);
+        scan.solve(this,neck,front);
+        plans.addAll(front);
         int dir = (d+1)%4, m = length/2;
         int sign = neck.face(tx(m,0),ty(m,0),dir);
-        thicken(plans,0,sign>0 ? dir : (dir+2)%4,core);
+        thicken(plans,reserved.size,sign>0 ? dir : (dir+2)%4,core);
         // Reinforce only a functioning, closed frontage. One layer is a full 2x2 wall.
         if(seaSide()!=0 && item!=null && many()>=2 && Plan.pays(scan.wall,80)){
             int layers=many()>=4 && Plan.pays(scan.wall,160)?3:2;
@@ -857,13 +862,13 @@ class GunRow{
         for(int a : new int[]{-1,length}){
             int start = plans.size;
             for(int c=1;c<=size+1;c++){
-                if(wet==sign && c==size+1) continue;
                 int x=tx(a,c*sign), y=ty(a,c*sign);
                 if(scan.cell(x,y)>1 && Plan.whyNot(scan.wall,x,y,0,plans)==null)
                     plans.add(new BuildPlan(x,y,0,scan.wall));
             }
             thicken(plans,start,a<0 ? (d+2)%4 : d,core);
         }
+        if(reserved.any()) plans.removeRange(0,reserved.size-1);
         return plans;
     }
 
@@ -872,10 +877,14 @@ class GunRow{
         Block big=small==Blocks.thoriumWall?Blocks.thoriumWallLarge:
             small==Blocks.titaniumWall?Blocks.titaniumWallLarge:Blocks.copperWallLarge;
         if(Plan.available(big)!=null) return;
-        int start=size+1+(wet==sign?1:0);
         for(int depth=2;depth<2*layers;depth+=2){
             next: for(int a=0;a+1<length;a+=2){
-                int first=(start+depth)*sign;
+                // Only the columns behind this pair can shift its base layer.
+                int first=(size+1+depth)*sign;
+                for(int u=a;u<=a+1;u++){
+                    Building b=world.build(tx(u,(size+1)*sign),ty(u,(size+1)*sign));
+                    if(b!=null && b.team==c.team && b.block.hasLiquids){ first+=sign; break; }
+                }
                 for(int u=a;u<=a+1;u++) for(int v=0;v<2;v++){
                     int x=tx(u,first-v*sign-sign),y=ty(u,first-v*sign-sign);
                     Building prior=world.build(x,y);
@@ -891,33 +900,65 @@ class GunRow{
         }
     }
 
-    /** A short line from an independent water pump. Keep the rear face available
-     * for another row. No tapping or reconfiguring existing liquid networks. */
+    // A local pump touching the barrel needs neither a router nor a clear
+    // six-tile run. Try each bank independently, including later additions.
+    private void cool(CoreBuild core,Seq<int[]> at,int sign,Seq<BuildPlan> planned){
+        if(size<2 || sign*side<0) return;
+        int k=(d+1)%4, c=(size+1)*sign, want=0, before=planned.size;
+        for(int[] s:at){
+            if(((s[0]-x)*Geometry.d4x(k)+(s[1]-y)*Geometry.d4y(k))*sign<=0) continue;
+            want++;
+            for(int i=0;i<size;i++){
+                int a=s[2]-1+(size/2+i)%size;
+                int px=tx(a,c), py=ty(a,c);
+                if(!coolantCell(px,py,Blocks.mechanicalPump,0,planned)) continue;
+                planned.add(new BuildPlan(px,py,0,Blocks.mechanicalPump));
+                if(sign!=seaSide() || new Screen(wallOf(core),planned).solve(this,sign,null)==0) break;
+                planned.pop();
+            }
+        }
+        if(planned.size-before==want) return;
+        // One inlet can also feed a dry bank. Keep a viable partial solution
+        // if the longer route would open a hole or hit the previous row.
+        Seq<BuildPlan> strip=water(sign);
+        if(strip==null) return;
+        Seq<BuildPlan> trial=new Seq<>(planned);
+        trial.truncate(before);
+        trial.addAll(strip);
+        if(sign==seaSide() && new Screen(wallOf(core),trial).solve(this,sign,null)!=0) return;
+        planned.truncate(before);
+        planned.addAll(strip);
+    }
+
+    private static boolean coolantCell(int x,int y,Block b,int dir,Seq<BuildPlan> planned){
+        Tile t=world.tile(x,y);
+        if(t==null || t.build!=null || b==Blocks.mechanicalPump && t.floor().liquidDrop!=Liquids.water ||
+            t.drop()!=null && !t.drop().lowPriority || t.floor().attributes.get(mindustry.world.meta.Attribute.heat)>0 ||
+            Plan.whyNot(b,x,y,dir,planned)!=null) return false;
+        for(int r=0;r<4;r++){
+            Building o=world.build(x+Geometry.d4x(r),y+Geometry.d4y(r));
+            if(o!=null && o.block.hasLiquids && (!(o instanceof Turret.TurretBuild) || o.team!=player.team() ||
+                o.liquids!=null && o.liquids.currentAmount()>0 && o.liquids.current()!=Liquids.water)) return false;
+        }
+        return true;
+    }
+
+    /** A short line from an independent water pump. No tapping existing liquid networks. */
     Seq<BuildPlan> water(int sign){
         if(sign==0 || size<2 || sign*side<0) return null;
         int c=(size+1)*sign;
         for(int step:new int[]{1,-1}){
             int inlet=step==1?-1:length;
             Tile t=world.tile(tx(inlet,c),ty(inlet,c));
-            if(t==null || t.build!=null || t.floor().liquidDrop!=Liquids.water ||
-                Plan.whyNot(Blocks.mechanicalPump,t.x,t.y,0,null)!=null) continue;
+            if(t==null || !coolantCell(t.x,t.y,Blocks.mechanicalPump,0,null)) continue;
             var l=Seq.with(new BuildPlan(t.x,t.y,0,Blocks.mechanicalPump));
             for(int a=inlet+step;a>=0 && a<length;a+=step){
                 int x=tx(a,c),y=ty(a,c),dir=step==1?d:(d+2)%4;
-                Tile o=world.tile(x,y);
                 Block b=a%size==(step==1?size-1:0)?Blocks.liquidRouter:Blocks.conduit;
-                if(o==null || o.build!=null || o.drop()!=null && !o.drop().lowPriority ||
-                    o.floor().attributes.get(mindustry.world.meta.Attribute.heat)>0 || Plan.whyNot(b,x,y,dir,l)!=null) break;
+                if(!coolantCell(x,y,b,dir,l)) break;
                 l.add(new BuildPlan(x,y,dir,b));
             }
-            if(l.size!=length+1) continue;
-            // Protect other liquids, especially unfiltered tank/router outputs.
-            boolean safe=true;
-            for(BuildPlan p:l) for(int r=0;r<4;r++){
-                Building b=world.build(p.x+Geometry.d4x(r),p.y+Geometry.d4y(r));
-                if(b!=null && b.block.hasLiquids && !(b instanceof Turret.TurretBuild)) safe=false;
-            }
-            if(safe) return l;
+            if(l.size==length+1) return l;
         }
         return null;
     }
@@ -982,10 +1023,10 @@ class GunRow{
 
     /** So many more turrets, with the piece of lane that they need when things run on it already. */
     Seq<BuildPlan> grow(ItemTurret t, int n){
-        return grow(t,n,1);
+        return grow(t,n,1,true);
     }
 
-    private Seq<BuildPlan> grow(ItemTurret t,int n,int retries){
+    private Seq<BuildPlan> grow(ItemTurret t,int n,int retries,boolean allowWater){
         Seq<BuildPlan> l = new Seq<>();
         Seq<int[]> at = free(t);
         if(onsite && item == null && !post) n = Math.min(n, Math.max(0, 2 - many()));
@@ -995,21 +1036,21 @@ class GunRow{
         if(item != null) lay(far, l);
         CoreBuild core = player.team().core();
         int front=seaSide();
-        if(front!=0 && core!=null && item==null && at.any() && guns().isEmpty() && t.coolant!=null &&
+        int before=l.size;
+        if(allowWater && !post && front!=0 && hasScreen() && core!=null && at.any() && t.coolant!=null &&
             core.items.get(Items.metaglass)>=300 && core.items.get(Items.copper)>800){
-            Seq<BuildPlan> water=water(front);
-            if(water!=null){
-                wet=front;
-                if(new Screen(core).solve(this,neck,null)==0) l.addAll(water);
-                else wet=0;
-            }
-            if(wet==0 && side==0){
-                water=water(-front);
-                if(water!=null){ wet=-front; l.addAll(water); }
-            }
+            cool(core,at,front,l);
+            cool(core,at,-front,l);
         }
+        boolean cooled=l.size>before;
         //two or three walls and the gun behind them, then the next such piece: each of them holds by itself
-        Seq<BuildPlan> wall = wall();
+        Seq<BuildPlan> wall;
+        if(!post && core!=null && hasScreen()){
+            Seq<BuildPlan> reserved=new Seq<>(l);
+            for(int[] s:slots()) reserved.add(new BuildPlan(s[0],s[1],0,t));
+            for(int a=-2;a<length;a++) reserved.add(lane(a));
+            wall=screen(core,reserved);
+        }else wall=wall();
         // Build the short stretch in front of the guns we can buy right now.
         if(neck != null && (neck.kinds & 1) == 0 && at.any()) wall.sort(p -> {
             int nearest = Integer.MAX_VALUE;
@@ -1021,6 +1062,9 @@ class GunRow{
             int count = neck != null && (neck.kinds & 4)!=0 ? size+1 : 3;
             for(int k = 0; k < count && wall.any(); k++) l.add(wall.pop());
             l.add(new BuildPlan(s[0], s[1], 0, t));
+        }
+        if(cooled && item!=null && !state.rules.infiniteResources && !core.team.rules().infiniteResources){
+            for(ItemStack price:Plan.cost(l).toSeq()) if(core.items.get(price.item)<price.amount) return grow(t,n,retries,false);
         }
         //Try to buy the inlet and the first guns together, before further construction can cut the route.
         if(onsite && !post && core != null && item == null && far >= 0 && guns().isEmpty()){
@@ -1041,6 +1085,9 @@ class GunRow{
                 item = null;
                 since = previous;
             }
+            // Cooling is optional. Retry the same guns dry before changing
+            // the firing position or accepting a hand-fed battery.
+            if(cooled) return grow(t,n,retries,false);
             // Try a different inlet before accepting a permanently manual
             // supply job. Exchange reservations only while trying the site.
             if(retries>0 && alternate!=null && neck!=null && all.contains(this,true)){
@@ -1053,7 +1100,7 @@ class GunRow{
                 try{
                     if(other.buildable(t)){
                         all.add(other);
-                        Seq<BuildPlan> attempt=other.grow(t,n,retries-1);
+                        Seq<BuildPlan> attempt=other.grow(t,n,retries-1,true);
                         if(other.item!=null && attempt.any()){
                             keep=true;
                             return attempt;

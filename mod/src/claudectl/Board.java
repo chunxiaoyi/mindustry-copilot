@@ -47,6 +47,7 @@ public class Board{
     /** Only the autonomous arena hands the unoccupied mouths of the core to Solo.
      * Never authorise this for the mod on somebody else's server. */
     boolean managed;
+    final SiteClearance clearance=new SiteClearance();
     /** Set by the combat planner once per decision, read by the other jobs.
      * Maintenance and emergencies remain eligible while expansion is paused. */
     private double expandUntil=-1;
@@ -78,7 +79,7 @@ public class Board{
     boolean freeMouth(int x,int y){
         return managed && Role.handed && Role.now==Role.ALONE && mindustry.Vars.world.tile(x,y)!=null &&
             !reserved(x,y) &&
-            mindustry.Vars.world.build(x,y)==null;
+            (mindustry.Vars.world.build(x,y)==null || clearance.removable(mindustry.Vars.world.build(x,y)));
     }
 
     boolean reserved(int x,int y){
@@ -329,6 +330,7 @@ public class Board{
     }
 
     void clear(){
+        clearance.reset();
         managed=false;
         outlook(false,null,0);
         needs.clear();

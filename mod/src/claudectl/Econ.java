@@ -705,6 +705,14 @@ public class Econ extends Algo{
                 stage = 0;
                 return;
             }
+            if(bad==null && board.managed && board.canExpand() &&
+                board.clearance.request(doing.plans,core)){
+                Auto.log(name,doing.what,"preparing site");
+                doing=null;
+                rest=state.tick+300;
+                stage=0;
+                return;
+            }
             if(bad == null) bad = taken(doing, board);
             if(bad != null){
                 if(trace != null) trace.get("refused, " + bad + ": " + doing.plans.toString(" ", p -> p.block.name + "@" + p.x + "," + p.y + ">" + p.rotation));
@@ -1160,6 +1168,13 @@ public class Econ extends Algo{
         if(!state.rules.schematicsAllowed) return;
         for(EconPrint p : prints.values()) if(p.read && p.rate.item[i.id] > 20) l.add(p);
         l.sort(p -> guess(p, i, core));
+        // An integrated design can run even if all nearby ore is already
+        // spoken for. Give the best such option its own feasibility check.
+        if(Auto.board.managed){
+            EconPrint self=l.find(p->p.trouble==null && p.dry() && p.in.isEmpty() &&
+                p.out.contains(q->q.item==i) && guess(p,i,core)<never);
+            if(self!=null) add(new EconStep.Make(this,self,i));
+        }
         int n = 0;
         for(EconPrint p : l){
             Slice.breathe();

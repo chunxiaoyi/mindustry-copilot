@@ -42,6 +42,11 @@ final class EconUpgrade{
             !g.outputsPower && b.healthf()>=0.99f;
     }
 
+    static boolean replacement(EconBooks.Line l,float output){
+        return dedicated(l) && workshop(l.makers.first().b,l.item) &&
+            output>=Math.max(l.brings()*1.25f,l.brings()+20f);
+    }
+
     static @Nullable Quote compare(Econ e,EconStep.Make step){
         if(step.item==null || step.loose || step.rate<=0 || !state.rules.schematicsAllowed) return null;
         if(!state.rules.infiniteResources) for(ItemStack s:step.cost) if(s.amount>e.free(s.item)) return null;
@@ -109,8 +114,8 @@ final class EconUpgrade{
         if(old.power!=null && old.power.links.size>1 || old.proximity.contains(b->b.team!=core.team ||
             b.block instanceof mindustry.world.blocks.storage.Unloader)) return true;
         if(board.claimed(old.block,old.tile.x,old.tile.y,"econ")!=null) return false;
-        String no=Deed.remove(old,"econ");
-        if(no==null) Auto.log("econ","retire "+old.block.name,quote.report()+", new line "+
+        String no=Deed.remove(old,"econ","retire");
+        if(no==null) Auto.log("econ","retire "+old.block.name+" @ "+old.tile.x+","+old.tile.y,quote.report()+", new line "+
             Math.round(delivered)+"/min, core net after old capacity "+Math.round(net)+"/min");
         return no==null;
     }

@@ -507,7 +507,8 @@ abstract class EconStep{
         private EconSite.Fit fit;
         private int stage, s, port;
         private Conveyor belt;
-        private @Nullable EconBooks.Line join;
+        private @Nullable EconBooks.Line join, fallback;
+        private float joinRate;
         private EconGround.Road road;
         private @Nullable EconGround.Field field;
         private Seq<BuildPlan> taps;
@@ -558,6 +559,14 @@ abstract class EconStep{
                     //its own kind of line first, a free side of the core has to be asked for
                     float least = Math.min(out, EconBooks.carries(belt)) * 0.4f;
                     join = e.books.lines.find(o -> o.item == item && o.into.any() && !o.mixed && e.joins(o, least).goals.size > 0);
+                    // A successor must still deliver after retiring the workshop.
+                    // Prefer a separate inlet for it, and leave ammo trunks alone.
+                    if(Auto.board.managed && join!=null && (join.ammo || EconUpgrade.replacement(join,out)) &&
+                        e.mouths(item).points.contains(v->Auto.board.freeMouth(v.x,v.y))){
+                        fallback=join;
+                        joinRate=least;
+                        join=null;
+                    }
                     ends = join != null ? e.joins(join, least) : e.mouths(item);
                     if(ends.goals.size == 0) return fails("no way into the core for " + item.name);
                 }
@@ -630,6 +639,20 @@ abstract class EconStep{
                 feeder = null;
                 //two that work are enough to choose from
                 if(plans.any() && s >= 1) break;
+            }
+            if(plans.isEmpty() && fallback!=null){
+                // A free mouth need not be reachable. Expanding into an
+                // existing line is safe only at its checked spare throughput.
+                join=fallback;
+                fallback=null;
+                ends=e.joins(join,joinRate);
+                if(ends.goals.size==0) return fails("no room left on "+item.name+" line");
+                s=0;
+                stage=1;
+                digs.clear();
+                core=new boolean[p.in.size];
+                feed=new float[p.in.size];
+                return false;
             }
             if(plans.isEmpty()) return fails(stuck.isEmpty() ? "the best places for it were all refused" : "no way for " + stuck + ", " + fit.fits + " places");
             needs = needed;

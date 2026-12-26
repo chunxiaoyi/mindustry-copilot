@@ -27,22 +27,35 @@ def main():
     parser.add_argument("--server", type=Path, default=ROOT / "vendor/server-release.jar")
     parser.add_argument("--mod", type=Path, default=ROOT / "build/server/claude-control.jar")
     parser.add_argument("--catalog", type=Path, help="Optional local directory of private schematics")
+    parser.add_argument("--snapshots", type=Path, help="Optional local 05 saves, 01.msav to 09.msav")
+    parser.add_argument("--fuel", type=Path, help="Local startup designs for the intake replay")
     args = parser.parse_args()
     check_shelf(args.mod)
     if args.catalog and not args.catalog.is_dir():
         parser.error("Catalog directory not found")
     with tempfile.TemporaryDirectory(prefix="copilot-check-") as folder:
         cp = os.pathsep.join([str(args.server.resolve(strict=True)), str(args.mod.resolve(strict=True)), folder])
-        checks = ("DefenseCheck", "GuardUpgradeCheck")
+        checks = {"DefenseCheck": [], "GuardUpgradeCheck": [], "DepotCheck": [], "CoolingCheck": []}
+        if args.snapshots:
+            if not args.fuel or not args.catalog:
+                parser.error("--snapshots requires --catalog and --fuel")
+            checks.update(DepotCheck=[1, 2, 8], CoolingCheck=[1, 2], OilSupplyCheck=[2, 3],
+                          IndustryReplayCheck=[6], OutpostCheck=[7, 9], SiteReplayCheck=[4, 5, 7])
         sources = [str(Path(__file__).resolve().with_name(name + ".java")) for name in checks]
         subprocess.run(["javac", "--release", "17", "-encoding", "UTF-8", "-cp", cp,
                         "-d", folder, *sources], check=True, cwd=folder)
-        args_java = ["java", "-Djava.io.tmpdir=" + folder, "-Duser.home=" + folder,
+        args_java = ["java", "--enable-native-access=ALL-UNNAMED",
                      "-Dfile.encoding=UTF-8", "-Dclaudectl.localPlanning=true"]
         if args.catalog:
             args_java.append("-Dclaudectl.catalog=" + str(args.catalog.resolve()))
-        for name in checks:
-            subprocess.run([*args_java, "-cp", cp, "claudectl." + name], cwd=folder,
+        if args.fuel:
+            args_java.append("-Dclaudectl.localFuel=" + str(args.fuel.resolve(strict=True)))
+        for name, saves in checks.items():
+            files = [str((args.snapshots / f"{n:02d}.msav").resolve(strict=True)) for n in saves]
+            work = Path(folder) / name
+            work.mkdir()
+            subprocess.run([*args_java, "-Djava.io.tmpdir=" + str(work), "-Duser.home=" + str(work),
+                            "-cp", cp, "claudectl." + name, *files], cwd=work,
                            timeout=120, check=True)
 
 

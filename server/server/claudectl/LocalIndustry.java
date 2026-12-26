@@ -98,7 +98,7 @@ final class LocalIndustry{
                 // Size the next batch for sustained production. A small workshop
                 // coming online must not suppress the search for its successor.
                 for(Item product:new Item[]{Items.graphite,Items.silicon,Items.metaglass}){
-                    if(core.items.get(product)>=core.storageCapacity/4 || starterCount(base,product)!=1) continue;
+                    if(core.items.get(product)>=core.storageCapacity/4 || starterCount(base,product)==0) continue;
                     goal=product;
                     target=core.storageCapacity/2;
                     break;

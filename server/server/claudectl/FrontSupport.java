@@ -115,6 +115,10 @@ final class FrontSupport{
     /** A leak on a remote bank has to be intercepted there. The near-core
      * search has a different job and never leaves its 22-tile radius. */
     static Tile remotePost(CoreBuild core,ItemTurret gun,Tile target){
+        return remotePost(core,gun,target,null);
+    }
+
+    private static Tile remotePost(CoreBuild core,ItemTurret gun,Tile target,Tile mine){
         if(core.within(target,40*tilesize) || !indexer.hasOre(Items.copper)) return null;
         int reach=(int)(gun.range/tilesize)-5;
         Tile best=null;
@@ -124,6 +128,7 @@ final class FrontSupport{
             if(d<36 || d>reach*reach) continue;
             Tile t=world.tile(target.x+dx,target.y+dy);
             if(t==null || t.build!=null || t.floor().isDeep() || t.drop()!=null || Neck.outside(t.x,t.y)) continue;
+            if(mine!=null && (!t.within(mine,14*tilesize) || core.within(t,40*tilesize))) continue;
             Tile ore=indexer.findClosestOre(t.worldx(),t.worldy(),Items.copper);
             if(ore==null || !t.within(ore,27*tilesize)) continue;
             // Rank by the part that actually has to be built. A distant
@@ -133,6 +138,72 @@ final class FrontSupport{
             if(cost<score){score=cost;best=t;}
         }
         return best;
+    }
+
+    private record Damage(int x,int y,boolean drill,float loss){}
+    record RaidSite(Tile mine,Tile target){}
+
+    /** The surviving drills and the rebuild queue describe one district even
+     * after its original four-drill cluster has been cut in half. Protection
+     * can include allies; ownership of their buildings never changes. */
+    static RaidSite damagedPost(CoreBuild core,Seq<ItemTurret.ItemTurretBuild> guns){
+        Seq<Building> mines=new Seq<>();
+        Seq<Damage> hits=new Seq<>();
+        for(Building b:core.team.data().buildings){
+            if(b.within(core,40*tilesize)) continue;
+            boolean drill=b.block instanceof Drill;
+            if(drill) mines.add(b);
+            if(b.damaged() && (drill || Flow.carrier(b.block)))
+                hits.add(new Damage(b.tile.x,b.tile.y,drill,1-b.healthf()));
+        }
+        for(var p:core.team.data().plans) if(p.block instanceof Drill || Flow.carrier(p.block))
+            hits.add(new Damage(p.x,p.y,p.block instanceof Drill,1));
+        if(hits.size<3) return null;
+        float best=0,dx=0,dy=0;
+        Building chosen=null;
+        for(Building b:mines){
+            if(GunRow.posted(b.tile.x,b.tile.y)>0 || guns.contains(g -> g.hasAmmo() &&
+                ((ItemTurret)g.block).targetGround && g.within(b,g.range()-4*tilesize))) continue;
+            int count=0, drills=0;
+            float score=0,sx=0,sy=0;
+            for(Damage h:hits){
+                int x=h.x-b.tile.x,y=h.y-b.tile.y,d=x*x+y*y;
+                if(d>12*12) continue;
+                count++;
+                if(h.drill) drills++;
+                float weight=(h.drill?2:1)*h.loss/(1+d/144f);
+                score+=weight;
+                sx+=weight*x;
+                sy+=weight*y;
+            }
+            if(count<3 || drills==0 || score<2 || score<=best) continue;
+            best=score;
+            chosen=b;
+            dx=sx/score;
+            dy=sy/score;
+        }
+        if(chosen==null) return null;
+        Tile mine=chosen.tile;
+        // Prefer a visible attacker in range. Between waves, look for water
+        // on the side that took the losses, not a radial line from the core.
+        Unit foe=null;
+        for(Unit u:Groups.unit) if(u.team==state.rules.waveTeam && u.type.canAttack && u.type.targetGround &&
+            u.tileOn()!=null && !u.inFogTo(core.team) &&
+            u.within(mine,u.range()+6*tilesize) && (foe==null || u.dst2(mine)<foe.dst2(mine))) foe=u;
+        if(foe!=null) return new RaidSite(mine,foe.tileOn());
+        if(dx*dx+dy*dy<0.25f){dx=mine.x-core.tile.x;dy=mine.y-core.tile.y;}
+        float reach=((ItemTurret)Blocks.salvo).range/tilesize;
+        double scale=reach/Math.max(1,Math.hypot(dx,dy)),cost=Double.MAX_VALUE;
+        Tile target=null;
+        int r=(int)reach+3;
+        for(int x=-r;x<=r;x++) for(int y=-r;y<=r;y++){
+            if(x*x+y*y<(reach-4)*(reach-4) || x*x+y*y>r*r) continue;
+            Tile t=world.tile(mine.x+x,mine.y+y);
+            if(t==null || !t.floor().isLiquid) continue;
+            double d=Math.hypot(x-dx*scale,y-dy*scale);
+            if(d<cost){cost=d;target=t;}
+        }
+        return target==null?null:new RaidSite(mine,target);
     }
 
     /** Mining districts inside a coarse land perimeter can still be reached by ships or aircraft. */
@@ -153,12 +224,21 @@ final class FrontSupport{
         }
         if(anchor==null){
             // Do not spend the opening budget on distant posts before the front is supplied.
-            if(guns.size<22 || core.items.get(Items.graphite)<400 || core.team.data().plans.size>12 ||
+            if(Leaks.now>0 || core.healthf()<0.9f || guns.size<22 || core.items.get(Items.graphite)<400 || core.team.data().plans.size>12 ||
                 guns.count(g->g.hasAmmo() && ((ItemTurret)g.block).targetGround)<12) return false;
+            RaidSite raid=damagedPost(core,guns);
+            if(raid!=null){
+                ItemTurret salvo=(ItemTurret)Blocks.salvo;
+                if(Plan.available(salvo)!=null || !Plan.pays(salvo,3)) return false;
+                anchor=remotePost(core,salvo,raid.target,raid.mine);
+                // No emergency hand-fed fallback far away from the core.
+                return anchor!=null && GunRow.posted(anchor.x,anchor.y)==0 &&
+                    GunRow.pair(salvo,anchor,facing(anchor,raid.target),core,raid.target);
+            }
             target=null;
             var mines=core.team.data().buildings.select(b -> b instanceof Drill.DrillBuild && Deed.holds(b) && !b.within(core,32*tilesize));
             for(Building b:mines){
-                if(guns.contains(g -> g.hasAmmo() && g.within(b,g.range()-4*tilesize)) ||
+                if(GunRow.posted(b.tile.x,b.tile.y)>0 || guns.contains(g -> g.hasAmmo() && g.within(b,g.range()-4*tilesize)) ||
                     mines.count(o -> o.within(b,14*tilesize))<4) continue;
                 anchor=b.tile;
                 break;
@@ -419,24 +499,6 @@ final class FrontSupport{
             }
         return false;
     }
-
-    /** Spend a small part of the idle mining budget on nearby debris. Never take
-     * a claimed building, a loaded container, a live objective or a teammate's plan. */
-    static boolean scrap(Building b, CoreBuild core){
-        if(b.team!=Team.derelict || !b.isValid() || !b.within(core,32*tilesize)
-            || b.block instanceof mindustry.world.blocks.storage.CoreBlock || b.block instanceof Turret
-            || b.block==Blocks.rtgGenerator || b.block instanceof mindustry.world.blocks.ConstructBlock
-            || b.block.privileged || b.block.requirements.length==0 || b.items!=null && b.items.total()>0
-            || b.liquids!=null && b.liquids.currentAmount()>0 || Neck.exposed(b.tile.x,b.tile.y,0)) return false;
-        for(Player p:Groups.player) if(p.team()==core.team && !p.dead()){
-            for(BuildPlan q:p.unit().plans) if(q.block!=null && Plan.overlap(q.block,q.x,q.y,b.block,b.tile.x,b.tile.y)) return false;
-            if(p.previewPlansCurrent!=null) for(BuildPlan q:p.previewPlansCurrent)
-                if(q.block!=null && Plan.overlap(q.block,q.x,q.y,b.block,b.tile.x,b.tile.y)) return false;
-        }
-        for(var p:core.team.data().plans) if(Plan.overlap(p.block,p.x,p.y,b.block,b.tile.x,b.tile.y)) return false;
-        return true;
-    }
-
 
     /** Idle reclamation still gets first choice of productive drill sites. */
     boolean mines(CoreBuild core){

@@ -44,6 +44,7 @@ public class Solo extends Algo{
     static final boolean hand = !Boolean.getBoolean("claudectl.nohand");
     private final MainLine main = new MainLine(this);
     private final FrontSupport support = new FrontSupport();
+    private final CoreExpansion storage=new CoreExpansion();
 
     /** Whether the turrets would hold so many times what the next waves bring, with shells in them and nothing lost lately. */
     boolean spare(float times){
@@ -121,6 +122,7 @@ public class Solo extends Algo{
         then = null;
         GunRow.reset();
         support.reset();
+        storage.reset();
         main.resetIdle();
         fuel=new OilSteam();
         industry = new LocalIndustry();
@@ -137,6 +139,7 @@ public class Solo extends Algo{
         CoreBuild core = player.team().core();
         Unit builder = player.unit();
         if(core == null || builder == null || player.dead()) return;
+        if(storage.resume(core)) return;
         int builderId = builder.id;
         if(board.managed) industry.outlook(board,core,this);
         if(!Blaze.tiles().isEmpty()) support.fire();
@@ -206,6 +209,7 @@ public class Solo extends Algo{
         if(Guard.off){
             if(rescue(core)) return;
         }else guard.run(board);
+        if(hand) main.survey(core,board);
         if(lode && state.tick - wiped > 60 * 60 * 5){
             wiped = state.tick;
             barren.clear();
@@ -240,6 +244,15 @@ public class Solo extends Algo{
             laying = -1;
         }
 
+        if(may("storage") && misses.get("storage",0)<4 && core.healthf()>=0.9f && turrets().size>=2 &&
+            !Groups.unit.contains(u -> u.team==state.rules.waveTeam && u.within(core,33*tilesize))){
+            String depot=Depot.expand(core);
+            if(depot!=null && order("storage",depot)) return;
+            // Open space can disappear early. Shortening a working belt
+            // can wait until the standing battery is loaded and adequate.
+            if(spare(1f) && storage.begin(core)) return;
+            notBefore.put("storage",state.tick+300);
+        }
         if(support.restore(this, core)) return;
         if(support.mines(core)) return;
         if(support.reinforce(this, core)) return;
@@ -250,6 +263,7 @@ public class Solo extends Algo{
         if(feed(core)) return;
         if(support.watch(this,core)) return;
         if(support.shore(this, core)) return;
+        if(hand && main.prepare(core,false)) return;
         if(board.canExpand() && industry.expand(core)) return;
         if(priced){
             int rich = 0;
@@ -692,12 +706,18 @@ public class Solo extends Algo{
         Item item;
     }
 
+    static Seq<Building> stores(CoreBuild core){
+        Seq<Building> l=Seq.with((Building)core);
+        for(Building b:core.proximity) if(b instanceof StorageBlock.StorageBuild s && s.linkedCore==core) l.add(b);
+        return l;
+    }
+
     /** The lines that bring only this into the core, each with everything that joins it on the way. */
     static Seq<Trunk> trunks(Item i, CoreBuild core){
         Flow flow = new Grid().flow();
         Seq<Trunk> l = new Seq<>();
-        for(Building b : core.proximity){
-            if(!(b instanceof Conveyor.ConveyorBuild c) || c.next != core) continue;
+        for(Building store:stores(core)) for(Building b : store.proximity){
+            if(!(b instanceof Conveyor.ConveyorBuild c) || c.next != store) continue;
             Flow.Node f = flow.at(b.tile.x, b.tile.y);
             if(f == null || (f.items & Flow.bit(i)) == 0) continue;
             Trunk t = new Trunk();
@@ -955,7 +975,14 @@ public class Solo extends Algo{
 
     /** How many ways into the core one kind may take: the small core has twelve, and everything needs one. */
     private static int doors(Item i, CoreBuild core){
-        int sides = core.block.size;
+        IntSet access=new IntSet();
+        var shared=stores(core);
+        if(shared.size>1) for(Building store:shared) for(Point2 e:Edges.getEdges(store.block.size)){
+            Tile t=world.tile(store.tile.x+e.x,store.tile.y+e.y);
+            if(t!=null && (t.build==null && !t.solid() && !t.floor().isDeep() && t.floor().placeableOn ||
+                t.build instanceof Conveyor.ConveyorBuild belt && belt.next==store)) access.add(t.pos());
+        }
+        int sides=Math.max(core.block.size,access.size/4);
         return i.name.equals("copper") ? sides : i.name.equals("lead") ? Math.max(2, sides / 2) : Math.max(1, sides / 3);
     }
 

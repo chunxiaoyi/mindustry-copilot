@@ -165,7 +165,14 @@ public class Deed{
             if(e.tile == null || e.team != player.team()) return;
             int pos = spot(e.tile);
             Object[] s = sites.remove(pos);
-            if(e.breaking) deeds.remove(pos);
+            if(e.breaking){
+                deeds.remove(pos);
+                if(ours(e.unit)) for(Cut c:cuts) if(c.plan.x==e.tile.x && c.plan.y==e.tile.y &&
+                    Plan.isFor(c.plan,"econ","retire")){
+                    Auto.log("econ","retired "+c.of.block.name,"removed @ "+e.tile.x+","+e.tile.y);
+                    break;
+                }
+            }
             else if(s != null && e.tile.build != null && e.tile.block() == s[0]) take(e.tile.build, (String)s[1]);
         });
         Events.on(ConfigEvent.class, e -> {

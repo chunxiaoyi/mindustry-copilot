@@ -296,59 +296,58 @@ final class MainLine{
         return best;
     }
 
-    private double salvageAt;
+    private double surveyAt, leadAt;
+    private final Seq<Building> sites=new Seq<>();
 
     void resetIdle(){
-        salvageAt=0;
+        surveyAt=leadAt=0;
+        sites.clear();
+        Auto.board.clearance.reset();
     }
 
-    /** Only after the planner declined a job. Compare one trip with continued mining,
-     * using the same shortage prices for both and counting only usable refunds. */
-    void idle(CoreBuild c){
-        if(state.tick<salvageAt || Seat.player.dead() || !Pilot.queueEmpty() || state.gameOver) return;
-        salvageAt=state.tick+180;
-        Unit u=Seat.player.unit();
-        if(Team.derelict.data().buildings.isEmpty() || !u.canBuild() ||
-            Groups.unit.contains(e -> e.team==state.rules.waveTeam && e.within(c,48*tilesize))) return;
-        Item mine=byHand(c);
-        float base=Math.max(0.00001f,Math.max(price.get(Items.copper,0),price.get(Items.lead,0)));
-        float best=mine==null ? 0f : u.type.mineSpeed*state.rules.unitMineSpeed(c.team) /
-            (50f+(u.type.mineHardnessScaling ? mine.hardness*15f : 0)) * (1+price.get(mine,0)/base);
-        Building job=null;
-        float mining=best;
-        Seq<Building> extra=new Seq<>();
-        ObjectFloatMap<Building> scores=new ObjectFloatMap<>();
-        for(Building b:Team.derelict.data().buildings){
-            if(!FrontSupport.scrap(b,c) || !Build.validBreak(c.team,b.tile.x,b.tile.y)) continue;
-            float value=0;
-            boolean needed=false;
-            for(ItemStack q:b.block.requirements){
-                int refund=Math.min(Math.max(0,c.storageCapacity-c.items.get(q.item)),
-                    (int)(Math.round(q.amount*state.rules.buildCostMultiplier)*state.rules.deconstructRefundMultiplier));
-                if(q.item==mine && refund>0) needed=true;
-                value+=refund*(0.5f+Math.min(4,price.get(q.item,0)/base));
-            }
-            if(mine!=null && c.items.get(mine)<180 && !needed) continue;
-            value+=FrontSupport.onDeposit(b)?24f:1.5f*b.block.size*b.block.size;
-            float ticks=12+u.dst(b)/Math.max(0.1f,u.type.speed)+
-                0.5f*b.block.buildTime/Math.max(0.05f,u.type.buildSpeed*state.rules.buildSpeed(c.team));
-            if(value/ticks<=mining) continue;
-            if(Swarm.automatic || Swarm.count()>1){
-                extra.add(b);
-                scores.put(b,value/ticks);
-            }
-            if(value/ticks>best){ best=value/ticks; job=b; }
+    /** Clear the next site first. Otherwise take the nearest ruin on a free turn. */
+    void survey(CoreBuild core,Board board){
+        if(state.tick<surveyAt) return;
+        surveyAt=state.tick+240;
+        sites.clear();
+        if(Team.derelict.data().buildings.isEmpty() || core.healthf()<0.9f ||
+            core.items.get(Items.copper)<220 || Solo.turrets().count(t->t.hasAmmo())<2 ||
+            !core.team.data().buildings.contains(b->b instanceof Drill.DrillBuild d && d.dominantItem!=null) ||
+            Groups.unit.contains(u->u.team==state.rules.waveTeam && u.within(core,33*tilesize))){
+            board.clearance.reset();
+            Swarm.offer(sites);
+            return;
         }
-        if(job!=null && Plan.clearRuin(job)){
+        sites.addAll(board.clearance.survey(core));
+        if(sites.isEmpty()) return;
+        sites.sort(b->b.dst(core)-(board.clearance.needed(b)?1e6f:0));
+        if(Swarm.automatic || Swarm.count()>1) Swarm.offer(sites);
+    }
+
+    /** A short turn between construction orders. Helpers may keep working
+     * on separate ruins while the lead lays a configured machine. */
+    boolean prepare(CoreBuild core,boolean idle){
+        if(state.tick<leadAt || sites.isEmpty() || !Pilot.queueEmpty() || state.gameOver ||
+            Groups.unit.contains(u->u.team==state.rules.waveTeam && u.within(core,33*tilesize))) return false;
+        Unit u=Seat.player.unit();
+        for(int i=0;i<sites.size;i++){
+            Building b=sites.get(i);
+            boolean needed=Auto.board.clearance.needed(b);
+            if(!idle && !needed) continue;
+            if(!needed && !u.within(b,Pilot.buildRange(u)+12*tilesize)) continue;
+            if(!SiteClearance.eligible(b,core) || !Plan.clearRuin(b)) continue;
+            sites.remove(i);
             Pilot.digItem=null;
             Pilot.digTile=null;
-            if(extra.any()){
-                extra.remove(job,true);
-                extra.sort(b -> -scores.get(b,0));
-                Swarm.offer(extra);
-            }
-            Auto.log("solo","salvage","idle removal "+job.block.name+" at "+job.tile.x+","+job.tile.y);
+            leadAt=state.tick+60;
+            Auto.log("solo","salvage",(needed?"blueprint":"land")+" removal "+b.block.name+" at "+b.tile.x+","+b.tile.y);
+            return true;
         }
+        return false;
+    }
+
+    void idle(CoreBuild core){
+        prepare(core,true);
     }
 
     /** What it reckoned with, once a minute. */

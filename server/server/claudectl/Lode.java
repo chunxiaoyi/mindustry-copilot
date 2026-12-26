@@ -165,9 +165,9 @@ final class Lode{
         int w = world.width(), h = world.height(), s = d.size;
         IntSeq from = new IntSeq();
         IntFloatMap room = new IntFloatMap();
-        if(doors) for(Point2 e : Edges.getEdges(core.block.size)){
-            int x = core.tile.x + e.x, y = core.tile.y + e.y;
-            if(x >= 0 && y >= 0 && x < w && y < h && ground[x + y * w] == 0) from.add(x + y * w);
+        if(doors) for(Building store:Solo.stores(core)) for(Point2 e : Edges.getEdges(store.block.size)){
+            int x = store.tile.x + e.x, y = store.tile.y + e.y;
+            if(x >= 0 && y >= 0 && x < w && y < h && ground[x + y * w] == 0 && !from.contains(x+y*w)) from.add(x + y * w);
         }
         for(Solo.Trunk t : lines) for(Building b : t.belts) if(!b.within(core, 5 * tilesize) && t.room > 0){
             int p = b.tile.x + b.tile.y * w;

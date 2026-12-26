@@ -76,6 +76,12 @@ public class Plan{
     /** A salvage permit names the original ruin, never a location that a player may reclaim. */
     private static final Map<BuildPlan, Building> debris = new WeakHashMap<>();
 
+    static boolean clearing(Building b){
+        for(Player p:Groups.player) if(!p.dead() && p.team()==player.team())
+            for(BuildPlan q:p.unit().plans) if(q.breaking && debris.get(q)==b) return true;
+        return false;
+    }
+
     static boolean clearRuin(Building ruin){
         return !player.dead() && salvage(player.unit(),ruin)!=null;
     }

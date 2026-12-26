@@ -648,6 +648,7 @@ public class DefenseCheck{
 
     static void upgradeAndDefence(){
         yard();
+        Deed.init();
         expect(GunRow.broadside(-6,2) && !GunRow.broadside(1,7) && !GunRow.broadside(0,0),"wall faces the actual approach");
         Neck n=new Neck();
         n.kinds=4;
@@ -719,6 +720,7 @@ public class DefenseCheck{
         expect(!unit.within(startX,startY,tilesize),"builder left the core");
         expect(world.build(20,20)==null && successor.isValid(),"builder retires only the old workshop: "+world.build(20,20)+
             " plans="+unit.plans+" next="+successor.isValid()+" unit="+unit.x+","+unit.y);
+        expect(Auto.diary(10).contains("retired graphite-press"),"actual dismantling is recorded");
         Deed.reset();
         Role.reset();
     }

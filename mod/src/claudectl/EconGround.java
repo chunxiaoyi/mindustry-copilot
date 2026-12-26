@@ -53,7 +53,9 @@ public class EconGround{
                     Tile t = world.rawTile(x, at);
                     int i = x + at * w;
                     var f = t.floor();
-                    free[i] = t.build == null && (t.block() == Blocks.air || t.block().alwaysReplace) && !f.isDeep() && f.placeableOn && world.getDarkness(x, at) < 3 && (!fog || fogControl.isDiscovered(player.team(), x, at));
+                    boolean open=t.build==null ? t.block()==Blocks.air || t.block().alwaysReplace :
+                        Auto.board.managed && Auto.board.clearance.removable(t.build);
+                    free[i] = open && !f.isDeep() && f.placeableOn && world.getDarkness(x, at) < 3 && (!fog || fogControl.isDiscovered(player.team(), x, at));
                     if(free[i] && Auto.board.reserved(x,at)) free[i]=false;
                     Item o = t.drop();
                     if(o != null) ore[i] = (byte)(o.id + 1);
