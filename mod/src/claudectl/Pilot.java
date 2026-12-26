@@ -65,6 +65,8 @@ public class Pilot{
     static float depositWait;
     /** buildings that are kept stocked from the core by hand, with the items they get */
     static final OrderedMap<Building, Seq<Item>> supplies = new OrderedMap<>();
+    /** A one-batch commissioning target. Normal deliveries remain unbounded. */
+    static final ObjectMap<Building,ItemSeq> targets=new ObjectMap<>();
     /** served before all others */
     static final ObjectSet<Building> urgent = new ObjectSet<>();
     static String lastFail;
@@ -94,6 +96,7 @@ public class Pilot{
         last.clear();
         jobs.clear();
         supplies.clear();
+        targets.clear();
         goal = null;
         hold = false;
         digItem = null;
@@ -329,19 +332,24 @@ public class Pilot{
     static void restock(Unit u){
         CoreBuild core = u.closestCore();
         if(core == null) return;
-        for(Building b : supplies.keys().toSeq()) if(!b.isValid()) supplies.remove(b);
+        for(Building b : supplies.keys().toSeq()) if(!b.isValid()){
+            supplies.remove(b);
+            targets.remove(b);
+        }
         Building best = null;
         Item bring = null;
         int amount = 0;
         float bestShare = 0.45f; //don't fly for a handful
         for(var e : supplies) for(Item i : e.value){
             int room = e.key.acceptStack(i, 999, u), have = e.key.items == null ? 0 : e.key.items.get(i);
+            var quota=targets.get(e.key);
+            if(quota!=null) room=Math.min(room,Math.min(quota.get(i)-have,Book.forProduction(i)));
             if(e.key instanceof ItemTurret.ItemTurretBuild t){
                 have = t.totalAmmo;
                 room = have * 2 > ((ItemTurret)t.block).maxAmmo ? 0 : Math.max(room, 1);
             }
             if(room <= 0 || core.items.get(i) <= 0) continue;
-            float share = room / (float)(room + have);
+            float share = quota!=null ? .99f : room / (float)(room + have);
             if(share > 0.45f && urgent.contains(e.key)) share += 1f;
             if(share > bestShare){
                 bestShare = share;
@@ -576,12 +584,14 @@ public class Pilot{
         public String end = "";
         private int stage, tries;
 
+        private final boolean limited;
         Errand(@arc.util.Nullable String key, Building to, Item item, int amount){
             super("bring " + item.name + " to " + to.block.name + "@" + to.tile.x + "," + to.tile.y);
             this.key = key;
             this.to = to;
             this.item = item;
             this.amount = amount;
+            limited=key==null && targets.containsKey(to);
         }
 
         /** It is over once nothing of it is left in the hands either. */
@@ -648,6 +658,12 @@ public class Pilot{
                     return false;
                 }
                 int n = Math.min(amount - delivered, u.maxAccepted(item));
+                if(limited){
+                    var quota=targets.get(to);
+                    if(quota==null || !supplies.containsKey(to)) return stop("done");
+                    n=Math.min(n,Math.min(quota.get(item)-to.items.get(item),Book.forProduction(item)));
+                    if(n<=0) return stop("done");
+                }
                 asked(u);
                 stage = 1;
                 Call.requestItem(player, core, item, Math.max(1, n));

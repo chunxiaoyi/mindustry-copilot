@@ -219,6 +219,9 @@ public class Plan{
         if(av != null) return av;
         Tile tile = world.tile(x, y);
         if(tile == null) return "outside the map (" + world.width() + "x" + world.height() + ")";
+        BuildPlan outlet=Auto.board.discharge;
+        if(outlet!=null && (b.solid || b.acceptsPayload || b.outputsPayload) &&
+            overlap(b,x,y,outlet.block,outlet.x,outlet.y)) return "reserved unit discharge";
 
         if(others != null) for(BuildPlan p : others){
             if(p.breaking || p.block == null) continue;

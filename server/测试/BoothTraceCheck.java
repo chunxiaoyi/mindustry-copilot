@@ -81,6 +81,7 @@ public class BoothTraceCheck{
         var out=Core.settings.getDataDirectory().child("trace-test");
         System.setProperty("claudectl.bugs",out.absolutePath());
         System.setProperty("watch.edition","协作07");
+        if(!Booth.captureEdition("协作08.1").equals("协作08.1-")) throw new AssertionError("minor edition lost");
         var guest=Player.create();
         guest.name="TEST_PRIVATE_NAME";
         guest.con=new NetConnection("TEST_PRIVATE_ADDRESS"){

@@ -336,7 +336,7 @@ final class Booth{
 
     // The screenshot helper receives ASCII numbers. Only completed filenames carry the edition.
     static String captureEdition(String label){
-        var m = java.util.regex.Pattern.compile("(协作|守波)\\s*([0-9]{1,6})(?![0-9])").matcher(label);
+        var m = java.util.regex.Pattern.compile("(协作|守波)\\s*([0-9]{1,6}(?:\\.[0-9]{1,3})?)(?![.0-9])").matcher(label);
         return m.find() ? m.group(1) + m.group(2) + "-" : "";
     }
 

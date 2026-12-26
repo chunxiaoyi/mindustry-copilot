@@ -108,7 +108,7 @@ public class Solo extends Algo{
         barren.clear();
         unfit.clear();
         spent.clear();
-        pushAt=0;
+        pushAt=containAt=0;
         guard.reset();
         wiped = 0;
         lodes.clear();
@@ -132,6 +132,7 @@ public class Solo extends Algo{
         drillUpgrade.reset();
         main.resetIdle();
         fuel=new OilSteam();
+        industry.builders.stop();
         industry = new LocalIndustry();
         Skies.reset();
     }
@@ -1279,7 +1280,7 @@ public class Solo extends Algo{
      * A store full of copper wins nothing when the coal lies on their side. While the line holds without a scratch and there is
      * plenty to build another one with, it goes out as far as what we lack: that ground is counted many times over.
      */
-    private double pushAt;
+    private double pushAt,containAt;
 
     private void push(CoreBuild core){
         pushAt=state.tick+300;
@@ -1300,6 +1301,13 @@ public class Solo extends Algo{
             demand.add(i);
         }
         boolean redraw=land.advance() | Neck.forward();
+        if(state.tick>=containAt && spare(1.6f)){
+            containAt=state.tick+3600;
+            var line=Seal.containment(core);
+            if(Neck.contain(line)) redraw=true;
+            Auto.log(name,"containment","spawns="+line.spawns()+" largeWalls="+line.walls()+
+                " guns="+line.guns()+" copper="+line.copper()+" unverified="+line.missing()+" "+line.reason());
+        }
         for(Item i:demand) if(Neck.out(i)) redraw=true;
         if(redraw){
             Neck.strong=true;

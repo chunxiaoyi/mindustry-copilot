@@ -491,7 +491,8 @@ final class FrontSupport{
         if(team.countType(UnitTypes.mono) < 3 || core.items.get(Items.copper) < 800 || core.items.get(Items.lead) < 400) return false;
         int backlog = team.plans.size;
         if(backlog >= 12 && core.items.get(Items.silicon) >= 300 && core.items.get(Items.graphite) >= 140){
-            if(hangar == null || !hangar.isValid()) hangar = team.buildings.find(b -> b.block == Blocks.airFactory && Deed.holds(b));
+            if(hangar == null || !hangar.isValid() || solo.industry.dedicated(hangar))
+                hangar = team.buildings.find(b -> b.block == Blocks.airFactory && Deed.holds(b) && !solo.industry.dedicated(b));
             if(hangar != null && hangar.team == core.team && Deed.holds(hangar)){
                 Building f = hangar.front();
                 if(f != null && f.block == Blocks.additiveReconstructor && f.team == core.team && Deed.holds(f)){

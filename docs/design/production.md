@@ -81,6 +81,12 @@
 3. 生产可以提出扩张，不能自行宣布安全。旧外侧变成新内侧的地块先等待，按最近的陆军关口分别确认至少两格墙深和可开火的地面火力。海路、腿行和空袭仍单独检查。按最近关口归属有近似误差，首次圈地也没有历史防线可对比。下一步要结合多路真实威胁、施工队余量、弹药和工期。
 4. 现有上限、余量和收益阈值均为可校准参数。工厂升级以新增实收衡量，安全区按实际解开的瓶颈衡量，游戏整局另评。绝不因玩家手速而强制等固定波数。
 
+## 首台工程兵
+
+专用蓝图在下单前通过 BuilderLine 读取当前规则下独影、幻型、巨像各级配方。建造材料、增量维修储备和首批用料一并核算。Book.commissioning 只锁定尚缺的部分。已有载荷会抵扣前级需求，机甲按实际缺口补料。若尚未开工且不足，交回 LocalIndustry.outlook 申请生产，不能把用于扩产的材料也锁死。FrontSupport 不接管专线，Board.discharge 为末级保留出兵口。
+
+验收看实际进入世界的单位、到岗和施工，分别记录。BuilderCommissionCheck 验付费建造、低库存首批、实际送达、各级载荷和单位落地。高库存另加 JVM 参数 `-Dclaudectl.builderHighStock=true`。整局仍可能因防线、资源或施工顺序不建专线。
+
 ## 接手复测
 
 运行 `server/测试/verify_industry.py`。重点用 ProductionBudgetCheck、ProductionLedgerCheck、ProductionLoadCheck、TerritoryCheck、DefenseCheck 和 DefenseSafetyCheck 验证边界。用 IndustryReplayCheck 校验共享弹药线、StationGridCheck 校验付费发电和并网。改单位生产时验首台物资、单位上限、各级进料和供电、载荷出口及实际生成。只用本地授权样本，不提交存档和蓝图。

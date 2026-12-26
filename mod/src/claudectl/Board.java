@@ -49,6 +49,9 @@ public class Board{
     boolean managed;
     final SiteClearance clearance=new SiteClearance();
     final TerritoryPlan territory=new TerritoryPlan();
+    // The dedicated production line owns one discharge tile. The reservation
+    // survives completion of the build queue, until the line is lost.
+    BuildPlan discharge;
     /** Set by the combat planner once per decision, read by the other jobs.
      * Maintenance and emergencies remain eligible while expansion is paused. */
     private double expandUntil=-1;
@@ -335,6 +338,7 @@ public class Board{
     }
 
     void clear(){
+        discharge=null;
         territory.reset();
         clearance.reset();
         managed=false;

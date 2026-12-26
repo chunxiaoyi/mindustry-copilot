@@ -978,7 +978,7 @@ public class Econ extends Algo{
     /** What the book keeps back for repairs, ammunition and goals: the crew doesn't begin anything that would go below. */
     private int kept(Item i){
         if(state.rules.infiniteResources) return 0;
-        int n = Book.floor(i) + Book.kept.get(i);
+        int n = Book.floor(i) + Book.kept.get(i) + Book.commissioning.get(i);
         return bare ? Math.max(n, player.team().core().items.get(i) / 2) : n;
     }
 

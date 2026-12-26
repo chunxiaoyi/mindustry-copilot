@@ -13,9 +13,20 @@ final class TerritoryPlan{
     private final java.util.BitSet pending=new java.util.BitSet();
     private int requested, width, height, level;
     private double expires, checked;
+    private Bits frontage;
+
+    // A candidate for the full terrain solver. Never a safety certificate.
+    boolean shortFront(int p){ return frontage!=null && frontage.get(p); }
+    void retreat(){ frontage=null; }
+    boolean consider(SpawnContainment.Assessment proposal){
+        if(!proposal.worthwhile() || frontage!=null || commissioning()) return false;
+        frontage=proposal.frontage();
+        return true;
+    }
 
     void reset(){
         map=world.tiles;
+        retreat();
         pending.clear();
         requested=level=width=height=0;
         expires=checked=-1;

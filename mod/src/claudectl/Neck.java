@@ -241,12 +241,20 @@ class Neck{
 
     /** The line was broken there: the next narrow place further in, or the core itself when there is none. */
     static void back(Neck from){
+        Auto.board.territory.retreat();
         limit = Math.min(limit, Math.max(16,from.steps - 10));
         resurvey();
     }
 
     // Retain the old frontier and the chosen limit on a same-map replan.
     static void resurvey(){ at=-1e9; }
+
+    static boolean contain(SpawnContainment.Assessment proposal){
+        if(!Auto.board.territory.consider(proposal)) return false;
+        limit=most=Math.max(most,proposal.limit());
+        resurvey();
+        return true;
+    }
 
     /** Strong enough again to stand further out. */
     static boolean forward(){

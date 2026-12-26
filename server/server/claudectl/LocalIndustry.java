@@ -54,6 +54,7 @@ final class LocalIndustry{
     private boolean read, searched;
     private double next, supplyAt;
     private BuildPlan generator, factory, second, third;
+    final BuilderLine builders=new BuilderLine();
     private final Seq<BuildPlan> cables = new Seq<>();
     private boolean established;
     private final arc.struct.ObjectSet<Item> started=new arc.struct.ObjectSet<>();
@@ -88,6 +89,9 @@ final class LocalIndustry{
                 indexer.hasOre(Items.sand)){
                 goal=Items.metaglass;
                 target=1500;
+            }else if(builders.missing()!=null && core.items.get(builders.missing())<builders.target(core)){
+                goal=builders.missing();
+                target=builders.target(core);
             }else if(core.items.get(Items.silicon)<700 && indexer.hasOre(Items.sand) && indexer.hasOre(Items.coal)){
                 goal=Items.silicon;
                 target=1200;
@@ -329,22 +333,8 @@ final class LocalIndustry{
         if(stationGrid!=null && stationGrid.join(ours(generator,core))) stationGrid=null;
         if(factory == null) return;
         Building f = ours(factory,core), a = ours(second,core), m = ours(third,core);
-        if(f == null || a == null || m == null || f.front() != a || a.front() != m || f.power.graph.getLastPowerProduced() < 10) return;
-        // Each stage can already hold another unit. Stop filling the first stage
-        // as soon as the first Mega leaves. Finish what is already in the line.
-        if(core.team.data().countType(UnitTypes.mega) >= 1 || core.items.get(Items.silicon) < 900){
-            Pilot.supplies.remove(f);
-        }else Pilot.supplies.put(f,Seq.with(Items.silicon,Items.lead));
-        for(Building b : new Building[]{a,m}){
-            if(core.items.get(Items.silicon) < 600 || core.team.data().countType(UnitTypes.mega) >= 3){
-                Pilot.supplies.remove(b);
-                continue;
-            }
-            Seq<Item> items = new Seq<>();
-            for(Consume c : b.block.consumers) if(c instanceof ConsumeItems req)
-                for(ItemStack stack : req.items) items.add(stack.item);
-            if(items.any()) Pilot.supplies.put(b,items);
-        }
+        builders.supply(core,f,a,m);
+        if(!builders.pending() && m==null) Auto.board.discharge=null;
     }
 
     /** The optional power station and construction fleet take much longer
@@ -372,7 +362,7 @@ final class LocalIndustry{
         if(!read) load();
         if(station == null || air == null || !state.rules.schematicsAllowed || buildersBanned() || !covered() ||
             core.team.data().countType(UnitTypes.mono) < 3 || core.items.get(Items.copper) < 2400 ||
-            core.items.get(Items.silicon) < 1100 || core.items.get(Items.lead) < 1800 ||
+            core.items.get(Items.lead) < 1800 ||
             core.items.get(Items.thorium) < 900 || core.items.get(Items.titanium) < 800) return false;
         Seq<BuildPlan> l;
         if(generator == null){
@@ -393,7 +383,9 @@ final class LocalIndustry{
             next = state.tick + 7200;
             return false;
         }
-        for(ItemStack price : Plan.cost(l).toSeq()) if(core.items.get(price.item) < price.amount * 1.3f) return false;
+        if(generator!=null){
+            if(!builders.affordable(core,Plan.cost(l))) return false;
+        }else for(ItemStack price : Plan.cost(l).toSeq()) if(core.items.get(price.item) < price.amount * 1.3f) return false;
         if(!Pilot.queueEmpty() || Gives.meets(l,true) != null) return false;
         if(Auto.board.managed){
             var area=Auto.board.clearance;
@@ -413,9 +405,11 @@ final class LocalIndustry{
         for(BuildPlan p : l) if(p.block instanceof mindustry.world.blocks.power.PowerNode && p.config instanceof Point2[]) cables.add(p);
         if(generator == null) generator = l.find(p -> p.block == Blocks.steamGenerator);
         else{
+            builders.ordered(core);
             factory = l.find(p -> p.block == Blocks.airFactory);
             second = l.find(p -> p.block == Blocks.additiveReconstructor);
             third = l.find(p -> p.block == Blocks.multiplicativeReconstructor);
+            Auto.board.discharge=exit(third);
         }
         return true;
     }
@@ -425,9 +419,13 @@ final class LocalIndustry{
     static Seq<BuildPlan> clearanceFootprint(Seq<BuildPlan> plans){
         BuildPlan end=plans.find(p->p.block==Blocks.multiplicativeReconstructor);
         if(end==null) return plans;
+        return plans.copy().add(exit(end));
+    }
+
+    static BuildPlan exit(BuildPlan end){
         int r=end.block.size/2+1;
-        return plans.copy().add(new BuildPlan(end.x+r*Geometry.d4x(end.rotation),
-            end.y+r*Geometry.d4y(end.rotation),0,Blocks.copperWall));
+        return new BuildPlan(end.x+r*Geometry.d4x(end.rotation),
+            end.y+r*Geometry.d4y(end.rotation),0,Blocks.copperWall);
     }
 
     private static boolean buildersBanned(){

@@ -206,6 +206,9 @@ class Seal{
     /** the ways of legs and ships aren't known yet */
     static boolean pending;
     private static int[] steps;
+    static SpawnContainment.Assessment containment(CoreBuild c){
+        return SpawnContainment.inspect(c,steps);
+    }
 
     /**
      * Where those come who don't walk: on legs they step over walls and rocks, ships come by water. Nothing shuts their way,
@@ -303,7 +306,7 @@ class Seal{
         Seq<Gap> gaps = new Seq<>();
         IntSet tiles = new IntSet();
         path.clear();
-        int w = world.width(), h = world.height(), n = w * h, near = c.block.size / 2 + 12, zone = (int)(state.rules.dropZoneRadius / tilesize) + 10;
+        int w = world.width(), h = world.height(), n = w * h, near = c.block.size / 2 + 12, zone = SpawnContainment.radius();
 
         // ---- steps from the core: straight ones cost 5, slanting ones 7 ----
         int[] dist = new int[n];
@@ -383,7 +386,7 @@ class Seal{
             else if(mine && !t.solid()) cap[v] = 12 * unit;
             else if(mine || Shelled.reached(x, y) || !t.floor().placeableOn) cap[v] = never;
             else cap[v] = land==null ? (int)(unit * (1f + dist[p] / 60f) * (before.contains(p) ? 0.35f : 1f))
-                : land.wallCost(dist[p],before.contains(p));
+                : land.shortFront(p) ? unit/4 : land.wallCost(dist[p],before.contains(p));
             if(worth[v] == all) continue;
             if(mine && !(b.block instanceof Wall)) worth[v] = b.block instanceof Turret ? price(b.block) : t.solid() ? 4 * unit : unit / 2;
             else if(!mine && land!=null)
@@ -993,7 +996,7 @@ class Seal{
      * The smallest cut between them and us through the tiles, after Dinic. A tile is two nodes with its price in between;
      * walking from tile to tile is free. What a tile is worth is an edge to our side: leaving it to them costs that much.
      */
-    private static class Cut{
+    static final class Cut{
         final int m;
         final int[] nb, cap, worth, used, home, step, level, it;
         final boolean[] first;

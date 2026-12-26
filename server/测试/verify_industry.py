@@ -43,7 +43,7 @@ def main():
                   "DefenseSupplyCheck": [], "DefenseSafetyCheck": [], "DefenseAssessmentCheck": [],
                   "FireBudgetCheck": [], "LegacySurveyCheck": [], "NavalExposureCheck": [],
                   "ProductionBudgetCheck": [], "ProductionLedgerCheck": [], "ProductionLoadCheck": [],
-                  "ElectricPostCheck": [], "TerritoryCheck": []}
+                  "ElectricPostCheck": [], "TerritoryCheck": [], "SpawnContainmentCheck": []}
         if args.snapshots:
             if not args.fuel or not args.catalog:
                 parser.error("--snapshots requires --catalog and --fuel")
@@ -51,7 +51,7 @@ def main():
                           IndustryReplayCheck=[6], OutpostCheck=[7, 9], SiteReplayCheck=[4, 5, 7])
         if args.coast:
             checks["RearGuardCheck"] = []
-        pier = dict(StationGridCheck=[1], AuraScreenCheck=[1, 2], BatterySupplyCheck=[3, 4], DefenseSafetyCheck=[1],
+        pier = dict(StationGridCheck=[1], BuilderCommissionCheck=[1], AuraScreenCheck=[1, 2], BatterySupplyCheck=[3, 4], DefenseSafetyCheck=[1],
                     SeaLaneCheck=[1, 5], BoothTraceCheck=[2], WallContinuityCheck=[1], RuinMapCheck=[1,2,3,4,5])
         if args.pier:
             if not args.industry:

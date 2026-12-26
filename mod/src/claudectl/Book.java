@@ -33,6 +33,7 @@ public class Book{
     static float[] wish = new float[0], push = new float[0];
     /** promised to offers that were accepted and not paid yet, and set aside for what somebody is waiting to build */
     static final ItemSeq promised = new ItemSeq(), kept = new ItemSeq();
+    static final ItemSeq commissioning=new ItemSeq();
     private static int[] floor = new int[0];
     private static double floorAt = -10000;
     static float powerNeed, powerMade, powerStored, powerRoom;
@@ -214,6 +215,10 @@ public class Book{
 
     /** What is there for new things: above the floor, not promised to somebody else and not set aside. */
     public static int free(Item i){
+        return Math.max(0,forProduction(i)-commissioning.get(i));
+    }
+
+    static int forProduction(Item i){
         return Math.max(0, left(i) - floor(i) - kept.get(i));
     }
 
@@ -323,6 +328,7 @@ public class Book{
     static void reset(){
         base = null;
         promised.clear();
+        commissioning.clear();
         kept.clear();
         grids.clear();
         floorAt = -10000;
