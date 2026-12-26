@@ -44,7 +44,7 @@ public class WatchCheck extends WatchServer{
                 expect(send(p, "+") == null && send(p, "+") == null, "both keystrokes consumed");
             }
             case 1 -> {
-                expect(speed == 32, "8 to 32 via consecutive single pluses, got " + speed);
+                expect(speed == 12, "8 to 12 via consecutive single pluses, got " + speed);
                 send(p, "--");
             }
             case 2 -> {
@@ -52,27 +52,38 @@ public class WatchCheck extends WatchServer{
                 send(p, "++");
             }
             case 3 -> {
-                expect(speed == 32, "two steps up");
+                expect(speed == 12, "two steps up");
                 send(p, "+++");
             }
             case 4 -> {
                 expect(speed == 64, "speed limit");
-                send(p, "-------");
+                send(p, "---");
             }
             case 5 -> {
+                expect(speed == 12, "three steps down");
+                send(p, "-----------");
+            }
+            case 6 -> {
                 expect(speed == 0, "pause");
                 send(p, "+");
                 send(p, "+");
             }
-            case 6 -> {
+            case 7 -> {
                 expect(speed == 2, "unpause");
+                for(int v : new int[]{3,6,10,12}){
+                    Vars.netServer.clientCommands.handleMessage("/speed "+v,p);
+                    expect(speed == v,"numeric gear "+v);
+                }
+                expect(shift(2,"+++") == 6 && shift(6,"---") == 2, "skip three from a middle gear");
+                expect(shift(5,"+") == 6 && shift(5,"-") == 4, "nearest gear for custom speed");
+                gear(2);
                 expect("hello".equals(p.getInfo().lastSentMessage), "controls leave ordinary chat history alone");
                 expect(!shifts("C++") && !shifts("+-") && !shifts("+1"), "keep text intact");
                 System.setProperty("watch.annotating", "true");
                 send(p, "++");
                 System.clearProperty("watch.annotating");
             }
-            case 7 -> {
+            case 8 -> {
                 expect(speed == 2, "annotation has priority");
                 Vars.netServer.clientCommands.handleMessage("/swarm 4", p);
                 expect(Groups.player.size() == 4, "swarm in spectator mode");

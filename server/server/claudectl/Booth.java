@@ -346,7 +346,7 @@ final class Booth{
                     Call.sendMessage("[scarlet]这条没打成包：" + t);
                 }
             }, 1.5f);
-            Call.sendMessage("[accent]记下了：[white]" + (bare ? "没写说明（马上再按一次 P 会顶掉这条）" : text) + "\n[lightgray]观战文件夹里「问题」下面的「" + f.nameWithoutExtension() + ".zip」，就这一个文件，拖给 Claude");
+            Call.sendMessage("[accent]记下了 [white]" + (bare ? "没写说明（马上再按一次 P 会顶掉这条）" : text));
         }catch(Throwable t){
             Log.err("[booth]", t);
             Call.sendMessage("[scarlet]这条没存全：" + t);
@@ -372,6 +372,7 @@ final class Booth{
             }
         }
         java.nio.file.Files.move(part.file().toPath(), to.file().toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        Call.sendMessage("[lightgray]" + dir.name() + "\\" + to.name());
         for(Fi f : new Fi[]{text, map, shot, dir.child(no + ".shot")}) f.delete();
     }
 }

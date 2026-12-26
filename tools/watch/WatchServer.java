@@ -20,7 +20,7 @@ import java.util.*;
  */
 public class WatchServer extends ServerLauncher{
     static final float most = 64f;
-    static final float[] gears = {1, 2, 4, 8, 16, 32, 64};
+    static final float[] gears = {1, 2, 3, 4, 6, 8, 10, 12, 16, 32, 64};
     /** the wave to run to at full speed, 0 when there is none */
     static int goal;
     static float speed = Float.parseFloat(System.getProperty("speed", "1")), left;
@@ -77,7 +77,7 @@ public class WatchServer extends ServerLauncher{
             @Override public float getDeltaTime(){ return 1f / 60f; }
             @Override public int getFramesPerSecond(){ return 60; }
         };
-        Vars.netServer.clientCommands.<Player>register("speed", "[times]", "观战换挡：1 2 4 8 16 32 64，0 是暂停，+ 和 - 升降一挡", (w, p) -> set(w.length == 0 ? "" : w[0], p));
+        Vars.netServer.clientCommands.<Player>register("speed", "[times]", "观战换挡 1 2 3 4 6 8 10 12 16 32 64，0 暂停，+ 和 - 每个一挡，+++ 和 --- 跨三挡", (w, p) -> set(w.length == 0 ? "" : w[0], p));
         Vars.netServer.clientCommands.<Player>register("to", "<wave>", "最快速度跑到第几波，到了回到 1 倍", (w, p) -> to(w[0], p));
         Vars.netServer.clientCommands.<Player>register("maps", "", "能换哪些图", (w, p) -> list(p));
         Vars.netServer.clientCommands.<Player>register("map", "<number...>", "换图，编号或者名字", (w, p) -> go(w[0], p));
@@ -172,7 +172,7 @@ public class WatchServer extends ServerLauncher{
         for(int i = 0; i < Math.min(gears.length, keys.length()); i++){
             int g = 0;
             while(g < gears.length - 1 && gears[g] < current) g++;
-            if(keys.charAt(i) == '+') current = current < 1 ? 1 : gears[Math.min(gears.length - 1, g + 1)];
+            if(keys.charAt(i) == '+') current = gears[current < gears[g] ? g : Math.min(gears.length - 1, g + 1)];
             else current = current <= 1 ? 0 : gears[g - 1];
         }
         return current;
