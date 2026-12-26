@@ -35,7 +35,7 @@ def main():
         parser.error("Catalog directory not found")
     with tempfile.TemporaryDirectory(prefix="copilot-check-") as folder:
         cp = os.pathsep.join([str(args.server.resolve(strict=True)), str(args.mod.resolve(strict=True)), folder])
-        checks = {"DefenseCheck": [], "GuardUpgradeCheck": [], "DepotCheck": [], "CoolingCheck": []}
+        checks = {"DefenseCheck": [], "GuardUpgradeCheck": [], "DepotCheck": [], "DrillUpgradeCheck": [], "CoolingCheck": []}
         if args.snapshots:
             if not args.fuel or not args.catalog:
                 parser.error("--snapshots requires --catalog and --fuel")

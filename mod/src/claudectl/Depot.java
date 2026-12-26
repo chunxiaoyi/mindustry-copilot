@@ -26,6 +26,7 @@ final class Depot{
     static boolean open;
     private static Object map;
     private static CoreBuild core;
+    private static Seq<Slot> layout = new Seq<>();
     /** lower left of the container, and the ground that is kept, ends included; -1 when no corner is free */
     static int x = -1, y = -1;
     private static int x0, y0, x1, y1;
@@ -39,14 +40,11 @@ final class Depot{
         map = world.tiles;
         core = c;
         x = -1;
-        if(c.block.size == 5) for(Building b:c.proximity)
-            if(b.block == Blocks.container && linked(c,b)){
-                x = x0 = b.tile.x;
-                y = y0 = b.tile.y;
-                x1 = x + 1;
-                y1 = y + 1;
-                return;
-            }
+        layout = new Seq<>();
+        if(c.block.size == 5){
+            chooseRing(c);
+            return;
+        }
         int l = Plan.lo(c.block, c.tile.x), r = Plan.hi(c.block, c.tile.x), d = Plan.lo(c.block, c.tile.y), u = Plan.hi(c.block, c.tile.y);
         Tile from = spawner.getSpawns().isEmpty() ? null : spawner.getSpawns().min(t -> t.dst2(c));
         float best = 0;
@@ -54,13 +52,8 @@ final class Depot{
             //beside the core at its corner and past it, or above it and past it
             int ax = sx > 0 ? side == 0 ? r + 1 : r : side == 0 ? l - 4 : l - 3, ay = sy > 0 ? side == 0 ? u : u + 1 : side == 0 ? d - 3 : d - 4;
             int bx = sx > 0 ? ax : ax + 2, by = sy > 0 ? ay : ay + 2;
-            if(c.block.size == 5){
-                if(side == 0) ay = by = sy > 0 ? u - 1 : d;
-                else ax = bx = sx > 0 ? r - 1 : l;
-            }
             float v = 10;
-            int w = c.block.size == 5 && side == 1 ? 2 : 4, h = c.block.size == 5 && side == 0 ? 2 : 4;
-            for(int tx = ax; tx < ax + w; tx++) for(int ty = ay; ty < ay + h; ty++){
+            for(int tx = ax; tx < ax + 4; tx++) for(int ty = ay; ty < ay + 4; ty++){
                 Tile t = world.tile(tx, ty);
                 boolean box = tx >= bx && tx < bx + 2 && ty >= by && ty < by + 2, can = t != null && t.build == null && !t.solid() && t.floor().placeableOn && !t.floor().isDeep();
                 if(box && (!can || valuable(t))) v = -99;
@@ -74,8 +67,8 @@ final class Depot{
             y = by;
             x0 = ax;
             y0 = ay;
-            x1 = ax + w - 1;
-            y1 = ay + h - 1;
+            x1 = ax + 3;
+            y1 = ay + 3;
         }
     }
 
@@ -128,6 +121,28 @@ final class Depot{
 
         boolean clashes(BuildPlan p){
             return p != null && !p.breaking && p.block != null && Plan.overlap(block,x,y,p.block,p.x,p.y);
+        }
+
+        boolean installed(CoreBuild c){
+            Building b=world.build(x,y);
+            return b!=null && b.block==block && b.tile.x==x && b.tile.y==y && linked(c,b);
+        }
+
+        /** Geometry only. Never infer ownership here. CoreExpansion must separately
+         * prove that the entire belt tail can be shortened before touching it. */
+        int fit(CoreBuild c){
+            if(installed(c)) return 100;
+            boolean tail=false;
+            for(int i=Plan.lo(block,x);i<=Plan.hi(block,x);i++) for(int j=Plan.lo(block,y);j<=Plan.hi(block,y);j++){
+                Tile t=world.tile(i,j);
+                if(t==null || valuable(t) || !t.floor().placeableOn || t.floor().isDeep()) return 0;
+                if(t.build==null){
+                    if(t.solid()) return 0;
+                }else if(block==Blocks.vault && (t.block()==Blocks.conveyor || t.block()==Blocks.titaniumConveyor)){
+                    tail=true;
+                }else return 0;
+            }
+            return tail ? 3 : 4;
         }
 
         boolean clear(){
@@ -197,57 +212,58 @@ final class Depot{
         return new Slot(b,c.tile.x+Mathf.floor(dx),c.tile.y+Mathf.floor(dy));
     }
 
-    /** One order per visit. Re-evaluate the whole ring after each new belt or building. */
+    /** One orientation per core, independent of the stock available this tick.
+     * Existing exact matches dominate all ten potential empty or shorten-able sites. */
+    private static void chooseRing(CoreBuild c){
+        int best=-1;
+        for(int turn=0;turn<4;turn++){
+            Seq<Slot> candidate=ring(c,turn);
+            int score=0;
+            for(Slot s:candidate) score+=s.fit(c);
+            if(score>best){
+                best=score;
+                layout=candidate;
+            }
+        }
+        Slot first=layout.find(s->s.block==Blocks.container && s.installed(c));
+        if(first==null) first=layout.find(s->s.block==Blocks.container && s.fit(c)>0);
+        if(first==null) return;
+        x=x0=first.x;
+        y=y0=first.y;
+        x1=x+1;
+        y1=y+1;
+        if(first.installed(c)) return;
+        // Only the outlet of one permanent container is reserved. The other
+        // nine footprints remain accessible to the core until actually built.
+        if(x>c.tile.x+2) x1+=2;
+        else if(x<c.tile.x-2) x0-=2;
+        else if(y>c.tile.y+2) y1+=2;
+        else y0-=2;
+    }
+
+    static Seq<Slot> layout(CoreBuild c){
+        look();
+        return core==c ? layout : new Seq<>();
+    }
+
+    /** One affordable piece per visit, always within the same ten footprints. */
     static @Nullable String expand(CoreBuild c){
         if(!on || c==null || c.block.size!=5) return null;
         look();
         boolean vault=funded(Blocks.vault), small=funded(Blocks.container);
         if(!vault && !small) return null;
         Slot next=null;
-        int best=-1;
-        for(int turn=0;turn<4;turn++){
-            Slot choice=null;
-            int score=0, count=0, pick=Integer.MIN_VALUE;
-            for(Slot s:ring(c,turn)){
-                Building b=world.build(s.x,s.y);
-                if(b!=null && b.block==s.block && b.tile.x==s.x && b.tile.y==s.y && linked(c,b)){
-                    score+=10;
-                    count++;
-                    continue;
-                }
-                if(!s.clear()) continue;
-                int gain=s.gain(c);
-                if(gain==Integer.MIN_VALUE) continue;
-                count++;
-                score+=s.block==Blocks.vault ? 3 : 1;
-                if(s.block==Blocks.vault ? !vault : !small) continue;
-                int value=4*gain+(s.block==Blocks.vault ? 3 : 0);
-                if(value>pick){
-                    pick=value;
-                    choice=s;
-                }
+        int best=Integer.MIN_VALUE;
+        for(Slot s:layout(c)){
+            if(s.block==Blocks.vault ? !vault : !small) continue;
+            if(!s.clear()) continue;
+            int gain=s.gain(c);
+            if(gain==Integer.MIN_VALUE) continue;
+            int value=4*gain+(s.block==Blocks.vault ? 3 : 0);
+            if(value>best){
+                best=value;
+                next=s;
             }
-            // Closing a temporary gap costs some inside edges. Do so only for a complete ring.
-            if(choice!=null && (pick>=0 || count==10) && score>best){
-                best=score;
-                next=choice;
-            }
-        }
-        if(next!=null) return next.order();
-        // Old bases may have only a single, off-centre gap. Don't tear up their existing inputs.
-        for(Block b:new Block[]{Blocks.vault,Blocks.container}){
-            if(b==Blocks.vault ? !vault : !small || !vault && Plan.available(Blocks.vault)==null) continue;
-            for(int i=c.tile.x-4;i<=c.tile.x+4;i++) for(int j=c.tile.y-4;j<=c.tile.y+4;j++){
-                if(!CoreSide.touches(c,b,i,j)) continue;
-                Slot s=new Slot(b,i,j);
-                if(!s.clear()) continue;
-                int gain=s.gain(c);
-                if(gain>best && gain>0){
-                    next=s;
-                    best=gain;
-                }
-            }
-            if(next!=null) break;
         }
         return next==null ? null : next.order();
     }

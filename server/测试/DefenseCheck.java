@@ -430,6 +430,8 @@ public class DefenseCheck{
         for(int x=24;x<=25;x++) for(int y=24;y<=25;y++) world.tile(x,y).setOverlay(Blocks.oreCopper);
         var old=put(Blocks.mechanicalDrill,24,24);
         for(int i=0;i<12;i++) logic.update();
+        expect(solo.better(core,6)==null,"leave a player drill alone");
+        Deed.take(old,"cmd");
         var pick=solo.better(core,6);
         expect(pick!=null && pick.to==Blocks.pneumaticDrill && pick.old.contains(old,true),
             "the blueprint policy must not block a terrain-based drill upgrade");

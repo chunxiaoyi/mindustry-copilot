@@ -95,6 +95,7 @@ public final class DepotCheck{
             String[] a=line.split("[ ,]");
             Block b=content.block(a[1]);
             int x=Integer.parseInt(a[2]),y=Integer.parseInt(a[3]);
+            expect(Depot.layout(c).contains(new Depot.Slot(b,x,y),false),"outside the chosen ring: "+line);
             expect(Build.validPlace(b,us,x,y,0),"invalid "+line);
             for(int i=Plan.lo(b,x);i<=Plan.hi(b,x);i++) for(int j=Plan.lo(b,y);j<=Plan.hi(b,y);j++)
                 expect(world.build(i,j)==null && world.tile(i,j).overlay().itemDrop==null,"would cover existing property or ore");
@@ -116,6 +117,45 @@ public final class DepotCheck{
             expect(large==8 && small==2 && c.storageCapacity==21600,"complete ring");
             expect(after>=36,"perimeter available to actual routing");
         }else expect(after>=before,"lost access");
+    }
+
+    /** Short on material twice. Only one vault now, then the containers, then the rest. */
+    static void partial(){
+        yard();
+        var c=us.core();
+        c.items.set(Items.titanium,250);
+        c.items.set(Items.thorium,125);
+        var ring=Depot.layout(c);
+        expect(ring.size==10 && ring.contains(s->s.order().equals(Depot.wanted(c))),"reserved outlet on ring");
+        fill(false);
+        expect(c.storageCapacity==14000 && c.items.get(Items.titanium)==0 && c.items.get(Items.thorium)==0,
+            "pay for exactly one vault");
+        c.items.set(Items.titanium,3000);
+        fill(false);
+        expect(Depot.layout(c)==ring && c.storageCapacity==14600 && Depot.expand(c)==null,
+            "only two permanent containers while waiting for thorium");
+        c.items.set(Items.thorium,1800);
+        fill(false);
+        expect(Depot.layout(c)==ring && ring.allMatch(s->s.installed(c)) && c.storageCapacity==21600,
+            "finish the original ring after resupply");
+    }
+
+    static void mismatch(){
+        yard();
+        var c=us.core();
+        var rotated=Depot.ring(c,2);
+        var aligned=rotated.find(s->s.block()==Blocks.container && s.x()<c.tile.x);
+        world.tile(aligned.x(),aligned.y()).setBlock(aligned.block(),us,0);
+        // A different legacy container touches the core, but matches no permitted rotation.
+        world.tile(43,40).setBlock(Blocks.container,us,0);
+        Building old=world.build(43,40);
+        var ring=Depot.layout(c);
+        expect(ring.allMatch(s->rotated.contains(s,false)) && Depot.x==aligned.x() && Depot.y==aligned.y(),
+            "prefer existing exact alignment and reserve its outlet");
+        fill(false);
+        expect(world.build(43,40)==old && old.items==c.items && aligned.installed(c),"retain both existing stores");
+        expect(Depot.layout(c)==ring && Depot.expand(c)==null && Depot.wanted(c)==null,
+            "do not rotate or fill arbitrary gaps");
     }
 
     /** Five live blue belts. Count accepted units including those already in transit. */
@@ -197,6 +237,8 @@ public final class DepotCheck{
         clearance();
         inlets(true);
         inlets(false);
+        partial();
+        mismatch();
         yard();
         fill(true);
         yard();

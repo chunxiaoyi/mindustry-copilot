@@ -101,18 +101,13 @@ final class CoreExpansion{
         Cut pick=null;
         Flow flow=null;
         int best=Integer.MIN_VALUE;
-        for(int turn=0;turn<4;turn++){
-            int aligned=0;
-            var ring=Depot.ring(c,turn);
-            for(var s:ring) if(Depot.linked(c,world.build(s.x(),s.y()))) aligned++;
-            for(var s:ring){
-                Cut move=inspect(c,s);
-                if(move==null) continue;
-                int score=aligned*10+s.gain(c)-move.gates.size;
-                if(score<=best) continue;
-                if(flow==null) flow=new Grid().flow();
-                if(buffered(move,c,flow)){best=score;pick=move;}
-            }
+        for(var s:Depot.layout(c)){
+            Cut move=inspect(c,s);
+            if(move==null) continue;
+            int score=s.gain(c)-move.gates.size;
+            if(score<=best) continue;
+            if(flow==null) flow=new Grid().flow();
+            if(buffered(move,c,flow)){best=score;pick=move;}
         }
         if(pick==null) return false;
         Seq<BuildPlan> turns=new Seq<>();
@@ -127,7 +122,7 @@ final class CoreExpansion{
         if(work==null) return false;
         if(!Pilot.queueEmpty()) return false;
         var s=work.slot;
-        boolean ready=!building && state.tick<stop && c.healthf()>=0.9f && Depot.funded(s.block()) &&
+        boolean ready=!building && state.tick<stop && c.healthf()>=0.9f && Depot.layout(c).contains(s,true) && Depot.funded(s.block()) &&
             work.gates.allMatch(g->g.ours() && g.belt.rotation==(g.dir+2)%4) &&
             work.tail.allMatch(CoreExpansion::belt) && s.free(true) &&
             !Groups.unit.contains(u->u.team==state.rules.waveTeam && u.within(c,33*tilesize));

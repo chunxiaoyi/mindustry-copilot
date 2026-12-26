@@ -45,6 +45,7 @@ public class Solo extends Algo{
     private final MainLine main = new MainLine(this);
     private final FrontSupport support = new FrontSupport();
     private final CoreExpansion storage=new CoreExpansion();
+    private final DrillUpgrade drillUpgrade=new DrillUpgrade();
 
     /** Whether the turrets would hold so many times what the next waves bring, with shells in them and nothing lost lately. */
     boolean spare(float times){
@@ -123,6 +124,7 @@ public class Solo extends Algo{
         GunRow.reset();
         support.reset();
         storage.reset();
+        drillUpgrade.reset();
         main.resetIdle();
         fuel=new OilSteam();
         industry = new LocalIndustry();
@@ -140,6 +142,7 @@ public class Solo extends Algo{
         Unit builder = player.unit();
         if(core == null || builder == null || player.dead()) return;
         if(storage.resume(core)) return;
+        if(drillUpgrade.resume(core)) return;
         int builderId = builder.id;
         if(board.managed) industry.outlook(board,core,this);
         if(!Blaze.tiles().isEmpty()) support.fire();
@@ -265,6 +268,7 @@ public class Solo extends Algo{
         if(support.shore(this, core)) return;
         if(hand && main.prepare(core,false)) return;
         if(board.canExpand() && industry.expand(core)) return;
+        if(drillUpgrade.begin(core)) return;
         if(priced){
             int rich = 0;
             for(String i : new String[]{"graphite", "titanium", "silicon"}) if(core.items.get(content.item(i)) > 1500) rich++;
@@ -1504,7 +1508,7 @@ public class Solo extends Algo{
     @Nullable Better better(CoreBuild core, int many){
         Seq<Building> old = new Seq<>();
         Drill to = null;
-        for(Building b : player.team().data().buildings) if(b instanceof Drill.DrillBuild d && d.dominantItem != null){
+        for(Building b : player.team().data().buildings) if(b instanceof Drill.DrillBuild d && DrillUpgrade.eligible(d)){
             for(Block x : content.blocks()) if(x instanceof Drill n && n.size == b.block.size && n.tier > ((Drill)b.block).tier && n.consPower == null && n.buildVisibility == BuildVisibility.shown && Plan.available(n) == null && (to == null || n.tier >= to.tier)) to = n;
             if(to != null && ((Drill)b.block).tier < to.tier) old.add(b);
         }
