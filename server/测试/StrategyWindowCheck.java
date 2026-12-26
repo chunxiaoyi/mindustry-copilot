@@ -12,7 +12,8 @@ import static mindustry.Vars.*;
 public final class StrategyWindowCheck{
     private static class Forecast extends Solo{
         float air=2,land=2;
-        @Override float at(boolean sky,int wave){return sky?air:land;}
+        int reads;
+        @Override float at(boolean sky,int wave){reads++;return sky?air:land;}
     }
 
     static void window(){
@@ -36,9 +37,18 @@ public final class StrategyWindowCheck{
         expect(Solo.turrets().size==count && !solo.spare(1),"legacy 4-gun gate");
         for(int i=0;i<3;i++) logic.update();
         expect(solo.industrySafe(w),"ready three "+w.status()+" ready="+Solo.turrets().count(t->t.hasAmmo() && t.enabled));
+        var shared=new MainLine(solo);
+        var first=shared.forecast(c,2);
+        int checks=solo.reads;
+        expect(first==shared.forecast(c,2) && checks==solo.reads && !first.due() && first.publish(w),
+            "same frame must use the same bid");
+        state.tick++;
         state.wavetime=60*60;
         solo.air=1.5f;
         expect(!solo.industrySafe(w),"cannot borrow MainLine margin");
+        var urgent=shared.forecast(c,2);
+        expect(urgent!=first && urgent.air() && urgent.due() && !urgent.publish(w),"industry borrowed urgent time");
+        state.tick++;
         solo.air=.25f;
         expect(!solo.industrySafe(w),"uncovered air");
         solo.air=2;
@@ -49,17 +59,26 @@ public final class StrategyWindowCheck{
         expect(!solo.industrySafe(w),"empty gun");
         ((TurretBuild)world.build(20,40)).handleStack(Items.copper,10,Seat.player.unit());
         for(int i=0;i<3;i++) logic.update();
-        expect(solo.industrySafe(w),"ready four");
+        state.tick++;
+        expect(solo.industrySafe(w),"ready four "+w.status());
+        state.tick++;
         solo.land=.5f;
         expect(!solo.industrySafe(w),"more guns, weak route");
         var bill=new ObjectFloatMap<mindustry.type.Item>();
         bill.put(Items.copper,11000);
-        w.bid(3,120,bill);
-        expect(!w.assess(3,149,"late"),"ignored reinforcement wait");
+        var paid=new MainLine.Offer("test",()->false);
+        paid.takes.put(Items.copper,11000);
+        var due=new MainLine.Forecast(3,false,true,149f/60,true,null,1,null,1,paid,.9f,2,null);
+        expect(due.due() && !due.publish(w),"ignored reinforcement wait");
         var pieces=new Seq<BuildPlan>();
         for(int i=0;i<30;i++) pieces.add(new BuildPlan(38+i,50,0,Blocks.copperWallLarge));
-        expect(w.assess(3,180,"priced") && !w.fits(c,pieces,true),"material conflict");
-        expect(w.assess(0,100,"bounded") && w.fits(c,pieces,true) && !w.fits(c,pieces,false),"segment/whole");
+        expect(w.update(3,180,30,"priced",bill) && !w.fits(c,pieces,true),"material conflict");
+        expect(w.update(0,100,16,"bounded",bill) && w.fits(c,pieces,true) && !w.fits(c,pieces,false),"segment/whole");
+        b.outlook(true,null,0);
+        expect(b.canExpand(),"fresh lease");
+        state.wave++;
+        expect(!b.canExpand() && !w.fits(c,pieces,true),"lease crossed a wave");
+        w.update(0,100,16,"bounded",bill);
         state.tick+=61*16;
         expect(!w.fits(c,pieces,true),"expired");
         state.rules.waves=false;

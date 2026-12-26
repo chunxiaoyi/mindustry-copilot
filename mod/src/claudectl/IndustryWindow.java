@@ -12,46 +12,34 @@ import static mindustry.Vars.*;
 final class IndustryWindow{
     static final boolean enabled=Boolean.parseBoolean(System.getProperty("claudectl.industrialWindow","true"));
     static final boolean trace=Boolean.getBoolean("claudectl.strategyTrace");
-    private double until=-1,quoted=-1,nextLog;
+    private double until=-1,nextLog;
     private final ItemSeq defense=new ItemSeq();
-    private float response;
-    private int gap;
+    private int wave;
     private String reason="unrated";
 
     void reset(){
-        until=quoted=-1;
         nextLog=0;
+        close("unrated");
+    }
+
+    boolean close(String why){
+        until=-1;
+        reason=why;
         defense.clear();
-        reason="unrated";
+        return false;
     }
 
-    // Keep the most recent real, non-accelerated reinforcement bid. Its
-    // material wait is meaningful only for the wave it was priced for.
-    void bid(int wave,float seconds,arc.struct.ObjectFloatMap<mindustry.type.Item> bill){
-        gap=wave;
-        quoted=state.tick;
-        response=seconds;
+    // A unit conversion and a snapshot, never another threat estimate.
+    boolean update(int gap,float horizon,float slack,String why,arc.struct.ObjectFloatMap<mindustry.type.Item> bill){
         defense.clear();
-        if(wave>0) for(var e:bill) defense.add(e.key,(int)Math.ceil(e.value));
+        if(gap>0) for(var e:bill) defense.add(e.key,(int)Math.ceil(e.value));
+        wave=state.wave;
+        until=slack>0?state.tick+60*slack:-1;
+        reason=why+" wave="+gap+" horizon="+Math.round(horizon)+"s usable="+Math.round(Math.max(0,slack))+"s";
+        return slack>0;
     }
 
-    static float budget(float seconds,float reinforce){
-        // MainLine's one-gun arrival + first load, and the same 30s due margin.
-        return Math.max(0,seconds-Math.max(54,reinforce)-30);
-    }
-
-    boolean assess(int wave,float seconds,String why){
-        if(quoted>state.tick || state.tick-quoted>1800 || gap!=wave || wave<=0){
-            defense.clear();
-            response=0;
-        }
-        float left=budget(seconds,response);
-        until=left>0?state.tick+60*left:-1;
-        reason=why+" wave="+wave+" horizon="+Math.round(seconds)+"s usable="+Math.round(left)+"s";
-        return left>0;
-    }
-
-    boolean open(){return until>=state.tick && until>=0;}
+    boolean open(){return until>state.tick && wave==state.wave;}
     String status(){return reason;}
 
     boolean fits(CoreBuild core,Seq<BuildPlan> plans,boolean pausable){

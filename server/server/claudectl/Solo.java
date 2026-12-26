@@ -69,31 +69,17 @@ public class Solo extends Algo{
         return margin*(1f+rich*.5f);
     }
 
-    /** Score the weakest ground entry and air independently. A missing
-     * forecast is not an unlimited safe interval. Never retarget a row. */
+    /** Admission and construction consume the same wave, time and bill.
+     * Only the defense owner may point the row at the selected route. */
     boolean industrySafe(IndustryWindow window){
         if(!IndustryWindow.enabled || !state.rules.waveTimer) return spare(1f);
         var guns=turrets();
         if(Leaks.now>0 || judged>=2 && calm<1 || guns.isEmpty() ||
-            guns.count(t->!t.enabled || !t.hasAmmo())>guns.size/8)
-            return window.assess(0,0,"unready");
+            guns.count(t->!t.enabled || !t.hasAmmo())>guns.size/8) return window.close("unready");
         var saved=GunRow.aim;
         try{
-            float sober=Math.min(1f,1.5f/trust);
-            if(state.enemies>0 && state.wave>0 &&
-                !(Math.min(at(false,state.wave-1),at(true,state.wave-1))*sober>=1))
-                return window.assess(state.wave-1,0,"active");
-            float required=Math.max(1f/sober,defenseMargin(player.team().core()));
-            float seconds=Math.max(0,state.wavetime/60);
-            boolean known=false;
-            for(int w=state.wave;w<=state.wave+ahead;w++){
-                float ground=at(false,w),air=at(true,w);
-                known|=Float.isFinite(ground) || Float.isFinite(air);
-                if(!(Math.min(ground,air)>=required))
-                    return window.assess(w,seconds,air<ground?"air":"ground");
-                seconds+=Math.max(0,state.rules.waveSpacing/60);
-            }
-            return window.assess(0,known?seconds:0,known?"bounded":"unknown");
+            var core=player.team().core();
+            return main.forecast(core,defenseMargin(core)).publish(window);
         }finally{
             GunRow.aim=saved;
         }
@@ -205,6 +191,8 @@ public class Solo extends Algo{
         int builderId = builder.id;
         if(board.managed){
             board.territory.confirm(Neck.found());
+            // Settle the previous wave once before either consumer quotes it.
+            if(IndustryWindow.enabled && priced && state.rules.waves && state.rules.waveTimer) learn();
             industry.outlook(board,core,this);
             if(lineUpgrade.resume(core)) return;
         }

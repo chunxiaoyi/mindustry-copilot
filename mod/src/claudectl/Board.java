@@ -60,17 +60,21 @@ public class Board{
     /** Set by the combat planner once per decision, read by the other jobs.
      * Maintenance and emergencies remain eligible while expansion is paused. */
     private double expandUntil=-1;
+    private int expandWave;
     Item shortOf;
     int target;
 
     void outlook(boolean secure,@Nullable Item item,int count){
         expandUntil=secure?state.tick+180:-1;
+        expandWave=state.wave;
         shortOf=item;
         target=count;
     }
 
     boolean canExpand(){
-        return !managed || (state.tick<=expandUntil && Role.now==Role.ALONE);
+        return !managed || (state.tick<=expandUntil && Role.now==Role.ALONE &&
+            (!IndustryWindow.enabled || !state.rules.waves || !state.rules.waveTimer ||
+                expandWave==state.wave && window.open()));
     }
 
     boolean defer(Need n){

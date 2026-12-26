@@ -117,6 +117,7 @@ final class LocalIndustry{
         }
         boolean secure=core.items.get(Items.copper)>=450 && core.healthf()>=0.9f &&
             (!state.rules.waves || (Leaks.now==0 && solo.industrySafe(board.window)));
+        if(IndustryWindow.enabled && !secure && board.window.open()) board.window.close("core or breach");
         var chosen=plan.goals.find(g->plan.available(g,core) && !board.recovery.waiting(g.item()));
         board.outlook(secure,chosen==null?null:chosen.item(),chosen==null?0:chosen.target());
         if(SupplyPlan.trace && (state.tick>=traceAt || state.tick<traceAt-900)){

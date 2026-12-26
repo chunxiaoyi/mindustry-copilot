@@ -177,12 +177,84 @@ final class MainLine{
         return guns;
     }
 
-    /** The first wave to come that the turrets don't get through, the one that is here included; 0 when the next dozen is no trouble. */
-    private int breaks(float enough){
-        if(state.enemies > 0 && state.wave > 1 && Math.min(s.at(true, state.wave - 1), s.at(false, state.wave - 1)) < 0.8f) return state.wave - 1;
-        for(int w = state.wave; w <= state.wave + 12; w++) if(Math.min(s.at(true, w), s.at(false, w)) < enough) return w;
-        return 0;
+    /** One natural-wave decision shared by defense and industry. All times
+     * are game minutes. Calling a wave early is a separate optional bid. */
+    record Forecast(int wave,boolean air,boolean known,float left,boolean established,
+                    ItemTurret preferred,int requested,ItemTurret kind,int need,
+                    Offer line,float up,float ready,Neck aim){
+        static final float allowance=.5f;
+        // No observed gap still needs time for a first response at the
+        // edge of the inspected waves. Do not lend an infinite horizon.
+        float slack(){return left-(need>0?ready:.9f)-allowance;}
+        boolean due(){return need>0 && slack()<=0;}
+        boolean publish(IndustryWindow dest){
+            String why=!known?"unknown":wave==0?"bounded":air?"air":"ground";
+            return dest.update(wave,left*60,known?slack()*60:0,why,line.takes);
+        }
     }
+
+    private Forecast shared;
+    private double sharedTick=-1;
+    private int sharedWave;
+    private float sharedMargin;
+    private CoreBuild sharedCore;
+
+    Forecast forecast(CoreBuild core,float enough){
+        this.core=core;
+        if(shared!=null && sharedTick==state.tick && sharedCore==core && sharedWave==state.wave &&
+            sharedMargin==enough) return shared;
+        boolean known=false,air=false;
+        int wave=0;
+        int first=state.enemies>0 && state.wave>1?state.wave-1:state.wave;
+        for(int w=first;w<=state.wave+12;w++){
+            float sky=s.at(true,w),ground=s.at(false,w);
+            known|=Float.isFinite(sky) || Float.isFinite(ground);
+            if(!(Math.min(sky,ground)>=(w<state.wave?.8f:enough))){
+                air=sky<ground;
+                wave=w;
+                break;
+            }
+        }
+        boolean established=GunRow.established(core);
+        ItemTurret kind = s.liked instanceof ItemTurret t && (!established || !GunRow.starter(t)) &&
+            (wave == 0 || (air ? t.targetAir : t.targetGround)) ? t : (ItemTurret)(established?Blocks.salvo:Blocks.duo);
+        int need = wave == 0 ? 0 : s.count(kind, wave, enough, core, !air, air);
+        // A clear lookahead is a lower bound. Never lend time beyond it.
+        float left=wave==0?until(state.wave+13):wave<state.wave?0:Math.max(0,until(wave));
+        ItemTurret original=kind;
+        int base=need;
+        Offer line = new Offer("guns", () -> s.gun(core)).block(kind, need);
+        float up = 0.8f + 0.1f * need, ready = up + later(line, null);
+        // Try cheaper effective alternatives only for a real, late defense bid.
+        if(Solo.shells && need > 0 && ready > left){
+            for(Block b : content.blocks()){
+                if(!(b instanceof ItemTurret t) || t == kind || established && GunRow.starter(t) || t.size > 3 ||
+                    (air ? !t.targetAir : !t.targetGround) || Plan.available(t) != null || Solo.ammo(t, core) == null) continue;
+                int n = s.count(t, wave, enough, core, !air, air);
+                Offer o = new Offer("guns", () -> s.gun(core)).block(t, n);
+                float r = 0.8f + 0.1f * n + later(o, null) + (n >= 40 ? 10 : 0);
+                if(r >= ready * 0.8f) continue;
+                ready = r;
+                up = 0.8f + 0.1f * n;
+                line = o;
+                need = n;
+                kind = t;
+            }
+        }
+        sharedTick=state.tick;
+        sharedWave=state.wave;
+        sharedCore=core;
+        sharedMargin=enough;
+        shared=new Forecast(wave,air,known,left,established,original,base,kind,need,line,up,ready,GunRow.aim);
+        if(IndustryWindow.trace && Auto.board.managed && (state.tick>=traceAt || state.tick<traceAt-600)){
+            traceAt=state.tick+600;
+            Auto.log("strategy","forecast","wave="+wave+" air="+air+" horizon="+Math.round(left*60)+
+                "s need="+need+" ready="+Math.round(ready*60)+"s slack="+Math.round(shared.slack()*60)+"s");
+        }
+        return shared;
+    }
+
+    private double traceAt;
 
     boolean run(CoreBuild core, float enough){
         this.core = core;
@@ -190,14 +262,12 @@ final class MainLine{
         var installed = Solo.turrets();
         int guns = installed.size, dry = installed.count(t -> !t.hasAmmo() && Solo.ammo((ItemTurret)t.block, core) != null);
         int empty = GunInvestment.enabled ? installed.count(t -> !t.hasAmmo()) : dry;
-        int wave = breaks(enough);
-        //a gun that doesn't reach who breaks through is no gun
-        boolean air = wave > 0 && s.at(true, wave) < s.at(false, wave);
-        boolean established=GunRow.established(core);
-        ItemTurret kind = s.liked instanceof ItemTurret t && (!established || !GunRow.starter(t)) &&
-            (wave == 0 || (air ? t.targetAir : t.targetGround)) ? t : (ItemTurret)(established?Blocks.salvo:Blocks.duo);
-        int need = wave == 0 ? 0 : s.count(kind, wave, enough, core, !air, air);
-        float left = wave == 0 ? 99 : Math.max(0, until(wave));
+        Forecast f=forecast(core,enough);
+        GunRow.aim=f.aim;
+        int wave=f.wave, need=f.requested;
+        boolean established=f.established;
+        ItemTurret kind=f.preferred;
+        float left=wave==0?99:f.left;
 
         without.setLength(0);
         Seq<Offer> l = new Seq<>();
@@ -233,7 +303,7 @@ final class MainLine{
         //waves that can be called early: the one worth getting ready for, and all until there in one go
         leap = 0;
         boolean jump = false;
-        if(Skip.on() && (need == 0 || left > 2.5f)){
+        if(Skip.on() && !f.due() && (need == 0 || left > 2.5f)){
             int n = jump(kind, enough, core);
             if(leap > 0 && n > 0 && n >= need){
                 need = n;
@@ -242,32 +312,25 @@ final class MainLine{
             //growing comes first, but only what is paid back while there are still waves to skip
         }
 
-        //when the guns could stand: their price, putting them up, and the way of the first shells
-        Offer line = new Offer("guns", () -> s.gun(core)).block(kind, need);
-        float up = 0.8f + 0.1f * need, ready = up + later(line, null);
-        //the best kind is no use when it can't stand in time: then the one that can, made of what there is plenty of
-        s.force = null;
-        if(Solo.shells && need > 0 && !jump && ready > left){
-            for(Block b : content.blocks()){
-                if(!(b instanceof ItemTurret t) || t == kind || established && GunRow.starter(t) || t.size > 3 ||
-                    (air ? !t.targetAir : !t.targetGround) || Plan.available(t) != null || Solo.ammo(t, core) == null) continue;
-                int n = s.count(t, wave, enough, core, !air, air);
-                Offer o = new Offer("guns", () -> s.gun(core)).block(t, n);
-                float r = 0.8f + 0.1f * n + later(o, null) + (n >= 40 ? 10 : 0);
-                if(r >= ready * 0.8f) continue;
-                ready = r;
-                up = 0.8f + 0.1f * n;
-                line = o;
-                need = n;
-                kind = t;
-                s.force = t;
-            }
+        // A voluntary jump never extends the natural deadline for industry.
+        Offer line;
+        float up,ready;
+        s.force=null;
+        if(jump){
+            line=new Offer("guns",()->s.gun(core)).block(kind,need);
+            up=.8f+.1f*need;
+            ready=up+later(line,null);
+            left=99;
+        }else{
+            line=f.line;
+            up=f.up;
+            ready=f.ready;
+            need=f.need;
+            kind=f.kind;
+            if(kind!=f.preferred) s.force=kind;
         }
-        if(IndustryWindow.enabled && !jump && Auto.board.managed)
-            Auto.board.window.bid(need>0?wave:0,ready*60,line.takes);
-        if(jump) left = 99;
-        boolean more = guns < (core.items.get(Items.copper) > Math.min(2500, core.storageCapacity * 0.8f) ? 200 : 120) && dry <= 2 + guns / 4 && (guns < Solo.hands || s.byHand() < Solo.hands), due = need > 0 && left <= ready + 0.5f;
-        if(state.tick - told > 60 * 60) tell(guns, left, need, kind, ready, l);
+        boolean more = guns < (core.items.get(Items.copper) > Math.min(2500, core.storageCapacity * 0.8f) ? 200 : 120) && dry <= 2 + guns / 4 && (guns < Solo.hands || s.byHand() < Solo.hands), due = !jump && f.due();
+        if(state.tick - told > 60 * 60) tell(guns, f.left, f.need, f.kind, f.ready, l);
         if(due && more){
             //what makes the guns come sooner goes before them, as long as that is in time
             for(Offer o : l){
@@ -317,6 +380,9 @@ final class MainLine{
     private final Seq<Building> sites=new Seq<>();
 
     void resetIdle(){
+        shared=null;
+        sharedCore=null;
+        traceAt=0;
         surveyAt=leadAt=yieldUntil=0;
         lastRemoval=-1e6;
         sites.clear();
@@ -391,8 +457,8 @@ final class MainLine{
     private void tell(int guns, float left, int need, ItemTurret kind, float ready, Seq<Offer> l){
         told = state.tick;
         StringBuilder b = new StringBuilder();
-        if(leap > 0) b.append("getting ready to jump to wave ").append(leap).append(": ");
-        b.append(guns).append(" guns hold ").append(left > 90 ? "all that comes" : Strings.fixed(left, 1) + " min").append(" (air ").append(Strings.fixed(Math.min(99, s.at(true, state.wave + 3)), 2)).append(", ground ").append(Strings.fixed(Math.min(99, s.at(false, state.wave + 3)), 2)).append(')').append(need == 0 ? "" : ", " + need + " " + kind.name + " could stand in " + (ready > 90 ? "never" : Strings.fixed(ready, 1) + " min")).append(" · worth ");
+        if(leap > 0) b.append("jump candidate ").append(leap).append(", natural waves: ");
+        b.append(guns).append(" guns hold ").append(need==0?"at least ":"").append(Strings.fixed(left, 1) + " min").append(" (air ").append(Strings.fixed(Math.min(99, s.at(true, state.wave + 3)), 2)).append(", ground ").append(Strings.fixed(Math.min(99, s.at(false, state.wave + 3)), 2)).append(')').append(need == 0 ? "" : ", " + need + " " + kind.name + " could stand in " + (ready > 90 ? "never" : Strings.fixed(ready, 1) + " min")).append(" · worth ");
         float max = 0;
         for(Item i : content.items()) max = Math.max(max, price.get(i, 0f));
         for(String i : new String[]{"copper", "lead", "graphite", "silicon", "titanium"}) b.append(i, 0, 2).append(' ').append(Math.round(100 * price.get(content.item(i), 0f) / Math.max(1e-9f, max))).append(' ').append('(').append(core.items.get(content.item(i))).append('+').append(Math.round(s.income(content.item(i)))).append(") ");
