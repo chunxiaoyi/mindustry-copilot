@@ -43,7 +43,7 @@ class GunRow{
     /** it looks after something that lies outside the line, and nothing else */
     boolean post;
 
-    private GunRow(int x, int y, int d, int size, int length){
+    GunRow(int x, int y, int d, int size, int length){
         this.x = x;
         this.y = y;
         this.d = d;
@@ -88,13 +88,29 @@ class GunRow{
 
     /** Ground that is kept for turrets still to come. */
     static boolean holds(int x, int y){
+        return holds(x, y, false);
+    }
+
+    private static boolean holds(int x, int y, boolean restoringWall){
         if(CoreSide.holds(x, y) || Depot.holds(x, y)) return true;
-        if(!own && Seal.holds(x, y)) return true;
+        if(carrierExit(x, y)) return true;
+        if(!own && !restoringWall && Seal.holds(x, y)) return true;
         if(own || all.isEmpty() || map != world.tiles) return false;
         for(GunRow b : all){
             int ox = x - b.x, oy = y - b.y, a = ox * Geometry.d4x(b.d) + oy * Geometry.d4y(b.d), c = ox * Geometry.d4x((b.d + 1) % 4) + oy * Geometry.d4y((b.d + 1) % 4);
             //and the two tiles where its belt comes in
             if(a >= 0 && a < b.length && b.covers(c, 0) || c == 0 && a < 0 && a >= -2 && b.item == null && b != comesIn) return true;
+        }
+        return false;
+    }
+
+    /** Keep the actual payload output free, including while reserving a new belt or gun row. */
+    private static boolean carrierExit(int x, int y){
+        int r = Blocks.airFactory.size / 2 + 1;
+        for(int d = 0; d < 4; d++){
+            int cx = x - Geometry.d4x(d) * r, cy = y - Geometry.d4y(d) * r;
+            Building b = world.build(cx, cy);
+            if(b != null && b.block == Blocks.airFactory && b.team == player.team() && b.rotation == d && b.tile.x == cx && b.tile.y == cy) return true;
         }
         return false;
     }
@@ -119,20 +135,46 @@ class GunRow{
     static Seq<BuildPlan> gaps(){
         look();
         Seq<BuildPlan> l = new Seq<>();
-        if(all.isEmpty() || player.unit() == null) return l;
+        if(player.unit() == null) return l;
         for(var p : player.team().data().plans){
             if(!line(p.block, p.x, p.y) || Shelled.reached(p.block, p.x, p.y)) continue;
             arc.func.Boolf<BuildPlan> same = q -> q.x == p.x && q.y == p.y && !q.breaking;
             if(Pilot.waiting.contains(same) || Pilot.held.contains(same) || player.unit().plans.indexOf(same) >= 0) continue;
             //its own ground is free for it, a wall of the first row that lies where the second one stands is not
-            own = true;
-            boolean ok = Plan.whyNot(p.block, p.x, p.y, p.rotation, null) == null;
-            own = false;
-            if(ok && !(p.block instanceof mindustry.world.blocks.defense.Wall && holds(p.x, p.y))) l.add(new BuildPlan(p.x, p.y, p.rotation, p.block, p.config));
+            //A seal reserves land FOR walls. A different row or a core port still owns its entire footprint.
+            boolean wall = p.block instanceof mindustry.world.blocks.defense.Wall;
+            if(wall && conflicts(p.block, p.x, p.y)) continue;
+            if(mine(() -> Plan.whyNot(p.block, p.x, p.y, p.rotation, l)) == null)
+                l.add(new BuildPlan(p.x, p.y, p.rotation, p.block, p.config));
         }
-        //guns before walls, walls before the rest
-        l.sort(p -> p.block instanceof Turret ? 0 : p.block instanceof mindustry.world.blocks.defense.Wall ? 1 : 2);
+        //Close a breach and reconnect the surviving guns before replacing expensive turrets.
+        l.sort(p -> p.block instanceof mindustry.world.blocks.defense.Wall ? 0 : p.block instanceof Turret ? 2 : 1);
+        funded(l, 12);
         return l;
+    }
+
+    private static boolean conflicts(Block block, int x, int y){
+        for(int cx = Plan.lo(block, x); cx <= Plan.hi(block, x); cx++)
+            for(int cy = Plan.lo(block, y); cy <= Plan.hi(block, y); cy++)
+                if(holds(cx, cy, true)) return true;
+        return false;
+    }
+
+    /** Never queue repairs behind a gun that needs graphite we no longer have. Leave deferred plans in team history. */
+    static void funded(Seq<BuildPlan> plans, int limit){
+        CoreBuild core = player.team().core();
+        if(core == null || state.rules.infiniteResources || plans.isEmpty()) return;
+        ItemSeq used = new ItemSeq();
+        float scale = state.rules.buildCostMultiplier;
+        int n = 0;
+        next: for(BuildPlan p : plans){
+            for(ItemStack k : p.block.requirements)
+                if(used.get(k.item) + Math.round(k.amount * scale) > core.items.get(k.item)) continue next;
+            for(ItemStack k : p.block.requirements) used.add(k.item, Math.round(k.amount * scale));
+            plans.set(n++, p);
+            if(n == limit) break;
+        }
+        plans.truncate(n);
     }
 
     /** How many guns stand at the narrow way in that is held now, -1 when none is held. */
@@ -220,7 +262,7 @@ class GunRow{
     }
 
     private boolean suits(ItemTurret t){
-        return t.size == size && (item == null || t.ammoTypes.containsKey(item));
+        return t.size == size && (item == null ? !onsite || post || many() < 2 : t.ammoTypes.containsKey(item));
     }
 
     /** tiles between the outermost gun and the line: as many as three layers of large walls take, and one to spare */
@@ -340,6 +382,8 @@ class GunRow{
                 int dx = Geometry.d4x(d), dy = Geometry.d4y(d), px = Geometry.d4x((d + 1) % 4), py = Geometry.d4y((d + 1) % 4);
                 //the tile before the lane is where the belt arrives
                 if(!open(cx - dx, cy - dy, core, known, w, h)) continue;
+                //Leave a straight approach where possible. Otherwise the first belt needs a side turn or a bridge.
+                float access = open(cx - 2 * dx, cy - 2 * dy, core, known, w, h) ? 0f : 4f;
                 int n = 0;
                 float ore = 0;
                 along:
@@ -354,11 +398,11 @@ class GunRow{
                 //the wall and everything behind it stay on our side of the narrow place
                 if((outx != 0 || outy != 0) && ((mx - g.x - outx) * outx + (my - g.y - outy) * outy) / Mathf.len(outx, outy) > -(size + 3)) continue;
                 //three layers of large walls fit in between, the whole length of it: a row that runs up to the line keeps the wall thin there
-                float tight = 0;
+                float tight = access;
                 if(Seal.squares && (outx != 0 || outy != 0)){
                     float gap = Seal.off(cx, cy, cx + dx * (n - 1), cy + dy * (n - 1)) - size;
                     if(gap < 3) continue;
-                    tight = Math.max(0, room - gap) * 2.5f;
+                    tight += Math.max(0, room - gap) * 2.5f;
                 }
                 if(front != null){
                     float sees = 0;
@@ -532,6 +576,7 @@ class GunRow{
     Seq<BuildPlan> grow(ItemTurret t, int n){
         Seq<BuildPlan> l = new Seq<>();
         Seq<int[]> at = free(t);
+        if(onsite && item == null && !post) n = Math.min(n, Math.max(0, 2 - many()));
         at.truncate(n);
         int far = -1;
         for(int[] s : at) far = Math.max(far, s[2]);
@@ -541,6 +586,33 @@ class GunRow{
         for(int[] s : at){
             for(int k = 0; k < 3 && wall.any(); k++) l.add(wall.pop());
             l.add(new BuildPlan(s[0], s[1], 0, t));
+        }
+        //Try to buy the inlet and the first guns together, before further construction can cut the route.
+        CoreBuild core = player.team().core();
+        if(onsite && !post && core != null && item == null && far >= 0 && guns().isEmpty()){
+            try{
+                Seq<BuildPlan> supplied = store(core, new Seq<>(), null, l, far);
+                if(supplied != null){
+                    boolean paid = true;
+                    if(!state.rules.infiniteResources) for(ItemStack cost : Plan.cost(supplied).toSeq())
+                        if(core.items.get(cost.item) < cost.amount) paid = false;
+                    if(paid && Gives.meets(supplied, true) == null){
+                        Flow flow = new Flow(supplied, null);
+                        boolean reaches = true;
+                        for(int[] s : at){
+                            Flow.Node gun = flow.at(s[0], s[1]);
+                            if(gun == null || (Flow.gets(gun) & Flow.bit(item)) == 0) reaches = false;
+                        }
+                        if(reaches){
+                            rememberSource(supplied, true);
+                            return supplied;
+                        }
+                    }
+                }
+            }catch(CmdError unavailable){
+                //A local drill or an existing belt can still serve the first pair. No expansion until that works.
+            }
+            item = null;
         }
         return l;
     }
@@ -558,7 +630,11 @@ class GunRow{
         look();
         for(GunRow b : all){
             //its line was shot to pieces or never came to be
-            if(b.item != null && state.tick - b.since > 60 * 150 && b.guns().any() && !b.runs()) b.item = null;
+            if(b.item != null && state.tick - b.since > 60 * 150 && b.guns().any() && !b.runs()){
+                //An empty core produces no flow. Keep the tap while the lane drains so it can switch safely.
+                Building tap = b.source == -1 ? null : world.build(b.source);
+                if(tap == null || tap.config() != b.item || world.build(b.x, b.y) == null || player.team().core().items.has(b.item)) b.item = null;
+            }
             if((b.item == null && b.guns().size >= 2 || b.thirsty()) && b.held() && state.tick >= b.later) return b;
         }
         return null;
@@ -685,6 +761,7 @@ class GunRow{
                     throw new Dear("the belt costs " + Math.round(cost) + " copper, that is too much yet");
                 }
             }
+            rememberSource(l, had == null);
             failed = 0;
             return l;
         }catch(Dear e){
@@ -843,13 +920,82 @@ class GunRow{
 
     static final boolean stored = !Boolean.getBoolean("claudectl.nostore");
 
+    private int source = -1;
+
+    void rememberSource(Seq<BuildPlan> plans, boolean first){
+        BuildPlan tap = plans.find(p -> p.block == Blocks.unloader);
+        //Any second feed makes the row ineligible, including a branch from a passing belt.
+        source = first && tap != null ? Point2.pack(tap.x, tap.y) : -1;
+    }
+
+    /** Switch only a depleted, dedicated core line built by this player. A live branch or edited config vetoes it. */
+    boolean reserveAmmo(CoreBuild core){
+        if(source == -1 || item == null || !held() || core.items.get(item) >= 120) return false;
+        Item next = item == Items.metaglass ? Items.lead : Items.copper;
+        if(next == item || core.items.get(next) < 800) return false;
+        Building tap = world.build(source);
+        if(tap == null || tap.block != Blocks.unloader || tap.config() != item || !Deed.holds(tap)) return false;
+        Seq<Turret.TurretBuild> line = guns();
+        if(line.isEmpty() || line.contains(b -> !(b.block instanceof ItemTurret t) || !t.ammoTypes.containsKey(next))) return false;
+        if(core.items.get(item) > 0 && !line.contains(b -> !b.hasAmmo())) return false;
+        if(!dedicated(tap, next, line) || !Gate.pass(true)) return false;
+        Item old = item;
+        Call.tileConfig(player, tap, next);
+        if(tap.config() != next) return false;
+        Deed.take(tap, "solo");
+        item = next;
+        since = state.tick;
+        measured = -1e9;
+        Gives.forget();
+        Auto.log("solo", "ammunition", old.name + " to " + next.name + " for the " + this);
+        return true;
+    }
+
+    private boolean dedicated(Building tap, Item next, Seq<Turret.TurretBuild> line){
+        int ux = tap.tile.x, uy = tap.tile.y;
+        Flow flow = new Flow(Seq.with(new BuildPlan(ux, uy, tap.rotation, tap.block, next)), null);
+        Flow.Node root = flow.at(ux, uy);
+        long bit = Flow.bit(next);
+        if(root == null || root.items != bit || root.set != 0 || root.shut) return false;
+        ObjectMap<Flow.Node, Seq<Flow.Node>> edges = new ObjectMap<>();
+        for(Flow.Node n : flow.nodes) for(int i = 0; i < n.from.size; i++)
+            if((n.fromItems.get(i) & bit) != 0) edges.get(n.from.get(i), Seq::new).add(n);
+        Seq<Flow.Node> open = Seq.with(root);
+        ObjectSet<Flow.Node> seen = new ObjectSet<>();
+        int reached = 0;
+        while(open.any()){
+            Flow.Node n = open.pop();
+            if(!seen.add(n)) continue;
+            if(n != root && !Flow.carrier(n.block)){
+                if(!(n.build instanceof Turret.TurretBuild t) || !line.contains(t)) return false;
+                reached++;
+                continue;
+            }
+            if(n != root && (n.build == null || n.items != bit || (Flow.present(n.build) & ~bit) != 0)) return false;
+            Seq<Flow.Node> downstream = edges.get(n);
+            if(downstream == null) return false;
+            open.addAll(downstream);
+        }
+        return reached > 0 && seen.contains(flow.at(x, y));
+    }
+
     /** A belt from an unloader at the core, when there lies more of what these guns shoot than is needed. @param into the belt that is there, null for the lane itself */
     private @Nullable Seq<BuildPlan> store(CoreBuild core, Seq<Turret.TurretBuild> guns, @Nullable Building into){
+        return store(core, guns, into, new Seq<>(), 0);
+    }
+
+    private @Nullable Seq<BuildPlan> store(CoreBuild core, Seq<Turret.TurretBuild> guns, @Nullable Building into, Seq<BuildPlan> pending, int far){
         if(!stored || Plan.available(Blocks.unloader) != null || !Plan.pays(Blocks.unloader, 2) || !core.within(x * tilesize, y * tilesize, 80 * tilesize)) return null;
         Item with = null;
-        for(Item i : new Item[]{Items.graphite, Items.silicon, Items.copper}){
+        //Don't run every row on the same finite stock. A busy mine can sustain a second row on copper.
+        boolean reserve = core.items.get(Items.copper) >= core.storageCapacity * 0.7f &&
+            all.contains(b -> b != this && b.source != -1 && (b.item == Items.silicon || b.item == Items.graphite));
+        for(Item i : reserve ? new Item[]{Items.metaglass, Items.copper, Items.graphite, Items.silicon}
+                             : new Item[]{Items.metaglass, Items.graphite, Items.silicon, Items.copper}){
+            if(i == Items.metaglass && guns.contains(t -> t.block != Blocks.scatter)) continue;
+            if(pending.contains(p -> p.block instanceof ItemTurret t && (!t.ammoTypes.containsKey(i) || i == Items.metaglass && t != Blocks.scatter))) continue;
             if(into != null && i != item || guns.contains(t -> !(t.block instanceof ItemTurret k) || !k.ammoTypes.containsKey(i))) continue;
-            if(core.items.get(i) < Math.min(i == Items.copper ? 2000 : 2500, core.storageCapacity * 0.5f)) continue;
+            if(core.items.get(i) < Math.min(i == Items.metaglass ? 240 : i == Items.copper ? 2000 : 2500, core.storageCapacity * 0.5f)) continue;
             with = i;
             break;
         }
@@ -857,8 +1003,7 @@ class GunRow{
         Item i = with;
         own = Depot.open = true;
         try{
-            Seq<BuildPlan> l = new Seq<>();
-            int far = 0;
+            Seq<BuildPlan> l = new Seq<>(pending);
             for(int[] s : slots()) if(world.build(s[0], s[1]) instanceof Turret.TurretBuild) far = Math.max(far, s[2]);
             lay(far, l);
             Grid g = new Grid();
@@ -897,6 +1042,7 @@ class GunRow{
     /** So much lies in the core that a belt out of it is worth the unloader. */
     private boolean rich(CoreBuild core, Seq<Turret.TurretBuild> guns){
         if(Plan.available(Blocks.unloader) != null || !Plan.pays(Blocks.unloader, 2)) return false;
+        if(core.items.get(Items.metaglass) >= 240 && !guns.contains(t -> t.block != Blocks.scatter)) return true;
         for(Item i : new Item[]{Items.graphite, Items.silicon, Items.copper}) if(core.items.get(i) >= (i == Items.copper ? core.storageCapacity * (Depot.stands() ? 0.7f : 9f) : Math.min(2500, core.storageCapacity * 0.5f)) && !guns.contains(t -> !(t.block instanceof ItemTurret k) || !k.ammoTypes.containsKey(i))) return true;
         return false;
     }

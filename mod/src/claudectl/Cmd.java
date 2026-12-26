@@ -755,6 +755,7 @@ public class Cmd{
         Seq<BuildPlan> want = new Seq<>(), ok = new Seq<>();
         String head = null;
         boolean front = a.flag("first");
+        boolean funded = verb.equals("rebuild") && a.flag("funded");
         boolean checked = false, mixed = a.flag("mixed");
         if(a.flag("anyway")) b.anyway = true;
 
@@ -1061,6 +1062,7 @@ public class Cmd{
             else no.get(want.size > 1 ? w.replaceAll(" at \\d+,\\d+$", "") : w, Seq::new).add(p.x + "," + p.y);
         }
         if(verb.equals("rebuild") && !checked){
+            if(funded) GunRow.funded(ok, 40);
             //something else stands there now: that loss is over
             if(!dry) for(var it = player.team().data().plans.iterator(); it.hasNext(); ){
                 var p = it.next();

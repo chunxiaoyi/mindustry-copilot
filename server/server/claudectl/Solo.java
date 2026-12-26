@@ -185,6 +185,10 @@ public class Solo extends Algo{
             Auto.log(name, what, bad || part ? (part ? "in part: " : "did not work: ") + first(sent.out.toString()) + why(sent.out.toString()) : "ordered: " + first(sent.out.toString()));
             sent = null;
         }
+        if(may("ammunition")){
+            notBefore.put("ammunition", state.tick + 180);
+            for(GunRow row : GunRow.all) if(row.reserveAmmo(core)) break;
+        }
         if(Guard.off){
             if(rescue(core)) return;
         }else guard.run(board);
@@ -198,7 +202,9 @@ public class Solo extends Algo{
         }
         //a gap in the line lets everything through: it comes before whatever else is under way
         //one pair of hands does it all: under fire there is a gap every few seconds, and after each the guns get their turn
-        if(!turn && state.tick >= notBefore.get("line", -1e9) && GunRow.gaps().any() && order("line", "rebuild line first")){
+        //A large job can keep the queue busy for minutes. Offer the front a short turn even then.
+        if((!turn || !Pilot.queueEmpty() && may("busy line")) && may("line") && GunRow.gaps().any() && order("line", "rebuild line first")){
+            notBefore.put("busy line", state.tick + 60 * 12);
             turn = share;
             return;
         }
@@ -221,7 +227,7 @@ public class Solo extends Algo{
 
         if(player.team().data().plans.size > 0 && state.tick - lastRebuild > 1800){
             lastRebuild = state.tick;
-            if(order("rebuild", "rebuild")) return;
+            if(order("rebuild", "rebuild funded")) return;
         }
         if(feed(core)) return;
         if(priced){
@@ -783,7 +789,7 @@ public class Solo extends Algo{
 
     /**
      * Small flyers that dig copper and lead by themselves and carry shells and materials when something is short. Their factory
-     * stands in a square of its own with solar panels around it, so it needs no line and no belt: what it eats is brought by hand.
+     * takes power from coal where possible, otherwise from a ring of panels. Materials are brought by hand.
      */
     private boolean workers(CoreBuild core){
         if(!(Blocks.airFactory instanceof UnitFactory f) || Plan.available(f) != null || UnitTypes.mono.isBanned() || !UnitTypes.mono.unlockedNowHost()) return false;
@@ -822,12 +828,26 @@ public class Solo extends Algo{
             Tile at = yard(core, pit, f);
             if(at == null) return false;
             try{
-                Cmd.handed = Spot.lit(new BuildPlan(at.x, at.y, 0, f, UnitTypes.mono), f.consPower.usage * 60f, pit.x, pit.y, i -> core.items.get(i));
+                BuildPlan factory = new BuildPlan(at.x, at.y, 0, f, UnitTypes.mono);
+                Seq<BuildPlan> plant = Spot.lit(factory, f.consPower.usage * 60f, pit.x, pit.y, i -> core.items.get(i));
+                //The last power node often lands directly in front of the output. A finished payload cannot leave there.
+                int exit = -1;
+                for(int dir = 0; dir < 4; dir++){
+                    int x = at.x + Geometry.d4x(dir) * (f.size / 2 + 1), y = at.y + Geometry.d4y(dir) * (f.size / 2 + 1);
+                    if(Plan.whyNot(Blocks.copperWall, x, y, 0, plant) == null){
+                        exit = dir;
+                        break;
+                    }
+                }
+                if(exit < 0) throw new CmdError("no free exit for the carriers");
+                factory.rotation = exit;
+                Cmd.handed = plant;
             }catch(CmdError e){
                 misses.increment("carriers");
                 return quiet("carriers", e.getMessage());
             }
-            return order("carriers", "handed factory for small carriers, its power from " + gens + " generators on the coal at " + pit.x + "," + pit.y);
+            //A bare x,y ends the description in Cmd.words and becomes an unexpected argument.
+            return order("carriers", "handed factory for small carriers, its power from " + gens + " generators on coal@" + pit.x + "," + pit.y);
         }
         if(!(Blocks.solarPanel instanceof mindustry.world.blocks.power.SolarGenerator sun) || Plan.available(sun) != null) return false;
         float light = state.rules.solarMultiplier * Math.max(0f, 1f + Attribute.light.env() - (state.rules.lighting ? state.rules.ambientLight.a : 0f));
@@ -1036,6 +1056,7 @@ public class Solo extends Algo{
     }
 
     static @Nullable Item ammo(ItemTurret t, CoreBuild core){
+        if(t == Blocks.scatter && core.items.get(Items.metaglass) >= 120 && t.ammoTypes.containsKey(Items.metaglass)) return Items.metaglass;
         Item best = null;
         float score = 0;
         //a few shells for every gun that stands make a stock: what is less goes to the ones in front
@@ -1510,7 +1531,8 @@ public class Solo extends Algo{
             Item i = null;
             for(Item o : content.items()) if(n.items == Flow.bit(o)) i = o;
             Item shell = i;
-            if(i == null || !near.contains(t -> ((ItemTurret)t.block).ammoTypes.containsKey(shell))) continue;
+            if(i == null || !near.contains(t -> ((ItemTurret)t.block).ammoTypes.containsKey(shell)
+                && (t.block != Blocks.scatter || shell == Items.metaglass || core.items.get(Items.metaglass) < 120))) continue;
             float d = b.dst(mid) / tilesize;
             if(branches && d < 60) can.add(b);
             if(d < score && d < 60){
@@ -1697,6 +1719,9 @@ public class Solo extends Algo{
     /** The weaker side gets the next one. When both are too weak they take turns: what nothing stops in the air is no reason to let everybody in at the gate. */
     boolean gun(CoreBuild core){
         float up = strength(true), low = strength(false);
+        //Ground guns can look strong against air on paper and still miss the flight path.
+        //Cover it once there is a front, but never buy anti-air on a ground-only wave list.
+        if(force == null && turrets().size >= 6 && low >= 1f && glassCover(core, 2) && gun(core, true)) return true;
         boolean air = up < low;
         if(turns && up < 1f && low < 1f) air = !lastAir;
         if(gun(core, air)){
@@ -1708,6 +1733,13 @@ public class Solo extends Algo{
         if(!gun(core, !air)) return false;
         lastAir = !air;
         return true;
+    }
+
+    private boolean glassCover(CoreBuild core, int limit){
+        if(core.items.get(Items.metaglass) < 240 || Plan.available(Blocks.scatter) != null || !Plan.pays(Blocks.scatter, 2)
+            || turrets().count(t -> t.block == Blocks.scatter) >= limit) return false;
+        for(var e : coming()) if(e.key.flying && e.key.canAttack && e.value > 0) return true;
+        return false;
     }
 
     private boolean gun(CoreBuild core, boolean air){
@@ -1755,6 +1787,10 @@ public class Solo extends Algo{
             }
         }
         //the better one is a few minutes away: nobody else gets what it is made of, and while the line holds nothing else is bought
+        if(air && force == null && glassCover(core, 6)){
+            pick = (ItemTurret)Blocks.scatter;
+            wish = null;
+        }
         if(wish != null && hope > score){
             for(ItemStack i : wish.requirements) if(!i.item.name.equals("copper") && !i.item.name.equals("lead")) keep.put(i.item, i.amount + 5);
             if(state.tick >= notBefore.get("told wish", -1e9)){
