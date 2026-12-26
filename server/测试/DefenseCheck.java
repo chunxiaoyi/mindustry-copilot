@@ -725,7 +725,65 @@ public class DefenseCheck{
         Role.reset();
     }
 
+    /** Real extraction and delivery, with the public five-kiln print placed
+     * immediately and powered externally. No construction or affordability claim. */
+    static int glassYield(int width){
+        deposits();
+        var item=Items.metaglass;
+        us.core().items.set(item,0);
+        for(int x=18+width;x<=34;x++) for(int y=18;y<=38;y++) world.tile(x,y).setFloor(Blocks.stone.asFloor());
+        var board=Auto.board;
+        board.clear();
+        board.managed=true;
+        Role.now=Role.ALONE;
+        Role.handed=true;
+        Econ e=new Econ();
+        state.tick=6000;
+        for(int i=0;i<8000;i++){
+            double tick=state.tick;
+            logic.update();
+            if(state.tick==tick) state.tick++;
+            board.outlook(true,item,6500);
+            e.run(board);
+            var reader=Econ.reader;
+            if(reader!=null) try{
+                reader.join(5000);
+            }catch(InterruptedException ex){
+                Thread.currentThread().interrupt();
+                throw new AssertionError(ex);
+            }
+            for(var s:e.looked) if(s.fail==null && s.plans.count(t->t.block==Blocks.kiln)==5){
+                var plans=s.plans.copy();
+                Spot.connect(world.build(54,50),plans.find(t->t.block==Blocks.kiln),plans);
+                int actual=delivered(item,plans);
+                System.out.printf("five kilns sand width %d expected %.1f actual %d/min%n",width,s.gain(),actual);
+                expect(actual>0 && Math.abs(s.gain()-actual)<actual*.1f,"effective five-kiln output");
+                return actual;
+            }
+        }
+        throw new AssertionError("lost the five-kiln candidate at sand width "+width);
+    }
+
+    static void partialSupply(){
+        var library=Econ.library;
+        var p=Shelf.prints.find(v->v.makes==Items.metaglass && v.rate()==600 && !v.core);
+        Econ.library=Seq.with(p.plan);
+        try{
+            int normal=glassYield(17), narrow=glassYield(3);
+            expect(narrow<normal && normal<600,"scarce sand reduces deliveries without rejecting the design");
+        }finally{
+            Econ.library=library;
+            Auto.board.clear();
+            Role.reset();
+        }
+    }
+
     static void check(){
+        expect(EconStep.Feeder.topUp(540,600,180,8,35,4,4),"short final sand connection");
+        expect(!EconStep.Feeder.topUp(540,600,180,20,35,80,4),"avoid a remote line for 10% more sand");
+        expect(EconStep.Feeder.topUp(240,600,360,40,35,80,4),"longer feed justified by actual gain");
+        expect(!EconStep.Feeder.topUp(540,600,180,80,35,4,4),"late delivery cannot pay back");
+        expect(!EconStep.Feeder.topUp(540,540,180,1,35,4,4),"already limited downstream");
         ServerSide.shelf();
         expect(Shelf.prints.size==13,"shared shelf remains public");
         factory(Items.metaglass,600);
@@ -903,5 +961,6 @@ public class DefenseCheck{
         captureNames();
         largeWall();
         brownout();
+        partialSupply();
     }
 }

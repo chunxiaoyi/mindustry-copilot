@@ -104,6 +104,7 @@ final class SiteClearance{
             if(!occupied && Plan.whyNot(p.block,p.x,p.y,p.rotation,null,"econ")!=null) return false;
         }
         if(found.isEmpty()) return false;
+        if(pending()) return true;
         priority.clear();
         priority.addAll(found);
         requested=state.tick+3600;

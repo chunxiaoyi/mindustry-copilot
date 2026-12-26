@@ -182,6 +182,8 @@ abstract class EconStep{
         private @Nullable EconSite.Row alone;
 
         private final @Nullable ItemBridge hop;
+        /** Existing blueprint and outlet, only for optional extra raw supply. */
+        private @Nullable Seq<BuildPlan> plant;
 
         Feeder(Econ e, EconSite.Dig dig, Conveyor belt, @Nullable ItemBridge hop, float need, IntIntMap goals, EconGround.Over over){
             this.e = e;
@@ -196,7 +198,7 @@ abstract class EconStep{
 
         /** @return true when it is over; {@link #got} says how much it brings */
         boolean step(long until){
-            while(rows < 5 && got < need * 0.95f){
+            while(rows < 5 && got < need * (plant==null?0.95f:1f)){
                 if(field == null){
                     left.removeAll(o -> o.plans.contains(this::hits));
                     if(left.isEmpty()) break;
@@ -238,7 +240,7 @@ abstract class EconStep{
                 }
                 alone = null;
                 //a far little patch is no help
-                if(best == null || rows > 0 && most < first * 0.2f) break;
+                if(best == null || plant==null && rows > 0 && most < first * 0.2f) break;
                 best.flow(out.rotation < 2, belt);
                 if(rows == 0){
                     first = most;
@@ -248,6 +250,14 @@ abstract class EconStep{
                 Seq<BuildPlan> l = new Seq<>();
                 for(BuildPlan p : best.plans) l.add(new BuildPlan(p.x, p.y, p.rotation, p.block));
                 l.addAll(way);
+                if(plant!=null && rows>0){
+                    Seq<BuildPlan> base=plant.copy().addAll(plans);
+                    float previous=e.waitFor(Plan.cost(base));
+                    float extraWait=Math.max(0,e.waitFor(Plan.cost(base.addAll(l)))-previous);
+                    float extraTime=(EconRate.effort(l)/e.speed()+extraWait)/60f;
+                    int local=best.drills*(dig.drill.size+2);
+                    if(!topUp(got,need,best.rate,extraTime,plans.size,way.size,local)) break;
+                }
                 rows++;
                 drills += best.drills;
                 got += best.rate;
@@ -273,6 +283,15 @@ abstract class EconStep{
             }
             got = Math.min(got, need);
             return true;
+        }
+
+        /** Value only the usable increment. Prefer filling a nearby shortfall.
+         * Beyond the local drill connections, allow twice the existing
+         * footprint per additional item, and recover construction in ten minutes. */
+        static boolean topUp(float got,float need,float more,float seconds,int built,int route,int local){
+            float extra=Math.min(need-got,more);
+            if(extra<=0 || seconds*(got+extra)>=600f*extra) return false;
+            return route<=local || (route-local)*got<=2f*built*extra;
         }
 
         /** Whether the way out of a row runs into the row itself. */
@@ -720,7 +739,19 @@ abstract class EconStep{
                         if(taps.isEmpty()) return false;
                         field = e.ground.new Field(q.item, belt, bridge(), goal, over);
                         for(BuildPlan u : taps) field.starts.add(EconGround.Field.state(u, e.ground.w));
-                    }else feeder = new Feeder(e, digs.get(port), belt, bridge(), Math.min(q.rate, EconBooks.carries(belt)), goal, over);
+                    }else{
+                        float need=Math.min(q.rate,EconBooks.carries(belt));
+                        if(Auto.board.managed && from>=0){
+                            var product=p.out.get(from);
+                            float nominal=product.rate*product.share*x.dug;
+                            if(nominal<=0 || away<=0) return false;
+                            float share=away/nominal;
+                            for(int i=0;i<port;i++) share=Math.min(share,feed[i]/p.in.get(i).rate);
+                            need=Math.min(need,q.rate*share);
+                        }
+                        feeder=new Feeder(e,digs.get(port),belt,bridge(),need,goal,over);
+                        if(Auto.board.managed && from>=0) feeder.plant=draft;
+                    }
                 }
                 if(field != null){
                     if(!field.step(until)) return null;
