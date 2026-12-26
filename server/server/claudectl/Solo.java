@@ -858,9 +858,11 @@ public class Solo extends Algo{
             return false;
         }
         if(state.tick < notBefore.get("carriers", -1e9) || misses.get("carriers", 0) >= 4) return false;
-        boolean opening=starter(core,null);
+        // Existing hangars still get supplies above. Every path below adds
+        // a loose factory, even when its power comes from a blueprint.
+        if(!starter(core,null)) return false;
         //coal burns for nothing, panels take the silicon that the carriers are made of
-        Tile pit = opening && priced && Plan.available(Blocks.combustionGenerator) == null && misses.get("carriers", 0) < 2 ? field(content.item("coal"), core, 70, 6) : null;
+        Tile pit = priced && Plan.available(Blocks.combustionGenerator) == null && misses.get("carriers", 0) < 2 ? field(content.item("coal"), core, 70, 6) : null;
         if(pit != null){
             int gens = Mathf.ceil(f.consPower.usage / ((mindustry.world.blocks.power.PowerGenerator)Blocks.combustionGenerator).powerProduction - 0.15f), wires = Mathf.ceil(pit.dst(core) / tilesize / 5.2f);
             ObjectIntMap<Item> all = new ObjectIntMap<>();
@@ -914,7 +916,7 @@ public class Solo extends Algo{
                 return order("carriers",oil.size<=2?"handed hangar on spare steam power":"handed oil to coal steam module and hangar");
             }
         }
-        if(!opening || !(Blocks.solarPanel instanceof mindustry.world.blocks.power.SolarGenerator sun) || Plan.available(sun) != null) return false;
+        if(!(Blocks.solarPanel instanceof mindustry.world.blocks.power.SolarGenerator sun) || Plan.available(sun) != null) return false;
         float light = state.rules.solarMultiplier * Math.max(0f, 1f + Attribute.light.env() - (state.rules.lighting ? state.rules.ambientLight.a : 0f));
         int need = light <= 0.05f ? 99 : Mathf.ceil(f.consPower.usage * 1.02f / (sun.powerProduction * light));
         if(need > 13) return false;

@@ -56,6 +56,18 @@ public class OilSupplyCheck{
         if(args.length!=2) throw new IllegalArgumentException("Give pre-build and post-build saves");
         load(args[1]);
         expect(us.data().buildings.contains(b->b.block==Blocks.waterExtractor),"recorded extractor");
+        // A working fuel schematic is not a unit-production blueprint.
+        load(args[0]);
+        var base=us.core();
+        var solo=new Solo();
+        expect(solo.hangar(base)!=null,"a first hangar can bootstrap on oil");
+        state.wave=5;
+        base.items.set(Items.titanium,250);
+        base.items.set(Items.silicon,250);
+        expect(!solo.starter(base,null) && new OilSteam().hangar(base)!=null,"fuel still affordable after opening");
+        expect(solo.hangar(base)==null,"no loose factory on a fuel blueprint after opening");
+        base.items.set(Items.titanium,0);
+        expect(solo.hangar(base)==null,"losing stock cannot reopen loose construction");
         BuildPlan source=null;
         for(String mode:new String[]{"shore","queued","dry"}){
             boolean shore=mode.equals("shore");

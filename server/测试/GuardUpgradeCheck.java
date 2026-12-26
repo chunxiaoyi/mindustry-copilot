@@ -57,6 +57,7 @@ public class GuardUpgradeCheck{
         state.rules=new Rules();
         state.rules.defaultTeam=us;
         state.rules.waves=state.rules.canGameOver=false;
+        state.rules.schematicsAllowed=false;
         world.loadGenerator(96,96,tiles->{
             for(int x=0;x<96;x++) for(int y=0;y<96;y++)
                 tiles.set(x,y,new Tile(x,y,Blocks.stone,Blocks.air,Blocks.air));
@@ -69,6 +70,8 @@ public class GuardUpgradeCheck{
         Unit unit=UnitTypes.alpha.spawn(us,core.x,core.y);
         Seat.player.unit(unit);
         for(var i:content.items()) core.items.set(i,4000);
+        state.wave=10;
+        expect(!new LocalIndustry().starter(core,null),"past opening without schematics");
         Deed.init();
         var guard=new Guard();
         Tile at=world.tile(56,48);

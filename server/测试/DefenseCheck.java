@@ -419,6 +419,22 @@ public class DefenseCheck{
         }
     }
 
+    static void drillWithoutDesign(){
+        yard();
+        state.rules.schematicsAllowed=false;
+        state.wave=10;
+        var solo=new Solo();
+        var core=us.core();
+        core.items.set(Items.copper,500);
+        expect(!solo.starter(core,null),"past opening");
+        for(int x=24;x<=25;x++) for(int y=24;y<=25;y++) world.tile(x,y).setOverlay(Blocks.oreCopper);
+        var old=put(Blocks.mechanicalDrill,24,24);
+        for(int i=0;i<12;i++) logic.update();
+        var pick=solo.better(core,6);
+        expect(pick!=null && pick.to==Blocks.pneumaticDrill && pick.old.contains(old,true),
+            "the blueprint policy must not block a terrain-based drill upgrade");
+    }
+
     /** Real drill ticks with a free outlet. Count items after warmup, then cut power. */
     static void extraction(){
         for(Block type:new Block[]{Blocks.pneumaticDrill,Blocks.laserDrill,Blocks.blastDrill}){
@@ -790,6 +806,7 @@ public class DefenseCheck{
         factory(Items.silicon,540);
         upgradeAndDefence();
         inventory();
+        drillWithoutDesign();
         extraction();
         expect(Power.tier(put(Blocks.impactReactor,24,24),Feeds.plant)<0,"keep running reactor");
         expect(Power.tier(put(Blocks.cryofluidMixer,24,30),Feeds.fuel)==2,"preserve reactor supply until emergency");
