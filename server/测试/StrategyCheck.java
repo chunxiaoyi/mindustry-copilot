@@ -43,21 +43,27 @@ public final class StrategyCheck{
         world.tile(26,23).setBlock(Blocks.cyclone,us,0);
         GunRow.all.add(row);
         expect(row.many()==1,"active glass row");
-        var demand=solo.strategy;
+        var demand=new SupplyPlan();
+        java.util.function.IntSupplier need=()->{
+            demand.sample(core);
+            return demand.get(Items.metaglass).forecast(core,0,600,
+                GunRow.all.contains(r->r.item==Items.metaglass && r.many()>0));
+        };
         core.items.set(Items.metaglass,2000);
-        expect(demand.glassDemand(core)==0,"no shortage yet");
+        expect(need.getAsInt()==0,"no shortage yet");
         state.tick+=1800;
         core.items.set(Items.metaglass,1800);
-        expect(demand.glassDemand(core)==0,"do not overreact to a single draw");
+        expect(need.getAsInt()==0,"do not overreact to a single draw");
         state.tick+=1800;
         core.items.set(Items.metaglass,1600);
-        int target=demand.glassDemand(core);
+        demand.get(Items.metaglass).reserve=900;
+        int target=need.getAsInt();
         expect(target>1600 && target<=core.storageCapacity,"anticipate glass depletion");
         core.items.set(Items.metaglass,target);
-        expect(demand.glassDemand(core)==0,"no repeat after replenishment");
+        expect(need.getAsInt()==0,"no repeat after replenishment");
         row.item=Items.lead;
         core.items.set(Items.metaglass,1600);
-        expect(demand.glassDemand(core)==0,"other ammo does not need glass");
+        expect(need.getAsInt()==0,"other ammo does not need glass");
         GunRow.reset();
     }
 

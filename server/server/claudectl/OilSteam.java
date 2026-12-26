@@ -21,6 +21,75 @@ final class OilSteam{
     private final Seq<Schematic> patterns=new Seq<>();
     private boolean loaded;
     private double retry;
+    private EconGround inspected;
+    private final Seq<EconSite.Row> outlets=new Seq<>();
+
+    /** Reuse just the validated, directly coupled pump and centrifuge from
+     * a local fuel blueprint. The factory router provides the grid and belt.
+     * Nothing is synthesized when the corresponding module isn't present. */
+    void feedstock(EconSite.Dig dig){
+        if(dig.item!=Items.coal || Plan.available(Blocks.mechanicalPump)!=null ||
+            Plan.available(Blocks.coalCentrifuge)!=null || !Plan.pays(Blocks.coalCentrifuge,1)) return;
+        if(!loaded) load();
+        if(patterns.isEmpty()) return;
+        if(inspected!=dig.g){
+            inspected=dig.g;
+            outlets.clear();
+            findOutlets(dig);
+        }
+        dig.rows.addAll(outlets);
+    }
+
+    private void findOutlets(EconSite.Dig dig){
+        var g=dig.g;
+        var offsets=new IntSet();
+        for(var s:patterns){
+            var c=s.tiles.find(t->t.block==Blocks.coalCentrifuge);
+            for(var p:s.tiles) if(p.block==Blocks.mechanicalPump &&
+                touches(new BuildPlan(c.x,c.y,0,c.block),new BuildPlan(p.x,p.y,0,p.block)))
+                offsets.add(Point2.pack(c.x-p.x,c.y-p.y));
+        }
+        var oil=new Seq<Integer>();
+        for(int j=0;j<g.liquids.size;j++){
+            int k=g.liquids.get(j);
+            if(world.tile(k%g.w,k/g.w).floor().liquidDrop==Liquids.oil) oil.add(k);
+        }
+        var core=Seat.player.team().core();
+        oil.sort(k->core.dst2(world.tile(k%g.w,k/g.w)));
+        var machine=(GenericCrafter)Blocks.coalCentrifuge;
+        float rate=EconRate.of(machine,1,null,0,false).item[Items.coal.id];
+        if(!(rate>0)) return;
+        for(int i=0;i<Math.min(128,oil.size);i++){
+            Slice.breathe();
+            int pos=oil.get(i), x=pos%g.w, y=pos/g.w;
+            var pump=new BuildPlan(x,y,0,Blocks.mechanicalPump);
+            if(!enough(world.tile(x,y),Liquids.oil,machine) || !isolated(pump) || !fits(pump,new Seq<>())) continue;
+            var it=offsets.iterator();
+            while(it.hasNext){
+                int offset=it.next();
+                var mill=new BuildPlan(x+Point2.x(offset),y+Point2.y(offset),0,machine);
+                if(!EconSite.safe(dig.dangers,mill.x,mill.y,2) || !fits(mill,Seq.with(pump))) continue;
+                boolean clear=true;
+                for(int u=Plan.lo(machine,mill.x);u<=Plan.hi(machine,mill.x);u++)
+                    for(int v=Plan.lo(machine,mill.y);v<=Plan.hi(machine,mill.y);v++)
+                        if(!g.free[u+g.w*v] || g.beside[u+g.w*v]!=0) clear=false;
+                if(!clear) continue;
+                for(Point2 edge:Edges.getEdges(machine.size)){
+                    int u=mill.x+edge.x, v=mill.y+edge.y, k=u+g.w*v;
+                    if(!g.in(u,v) || !g.free[k] || g.beside[k]!=0 || g.dumps[k]!=0 || g.wet[k]!=0) continue;
+                    var row=new EconSite.Row();
+                    row.plans.add(pump,mill);
+                    row.drills=1;
+                    row.rate=rate;
+                    row.ax=row.bx=u;
+                    row.ay=row.by=v;
+                    row.vertical=u>=Plan.lo(machine,mill.x) && u<=Plan.hi(machine,mill.x);
+                    outlets.add(row);
+                    if(outlets.size>=48) return;
+                }
+            }
+        }
+    }
 
     private void load(){
         loaded=true;

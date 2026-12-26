@@ -78,48 +78,39 @@ final class LocalIndustry{
         return !started.contains(product);
     }
 
-    /** One demand at a time. Existing construction and the first battery take
-     * precedence over new industry. The economics planner chooses the design. */
+    /** Keep observing during a battle. Only the permission to start a new site expires. */
     void outlook(Board board,CoreBuild core,Solo solo){
-        int glass=solo.strategy.glassDemand(core);
+        var plan=board.supply;
+        if(plan.begin(board,core)){
+            plan.sources=oil::feedstock;
+            var base=core.team.data().buildings;
+            boolean mature=!starter(core,null);
+            Item missing=builders.missing(), aircraft=solo.units.shortage();
+            if(missing!=null) plan.get(missing).batch=builders.target(core);
+            if(aircraft!=null) plan.request(aircraft,core.items.get(aircraft)+100,64,"transport");
+            if(missing!=null) plan.request(missing,builders.target(core),70,"units");
+            for(Item i:content.items()){
+                boolean ammo=GunRow.all.contains(r->r.item==i && r.many()>0);
+                boolean glass=i==Items.metaglass && (ammo || base.contains(b->b.block==Blocks.scatter || b.block==Blocks.cyclone));
+                boolean workshop=i==Items.silicon || i==Items.graphite || glass;
+                int reserve=glass?900:i==Items.silicon?700:i==Items.graphite?350:0;
+                int refill=glass?600:i==Items.silicon?500:i==Items.graphite?450:Math.max(60,plan.get(i).reserve/2);
+                plan.evaluate(core,i,reserve,refill,ammo,workshop);
+                if(mature && workshop && core.items.get(i)<core.storageCapacity/4 && starterCount(base,i)>0 &&
+                    !plan.goals.contains(g->g.item()==i) && !plan.get(i).blueprint)
+                    plan.request(i,core.storageCapacity/2,10,"upgrade");
+            }
+            plan.finish();
+        }
         boolean secure=core.items.get(Items.copper)>=450 && core.healthf()>=0.9f &&
             (!state.rules.waves || (Leaks.now==0 && solo.spare(1f)));
-        Item goal=null;
-        int target=0;
-        if(secure && state.rules.schematicsAllowed){
-            var base=core.team.data().buildings;
-            if(glass>core.items.get(Items.metaglass) && base.contains(b->b.block==Blocks.cyclone || b.block==Blocks.scatter) &&
-                indexer.hasOre(Items.sand)){
-                goal=Items.metaglass;
-                target=glass;
-            }else if(builders.missing()!=null && core.items.get(builders.missing())<builders.target(core)){
-                goal=builders.missing();
-                target=builders.target(core);
-            }else if(solo.units.shortage()!=null){
-                goal=solo.units.shortage();
-                target=Math.min(core.storageCapacity,core.items.get(goal)+100);
-            }else if(core.items.get(Items.silicon)<700 && indexer.hasOre(Items.sand) && indexer.hasOre(Items.coal)){
-                goal=Items.silicon;
-                target=1200;
-            }else if(core.items.get(Items.graphite)<350 && indexer.hasOre(Items.coal)){
-                goal=Items.graphite;
-                target=800;
-            }else if(!starter(core,null)){
-                // Size the next batch for sustained production. A small workshop
-                // coming online must not suppress the search for its successor.
-                for(Item product:new Item[]{Items.graphite,Items.silicon,Items.metaglass}){
-                    if(core.items.get(product)>=core.storageCapacity/4 || starterCount(base,product)==0) continue;
-                    goal=product;
-                    target=core.storageCapacity/2;
-                    break;
-                }
-            }
-        }
-        board.outlook(secure,goal,target);
+        var chosen=plan.goals.find(g->plan.available(g,core) && !board.recovery.waiting(g.item()));
+        board.outlook(secure,chosen==null?null:chosen.item(),chosen==null?0:chosen.target());
     }
 
     private static int starterCount(Seq<Building> base,Item item){
-        return base.count(b->b.block instanceof mindustry.world.blocks.production.GenericCrafter g &&
+        return base.count(b->(b.block==Blocks.graphitePress || b.block==Blocks.siliconSmelter || b.block==Blocks.kiln) &&
+            b.block instanceof mindustry.world.blocks.production.GenericCrafter g &&
             g.outputItem!=null && g.outputItem.item==item);
     }
 

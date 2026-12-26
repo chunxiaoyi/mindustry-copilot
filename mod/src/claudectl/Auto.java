@@ -61,6 +61,11 @@ public class Auto{
     static void tick(){
         if(!on || halted != null || player.team().core() == null) return;
         board.tidy();
+        if(board.managed){
+            SupplyMeter.tick(player.team());
+            board.supply.observe(player.team().core());
+            board.recovery.observe(player.team().core());
+        }
         Role.tick();
         Lane.work();
         long end = System.nanoTime() + bite;

@@ -524,6 +524,7 @@ abstract class EconStep{
         private final Seq<Econ.Ends> takes = new Seq<>();
         private Econ.Ends ends;
         private EconSite.Fit fit;
+        private EconGround.ReturnPath entrance;
         private int stage, s, port;
         private Conveyor belt;
         private @Nullable EconBooks.Line join, fallback;
@@ -602,6 +603,11 @@ abstract class EconStep{
                 stage = 1;
             }
             if(stage == 1){
+                if(Auto.board.managed && from>=0 && join==null){
+                    var bridge=bridge();
+                    entrance=e.ground.entrance(item,ends,bridge==null?0:bridge.range);
+                    if(!entrance.step(until)) return false;
+                }else entrance=null;
                 //where each input could come from
                 while(digs.size < p.in.size){
                     EconPrint.Port q = p.in.get(digs.size);
@@ -636,6 +642,10 @@ abstract class EconStep{
                     EconSite.Dig d=digs.get(i);
                     if(d==null) continue;
                     if(!d.step(until)) return false;
+                    if(!d.alternatives && Auto.board.managed && Auto.board.supply.sources!=null){
+                        d.alternatives=true;
+                        Auto.board.supply.sources.get(d);
+                    }
                     if(d.rows.isEmpty()){
                         if(!fromCore(d.item,d.need,true)) return fails("no " + d.item.name + " to dig for it");
                         core[i]=true;
@@ -645,6 +655,11 @@ abstract class EconStep{
                 Seq<Point2> sides = e.sides();
                 fit = new EconSite.Fit(e.ground, p, e.dangers, x -> {
                     float far = from < 0 ? near(x, x.t.plans.first(), ends.points) : near(x, x.t.out.get(from).at, ends.points);
+                    if(entrance!=null){
+                        int distance=entrance.outward(x.t.out.get(from).at,x.x,x.y);
+                        if(distance==0) return Float.POSITIVE_INFINITY;
+                        far=Math.max(far,distance);
+                    }
                     for(int i = 0; i < x.t.in.size; i++) far += digs.get(i) == null ? near(x, x.t.in.get(i).at, sides) : rows(x, x.t.in.get(i).at, digs.get(i));
                     return far;
                 });
@@ -654,10 +669,13 @@ abstract class EconStep{
                 if(!fit.step(until)) return false;
                 if(fit.spots.isEmpty() && fit.fits==0 && Auto.board.managed && p.digging.isEmpty())
                     Auto.board.territory.wantSite(p.w,p.h);
-                if(fit.spots.isEmpty()) return fails(fit.fits == 0 ? "no " + p.w + "x" + p.h + " tiles free" + (p.digging.isEmpty() ? "" : " on " + p.digging.values().toSeq().first().name) : "every place for it lies under enemy guns");
+                if(fit.spots.isEmpty()){
+                    if(fit.noRoute>0) stuck=item.name+" out of it";
+                    else return fails(fit.fits == 0 ? "no " + p.w + "x" + p.h + " tiles free" + (p.digging.isEmpty() ? "" : " on " + p.digging.values().toSeq().first().name) : "every place for it lies under enemy guns");
+                }
                 stage = 3;
             }
-            for(; s < Math.min(4, fit.spots.size); s++){
+            for(; s < Math.min(Auto.board.managed && from>=0 ? 10 : 4, fit.spots.size); s++){
                 EconSite.Spot x = fit.spots.get(s);
                 if(draft == null){
                     if(e.barred.contains(place(x))) continue;

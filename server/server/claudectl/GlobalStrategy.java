@@ -17,33 +17,6 @@ final class GlobalStrategy{
     private int stock;
     private boolean running;
     private final ObjectFloatMap<Item> confidence=new ObjectFloatMap<>();
-    private int glassBaseline=-1,glassTarget;
-    private double sampled;
-    private float glassLoss;
-
-    /** A glass battery is also a long lead-time production commitment.
-     * Observe net depletion, including construction, before guns run dry.
-     * Do not treat a single withdrawal as a permanent production target. */
-    int glassDemand(CoreBuild core){
-        int stock=core.items.get(Items.metaglass);
-        if(glassBaseline<0 || state.tick-sampled>=1800){
-            if(glassBaseline>=0){
-                float perMinute=(glassBaseline-stock)*3600f/(float)(state.tick-sampled);
-                glassLoss=.65f*glassLoss+.35f*Math.max(0,Math.min(400,perMinute));
-            }
-            glassBaseline=stock;
-            sampled=state.tick;
-        }
-        boolean supplied=GunRow.all.contains(r->r.item==Items.metaglass && r.many()>0);
-        int trigger=900+(supplied?Math.round(glassLoss*4):0);
-        if(stock>=glassTarget || !supplied) glassTarget=0;
-        if(stock<trigger && glassTarget==0){
-            glassTarget=Math.min(core.storageCapacity,trigger+600);
-            if(supplied) Auto.log("strategy","ammo","glass "+stock+", net loss "+Math.round(glassLoss)+
-                "/min, target "+glassTarget);
-        }
-        return glassTarget;
-    }
 
     boolean pending(Item item){
         return item==goal && state.tick<deadline;

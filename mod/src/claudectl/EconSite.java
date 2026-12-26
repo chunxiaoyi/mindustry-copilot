@@ -79,6 +79,7 @@ public class EconSite{
         final Seq<Danger> dangers;
         final int[] mine, other;
         final Seq<Row> rows = new Seq<>();
+        boolean alternatives;
         private int stage, at;
         private final int s, ow;
 
@@ -285,6 +286,7 @@ public class EconSite{
 
     /** All places for one blueprint in all four directions, the nearest to its ends first. */
     static final class Fit{
+        int noRoute;
         final EconGround g;
         final Seq<Turned> turned = new Seq<>();
         final arc.func.Func<Spot, Float> far;
@@ -314,6 +316,7 @@ public class EconSite{
                         if(!stands(s) || !leaves(s)) continue;
                         fits++;
                         s.score = far.get(s) / Math.max(0.1f, s.dug);
+                        if(!Float.isFinite(s.score)){noRoute++;continue;}
                         if(spots.size >= 10 && s.score >= spots.peek().score || !safe(dangers, x + t.w / 2f, at + t.h / 2f, Math.max(t.w, t.h) / 2f)) continue;
                         Spot near = spots.find(o -> Math.abs(o.x - s.x) + Math.abs(o.y - s.y) < 5);
                         if(near != null){

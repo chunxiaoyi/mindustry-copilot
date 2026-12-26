@@ -76,6 +76,11 @@ public class HaulAuto extends Algo{
             }
 
             @Override
+            public void received(Haul.Want w,long amount){
+                SupplyNetwork.received(w.b,w.item,amount);
+            }
+
+            @Override
             public boolean mine(Building b){
                 return Deed.holds(b,name);
             }

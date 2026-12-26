@@ -35,45 +35,11 @@ import static mindustry.Vars.*;
  * themselves use to hand items on, for what stands, what is queued and what is only planned. That shows where two
  * kinds of items would meet on one belt before anything is built.
  */
-public class EconFlow{
-    static final class Node{
-        final Block block;
-        final int x, y, rot;
-        final @Nullable Object config;
-        final @Nullable Building build;
-        final boolean fresh;
-        /** items that can pass through here, and what a machine or container can hold */
-        long items, holds;
-        /** where they come in from */
-        final Seq<Node> from = new Seq<>(false, 2);
-        final LongSeq fromItems = new LongSeq(2);
-        /** what a processor's program sets this unloader to, one after the other; 0 when none does */
-        long set;
-        /** a program keeps it switched off because it has no item set */
-        boolean shut;
-        /** absolute position a bridge or driver points at, -1 for none */
-        int link = -1;
-        Seq<Node> incoming;
-        Seq<Node> near;
-        boolean queued;
-        /** place in the list, for whoever keeps tables beside it */
+public class EconFlow extends SupplyNetwork.Ports<EconFlow.Node>{
+    static final class Node extends SupplyNetwork.Port<Node>{
         int at;
-        /** a driver of a blueprint that shoots at something outside of it */
-        boolean outward;
-
-        Node(Block block, int x, int y, int rot, Object config, Building build, boolean fresh){
-            this.block = block;
-            this.x = x;
-            this.y = y;
-            this.rot = rot;
-            this.config = config;
-            this.build = build;
-            this.fresh = fresh;
-        }
-
-        @Override
-        public String toString(){
-            return block.name + "@" + x + "," + y;
+        Node(Block block,int x,int y,int rot,Object config,Building build,boolean fresh){
+            super(block,x,y,rot,config,build,fresh);
         }
     }
 
@@ -84,7 +50,6 @@ public class EconFlow{
     /** what drills bring up where the ground isn't known yet, for a blueprint that lies nowhere */
     private @Nullable IntMap<Item> assumed;
     private final ArrayDeque<Object[]> work = new ArrayDeque<>();
-    private static ObjectMap<Block, Long> filters = new ObjectMap<>();
 
     /** items the core is taken to hold on top of what it has */
     long stocked;
@@ -270,21 +235,6 @@ public class EconFlow{
         return a.breaking == b.breaking && a.x == b.x && a.y == b.y && a.block == b.block && a.rotation == b.rotation;
     }
 
-    /** Blocks that have nothing to do with items only cost time here. */
-    static boolean moves(Block b){
-        return b.hasItems || b instanceof Unloader || b instanceof Junction || b instanceof Sorter || b instanceof OverflowGate;
-    }
-
-    static boolean carrier(Block b){
-        return b instanceof Conveyor || b instanceof Junction || b instanceof Router || b instanceof Sorter || b instanceof OverflowGate
-            || b instanceof ItemBridge && b.hasItems || b instanceof MassDriver || b instanceof StackConveyor || b instanceof Duct;
-    }
-
-    /** What keeps items in a row, so that a second kind blocks the first. */
-    static boolean belt(Block b){
-        return carrier(b) && !(b instanceof Sorter || b instanceof OverflowGate || b instanceof Junction);
-    }
-
     private void put(Node n){
         int o = (n.block.size - 1) / 2;
         for(int i = 0; i < n.block.size; i++) for(int j = 0; j < n.block.size; j++){
@@ -328,136 +278,6 @@ public class EconFlow{
         }
         if(t == null || t == n || t.block != n.block) return;
         if(n.block instanceof ItemBridge ib ? ib.positionsValid(n.x, n.y, t.x, t.y) : Mathf.dst(n.x, n.y, t.x, t.y) * 8 <= ((MassDriver)n.block).range) n.link = Point2.pack(t.x, t.y);
-    }
-
-    // ---- geometry ----
-
-    /** Direction from the tile of a that touches b to b's tile, -1 when they don't touch. */
-    static int dir(Node a, Node b){
-        int alo = Plan.lo(a.block, a.x), ahi = Plan.hi(a.block, a.x), blo = Plan.lo(a.block, a.y), bhi = Plan.hi(a.block, a.y);
-        int clo = Plan.lo(b.block, b.x), chi = Plan.hi(b.block, b.x), dlo = Plan.lo(b.block, b.y), dhi = Plan.hi(b.block, b.y);
-        boolean alongY = blo <= dhi && dlo <= bhi, alongX = alo <= chi && clo <= ahi;
-        if(alongY && ahi + 1 == clo) return 0;
-        if(alongX && bhi + 1 == dlo) return 1;
-        if(alongY && chi + 1 == alo) return 2;
-        if(alongX && dhi + 1 == blo) return 3;
-        return -1;
-    }
-
-    Seq<Node> near(Node n){
-        if(n.near != null) return n.near;
-        Seq<Node> l = new Seq<>(false, 4);
-        int x0 = Plan.lo(n.block, n.x) - 1, x1 = Plan.hi(n.block, n.x) + 1, y0 = Plan.lo(n.block, n.y) - 1, y1 = Plan.hi(n.block, n.y) + 1;
-        for(int x = x0 + 1; x < x1; x++){
-            add(l, at(x, y0));
-            add(l, at(x, y1));
-        }
-        for(int y = y0 + 1; y < y1; y++){
-            add(l, at(x0, y));
-            add(l, at(x1, y));
-        }
-        return n.near = l;
-    }
-
-    private static void add(Seq<Node> l, @Nullable Node n){
-        if(n != null && !l.contains(n, true)) l.add(n);
-    }
-
-    /** The neighbour of a one-tile block in a direction. */
-    @Nullable Node next(Node n, int d){
-        return at(n.x + Geometry.d4x(d), n.y + Geometry.d4y(d));
-    }
-
-    // ---- the rules ----
-
-    private static Item[] all = {};
-
-    /** The items as an array. Loops over the game's own lists share one iterator, and blueprints are read on a thread of their own: there and in all that it calls only this will do. */
-    static Item[] items(){
-        Item[] l = all;
-        if(l.length != content.items().size) all = l = content.items().toArray(Item.class);
-        return l;
-    }
-
-    static long bit(Item i){
-        return i.id < 64 ? 1L << i.id : 0;
-    }
-
-    static synchronized long filter(Block b){
-        Long f = filters.get(b);
-        if(f == null){
-            long m = 0;
-            for(Item i : items()) if(b.consumesItem(i)) m |= bit(i);
-            filters.put(b, f = m);
-        }
-        return f;
-    }
-
-    private boolean stackEnd(Node n){
-        Node f = next(n, n.rot);
-        return f == null || !(f.block instanceof StackConveyor);
-    }
-
-    /** a plastanium line only loads where nothing of its kind feeds it */
-    private boolean stackStart(Node n){
-        if(stackEnd(n)) return false;
-        for(int d = 0; d < 4; d++){
-            Node o = next(n, d);
-            if(o != null && o.block instanceof StackConveyor && o.rot == (d + 2) % 4) return false;
-        }
-        return true;
-    }
-
-    /** @return which of these items a hands to b if there is room, never mind how full it is now */
-    long accepts(Node a, Node b, long items){
-        Block k = b.block;
-        int d = dir(a, b);
-        boolean linked = a.link >= 0 && a.link == Point2.pack(b.x, b.y);
-        if(d < 0 && !linked) return 0;
-        if(k instanceof Conveyor){
-            if(Math.abs(d - b.rot) == 2) return 0;
-            return !(k instanceof ArmoredConveyor) || a.block instanceof Conveyor || d == b.rot ? items : 0;
-        }
-        if(k instanceof Duct du){
-            if(Math.abs(d - b.rot) == 2) return 0;
-            return !du.armored || a.block instanceof Duct || d == b.rot ? items : 0;
-        }
-        if(k instanceof StackConveyor) return a.block instanceof StackConveyor ? (a.rot == d ? items : 0) : stackStart(b) && d != (b.rot + 2) % 4 ? items : 0;
-        if(k instanceof Junction) return next(b, d) != null ? items : 0;
-        if(k instanceof Router || k instanceof Sorter || k instanceof OverflowGate) return items;
-        if(k instanceof ItemBridge){
-            if(linked) return items;
-            if(b.link < 0 || !k.hasItems) return 0;
-            //not from the side the bridge leaves to
-            int out = b.x == Point2.x(b.link) ? (Point2.y(b.link) > b.y ? 1 : 3) : Point2.x(b.link) > b.x ? 0 : 2;
-            return (d + 2) % 4 == out ? 0 : items;
-        }
-        if(k instanceof MassDriver) return linked || b.link >= 0 || b.outward ? items : 0;
-        if(k instanceof StorageBlock || k instanceof ItemVoid || k instanceof Incinerator || k instanceof ItemIncinerator || k instanceof LaunchPad) return items;
-        if(k instanceof Unloader || k instanceof LandingPad) return 0;
-        if(k instanceof ItemTurret t){
-            long m = 0;
-            for(Item i : t.ammoTypes.keys()) m |= bit(i);
-            return items & m;
-        }
-        if(k instanceof UnitFactory f){
-            int plan = b.build instanceof UnitFactory.UnitFactoryBuild u ? u.currentPlan : b.config instanceof Integer i ? i : b.config instanceof UnitType u ? f.plans.indexOf(p -> p.unit == u) : -1;
-            if(plan < 0 || plan >= f.plans.size) return 0;
-            long m = 0;
-            for(ItemStack s : f.plans.get(plan).requirements) m |= bit(s.item);
-            return items & m;
-        }
-        return items & filter(k);
-    }
-
-    /** Everything a machine would ever take. */
-    static long wants(Node n){
-        if(n.block instanceof ItemTurret t){
-            long m = 0;
-            for(Item i : t.ammoTypes.keys()) m |= bit(i);
-            return m;
-        }
-        return filter(n.block);
     }
 
     void hand(Node a, @Nullable Node b, long items){
@@ -589,7 +409,7 @@ public class EconFlow{
             Node n = (Node)j[0], from = (Node)j[1];
             long items = (Long)j[2];
             if(carrier(n.block)){
-                boolean through = n.block instanceof Junction || n.block instanceof Sorter || n.block instanceof OverflowGate;
+                boolean through = n.block instanceof Junction || n.block instanceof DuctJunction || n.block instanceof Sorter || n.block instanceof OverflowGate;
                 long fresh = through ? items : items & ~n.items;
                 n.items |= items;
                 if(fresh != 0){
@@ -597,49 +417,6 @@ public class EconFlow{
                     emptied(n, fresh);
                 }
             }else hold(n, items);
-        }
-        return true;
-    }
-
-    /** Where a carrier sends items on to. */
-    void pass(Node n, @Nullable Node from, long items){
-        Block k = n.block;
-        if(k instanceof Conveyor || k instanceof Duct) hand(n, next(n, n.rot), items);
-        else if(k instanceof StackConveyor s){
-            if(!stackEnd(n) || !s.outputRouter) hand(n, next(n, n.rot), items);
-            else for(Node o : near(n)) hand(n, o, items);
-        }else if(k instanceof Router) for(Node o : near(n)) hand(n, o, items);
-        else if(k instanceof ItemBridge || k instanceof MassDriver){
-            if(n.link >= 0) hand(n, at(Point2.x(n.link), Point2.y(n.link)), items);
-            if(n.link < 0 && !n.outward || k instanceof MassDriver && n.incoming != null) for(Node o : near(n)) if(spills(n, o)) hand(n, o, items);
-        }else{
-            if(from == null) return;
-            int d = dir(from, n);
-            if(d < 0) return;
-            if(k instanceof Junction) hand(n, next(n, d), items);
-            else if(k instanceof Sorter s){
-                Item only = n.config instanceof Item i ? i : null;
-                long match = only == null ? 0 : items & bit(only);
-                if(s.invert) match = items & ~match;
-                boolean in = from.block.instantTransfer;
-                Node f = next(n, d), l = next(n, (d + 1) % 4), r = next(n, (d + 3) % 4);
-                if(f != null && !(in && f.block.instantTransfer)) hand(n, f, match);
-                if(l != null && !(in && l.block.instantTransfer)) hand(n, l, items & ~match);
-                if(r != null && !(in && r.block.instantTransfer)) hand(n, r, items & ~match);
-            }else for(int o : new int[]{d, (d + 1) % 4, (d + 3) % 4}){
-                Node t = next(n, o);
-                if(t != null && !(from.block.instantTransfer && t.block.instantTransfer)) hand(n, t, items);
-            }
-        }
-    }
-
-    /** A bridge end gives to every side but the ones its bridges come from. */
-    boolean spills(Node n, Node to){
-        if(!(n.block instanceof ItemBridge) || n.incoming == null) return true;
-        int d = dir(n, to);
-        for(Node i : n.incoming){
-            int in = i.x == n.x ? (i.y > n.y ? 1 : 3) : i.x > n.x ? 0 : 2;
-            if(in == d) return false;
         }
         return true;
     }
@@ -742,26 +519,6 @@ public class EconFlow{
         public String toString(){
             return names(stuck) + " stops at " + at + ", because " + machine + " only takes " + names(wants(machine));
         }
-    }
-
-    /** Which of these items get past this neighbour, looking through sorters and gates. */
-    long through(Node from, @Nullable Node n, long items, int depth){
-        if(n == null || items == 0) return 0;
-        long in = accepts(from, n, items);
-        if(in == 0 || depth > 6 || !(n.block instanceof Sorter || n.block instanceof OverflowGate)) return in;
-        int d = dir(from, n);
-        long side = 0, ahead = 0;
-        for(int o : new int[]{(d + 1) % 4, (d + 3) % 4}){
-            Node t = next(n, o);
-            if(t != null && !(from.block.instantTransfer && t.block.instantTransfer)) side |= through(n, t, in, depth + 1);
-        }
-        Node f = next(n, d);
-        if(f != null && !(from.block.instantTransfer && f.block.instantTransfer)) ahead = through(n, f, in, depth + 1);
-        if(n.block instanceof OverflowGate) return ahead | side;
-        Item only = n.config instanceof Item i ? i : null;
-        long match = only == null ? 0 : in & bit(only);
-        if(((Sorter)n.block).invert) match = in & ~match;
-        return ahead & match | side & ~match;
     }
 
     private @Nullable Seq<Jam> jams;

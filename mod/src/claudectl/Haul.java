@@ -451,7 +451,7 @@ public class Haul{
     }
 
     /** Lines a want takes, and the rest of the program. */
-    private static final int near = 18, far = 25, slot = 45, common = 160;
+    private static final int near = 21, far = 28, slot = 48, common = 161;
 
     /** Writes the program. Takes as many wants as fit, the first ones first. */
     public static Made code(Job j){
@@ -496,6 +496,7 @@ public class Haul{
         String msPerTile = num(1000f / tilesPerSecond * 1.3f);
 
         //units that an earlier program of this processor was busy with go on, with what they have in the hold
+        for(int i=0;i<m.wants.size;i++) c.a("set delivered"+i+" 0");
         c.a("ubind " + bind);
         c.a("set f @unit");
         c.a("set cnt 0");
@@ -555,6 +556,9 @@ public class Haul{
             c.a("jump {ack" + k + "} notEqual ctl @this");
             c.a("op sub delta had n");
             c.a("op add receipts receipts delta");
+            c.a("set recipient J"+k);
+            c.a("op add ret @counter 1");
+            c.a("set @counter {delivery}");
             c.l("ack" + k);
             c.a("jump {e" + k + "} lessThan n q" + k);
             c.a("jump {n" + k + "} greaterThan D" + k + " @time");
@@ -778,6 +782,15 @@ public class Haul{
             }
         }
 
+        // J is the exact item/destination program address, including remote
+        // buildings. Keep counters inside this verified processor only.
+        c.l("delivery");
+        for(int i=0;i<m.wants.size;i++){
+            c.a("jump {receipt"+i+"} notEqual recipient {w"+i+"}");
+            c.a("op add delivered"+i+" delivered"+i+" delta");
+            c.l("receipt"+i);
+        }
+        c.a("set @counter ret");
         m.lines = c.lines.size;
         m.code = sign + " " + j.type.name + "\n" + c.text();
         return m;
@@ -880,6 +893,7 @@ public class Haul{
 
             /** A different controller is funding the exact recipe. */
             default boolean reserved(Building b){ return false; }
+            default void received(Want w,long amount){}
 
             /** what we wrote stands in it now: the moment to write down that it is ours */
             default void arrived(LogicBuild p){}
@@ -910,6 +924,7 @@ public class Haul{
             /** the last program that {@link Out#arrived} heard of */
             String told = "";
             long lastReceipt;
+            long[] byTarget={};
             /** what we know to stand in it, and what we sent and haven't seen there yet. Anything else is somebody's work. */
             String known = "", sent;
             Seq<LogicLink> links = new Seq<>(), sentLinks = new Seq<>();
@@ -925,6 +940,7 @@ public class Haul{
                     links = sentLinks;
                     sent = null;
                     made = next;
+                    byTarget=new long[made==null?0:made.wants.size];
                     served.clear();
                     served.addAll(nextServed);
                     return true;
@@ -946,6 +962,8 @@ public class Haul{
         public final Seq<Post> posts = new Seq<>();
         /** asked for by others, on top of what the look at the base finds */
         public final Seq<Want> extra = new Seq<>();
+        /** Confirmed fixed feeds. Explicit supply requests may still override. */
+        final ObjectSet<String> fixed=new ObjectSet<>();
         public int maxPosts = 3, second;
         /** somebody took a processor of ours down: not here again */
         public boolean refused;
@@ -967,6 +985,12 @@ public class Haul{
                 long n=v==null?0:(long)v.num();
                 if(n>p.lastReceipt) delivered+=n-p.lastReceipt;
                 p.lastReceipt=n;
+                for(int i=0;i<p.byTarget.length;i++){
+                    var receipt=p.at.executor.optionalVar("delivered"+i);
+                    long amount=receipt==null?0:(long)receipt.num();
+                    if(amount>p.byTarget[i]) out.received(p.made.wants.get(i),amount-p.byTarget[i]);
+                    p.byTarget[i]=amount;
+                }
             }
         }
         /** those: somebody with armour has to bring it, or a belt */
@@ -1132,7 +1156,7 @@ public class Haul{
             ObjectSet<String> served = new ObjectSet<>();
             for(Post p : here) served.addAll(p.served);
             Seq<Want> all = look.wants(core, served, type.itemCapacity);
-            all.removeAll(w->out.reserved(w.b));
+            all.removeAll(w->out.reserved(w.b) || fixed.contains(w.key()));
             for(Want w : extra) if(w.b.isValid() && look.hub(look.closest(w.b)) == core && !all.contains(o -> o.key().equals(w.key()))) all.add(w);
             int before = all.size;
             all.removeAll(w -> {
@@ -1247,6 +1271,11 @@ public class Haul{
             //on its way, or lost on the way when it doesn't show up for a while
             if(p.sent != null && second - p.written < 6) return;
             boolean same = p.made != null && p.known.equals(m.code) && p.made.wants.size == m.wants.size;
+            if(same) for(int i=0;i<m.wants.size;i++){
+                Want old=p.made.wants.get(i),now=m.wants.get(i);
+                // A replacement at the same coordinate has its own receipt ledger.
+                if(old.b!=now.b || old.item!=now.item) p.made.wants.set(i,now);
+            }
             if(same) return;
             ObjectSet<String> now = new ObjectSet<>();
             for(Want w : m.wants) now.add(w.key());

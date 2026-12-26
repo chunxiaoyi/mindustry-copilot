@@ -144,6 +144,7 @@ public class Econ extends Algo{
     private double settled;
     float[] flow;
     private double lastStock;
+    private double nextSurvey;
 
     /** One or two steps in a row and when the goal is reached that way. */
     static final class Plot{
@@ -233,6 +234,7 @@ public class Econ extends Algo{
         said = "";
         stock = null;
         rest = pondered = checked = 0;
+        nextSurvey=0;
     }
 
     @Override
@@ -510,6 +512,13 @@ public class Econ extends Algo{
     public void run(Board board){
         CoreBuild core = player.team().core();
         if(core == null || EconStep.belt(60) == null || EconStep.bridge() == null) return;
+        if(board.managed && state.tick>=nextSurvey){
+            nextSurvey=state.tick+600;
+            var wanted=board.supply.goals.map(SupplyPlan.Goal::item);
+            wanted.truncate(5);
+            SupplyMeter.outages(core.team,wanted,2);
+            if(wanted.any() || core.team.data().plans.size>0) board.recovery.survey(core,wanted.toArray(Item.class));
+        }
         // Measurements continue even when the frontline has paused construction.
         if(board.managed && stage==0 && (state.tick<60*90 || !board.canExpand())){
             books.sample(System.nanoTime()+500_000);
@@ -594,6 +603,13 @@ public class Econ extends Algo{
             aim = now;
             need = until;
             ideas(now, core);
+            if(board.managed && goal==null && feed==null && board.shortOf==now){
+                for(var g:board.supply.goals){
+                    if(asked.size>=3) break;
+                    if(g.item()!=now && board.supply.available(g,core) && !board.recovery.waiting(g.item()))
+                        ideas(g.item(),core);
+                }
+            }
             at = 0;
             stage = 3;
         }else if(stage == 3){
@@ -617,6 +633,19 @@ public class Econ extends Algo{
                 }
             }
             looked = steps;
+            if(board.managed && goal==null && feed==null && chain.size==1){
+                board.supply.compare(this,looked,core);
+                // A failed site search must not lock every other material
+                // behind it. Keep the winning survey and its prerequisites.
+                var next=board.supply.fallback(now,core);
+                if(next!=null && !looked.contains(s->s.item==now && s.fail==null)){
+                    var failed=looked.find(s->s.item==now && s.fail!=null);
+                    board.supply.delay(now,25,failed==null?"no supplier":failed.fail);
+                    now=aim=next.item();
+                    until=need=next.target();
+                    chain.set(0,aim);
+                }
+            }
             steps = steps.select(s -> s.fail == null);
             plots = steps.map(Plot::new);
             at = 0;
@@ -695,7 +724,15 @@ public class Econ extends Algo{
                 //nothing it could place: whoever plays should know what is missing
                 if(wish == null && alone >= 1 && !hasty) board.post(name, tell, Board.Kind.TELL, core.tile.x, core.tile.y, 15, 60 * 90, line());
                 //its own choice may as well be the next one
-                if(goal == null && feed == null && role == Role.ALONE) dull.put(now, (float)state.tick + 60 * 60 * 4);
+                if(goal == null && feed == null && role == Role.ALONE){
+                    dull.put(now, (float)state.tick + 60 * 60 * 4);
+                    if(board.managed){
+                        EconStep failed=looked.find(s->s.item==now && s.fail!=null);
+                        String reason=board.recovery.reason(now);
+                        board.supply.delay(now,30,(reason==null?"":reason+" ")+
+                            (failed==null?"no improving plan":failed.fail)+" candidates="+looked.count(s->s.item==now));
+                    }
+                }
                 rest = state.tick + 60 * (hasty ? 2 : dull.isEmpty() ? 30 : 5);
                 hasty = false;
                 stage = 0;
@@ -704,6 +741,13 @@ public class Econ extends Algo{
             hasty = false;
             if(board.get(tell) != null) board.drop(tell);
             doing = take.steps.first();
+            if(board.managed && goal==null && feed==null &&
+                (board.recovery.waiting(now) || core.items.get(now)>=until)){
+                doing=null;
+                rest=state.tick+120;
+                stage=0;
+                return;
+            }
             hoped = take.time;
             after = EconFlow.slowly(doing.plans, 0);
             stage = 6;
@@ -780,6 +824,7 @@ public class Econ extends Algo{
             }
             saving = null;
             since = state.tick;
+            if(board.managed) board.supply.ordered(doing,speed());
             if(doing instanceof EconStep.Make m && m.upgrade!=null)
                 Auto.log(name,"blueprint upgrade",m.upgrade.report());
             if(doing.item != null){
@@ -823,6 +868,7 @@ public class Econ extends Algo{
                 }
             }
             if(stands){
+                if(board.managed) board.supply.built(doing,core,since,speed());
                 //the crew ends what it has taken on by itself, and says so in the diary
                 if(n != null && n.taken == null) board.drop(build);
                 //it stands as ordered and is everybody's now: nothing of it will be taken down again
@@ -1119,7 +1165,8 @@ public class Econ extends Algo{
     private void aimAt(CoreBuild core){
         now = goal;
         Board board=Auto.board;
-        if(board.managed && goal==null && feed==null && board.shortOf!=null && core.items.get(board.shortOf)<board.target){
+        if(board.managed && goal==null && feed==null && board.shortOf!=null &&
+            !board.recovery.waiting(board.shortOf) && core.items.get(board.shortOf)<board.target){
             now=board.shortOf;
             until=Math.min(board.target,core.storageCapacity);
             wanted=true;
@@ -1150,7 +1197,8 @@ public class Econ extends Algo{
         float soon = Float.MAX_VALUE;
         for(Item i : content.items()){
             int have = core.items.get(i);
-            if(i == Items.sand || i == Items.scrap || i == Items.sporePod || have >= core.storageCapacity * 0.5f || dull.get(i, 0f) > state.tick) continue;
+            if(i == Items.sand || i == Items.scrap || i == Items.sporePod || have >= core.storageCapacity * 0.5f || dull.get(i, 0f) > state.tick ||
+                board.managed && (board.recovery.waiting(i) || board.supply.get(i).commissioning>state.tick)) continue;
             float net = income[i.id];
             //only what this base knows at all
             if(net <= 0 && have == 0 && model.core[i.id] <= 0) continue;
@@ -1214,6 +1262,12 @@ public class Econ extends Algo{
         // An integrated design can run even if all nearby ore is already
         // spoken for. Give the best such option its own feasibility check.
         if(Auto.board.managed){
+            // Never spend the entire search budget on high-output designs
+            // that must touch an already crowded core.
+            var compact=l.select(p->p.trouble==null && p.dry() && !p.in.isEmpty() &&
+                p.out.contains(q->q.item==i) && guess(p,i,core)<never);
+            compact.sort(p->p.effort+waitFor(price(p)));
+            for(int j=0;j<Math.min(2,compact.size);j++) add(new EconStep.Make(this,compact.get(j),i));
             EconPrint self=l.find(p->p.trouble==null && p.dry() && p.in.isEmpty() &&
                 p.out.contains(q->q.item==i) && guess(p,i,core)<never);
             if(self!=null) add(new EconStep.Make(this,self,i));
@@ -1410,7 +1464,9 @@ public class Econ extends Algo{
             for(int i = 0; i < n; i++){
                 float d = m.core[i] - model.core[i], was = r[i];
                 //who takes everything there is takes this too
-                if(d > 0 && thirsty(content.item(i))) d = 0;
+                // Continuous actual withdrawals already reduce income. Do not
+                // discard a new supplier just because its first batch is needed.
+                if(d > 0 && thirsty(content.item(i)) && !Auto.board.managed) d = 0;
                 r[i] = income[i] + d;
                 s[i] -= Math.max(0, r[i] - was) * k.delay / 60f;
             }
@@ -1498,7 +1554,7 @@ public class Econ extends Algo{
         float most = EconBooks.carries(EconStep.belt(9999));
         for(Building b : stores()) around(b, (x, y, d) -> {
             int i = x + y * ground.w;
-            if(ground.free[i] && (ground.beside[i] & EconGround.BELT) == 0 && (ground.dumps[i] & ~EconFlow.bit(item)) == 0) e.add(x, y, d, most);
+            if(ground.free[i] && (ground.beside[i] & EconGround.SPILL) == 0 && (ground.dumps[i] & ~EconFlow.bit(item)) == 0) e.add(x, y, d, most);
         });
         return e;
     }

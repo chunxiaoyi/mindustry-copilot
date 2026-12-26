@@ -99,6 +99,7 @@ public class Solo extends Algo{
 
     @Override
     public void reset(){
+        lineUpgrade.reset();
         sent = null;
         busySince = -1;
         lastRebuild = 0;
@@ -165,6 +166,7 @@ public class Solo extends Algo{
         if(board.managed){
             board.territory.confirm(Neck.found());
             industry.outlook(board,core,this);
+            if(lineUpgrade.resume(core)) return;
         }
         support.electric.observe(core);
         if(!Blaze.tiles().isEmpty()) support.fire();
@@ -290,6 +292,13 @@ public class Solo extends Algo{
             if(order("rebuild", "rebuild funded")) return;
         }
         if(director.dispatch(this,support,core)) return;
+        if(board.managed && Role.handed && Role.now==Role.ALONE && may("recovery") && sent==null && Pilot.queueEmpty()){
+            var repair=board.recovery.repair(core);
+            if(repair.any()){
+                Cmd.handed=repair;
+                if(order("recovery","handed restore damaged supply")) return;
+            }
+        }
         if(strategy.invest(this,core)) return;
         if(hand && main.prepare(core,false)) return;
         if(strategy.expand(this,core)) return;
@@ -501,7 +510,9 @@ public class Solo extends Algo{
             Lode.Use u = new Lode.Use(i, i);
             u.most = most;
             Seq<Trunk> l = trunks(i, core);
-            return Lode.best(u, d, core, misses.get("join " + i.name, 0) < 4 ? l : new Seq<>(), l.size < doors(i, core) && !jammed.contains("mine " + i.name), barren.get(i), purse);
+            boolean direct=l.size<doors(i,core) && !jammed.contains("mine "+i.name);
+            if(direct && l.any() && Auto.board.supply.keepIntakes(core,i)) direct=false;
+            return Lode.best(u, d, core, misses.get("join " + i.name, 0) < 4 ? l : new Seq<>(), direct, barren.get(i), purse);
         });
     }
 
@@ -521,6 +532,7 @@ public class Solo extends Algo{
 
     boolean dig(Item i, @Nullable Lode v, Drill d, CoreBuild core){
         String key = "mine " + i.name;
+        if(v!=null && !v.validDestination(core)){lodes.clear(); Lode.reset(); return false;}
         if(state.tick < notBefore.get(key, -1e9)) return false;
         if(v == null){
             want(i);
@@ -542,7 +554,7 @@ public class Solo extends Algo{
         }
         if(!order(key, "mine " + i.name + " " + v.drills + " drill=" + d.name + " near=" + v.x + "," + v.y + " r=" + v.reach() + (v.to == null ? "" : " to=" + v.to.tile.x + "," + v.to.tile.y))) return false;
         went = Point2.pack(v.x, v.y);
-        joins = v.to != null;
+        joins = v.to != null && !(v.to instanceof StorageBlock.StorageBuild);
         lodes.clear();
         Lode.reset();
         return true;
@@ -584,6 +596,7 @@ public class Solo extends Algo{
 
     boolean press(CoreBuild core, @Nullable Lode v, Drill d){
         if(!starter(core,Items.graphite)) return false;
+        if(v!=null && !v.validDestination(core)){lodes.clear(); Lode.reset(); return false;}
         if(v == null || state.tick < notBefore.get("press", -1e9)) return false;
         if(v.out){
             int c = covered(v.x, v.y, v.drills, core);
@@ -793,25 +806,10 @@ public class Solo extends Algo{
         return l;
     }
 
-    /** A belt that is nearly full gets replaced by the faster one, all the way from its first drill, before another way into the core is thought of. */
+    /** An overloaded intake stays in service while a parallel lane is commissioned. */
+    private final LineUpgrade lineUpgrade=new LineUpgrade();
     boolean faster(CoreBuild core){
-        Item ti = content.item("titanium");
-        if(ti == null || !(Blocks.titaniumConveyor instanceof Conveyor fast) || Plan.available(fast) != null || state.tick < notBefore.get("faster belt", -1e9) || misses.get("faster belt", 0) > 5) return false;
-        int have = core.items.get(ti) - 150;
-        if(have < 40) return false;
-        for(Item i : new Item[]{Items.copper, Items.graphite, Items.lead, Items.sand, ti}){
-            if(core.items.get(i) > core.storageCapacity * 0.8f) continue;
-            for(Trunk t : trunks(i, core)){
-                if(t.room > 60) continue;
-                Seq<BuildPlan> l = new Seq<>();
-                //only the part that more than one mine shares carries that much: what is closest to the core comes first
-                for(Building b : t.belts) if(b.block == Blocks.conveyor) l.add(new BuildPlan(b.tile.x, b.tile.y, b.rotation, fast));
-                if(l.isEmpty() || l.size > have) continue;
-                Cmd.handed = l;
-                return order("faster belt", "handed titanium belt for the " + i.name);
-            }
-        }
-        return false;
+        return Auto.board.managed && sent==null && lineUpgrade.begin(core);
     }
 
     /** Mono mine ore. Only actual transport shortages justify ordering Flare. */

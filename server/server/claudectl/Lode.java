@@ -28,8 +28,15 @@ final class Lode{
     /** on the enemy's side of the line: it stands until somebody comes by */
     boolean out;
     static final float visit = 3f;
-    /** the line it joins, null when it goes to the core */
+    /** The line or linked store selected by ways. Null means the core itself. */
     @Nullable Building to;
+
+    boolean validDestination(CoreBuild core){
+        if(to==null) return true;
+        if(!to.isValid() || to.team!=core.team) return false;
+        return !(to instanceof mindustry.world.blocks.storage.StorageBlock.StorageBuild box)
+            || box.linkedCore==core && box.items==core.items;
+    }
 
     /** What becomes of the ore. */
     static final class Use{
@@ -165,9 +172,13 @@ final class Lode{
         int w = world.width(), h = world.height(), s = d.size;
         IntSeq from = new IntSeq();
         IntFloatMap room = new IntFloatMap();
+        IntMap<Building> dock=new IntMap<>();
         if(doors) for(Building store:Solo.stores(core)) for(Point2 e : Edges.getEdges(store.block.size)){
             int x = store.tile.x + e.x, y = store.tile.y + e.y;
-            if(x >= 0 && y >= 0 && x < w && y < h && ground[x + y * w] == 0 && !from.contains(x+y*w)) from.add(x + y * w);
+            if(x >= 0 && y >= 0 && x < w && y < h && ground[x + y * w] == 0 && !from.contains(x+y*w)){
+                from.add(x + y * w);
+                if(store!=core) dock.put(x+y*w,store);
+            }
         }
         for(Solo.Trunk t : lines) for(Building b : t.belts) if(!b.within(core, 5 * tilesize) && t.room > 0){
             int p = b.tile.x + b.tile.y * w;
@@ -279,7 +290,7 @@ final class Lode{
                     best.late = late;
                     best.out = beyond;
                     best.score = score;
-                    best.to = room.containsKey(goal) ? world.tiles.geti(goal).build : null;
+                    best.to = room.containsKey(goal) ? world.tiles.geti(goal).build : dock.get(goal);
                 }
             }
         }

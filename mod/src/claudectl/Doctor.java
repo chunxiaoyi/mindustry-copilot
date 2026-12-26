@@ -47,6 +47,9 @@ public class Doctor{
 
     enum Verdict{ REPAIR, UPSTREAM, BUILD, NOTHING }
 
+    /** A traced end of a cut route, not a guessed link to the nearest building. */
+    record Delivery(UnlockableContent cargo, Building sink, int breach, int feeder){}
+
     /** One reason why less comes out than could, with how much it costs. */
     static class Trouble{
         enum Why{ NO_INPUT, NO_LIQUID, NO_POWER, CLOGGED, FULL, OFF, BROKEN, UNFINISHED, NO_ORE }
@@ -68,6 +71,10 @@ public class Doctor{
         Seq<BuildPlan> fix = new Seq<>();
         /** false when the signs allow another reading too, note says which */
         boolean sure = true;
+        /** Sources are known and running, but cannot meet the draw. */
+        boolean limited;
+        boolean mixed;
+        final Seq<Delivery> deliveries = new Seq<>(0);
         String note = "";
 
         /** share of the machine's full speed; whether other reasons would stop it just the same; what a repair can bring at most */
@@ -103,6 +110,9 @@ public class Doctor{
             t.cause = cause == null ? null : cause.copy();
             t.fix = fix.copy();
             t.sure = sure;
+            t.limited = limited;
+            t.mixed = mixed;
+            t.deliveries.addAll(deliveries);
             t.note = note;
             t.patch = patch;
             return t;
@@ -124,6 +134,7 @@ public class Doctor{
             if(cause != null){
                 fix = cause.fix.copy();
                 patch = cause.patch;
+                deliveries.addAll(cause.deliveries);
                 sure &= cause.sure;
             }
             return this;
@@ -174,8 +185,9 @@ public class Doctor{
             Trouble r = root();
             return r.why + r.what() + switch(r.why){
                 case BROKEN -> patch;
-                //the figures in it differ from machine to machine
-                case NO_INPUT, NO_LIQUID, NO_POWER -> r.note.replaceAll("[0-9.]+", "").replace("one source gives", "sources give");
+                // Identical symptoms on two disconnected grids are different faults.
+                case NO_POWER -> r.at != null && r.at.power != null && r.at.power.graph != null ? r.at.power.graph.getID() : r.x + "," + r.y;
+                case NO_INPUT, NO_LIQUID -> r.x + "," + r.y;
                 case UNFINISHED, OFF -> r == this ? r.block.name + r.note : r.x + "," + r.y;
                 default -> r == this && why == Why.FULL ? r.block.name + r.note : r.x + "," + r.y;
             };
@@ -484,11 +496,7 @@ public class Doctor{
             if(k instanceof OverflowDuct) return d != opp(a.rot);
             if(k instanceof Router) return true;
             if(k instanceof Junction || k instanceof DuctJunction) return d == in;
-            if(k instanceof Sorter || k instanceof OverflowGate){
-                if(in >= 4 && b.block.instantTransfer) return false;
-                if(k instanceof Sorter s) return (a.config == c) != s.invert ? d == (in & 3) : ((d ^ in) & 1) == 1;
-                return d != opp(in & 3);
-            }
+            if(k instanceof Sorter || k instanceof OverflowGate) return SupplyNetwork.turn(k,a.config,in,d,b.block.instantTransfer,(Item)c);
             if(b.block instanceof Unloader u) return set(b, c) && lends(a, (Item)c, u.allowCoreUnload);
             if(b.block instanceof DirectionalUnloader u) return d == b.rot && set(b, c) && lends(a, (Item)c, u.allowCoreUnload);
             if(k instanceof Unloader) return !(b.block instanceof StorageBlock) && set(a, c);
@@ -521,9 +529,7 @@ public class Doctor{
                 if(k instanceof LiquidTurret t) return t.ammoTypes.containsKey(l);
                 return k instanceof LiquidRouter || k instanceof LiquidVoid || k.hasLiquids && k.consumesLiquid(l);
             }
-            if(k instanceof Conveyor) return d != opp(b.rot) && (!(k instanceof ArmoredConveyor) || a.block instanceof Conveyor || d == b.rot);
-            if(k instanceof Duct u) return d != opp(b.rot) && (!u.armored || a.block.isDuct || d == b.rot);
-            if(k instanceof DuctRouter || k instanceof OverflowDuct) return d == b.rot;
+            if(SupplyNetwork.directional(k)) return SupplyNetwork.admits(a.block,k,d,b.rot);
             if(k instanceof StackConveyor){
                 if(a.block instanceof StackConveyor) return true;
                 Node f = next(b, b.rot);
@@ -688,9 +694,20 @@ public class Doctor{
 
     /** kept until something is built, lost, turned or set differently */
     static @Nullable Net net;
+    private static double signedAt = -1;
+    private static int changes, plans;
 
-    private static Net net(Team team){
+    static Net net(Team team){
+        if(net != null && net.team == team && net.map == world.tiles && signedAt == state.tick &&
+            changes == world.tileChanges && plans == team.data().plans.size) return net;
+        signedAt = state.tick;
+        changes = world.tileChanges;
+        plans = team.data().plans.size;
         long h = team.id * 31L + team.data().plans.size;
+        for(BlockPlan p : team.data().plans){
+            h = h * 1000003L + Point2.pack(p.x, p.y) * 31L + p.rotation + (p.block == null ? 0 : p.block.id * 11L)
+                + (p.removed ? 5 : 0) + (p.config == null ? 0 : p.config.hashCode() * 13L);
+        }
         for(Building b : team.data().buildings){
             Object c = b.block.configurable && !(b instanceof LogicBlock.LogicBuild) && !(b instanceof PowerNode.PowerNodeBuild) ? b.config() : null;
             h = h * 1000003L + b.id * 5L + b.rotation + (c == null ? 0 : c.hashCode() * 31L) + (b instanceof ConstructBuild k && k.activeDeconstruct ? 7 : 0);
@@ -932,7 +949,7 @@ public class Doctor{
         }
         Seq<Spot> path = path(goal);
         path.reverse();
-        blame(path, l);
+        blame(path, l, c);
         if(l.any()) return l;
         Trouble clog = goal == hub && coreFull(c) ? null : clog(path, c);
         if(clog == null && waits && goal == hub && !coreFull(c)) clog = second(seen, c, false, s -> s.n == web.hub);
@@ -948,7 +965,7 @@ public class Doctor{
     }
 
     /** Names the pieces on a way (stream downwards) that let nothing pass. */
-    private void blame(Seq<Spot> path, Seq<Trouble> out){
+    private void blame(Seq<Spot> path, Seq<Trouble> out, UnlockableContent cargo){
         Trouble gone = null, raw = null, off = null, dark = null;
         for(int i = path.size - 1; i >= 0; i--){
             Node n = path.get(i).n;
@@ -963,6 +980,10 @@ public class Doctor{
             }else if(!n.build.enabled){
                 if(off == null) off = parts(n.build).first();
             }else if(dark == null) dark = dark(n.build).firstOpt();
+        }
+        if(gone != null && path.size >= 2 && path.peek().n.stands()){
+            var feeder = path.get(path.size - 2).n;
+            gone.deliveries.add(new Delivery(cargo, path.peek().n.build, Point2.pack(gone.x,gone.y), Point2.pack(feeder.x,feeder.y)));
         }
         for(Trouble t : new Trouble[]{gone, raw, off, dark}) if(t != null) out.add(t);
     }
@@ -1012,12 +1033,16 @@ public class Doctor{
             Building b = s.n.build;
             if(c instanceof Liquid){
                 if(b.liquids == null || b.liquids.current() == c || b.liquids.currentAmount() < 0.2f || !lost(b.liquids.current(), s)) continue;
-                return new Trouble(Trouble.Why.CLOGGED, b).of(b.liquids.current()).from(way(b.liquids.current(), s));
+                Trouble t = new Trouble(Trouble.Why.CLOGGED, b).of(b.liquids.current()).from(way(b.liquids.current(), s));
+                t.mixed = true;
+                return t;
             }
             Item h = head(b, s.in);
             if(h == null || h == c || !lost(h, s)) continue;
             Node to = path.get(i + 1).n;
-            return new Trouble(Trouble.Why.CLOGGED, b).of(h).says(to == web.hub ? "the core is full of it" : to.block.name + "@" + to.x + "," + to.y + " doesn't take it").from(way(h, s));
+            Trouble t = new Trouble(Trouble.Why.CLOGGED, b).of(h).says(to == web.hub ? "the core is full of it" : to.block.name + "@" + to.x + "," + to.y + " doesn't take it").from(way(h, s));
+            t.mixed = to != web.hub && !coreFull(h) && !to.block.consumesItem(h);
+            return t;
         }
         return null;
     }
@@ -1029,7 +1054,7 @@ public class Doctor{
         Seq<Spot> path = path(goal);
         path.reverse();
         Seq<Trouble> l = new Seq<>(1);
-        blame(path, l);
+        blame(path, l, c);
         return l.firstOpt();
     }
 
@@ -1136,7 +1161,7 @@ public class Doctor{
                 boolean store = !makes(s, c);
                 float f = store ? Math.max(660f, need.amount) : full(s, c);
                 Seq<Trouble> found = new Seq<>(1);
-                blame(way, found);
+                blame(way, found, c);
                 if(found.isEmpty() && !store){
                     Seq<Trouble> own = parts(s.build);
                     if(own == ring) circle = true;
@@ -1158,6 +1183,7 @@ public class Doctor{
                     Trouble same = causes.get(t.key());
                     if(same == null) causes.put(t.key(), same = new Trouble(why, b).of(c).from(t));
                     else if(t.fix != same.fix) for(BuildPlan p : t.fix) if(!same.fix.contains(q -> q.x == p.x && q.y == p.y)) same.fix.add(p);
+                    for(Delivery d : t.deliveries) same.deliveries.addUnique(d);
                     same.brings = (same.brings == Float.MAX_VALUE ? 0 : same.brings) + w;
                 }
             }
@@ -1195,7 +1221,10 @@ public class Doctor{
                     t.sure = false;
                     t.says("there is enough of it, it doesn't get here fast enough");
                 }
-            }else t.says(sources == 1 ? "its one source gives only " + rate(comes, got) : "its " + sources + " sources give only " + rate(comes, got));
+            }else{
+                t.limited = comes > 0 && comes < need.amount * (1f - pause);
+                t.says(sources == 1 ? "its one source gives only " + rate(comes, got) : "its " + sources + " sources give only " + rate(comes, got));
+            }
             out.add(t);
         }
         return out;
@@ -1323,6 +1352,7 @@ public class Doctor{
             old.brings = 0;
         }else for(BuildPlan p : t.fix) if(!old.fix.contains(q -> q.x == p.x && q.y == p.y)) old.fix.add(p);
         if(t.at != null) old.all.addUnique(t.at);
+        for(Delivery d : t.deliveries) old.deliveries.addUnique(d);
         old.brings += weight;
         return weight;
     }
@@ -1492,6 +1522,7 @@ public class Doctor{
         boolean sure;
         final Seq<Building> all = new Seq<>();
         final Seq<BuildPlan> fix = new Seq<>();
+        final Seq<Delivery> deliveries = new Seq<>();
     }
 
     private final ObjectMap<String, Group> groups = new OrderedMap<>();
@@ -1517,6 +1548,7 @@ public class Doctor{
             if(b != null) g.all.addUnique(b);
             for(Building o : t.all) if(b == null) g.all.addUnique(o);
             for(BuildPlan p : t.fix) if(!g.fix.contains(q -> q.x == p.x && q.y == p.y)) g.fix.add(p);
+            for(Delivery d : t.deliveries) if(t.sure) g.deliveries.addUnique(d);
             if(t.repairable() && t.sure) mend += cost;
             else more += cost;
         }
@@ -1531,10 +1563,13 @@ public class Doctor{
             t.sure = g.sure;
             t.costs = g.costs;
             t.fix = t.root().fix = g.fix;
+            t.deliveries.clear();
+            t.deliveries.addAll(g.deliveries);
             if(g.all.any()) t.all = g.all;
             float over = g.costs - g.brings;
             if(over > g.costs * 0.25f){
                 Trouble n = new Trouble(t.why, t.block, t.x, t.y, t.at).of(t.item != null ? t.item : t.liquid).says("even with that repaired there is too little");
+                n.limited = true;
                 n.all = t.all;
                 n.costs = over;
                 t.costs = g.brings;

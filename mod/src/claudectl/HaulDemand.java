@@ -4,6 +4,7 @@ import arc.struct.*;
 import mindustry.content.*;
 import mindustry.gen.*;
 import mindustry.world.blocks.storage.CoreBlock.CoreBuild;
+import mindustry.world.blocks.defense.turrets.ItemTurret;
 import mindustry.world.blocks.defense.turrets.ItemTurret.ItemTurretBuild;
 
 /** Gross simultaneous Flare equivalents. The unit planner subtracts the
@@ -15,6 +16,7 @@ record HaulDemand(int production,int defense,float urgency,int tripTicks,int com
 
     static HaulDemand survey(Haul.Manager m, Seq<CoreBuild> cores){
         var t=UnitTypes.flare;
+        m.fixed.clear();
         // An existing automation has asked for a Flare and has none.
         // Don't finance an aircraft the planner cannot claim.
         if(m.waiting(t)>0) return none(m.delivered);
@@ -25,6 +27,12 @@ record HaulDemand(int production,int defense,float urgency,int tripTicks,int com
         for(var core:cores){
             var all=m.look.wants(core,null,t.itemCapacity);
             all.removeAll(w->m.out.reserved(w.b));
+            var retained=new ObjectSet<String>();
+            for(var post:m.posts) if(post.core==core) retained.addAll(post.served);
+            var inspect=retained.isEmpty()?all:m.look.wants(core,retained,t.itemCapacity);
+            if(inspect!=all) inspect.removeAll(w->m.out.reserved(w.b));
+            fixed(m,inspect);
+            all.removeAll(w->m.fixed.contains(w.key()));
             for(var w:m.extra) if(w.b.isValid() && m.look.hub(m.look.closest(w.b))==core &&
                 !all.contains(o->o.key().equals(w.key()))) all.add(w);
             var seen=new ObjectSet<Building>();
@@ -61,5 +69,33 @@ record HaulDemand(int production,int defense,float urgency,int tripTicks,int com
             }
         }
         return new HaulDemand((int)Math.ceil(production),(int)Math.ceil(defense),priority,trip,enroute,m.delivered,available);
+    }
+
+    /** Avoid buying more couriers for an already working belt. The
+     * destination and its last input must both have the requested item.
+     * No speculative handoff for a dry gun or a stopped factory. */
+    static void fixed(Haul.Manager m,Seq<Haul.Want> wants){
+        var requests=new Seq<SupplyNetwork.Request>();
+        var candidates=new Seq<Haul.Want>();
+        for(var w:wants){
+            if(requests.size>=64) break;
+            if(!w.b.enabled || !w.b.proximity.contains(b->Flow.carrier(b.block))) continue;
+            float rate=w.rate;
+            if(w.b instanceof ItemTurretBuild gun){
+                ItemTurret t=(ItemTurret)gun.block;
+                if(gun.ammo.isEmpty() || ((ItemTurret.ItemEntry)gun.ammo.peek()).item!=w.item ||
+                    gun.totalAmmo<t.ammoPerShot) continue;
+                rate=60f*t.ammoPerShot*gun.timeScale()/Math.max(1,t.reload*w.each);
+            }else if(!Haul.ready(w.b) || w.b.items==null || !w.b.items.has(w.item) || w.b.efficiency<=0) continue;
+            if(rate<=0) continue;
+            requests.add(new SupplyNetwork.Request(w.b,w.item,rate));
+            candidates.add(w);
+        }
+        if(requests.isEmpty()) return;
+        float[] shares=SupplyNetwork.allocate(requests);
+        for(int i=0;i<requests.size;i++){
+            var r=requests.get(i);
+            if(shares[i]>=r.perSecond() && SupplyNetwork.entering(r)) m.fixed.add(candidates.get(i).key());
+        }
     }
 }

@@ -45,9 +45,13 @@ def main():
                   "FireBudgetCheck": [], "LegacySurveyCheck": [], "NavalExposureCheck": [],
                   "ProductionBudgetCheck": [], "ProductionLedgerCheck": [], "ProductionLoadCheck": [],
                   "ElectricPostCheck": [], "TerritoryCheck": [], "SpawnContainmentCheck": [],
-                  "HaulDemandCheck": [], "FlightCheck": [], "UnitDirectorCheck": []}
+                  "HaulDemandCheck": [], "FlightCheck": [], "UnitDirectorCheck": [],
+                  "SupplyNetworkCheck": [], "SupplyRecoveryCheck": [], "LineUpgradeCheck": [], "SupplyMeterCheck": [],
+                  "SupplyPlanCheck": []}
         if args.fuel:
             checks["StrategyCheck"] = []
+            if args.catalog:
+                checks["OilFeedstockCheck"] = []
         if args.snapshots:
             if not args.fuel or not args.catalog:
                 parser.error("--snapshots requires --catalog and --fuel")

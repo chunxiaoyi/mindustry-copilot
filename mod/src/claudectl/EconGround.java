@@ -18,12 +18,14 @@ import static mindustry.Vars.*;
 /** The map as somebody who wants to build sees it: free tiles, ore, and where something would spill onto a belt. Made in slices. */
 public class EconGround{
     /** beside a belt or anything else that moves items on, beside something that takes items, beside the core */
-    static final int BELT = 1, TAKES = 2, CORE = 4;
+    static final int BELT = 1, TAKES = 2, CORE = 4, SPILL = 8;
 
     final int w = world.width(), h = world.height();
     final boolean[] free = new boolean[w * h];
     /** id + 1 of what a drill finds there, of the liquid a pump finds */
     final byte[] ore = new byte[w * h], wet = new byte[w * h];
+    // Deep liquids are candidates for pumps, never for the overland belt search.
+    final IntSeq liquids=new IntSeq();
     final byte[] beside = new byte[w * h];
     /** what machines there would drop onto a belt on this tile */
     final long[] dumps = new long[w * h];
@@ -58,6 +60,7 @@ public class EconGround{
                     Item o = t.drop();
                     if(o != null) ore[i] = (byte)(o.id + 1);
                     if(f.liquidDrop != null && !f.isDeep()) wet[i] = (byte)(f.liquidDrop.id + 1);
+                    if(f.liquidDrop!=null && SiteClearance.space(t) && (!fog || fogControl.isDiscovered(player.team(),x,at))) liquids.add(i);
                 }
             }
             stage = 1;
@@ -71,7 +74,7 @@ public class EconGround{
             for(; at < flow.nodes.size; at++){
                 if((at & 31) == 31 && System.nanoTime() > until) return false;
                 EconFlow.Node n = flow.nodes.get(at);
-                mark(n.block, n.x, n.y, EconBooks.core(n), n.items | n.holds, beside, dumps);
+                    mark(n.block, n.x, n.y, n.rot, EconBooks.core(n), n.items | n.holds, beside, dumps);
             }
             stage = 2;
             at = 0;
@@ -116,7 +119,62 @@ public class EconGround{
 
     /** Whether a belt that belongs to nobody yet may lie there. */
     boolean open(int i){
-        return free[i] && (beside[i] & (BELT | CORE)) == 0 && dumps[i] == 0;
+        return free[i] && (beside[i] & (SPILL | CORE)) == 0 && dumps[i] == 0;
+    }
+
+    // home only measures proximity to a store. A free patch six tiles
+    // outside the core may have no way back in. Share this more selective
+    // reverse search across all candidate prints of the same material.
+    private ReturnPath entrance;
+    ReturnPath entrance(Item item,Econ.Ends ends,int range){
+        if(entrance==null || entrance.item!=item || entrance.range!=range ||
+           !entrance.ends.goals.equals(ends.goals)) entrance=new ReturnPath(item,ends,range);
+        return entrance;
+    }
+
+    /** Optimistic reachability, never permission to build. Road must still
+     * check turns, bridge direction and the actual footprint of this plant. */
+    final class ReturnPath{
+        final Item item;
+        final Econ.Ends ends;
+        final int range;
+        final int[] distance=new int[w*h];
+        private final IntQueue front=new IntQueue();
+
+        ReturnPath(Item item,Econ.Ends ends,int range){
+            this.item=item;
+            this.ends=ends;
+            this.range=range;
+            for(Point2 p:ends.points){
+                int i=p.x+p.y*w;
+                distance[i]=1;
+                front.addLast(i);
+            }
+        }
+
+        boolean step(long until){
+            long foreign=~EconFlow.bit(item);
+            for(int n=0;front.size>0;n++){
+                if((n&127)==127 && System.nanoTime()>until) return false;
+                int i=front.removeFirst(), x=i%w, y=i/w;
+                int reach=beside[i]==0 ? Math.max(1,range) : 1;
+                for(Point2 d:Geometry.d4) for(int r=1;r<=reach;r++){
+                    int nx=x+r*d.x, ny=y+r*d.y;
+                    if(!in(nx,ny)) break;
+                    int j=nx+ny*w;
+                    if(distance[j]>0 || !free[j] || (dumps[j]&foreign)!=0 ||
+                       (beside[j]&(SPILL|CORE))!=0 || r>1 && (beside[j]&BELT)!=0) continue;
+                    distance[j]=distance[i]+1;
+                    front.addLast(j);
+                }
+            }
+            return true;
+        }
+
+        int outward(BuildPlan port,int x,int y){
+            int nx=x+port.x+Geometry.d4x(port.rotation), ny=y+port.y+Geometry.d4y(port.rotation);
+            return in(nx,ny) ? distance[nx+ny*w] : 0;
+        }
     }
 
     private void block(BuildPlan p){
@@ -124,13 +182,18 @@ public class EconGround{
         for(int x = Math.max(0, Plan.lo(p.block, p.x)); x <= Math.min(w - 1, Plan.hi(p.block, p.x)); x++) for(int y = Math.max(0, Plan.lo(p.block, p.y)); y <= Math.min(h - 1, Plan.hi(p.block, p.y)); y++) free[x + y * w] = false;
     }
 
-    private void mark(Block b, int bx, int by, boolean core, long items, byte[] beside, long[] dumps){
+    private void mark(Block b, int bx, int by, int direction, boolean core, long items, byte[] beside, long[] dumps){
         int flag = core ? CORE | TAKES : EconFlow.carrier(b) ? BELT | TAKES : b.acceptsItems || b.hasItems ? TAKES : 0;
         long out = gives(b, items);
         int x0 = Plan.lo(b, bx) - 1, x1 = Plan.hi(b, bx) + 1, y0 = Plan.lo(b, by) - 1, y1 = Plan.hi(b, by) + 1;
         for(int x = x0; x <= x1; x++) for(int y = y0; y <= y1; y++){
             if(x < 0 || y < 0 || x >= w || y >= h || (x == x0 || x == x1) == (y == y0 || y == y1)) continue;
             beside[x + y * w] |= (byte)flag;
+            // A directed belt cannot inject into its shoulder. Keep the old
+            // clearance at junctions, distributors and all forward outlets.
+            if((flag&BELT)!=0 && (!(b instanceof Conveyor) || !Auto.board.managed ||
+                (direction%2==0 ? y==by : x==bx)))
+                beside[x+y*w]|=SPILL;
             dumps[x + y * w] |= out;
         }
     }
@@ -285,7 +348,7 @@ public class EconGround{
             int i = x + y * w, p = Point2.pack(x, y);
             if(!free[i] || over.taken.contains(p) || (dumps[i] & ~EconFlow.bit(item)) != 0 || over.spoils(p, item)) return false;
             if(goal) return true;
-            return (beside[i] & (BELT | CORE)) == 0 && (first || !over.beside.contains(p));
+            return (beside[i] & (SPILL | CORE)) == 0 && (first || !over.beside.contains(p));
         }
 
         private boolean lands(int x, int y){
@@ -314,7 +377,7 @@ public class EconGround{
                 if(g != 0 && lies(nx, ny, true, first)) for(int t = 0; t < 4; t++) if((g & 1 << t) != 0 && t != (d + 2) % 4) push(nx, ny, t, 0, at + 1f + (t == d ? 0 : 0.2f), s);
                 if(!lies(nx, ny, false, first)) continue;
                 for(int t = 0; t < 4; t++) if(t != (d + 2) % 4) push(nx, ny, t, 0, at + 1f + (t == d ? 0 : 0.2f), s);
-                if(bridge != null) for(int b = 0; b < 4; b++) if(b != (d + 2) % 4) for(int r = 2; r <= bridge.range; r++){
+                if(bridge != null && (beside[nx+ny*w]&BELT)==0) for(int b = 0; b < 4; b++) if(b != (d + 2) % 4) for(int r = 2; r <= bridge.range; r++){
                     int ex = nx + Geometry.d4x(b) * r, ey = ny + Geometry.d4y(b) * r;
                     if(!lands(ex, ey)) continue;
                     //the start keeps its place in the state it came from, the end carries where it goes on to
@@ -377,7 +440,7 @@ public class EconGround{
 
         private boolean lies(int x, int y, boolean goal){
             int i = x + y * w, p = Point2.pack(x, y);
-            return free[i] && !over.taken.contains(p) && (dumps[i] & ~EconFlow.bit(item)) == 0 && !over.spoils(p, item) && (goal || (beside[i] & (BELT | CORE)) == 0 && !over.beside.contains(p));
+            return free[i] && !over.taken.contains(p) && (dumps[i] & ~EconFlow.bit(item)) == 0 && !over.spoils(p, item) && (goal || (beside[i] & (SPILL | CORE)) == 0 && !over.beside.contains(p));
         }
 
         /** The tile right behind an end. Blueprints with two ways in side by side leave no other way than to touch the neighbour there, once. */
@@ -421,7 +484,7 @@ public class EconGround{
                         if(goal || tight || beside[i] != 0 || bridge == null) continue;
                         for(int r = 2; r <= bridge.range; r++){
                             int nx = x - Geometry.d4x(b) * r, ny = y - Geometry.d4y(b) * r;
-                            if(!in(nx, ny) || !lies(nx, ny, false)) continue;
+                            if(!in(nx, ny) || !lies(nx, ny, false) || (beside[nx+ny*w]&BELT)!=0) continue;
                             for(int t = 0; t < 4; t++) if(t != (b + 2) % 4) push(nx - Geometry.d4x(t), ny - Geometry.d4y(t), t, at + hop + r * 5 + turn, s * 2 + 1);
                         }
                     }

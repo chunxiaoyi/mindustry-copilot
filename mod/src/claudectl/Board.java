@@ -49,6 +49,8 @@ public class Board{
     boolean managed;
     final SiteClearance clearance=new SiteClearance();
     final TerritoryPlan territory=new TerritoryPlan();
+    final SupplyPlan supply=new SupplyPlan();
+    final SupplyRecovery recovery=new SupplyRecovery();
     // The dedicated production line owns one discharge tile. The reservation
     // survives completion of the build queue, until the line is lost.
     BuildPlan discharge;
@@ -338,6 +340,9 @@ public class Board{
     }
 
     void clear(){
+        supply.reset();
+        SupplyMeter.reset();
+        recovery.reset();
         discharge=null;
         territory.reset();
         clearance.reset();
