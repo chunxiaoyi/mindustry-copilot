@@ -276,7 +276,11 @@ public class Pilot{
             u.movePref(v);
         }
 
-        //shooting, with the limits the desktop input has: not while building or mining
+        shoot(player, u, shootAt);
+    }
+
+    /** Shooting, with the limits the desktop input has: not while building or mining. */
+    static void shoot(Player pilot, Unit u, @arc.util.Nullable Vec2 shootAt){
         boolean fire = false;
         if(!u.activelyBuilding() && u.mineTile == null && u.type.hasWeapons()){
             float tx = 0, ty = 0;
@@ -300,7 +304,7 @@ public class Pilot{
         }
         if(!fire) u.lookAt(u.prefRotation());
         u.controlWeapons(true, fire);
-        player.shooting = fire;
+        pilot.shooting = fire;
     }
 
     /** rounds that hands brought to guns since somebody last asked */

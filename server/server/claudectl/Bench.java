@@ -31,12 +31,12 @@ import static mindustry.Vars.*;
  * own folder: `bench` (private: the list, what is running, the diaries) and `web` (for everybody: numbers, no names, no addresses).
  */
 public class Bench{
-    /** One line of the list: map|save <name> [mode] <minutes> <algorithms> [win=waves] */
+    /** One line of the list: map|save <name> [mode] <minutes> <algorithms> [win=waves] [swarm=count] */
     static class Entry{
         boolean save;
         String name, with, text;
         Gamemode mode = Gamemode.survival;
-        int minutes = 40, win;
+        int minutes = 40, win, swarm;
 
         static Entry parse(String line){
             String[] w = line.trim().split("\\s+");
@@ -49,7 +49,13 @@ public class Bench{
             if(!e.save) e.mode = Gamemode.valueOf(w[++i]);
             e.minutes = Integer.parseInt(w[++i]);
             e.with = w[++i];
-            for(i++; i < w.length; i++) if(w[i].startsWith("win=")) e.win = Integer.parseInt(w[i].substring(4));
+            for(i++; i < w.length; i++){
+                if(w[i].startsWith("win=")) e.win = Integer.parseInt(w[i].substring(4));
+                else if(w[i].startsWith("swarm=")){
+                    e.swarm = Swarm.parse(w[i].substring(6));
+                    if(e.swarm < 1) throw new IllegalArgumentException("swarm must be 1.." + Swarm.limit);
+                }
+            }
             return e;
         }
     }
@@ -235,7 +241,7 @@ public class Bench{
 
     static final String first = """
         # One match a line, played from top to bottom and round again:
-        #   map <name, _ for a space> <survival|attack> <minutes at most> <what plays> [win=<wave>]
+        #   map <name, _ for a space> <survival|attack> <minutes at most> <what plays> [win=<wave>] [swarm=1..8]
         #   save <name> <minutes at most> <what plays>        (a file in saves/, without .msav)
         # What plays: all · none · all-army-mine (all but these) · solo+fix (only these). haul stays off until it has passed the review.
         map Labyrinth survival 40 all win=30
@@ -345,6 +351,8 @@ public class Bench{
             if(!open) netServer.openServer();
             Seat.wanted = true;
             Seat.sit();
+            Swarm.begin(e.swarm);
+            Swarm.sync();
             Mathf.rand.setSeed(seed);
             now = e;
             tick0 = state.tick;
@@ -513,7 +521,7 @@ public class Bench{
     }
 
     static void visitor(@Nullable Player p){
-        if(p == null || p == player || p.name == null) return;
+        if(p == null || People.ours(p) || p.name == null) return;
         visited = true;
         if(guests.size() > 200) guests.clear();
         guests.add(p.name);
@@ -521,7 +529,7 @@ public class Bench{
     }
 
     static void hand(@Nullable Player p){
-        if(now == null || touched || p == null || p == player) return;
+        if(now == null || touched || p == null || People.ours(p)) return;
         touched = true;
         note("somebody else had a hand in it");
     }
@@ -575,6 +583,10 @@ public class Bench{
         put(o, "minutes", Math.round(minutes * 10) / 10f);
         put(o, "wave", wave);
         if(lived){
+            put(o, "copilots", Swarm.initial);
+            put(o, "swarmChanged", Swarm.changed);
+            put(o, "helperBuilt", Swarm.built);
+            put(o, "helperFlownMin", Swarm.minFlown());
             put(o, "built", built);
             put(o, "lost", lost);
             put(o, "razed", razed);
@@ -616,6 +628,7 @@ public class Bench{
     /** What happened in this match. If somebody else was there it stays in the private folder; never an address, a name or a player's id. */
     private static void diary(String how, String why){
         var s = new StringBuilder();
+        if(Swarm.count() > 1 || Swarm.changed) s.append("helpers ").append(Swarm.report()).append('\n');
         for(String l : events) s.append(l).append('\n');
         s.append("\n== end: ").append(how).append(' ').append(why).append("\n\n== the algorithms\n");
         for(Algo a : Auto.algos) if(a.on || a.failures > 0) s.append(a.name).append(": ").append(a.rounds).append(" rounds, ").append(a.failures).append(" errors, worst ").append(Strings.fixed(a.worst / 1e6f, 1)).append(" ms").append(a.line() == null ? "" : " · " + a.line()).append('\n');
@@ -660,6 +673,9 @@ public class Bench{
             put(o, "units", player.team().data().units.size);
             put(o, "buildings", player.team().data().buildings.size);
             put(o, "flown", Math.round(flown));
+            put(o, "copilots", Swarm.count());
+            put(o, "swarmChanged", Swarm.changed);
+            put(o, "helperBuilt", Swarm.built);
             put(o, "core", player.team().core() == null ? 0 : Math.round(player.team().core().healthf() * 100));
             put(o, "fps", Core.graphics.getFramesPerSecond());
             put(o, "errors", errors);

@@ -50,42 +50,53 @@ public class Seat{
             Log.warn("[claude-control] an admin sent me away, the algorithms are off. Back: claude back");
         }
         if(!wanted){
-            if(player.isAdded()) player.remove();
+            leave();
         }else if(player == null || !player.isAdded()) sit();
     }
 
     /** The one who sits there exists from the start, so that nothing has to ask. */
     static void sit0(){
         if(player != null) return;
-        player = Player.create();
+        player = create(1);
+    }
+
+    static Player create(int number){
+        Player p = Player.create();
         //the game allows two deliveries a second by the clock on the wall; a bench that plays faster than that keeps to the pause of the rules in game time
-        if(Boolean.getBoolean("claudectl.fast")) player.itemDepositRate = new Ratekeeper(){
+        if(Boolean.getBoolean("claudectl.fast")) p.itemDepositRate = new Ratekeeper(){
             @Override
             public boolean allow(long spacing, int cap){
                 return true;
             }
         };
-        player.name = "Claude";
-        player.color.set(Color.valueOf("d97757"));
-        player.locale = "zh_CN";
+        p.name = "mindustry_copilot" + (number == 1 ? "" : "_" + number);
+        p.color.set(Color.valueOf(number == 1 ? "d97757" : "61c5f5"));
+        p.locale = "zh_CN";
+        return p;
     }
 
     static void sit(){
         sit0();
-        player.con = new NetConnection("seat"){
-            @Override public void send(Object object, boolean reliable){}
-            @Override public void close(){}
-        };
-        player.con.uuid = player.con.usid = "claude-seat";
-        player.con.player = player;
-        player.reset();
-        player.team(netServer.assignTeam(player));
-        player.add();
+        occupy(player, 1);
         plans.clear();
         wanted = true;
     }
 
+    static void occupy(Player p, int number){
+        String suffix = number == 1 ? "" : "-" + number;
+        p.con = new NetConnection("seat" + suffix){
+            @Override public void send(Object object, boolean reliable){}
+            @Override public void close(){}
+        };
+        p.con.uuid = p.con.usid = "claude-seat" + suffix;
+        p.con.player = p;
+        p.reset();
+        p.team(number == 1 ? netServer.assignTeam(p) : player.team());
+        p.add();
+    }
+
     static void leave(){
+        Swarm.clear();
         if(player != null && player.isAdded()) player.remove();
     }
 }

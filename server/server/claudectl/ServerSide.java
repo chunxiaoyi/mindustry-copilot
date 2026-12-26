@@ -33,6 +33,7 @@ public class ServerSide{
         try{
             switch(w){
                 case "bench" -> say(Bench.command(rest));
+                case "swarm" -> say(Swarm.command(rest));
                 case "results" -> say(Bench.table(rest.isEmpty() ? 20 : Strings.parseInt(rest, 20)));
                 case "back" -> {
                     Seat.wanted = true;
@@ -70,6 +71,7 @@ public class ServerSide{
             Events.run(Trigger.afterGameUpdate, () -> from = System.nanoTime());
             Seat.sit0();
             Ctl.init();
+            Swarm.init();
             Auto.add(new Solo());
             Auto.add(new Skip());
             Auto.algos.peek().on = false;

@@ -172,7 +172,7 @@ public class Deed{
             Deed d = e.tile == null || e.tile.tile == null ? null : deeds.get(e.tile.tile.pos());
             if(d == null || d.of != e.tile) return;
             //the server links a new node by itself; everything a person does ends our claim, also when they put it back
-            if(e.player == player || e.player == null && state.tick - d.at < 120) Core.app.post(() -> {
+            if(People.ours(e.player) || e.player == null && state.tick - d.at < 120) Core.app.post(() -> {
                 if(deeds.get(d.of.tile.pos()) == d && d.of.isValid()) d.set = settings(d.of);
             });
             else if(e.player != null) giveBack(e.tile);
@@ -186,7 +186,7 @@ public class Deed{
     }
 
     private static boolean ours(@Nullable Unit u){
-        return u != null && player != null && (u == player.unit() || u.getPlayer() == player);
+        return u != null && player != null && (u == player.unit() || People.ours(u.getPlayer()));
     }
 
     private static int spot(Tile t){

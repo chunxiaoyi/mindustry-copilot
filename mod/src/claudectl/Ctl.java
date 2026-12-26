@@ -277,7 +277,7 @@ public class Ctl{
         Events.on(BlockBuildEndEvent.class, e -> {
             if(e.team != player.team() || e.tile == null) return;
             Player by = e.unit == null ? null : e.unit.getPlayer();
-            if(net.active() && by != player){
+            if(net.active() && !People.ours(by)){
                 String who = by == null ? "others" : NetCtl.name(by);
                 digest.others.get(who, ObjectIntMap::new).increment(e.breaking ? "(removed)" : e.tile.block().name);
                 return;

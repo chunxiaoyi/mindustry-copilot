@@ -91,6 +91,14 @@ public class WatchServer extends ServerLauncher{
             if(goal > 0) gear(most);
             if(here >= 0) Call.sendMessage("[accent]" + title(here).trim() + "，" + maps.get(here)[4]);
         }));
+        //Exact gear keys are controls, not chat. Consume them before the 10 s duplicate-message filter.
+        //The annotation prompt still owns the next line, even if it happens to be a plus sign.
+        Vars.netServer.admins.chatFilters.insert(0, (p, text) -> {
+            String keys = text.trim();
+            if(!shifts(keys) || Boolean.getBoolean("watch.annotating")) return text;
+            Core.app.post(() -> set(keys, p));
+            return null;
+        });
         //without the slash it works as well
         Vars.netServer.admins.addChatFilter((p, t) -> {
             var m = java.util.regex.Pattern.compile("^\\s*(?:加速|倍速|速度)\\s*([0-9.]+)\\s*[x倍]?\\s*$").matcher(t);
@@ -98,7 +106,6 @@ public class WatchServer extends ServerLauncher{
                 String n = m.group(1);
                 Core.app.post(() -> set(n, p));
             }
-            else if(t.trim().equals("+") || t.trim().equals("-")) Core.app.post(() -> set(t.trim(), p));
             else if(t.trim().equals("暂停")) Core.app.post(() -> set("0", p));
             else if(t.trim().equals("继续")) Core.app.post(() -> set("1", p));
             m = java.util.regex.Pattern.compile("^\\s*换图\\s*(.*?)\\s*$").matcher(t);
@@ -155,12 +162,26 @@ public class WatchServer extends ServerLauncher{
         return v == (int)v ? (int)v + "" : v + "";
     }
 
+    static boolean shifts(String s){
+        if(s.isEmpty() || s.charAt(0) != '+' && s.charAt(0) != '-') return false;
+        for(int i = 1; i < s.length(); i++) if(s.charAt(i) != s.charAt(0)) return false;
+        return true;
+    }
+
+    static float shift(float current, String keys){
+        for(int i = 0; i < Math.min(gears.length, keys.length()); i++){
+            int g = 0;
+            while(g < gears.length - 1 && gears[g] < current) g++;
+            if(keys.charAt(i) == '+') current = current < 1 ? 1 : gears[Math.min(gears.length - 1, g + 1)];
+            else current = current <= 1 ? 0 : gears[g - 1];
+        }
+        return current;
+    }
+
     static void set(String w, Player p){
         float v = speed;
-        if(w.equals("+") || w.equals("-")){
-            int g = 0;
-            while(g < gears.length - 1 && gears[g] < speed) g++;
-            v = w.equals("+") ? speed < 1 ? 1 : gears[Math.min(gears.length - 1, g + 1)] : speed <= 1 ? 0 : gears[g - 1];
+        if(shifts(w)){
+            v = shift(speed, w);
         }else try{
             v = Float.parseFloat(w);
         }catch(NumberFormatException e){
@@ -169,7 +190,9 @@ public class WatchServer extends ServerLauncher{
         }
         goal = 0;
         gear(v);
-        Call.sendMessage(speed == 0 ? "[accent]暂停了，/speed 1 继续" : "[accent]现在 " + say(speed) + " 倍速");
+        String answer = speed == 0 ? "[accent]暂停了，/speed 1 继续" : "[accent]现在 " + say(speed) + " 倍速";
+        if(shifts(w)) p.sendMessage(answer);
+        else Call.sendMessage(answer);
     }
 
     static void gear(float v){

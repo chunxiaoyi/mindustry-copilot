@@ -52,7 +52,7 @@ public class Watch{
             in.write("claude bench on\n"); in.flush();
             System.out.println((p.isAlive() && !new String(Files.readAllBytes(out), StandardCharsets.UTF_8).contains("Port " + w[0] + " already in use") ? "开好了  " : "没起来  ") + name + (w[3].contains("skip") ? "（跳波）" : "") + "   地址 127.0.0.1:" + w[0]);
         }
-        System.out.println("\n打开游戏，加入游戏，添加服务器，填上面的地址。\n聊天里打 /speed 8 换挡（1 2 4 8 16 32 64），+ 和 - 升降一挡，/speed 0 暂停，/to 20 快进到第 20 波。\n换图：/maps 看有哪些，/map 7 换到 7 号，/next 下一张，/again 重来。看到不对劲，鼠标指着按 P，再打一句话，每按一次 P 在「问题」文件夹里存一个文件，带截图。输了或赢了会自己换下一张。看够了关掉这个窗口就全停。");
+        System.out.println("\n打开游戏，加入游戏，添加服务器，填上面的地址。\n/swarm 4 四人协作，/swarm 1 单人，/swarm 查看人数。换图和重开保留人数，关闭服务器后恢复默认单人。\n聊天里打 /speed 8 换挡（1 2 4 8 16 32 64），+ 和 - 可连发，++ 升两挡，-- 降两挡，/speed 0 暂停，/to 20 快进到第 20 波。\n/maps 看有哪些图，/map 7 换到 7 号，/next 下一张，/again 重来。看到不对劲，鼠标指着按 P，再打一句话，每按一次 P 在「问题」文件夹里存一个文件，带截图。输了或赢了会自己换下一张。看够了关掉这个窗口就全停。");
         for(Process p : List.copyOf(all)) if(!p.info().command().orElse("").toLowerCase().contains("powershell")) p.waitFor();
     }
 

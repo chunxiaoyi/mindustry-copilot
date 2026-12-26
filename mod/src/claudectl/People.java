@@ -10,6 +10,13 @@ import static mindustry.Vars.*;
 
 /** When each of the other players last did something: moved, built, shot, spoke, gave an order. */
 public class People{
+    /** Trusted local seats only. A matching display name never grants control of a person's buildings. */
+    static final Seq<Player> crew = new Seq<>();
+
+    static boolean ours(@Nullable Player p){
+        return p != null && (p == player || crew.contains(p, true));
+    }
+
     private static class Seen{
         float x, y;
         UnitType type;
@@ -28,7 +35,7 @@ public class People{
         if(!net.active() || Time.timeSinceMillis(looked) < 500) return;
         looked = Time.millis();
         for(Player p : Groups.player){
-            if(p == player) continue;
+            if(ours(p)) continue;
             Seen s = seen.get(p.id, Seen::new);
             Unit u = p.dead() ? null : p.unit();
             if(u == null) continue;
@@ -46,7 +53,7 @@ public class People{
 
     /** Somebody spoke or gave an order. */
     static void acted(@Nullable Player p){
-        if(p != null && p != player) seen.get(p.id, Seen::new).at = Time.millis();
+        if(p != null && !ours(p)) seen.get(p.id, Seen::new).at = Time.millis();
     }
 
     static void acted(String name){
@@ -62,13 +69,13 @@ public class People{
     /** Seconds since any of the others on our team did anything; infinite when nobody is there. */
     public static float quiet(){
         float q = Float.POSITIVE_INFINITY;
-        if(net.active()) for(Player p : Groups.player) if(p != player && p.team() == player.team()) q = Math.min(q, idle(p));
+        if(net.active()) for(Player p : Groups.player) if(!ours(p) && p.team() == player.team()) q = Math.min(q, idle(p));
         return q;
     }
 
     static String text(){
         Seq<String> l = new Seq<>();
-        if(net.active()) for(Player p : Groups.player) if(p != player && p.team() == player.team()) l.add(NetCtl.name(p) + " " + (idle(p) < 10 ? "active" : "idle for " + View.time(idle(p) * 60)));
+        if(net.active()) for(Player p : Groups.player) if(!ours(p) && p.team() == player.team()) l.add(NetCtl.name(p) + " " + (idle(p) < 10 ? "active" : "idle for " + View.time(idle(p) * 60)));
         return l.toString(", ");
     }
 }

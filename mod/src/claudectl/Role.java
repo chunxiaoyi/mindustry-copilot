@@ -56,7 +56,7 @@ public enum Role{
     }
 
     private static void by(@Nullable Player p, @Nullable Tile t){
-        if(p == null || p == player || t == null || p.team() != player.team()) return;
+        if(p == null || People.ours(p) || t == null || p.team() != player.team()) return;
         People.acted(p);
         int r = t.block() == null ? 0 : t.block().size / 2;
         for(int x = -r; x <= r; x++) for(int y = -r; y <= r; y++) touched.put(key(t.x + x, t.y + y), state.tick);
@@ -79,7 +79,7 @@ public enum Role{
             if(t != null && state.tick - t < 3600 && state.tick >= t) return true;
         }
         if(net.active()) for(Player p : Groups.player){
-            if(p == player || p.dead() || p.team() != player.team()) continue;
+            if(People.ours(p) || p.dead() || p.team() != player.team()) continue;
             var q = p.unit().buildPlan();
             if(q != null && q.x >= x0 && q.x <= x1 && q.y >= y0 && q.y <= y1) return true;
         }
