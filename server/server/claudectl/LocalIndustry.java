@@ -55,6 +55,25 @@ final class LocalIndustry{
     private double next, supplyAt;
     private BuildPlan generator, factory, second, third;
     private final Seq<BuildPlan> cables = new Seq<>();
+    private boolean established;
+    private final arc.struct.ObjectSet<Item> started=new arc.struct.ObjectSet<>();
+
+    /** The first small workshop may bootstrap a product. Losing a building
+     * or spending a stockpile never sends a developed base back to opening. */
+    boolean starter(CoreBuild core,@arc.util.Nullable Item product){
+        if(established) return false;
+        var base=core.team.data();
+        if((base.countType(UnitTypes.mono)>=3 && base.buildings.contains(b->b.block instanceof mindustry.world.blocks.production.GenericCrafter))
+            || (state.wave>=3 && core.items.get(Items.titanium)>=200 && core.items.get(Items.silicon)>=200)
+            || base.buildings.contains(b->b.block==Blocks.multiPress || b.block==Blocks.siliconCrucible || b.block==Blocks.multiplicativeReconstructor)){
+            established=true;
+            return false;
+        }
+        if(product==null) return true;
+        if(!started.contains(product) && base.buildings.contains(b->b.block instanceof mindustry.world.blocks.production.GenericCrafter g &&
+            g.outputItems!=null && arc.util.Structs.contains(g.outputItems,s->s.item==product))) started.add(product);
+        return !started.contains(product);
+    }
 
     /** One demand at a time. Existing construction and the first battery take
      * precedence over new industry. The economics planner chooses the design. */
@@ -65,8 +84,8 @@ final class LocalIndustry{
         int target=0;
         if(secure && state.rules.schematicsAllowed){
             var base=core.team.data().buildings;
-            if(core.items.get(Items.metaglass)<900 && base.contains(b->b.block==Blocks.cyclone) &&
-                !base.contains(b->b.block==Blocks.kiln) && indexer.hasOre(Items.sand)){
+            if(core.items.get(Items.metaglass)<900 && base.contains(b->b.block==Blocks.cyclone || b.block==Blocks.scatter) &&
+                indexer.hasOre(Items.sand)){
                 goal=Items.metaglass;
                 target=1500;
             }else if(core.items.get(Items.silicon)<700 && indexer.hasOre(Items.sand) && indexer.hasOre(Items.coal)){
@@ -75,9 +94,23 @@ final class LocalIndustry{
             }else if(core.items.get(Items.graphite)<350 && indexer.hasOre(Items.coal)){
                 goal=Items.graphite;
                 target=800;
+            }else if(!starter(core,null)){
+                // Size the next batch for sustained production. A small workshop
+                // coming online must not suppress the search for its successor.
+                for(Item product:new Item[]{Items.graphite,Items.silicon,Items.metaglass}){
+                    if(core.items.get(product)>=core.storageCapacity/4 || starterCount(base,product)!=1) continue;
+                    goal=product;
+                    target=core.storageCapacity/2;
+                    break;
+                }
             }
         }
         board.outlook(secure,goal,target);
+    }
+
+    private static int starterCount(Seq<Building> base,Item item){
+        return base.count(b->b.block instanceof mindustry.world.blocks.production.GenericCrafter g &&
+            g.outputItem!=null && g.outputItem.item==item);
     }
 
     private void load(){
@@ -218,6 +251,24 @@ final class LocalIndustry{
             y >= Plan.lo(to.block,to.y) && y <= Plan.hi(to.block,to.y);
     }
 
+    /** Extend an existing hangar with the next aligned stage of a local
+     * unit blueprint. Only the two machine positions and rotations are read. */
+    BuildPlan nextStage(Building from,Block to){
+        if(!state.rules.schematicsAllowed) return null;
+        if(!read) load();
+        if(air==null) return null;
+        var s=air;
+        for(int r=0;r<4;r++){
+            if(r>0) s=Schematics.rotate(s,1);
+            var a=s.tiles.find(t->t.block==from.block && t.rotation==from.rotation);
+            var b=s.tiles.find(t->t.block==to);
+            if(a==null || b==null) continue;
+            var next=new BuildPlan(from.tile.x+b.x-a.x,from.tile.y+b.y-a.y,b.rotation,to);
+            if(leads(new BuildPlan(from.tile.x,from.tile.y,from.rotation,from.block),next)) return next;
+        }
+        return null;
+    }
+
     // Take only the aligned production machines. No local processor code, unloaders or player messages.
     Seq<BuildPlan> builders(CoreBuild core, Building supply){
         var s = air;
@@ -322,12 +373,30 @@ final class LocalIndustry{
         }
     }
 
+    /** The optional power station and construction fleet take much longer
+     * than a single repair. Count loaded guns on each route, not all guns
+     * as available at every entrance. Routine material plants use outlook. */
+    static boolean covered(){
+        if(!state.rules.waves) return true;
+        var guns=Solo.turrets();
+        for(Neck n:Neck.found()){
+            int ready=0;
+            for(var gun:guns){
+                if(!gun.hasAmmo() || !gun.enabled || !gun.peekAmmo().collidesGround) continue;
+                float reach=gun.range()/tilesize-1;
+                if(n.from(gun.tile.x,gun.tile.y,n.kinds).distance2()<=reach*reach && ++ready>=2) break;
+            }
+            if(ready<2) return false;
+        }
+        return guns.count(g->g.hasAmmo() && g.enabled)>=8;
+    }
+
     boolean expand(CoreBuild core){
         if(Auto.board.planned(Blocks.airFactory) || Auto.board.planned(Blocks.steamGenerator)) return false;
         if(state.tick < next || factory != null) return false;
         next = state.tick + 1200;
         if(!read) load();
-        if(station == null || air == null || !state.rules.schematicsAllowed || buildersBanned() ||
+        if(station == null || air == null || !state.rules.schematicsAllowed || buildersBanned() || !covered() ||
             core.team.data().countType(UnitTypes.mono) < 3 || core.items.get(Items.copper) < 2400 ||
             core.items.get(Items.silicon) < 1100 || core.items.get(Items.lead) < 1800 ||
             core.items.get(Items.thorium) < 900 || core.items.get(Items.titanium) < 800) return false;

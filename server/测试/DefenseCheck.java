@@ -533,30 +533,92 @@ public class DefenseCheck{
 
     /** Public designs, one isolated world per line. The source supplies electricity
      * only. All raw material travels from real ore patches to a counted core. */
-    static void factory(Item item,int rate){
+    static void deposits(){
         yard();
-        var core=us.core();
         for(int x=18;x<=34;x++) for(int y=18;y<=38;y++) world.tile(x,y).setFloor(Blocks.sand.asFloor());
         for(int x=62;x<=76;x++) for(int y=18;y<=38;y++) world.tile(x,y).setOverlay(Blocks.oreCoal);
         for(int x=20;x<=34;x++) for(int y=62;y<=78;y++) world.tile(x,y).setOverlay(Blocks.oreLead);
         put(Blocks.powerSource,54,50);
         for(int j=0;j<120;j++) logic.update();
         Book.lookAtPower();
+    }
+
+    static int delivered(Item item,Seq<BuildPlan> orders){
+        var core=us.core();
+        core.items.set(item,0);
+        for(var t:orders) world.tile(t.x,t.y).setBlock(t.block,us,t.rotation);
+        for(var t:orders) if(t.config!=null) world.build(t.x,t.y).configured(Seat.player.unit(),t.config);
+        for(int j=0;j<3600;j++) logic.update();
+        int before=core.items.get(item);
+        for(int j=0;j<3600;j++) logic.update();
+        return core.items.get(item)-before;
+    }
+
+    static void factory(Item item,int rate){
+        deposits();
+        boolean glass=item==Items.metaglass;
+        Block workshop=glass?Blocks.kiln:Blocks.siliconSmelter;
+        var line=new Brew((mindustry.world.blocks.production.GenericCrafter)workshop,null,
+            glass?27:69,glass?70:28,12,50,50,true);
+        Spot.connect(world.build(54,50),line.plans.find(t->t.block==workshop),line.plans);
+        int old=delivered(item,line.plans);
+        expect(old>0,"starter actually delivered "+item);
+        deposits();
         var p=Shelf.prints.find(v->v.makes==item && v.rate()==rate && !v.core);
         expect(p!=null,"public design for "+item);
         var options=Plant.parse("sand=mine coal=mine lead=mine edge=ok r=35 least=0.35");
         var plan=Plant.plan(p.plan,options);
         var o=plan.offers.find(v->v.whole);
         expect(o!=null && o.plans.contains(t->t.block instanceof Drill),"wired factory with dedicated extraction");
-        core.items.set(item,0);
-        for(var t:o.plans) world.tile(t.x,t.y).setBlock(t.block,us,t.rotation);
-        for(var t:o.plans) if(t.config!=null) world.build(t.x,t.y).configured(Seat.player.unit(),t.config);
-        for(int j=0;j<3600;j++) logic.update();
-        int before=core.items.get(item);
-        for(int j=0;j<3600;j++) logic.update();
-        int made=core.items.get(item)-before;
+        int made=delivered(item,o.plans);
+        System.out.println(item.name+" starter "+old+" gain "+(made-old)+" pieces "+line.plans.size+" -> "+o.plans.size+
+            " draw/s "+draw(line.plans)+" -> "+draw(o.plans)+" blueprint cost "+Plan.cost(o.plans).toString().replace("\n"," "));
+        expect(made>old,"blueprint beats the single workshop in this fixture");
         System.out.println(item.name+" estimate "+Math.round(rate*o.share)+" delivered "+made);
         expect(made>0 && Math.abs(made-rate*o.share)<0.15f*rate*o.share,"factory delivers within 15 percent");
+        // Replay the opening, sample its actual work, then present the measured
+        // design as a candidate. Placement was evaluated in a separate yard.
+        deposits();
+        int second=delivered(item,line.plans);
+        expect(Math.abs(second-old)<=3,"stable starter before upgrade");
+        var oldPlan=line.plans.find(t->t.block==workshop);
+        Building prior=world.build(oldPlan.x,oldPlan.y);
+        Deed.take(prior,"cmd");
+        Econ e=new Econ();
+        for(int j=0;j<1800;j++){
+            // This bare Logic fixture has no server clock advancing state.tick.
+            double tick=state.tick;
+            logic.update();
+            if(state.tick==tick) state.tick++;
+            e.books.sample(Long.MAX_VALUE);
+        }
+        int scans=0;
+        while(!e.books.look(Long.MAX_VALUE)) expect(++scans<100,"observed plant flow");
+        var candidate=new EconStep.Make(e,new EconPrint(p.plan),item);
+        candidate.plans.addAll(o.plans);
+        candidate.rate=rate*o.share;
+        candidate.needs=draw(o.plans);
+        candidate.finish();
+        e.spare=candidate.needs+5;
+        var offer=EconUpgrade.compare(e,candidate);
+        if(offer==null){
+            System.err.println("comparison missing "+e.books.lines+" t="+state.tick+" owned="+Deed.holds(prior)+
+                " liquids="+prior.block.hasLiquids+" n="+(e.books.machs.get(prior.id)==null?0:e.books.machs.get(prior.id).n)+
+                " cost="+candidate.cost+" seconds="+EconRate.effort(candidate.plans)/e.speed()/60f+
+                " blueprints="+state.rules.schematicsAllowed);
+        }
+        expect(offer!=null && offer.old()==prior && offer.gain()>0,"measured starter versus "+item+" blueprint");
+        System.out.println("comparison "+offer.report());
+        e.spare=0;
+        expect(EconUpgrade.compare(e,candidate)==null,"insufficient grid for blueprint");
+        e.spare=candidate.needs+5;
+        us.core().items.set(Items.copper,0);
+        expect(EconUpgrade.compare(e,candidate)==null,"cannot finance replacement from demolition");
+        Deed.reset();
+    }
+
+    static int draw(Seq<BuildPlan> plans){
+        return Math.round(plans.sumf(t->t.block.consPower==null?0:60*t.block.consPower.usage));
     }
 
     /** Audit candidates without loading them into the public shelf or reporting
@@ -584,11 +646,89 @@ public class DefenseCheck{
         expect(Shelf.prints.size==13,"no new public designs");
     }
 
+    static void upgradeAndDefence(){
+        yard();
+        expect(GunRow.broadside(-6,2) && !GunRow.broadside(1,7) && !GunRow.broadside(0,0),"wall faces the actual approach");
+        Neck n=new Neck();
+        n.kinds=4;
+        n.x=31; n.y=30;
+        n.water.add(24+30*world.width());
+        expect(n.from(30,30,4).direction()==2,"use water path instead of misleading gate");
+        put(Blocks.cyclone,30,30);
+        put(Blocks.thoriumWallLarge,33,30);
+        expect(Neck.exposedRelay(Blocks.powerNode,35,30),"no relay in front of the wall");
+        expect(Neck.exposedRelay(Blocks.powerNodeLarge,35,29),"check every cell of a large node");
+        expect(!Neck.exposedRelay(Blocks.powerNode,32,30),"sheltered relay");
+        expect(Plan.whyNot(Blocks.powerNode,35,30,0,null)!=null,"ordinary power planner uses the same rule");
+        expect(EconUpgrade.pays(108,545,200,180,145),"stronger plant");
+        expect(!EconUpgrade.pays(108,545,150,180,145),"do not take the grid down");
+        expect(!EconUpgrade.pays(108,119,200,180,145),"tiny gain after transport");
+        expect(!EconUpgrade.pays(108,145,200,180,800),"too late to pay back");
+        LocalIndustry local=new LocalIndustry();
+        var core=us.core();
+        expect(local.starter(core,Items.graphite),"opening workshop");
+        Building old=put(Blocks.graphitePress,20,20);
+        expect(!local.starter(core,Items.graphite),"no repeated hand-built press");
+        state.wave=5;
+        expect(!local.starter(core,Items.silicon),"developed industry uses designs");
+        core.items.set(Items.silicon,0);
+        expect(!local.starter(core,Items.metaglass),"spending resources cannot reset development");
+
+        var books=new EconBooks();
+        var prior=new EconBooks.Line(Items.graphite);
+        var next=new EconBooks.Line(Items.graphite);
+        books.lines.add(prior,next);
+        var successor=put(Blocks.multiPress,70,20);
+        for(var l:books.lines){
+            var m=new EconBooks.Mach(l==prior?old:successor);
+            m.n=EconBooks.enough;
+            l.makers.add(m);
+            l.gives=l.could=l==prior?40:160;
+            l.into.add(new EconFlow.Node(Blocks.titaniumConveyor,1,1,0,null,null,false));
+        }
+        var q=new EconUpgrade.Quote(old,Items.graphite,40,40,160,108,40,new ItemSeq());
+        var plan=Seq.with(new BuildPlan(70,20,0,Blocks.multiPress));
+        var board=new Board();
+        board.managed=true;
+        Role.now=Role.ALONE;
+        Role.handed=true;
+        core.items.set(Items.graphite,300);
+        var order=new EconUpgrade(q,plan,core);
+        state.tick+=3600;
+        board.outlook(true,null,0);
+        core.items.set(Items.graphite,500);
+        successor.efficiency=1;
+        var unit=Seat.player.unit();
+        expect(order.finish(books,core,board) && unit.plans.isEmpty(),"no rights to a player's workshop");
+        Deed.take(old,"cmd");
+        core.items.set(Items.graphite,310);
+        expect(!order.finish(books,core,board) && unit.plans.isEmpty(),"wait for delivery to core");
+        core.items.set(Items.graphite,500);
+        prior.ammo=true;
+        expect(order.finish(books,core,board) && unit.plans.isEmpty(),"never remove an ammo line");
+        prior.ammo=false;
+        expect(order.finish(books,core,board) && unit.plans.size==1 && unit.plans.first().breaking &&
+            unit.plans.first().x==20 && unit.plans.first().y==20,"retire only the superseded workshop");
+        float startX=unit.x,startY=unit.y;
+        expect(!unit.within(old,Pilot.buildRange(unit)),"retirement requires a real flight");
+        for(int j=0;j<1800 && !unit.plans.isEmpty();j++){
+            Pilot.tick();
+            unit.updateBuilding(true);
+            logic.update();
+        }
+        expect(!unit.within(startX,startY,tilesize),"builder left the core");
+        expect(world.build(20,20)==null && successor.isValid(),"builder retires only the old workshop: "+world.build(20,20)+
+            " plans="+unit.plans+" next="+successor.isValid()+" unit="+unit.x+","+unit.y);
+        Deed.reset();
+        Role.reset();
+    }
+
     static void check(){
         ServerSide.shelf();
         expect(Shelf.prints.size==13,"shared shelf remains public");
         factory(Items.metaglass,600);
         factory(Items.silicon,540);
+        upgradeAndDefence();
         inventory();
         extraction();
         expect(Power.tier(put(Blocks.impactReactor,24,24),Feeds.plant)<0,"keep running reactor");

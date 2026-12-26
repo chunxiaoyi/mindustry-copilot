@@ -538,6 +538,7 @@ public class Solo extends Algo{
     }
 
     boolean press(CoreBuild core, @Nullable Lode v, Drill d){
+        if(!starter(core,Items.graphite)) return false;
         if(v == null || state.tick < notBefore.get("press", -1e9)) return false;
         if(v.out){
             int c = covered(v.x, v.y, v.drills, core);
@@ -630,6 +631,7 @@ public class Solo extends Algo{
 
     /** Graphite is pressed where the coal lies: as many drills as one press eats, and one belt brings the graphite home. */
     boolean press(CoreBuild core, int most){
+        if(!starter(core,Items.graphite)) return false;
         Item coal = content.item("coal"), graphite = content.item("graphite");
         if(coal == null || !(content.block("graphite-press") instanceof GenericCrafter p) || !indexer.hasOre(coal) || Plan.available(p) != null || core.items.get(graphite) > core.storageCapacity / 2) return false;
         if(!lode && misses.get("press", 0) >= (priced ? 8 : 4) || state.tick < notBefore.get("press", -1e9)) return false;
@@ -814,7 +816,10 @@ public class Solo extends Algo{
      * Small flyers that dig copper and lead by themselves and carry shells and materials when something is short. Their factory
      * takes power from coal where possible, otherwise from a ring of panels. Materials are brought by hand.
      */
-    private LocalIndustry industry = new LocalIndustry();
+    LocalIndustry industry = new LocalIndustry();
+    boolean starter(CoreBuild core,Item product){
+        return industry.starter(core,product);
+    }
     private OilSteam fuel = new OilSteam();
     private boolean workers(CoreBuild core){
         if(!(Blocks.airFactory instanceof UnitFactory f) || Plan.available(f) != null || UnitTypes.mono.isBanned() || !UnitTypes.mono.unlockedNowHost()) return false;
@@ -833,8 +838,9 @@ public class Solo extends Algo{
             return false;
         }
         if(state.tick < notBefore.get("carriers", -1e9) || misses.get("carriers", 0) >= 4) return false;
+        boolean opening=starter(core,null);
         //coal burns for nothing, panels take the silicon that the carriers are made of
-        Tile pit = priced && Plan.available(Blocks.combustionGenerator) == null && misses.get("carriers", 0) < 2 ? field(content.item("coal"), core, 70, 6) : null;
+        Tile pit = opening && priced && Plan.available(Blocks.combustionGenerator) == null && misses.get("carriers", 0) < 2 ? field(content.item("coal"), core, 70, 6) : null;
         if(pit != null){
             int gens = Mathf.ceil(f.consPower.usage / ((mindustry.world.blocks.power.PowerGenerator)Blocks.combustionGenerator).powerProduction - 0.15f), wires = Mathf.ceil(pit.dst(core) / tilesize / 5.2f);
             ObjectIntMap<Item> all = new ObjectIntMap<>();
@@ -888,7 +894,7 @@ public class Solo extends Algo{
                 return order("carriers",oil.size<=2?"handed hangar on spare steam power":"handed oil to coal steam module and hangar");
             }
         }
-        if(!(Blocks.solarPanel instanceof mindustry.world.blocks.power.SolarGenerator sun) || Plan.available(sun) != null) return false;
+        if(!opening || !(Blocks.solarPanel instanceof mindustry.world.blocks.power.SolarGenerator sun) || Plan.available(sun) != null) return false;
         float light = state.rules.solarMultiplier * Math.max(0f, 1f + Attribute.light.env() - (state.rules.lighting ? state.rules.ambientLight.a : 0f));
         int need = light <= 0.05f ? 99 : Mathf.ceil(f.consPower.usage * 1.02f / (sun.powerProduction * light));
         if(need > 13) return false;
@@ -975,6 +981,7 @@ public class Solo extends Algo{
 
     /** Whether the silicon plant is what the graphite is being saved for. */
     private boolean siliconNext(CoreBuild core){
+        if(!starter(core,Items.silicon)) return false;
         Item si = content.item("silicon");
         if(si == null || misses.get("silicon", 0) >= 5 || !indexer.hasOre(content.item("coal")) || !indexer.hasOre(content.item("sand"))) return false;
         for(Building b : player.team().data().buildings) if(b.block instanceof GenericCrafter g && g.outputItem != null && g.outputItem.item == si) return false;
@@ -986,6 +993,7 @@ public class Solo extends Algo{
      * More coal means another one. Where no such place is found the blueprint of four gets a power station and its own mines.
      */
     private boolean works(CoreBuild core){
+        if(!starter(core,Items.silicon)) return false;
         Item si = content.item("silicon"), coal = content.item("coal");
         if(si == null || core.items.get(si) > core.storageCapacity / 2 || !indexer.hasOre(coal) || !indexer.hasOre(content.item("sand"))) return false;
         int smelters = 0, gens = 0, lit = 0, presses = 0;
@@ -1056,6 +1064,7 @@ public class Solo extends Algo{
     }
 
     boolean smelt(CoreBuild core){
+        if(!starter(core,Items.silicon)) return false;
         Item si = content.item("silicon");
         Tile at = coal(core);
         if(at == null) return false;
@@ -1856,6 +1865,8 @@ public class Solo extends Algo{
         many = Math.max(1, many);
         GunRow row = GunRow.room(pick, core, air);
         if(row != null && misses.get("turret " + pick.name, 0) < 3) return order("turret " + pick.name, "battery " + pick.name + " " + many + (air ? " air" : ""));
+        if(!air && GunRow.unfed(GunRow.aim,null) && state.enemies==0)
+            return GunRow.hungry()!=null && may("feed") && order("feed","battery feed");
         //one that stands by itself hangs on two hands, and they have enough to do already
         if(wallsFirst && GunRow.fed && !air && byHand() >= (GunRow.plenty && core.items.get(Items.copper) > Math.min(5000, core.storageCapacity * 0.6f) ? 36 : 16)) return quiet("no gun" + air, "no row has room for a " + pick.name + ", " + byHand() + " are fed by hand already");
         Seq<Tile> at = new Seq<>();

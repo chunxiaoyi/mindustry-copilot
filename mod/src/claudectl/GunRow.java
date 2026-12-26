@@ -42,6 +42,7 @@ class GunRow{
     int side;
     // The row keeps the same frontage while it grows. The wet strip is optional.
     private int wet;
+    private GunRow alternate;
     private int seaSide(){
         if(neck==null || (neck.kinds&4)==0) return 0;
         int k=(d+1)%4;
@@ -462,16 +463,31 @@ class GunRow{
                     if(screen != null){
                         // Keep the inlet inland. A one-sided battery must stand BETWEEN
                         // its supply lane and the enemy, never on the far side of the lane.
-                        float ex = front.approach.x-mx, ey = front.approach.y-my;
+                        // Match the exact centre and the route used when the
+                        // wall is actually ordered, including bends in a bank.
+                        int ax=row.tx(n/2,0), ay=row.ty(n/2,0);
+                        Neck.Bearing bearing=front.approach.from(ax,ay,front.approach.kinds);
+                        float ex = bearing.dx(), ey = bearing.dy();
                         float facing = ex*px+ey*py, endOn = ex*dx+ey*dy;
-                        if(row.side*facing < 0 || row.side != 0 && facing == 0) continue;
+                        if(row.side*facing < 0 || facing==0) continue;
+                        if(!broadside(facing,endOn)) u-=10f;
                         if(endOn < 0) u -= 4f * -endOn / Math.max(1,Mathf.len(ex,ey));
-                        if(Math.abs(endOn) > Math.abs(facing)) u -= 6f;
                         int breaks = screen.solve(row, front.approach, null);
-                        if(breaks > 0) u -= Math.min(22f, 8f + 24f * breaks / n);
+                        // Prefer continuous screens. Leave at most one gap
+                        // in a long frontage if no better site exists.
+                        if(breaks > 0){
+                            if(breaks>1 || n<6) continue;
+                            u-=16f;
+                        }
                         if(screen.thin(row,facing >= 0 ? 1 : -1)) u -= 4f;
+                        // A route approaching from inland should reach the
+                        // inlet without having to go around the entire row.
+                        float skew=(cx-core.tile.x)*dx+(cy-core.tile.y)*dy;
+                        if(skew<0) u-=Math.min(9f,-skew*0.3f);
                     }
                     if(u > value && (screen == null || front.gun == null || row.buildable(front.gun))){
+                        if(best!=null && screen!=null)
+                            row.alternate=Mathf.dst2(best.x,best.y,row.x,row.y)>=9?best:best.alternate;
                         value = u;
                         best = row;
                     }
@@ -485,6 +501,10 @@ class GunRow{
             }
         }
         return best;
+    }
+
+    static boolean broadside(float normal,float along){
+        return normal!=0 && Math.abs(normal)>=Math.abs(along);
     }
 
     boolean buildable(ItemTurret gun){
@@ -546,7 +566,8 @@ class GunRow{
         if((b == null || front != null && reach < 0.3f) && to != null && all.count(o -> o.neck == to && o.size == t.size) < rows(to, core)){
             Tile at = world.tile(to.px, to.py);
             GunRow was = b;
-            b = at == null ? null : site(t.size, core, Seq.with(at), to.x - to.px, to.y - to.py, front, t.range / tilesize - 1);
+            Neck.Bearing threat=to.from(to.px,to.py,to.kinds);
+            b = at == null ? null : site(t.size, core, Seq.with(at), threat.dx(), threat.dy(), front, t.range / tilesize - 1);
             if(b != null && was != null){
                 b.neck = to;
                 if(b.reaches(front, t) < reach * 1.4f) return was;
@@ -594,7 +615,7 @@ class GunRow{
     /** A short section at a bend when the full battery won't fit. A real source,
      * both ports and the protected lane must be accepted as one construction order. */
     static boolean pair(ItemTurret t,Tile near,int dir,CoreBuild core,Tile threat){
-        if(dir<0 || t.size<2 || !Plan.pays(t,2) || !Plan.pays(Blocks.unloader,2)) return false;
+        if(dir<0 || t.size<2 || !Plan.pays(t,2)) return false;
         int tries=0;
         for(int r=0;r<=4;r++) for(int dx=-r;dx<=r;dx++) for(int dy=-r;dy<=r;dy++){
             if(Math.max(Math.abs(dx),Math.abs(dy))!=r) continue;
@@ -616,9 +637,27 @@ class GunRow{
                 Seq<BuildPlan> walls=new Seq<>();
                 if(new Screen(core).solve(row,sign,walls)!=0) continue;
                 thicken(walls,0,dir,core);
-                Seq<BuildPlan> batch=row.grow(t,2);
+                // A distant pair cannot draw from the core. Test a short
+                // local mine with the wall, both guns and the inlet reserved.
+                boolean local=!core.within(near,40*tilesize) || !Plan.pays(Blocks.unloader,2);
+                Seq<BuildPlan> batch;
+                if(local){
+                    for(int[] slot:row.slots()) walls.add(new BuildPlan(slot[0],slot[1],0,t));
+                    try{
+                        // A two-gun pair needs both lane cells, including the
+                        // distributing gate after the inlet conveyor.
+                        batch=row.dug(new Seq<>(),null,each*2,walls,1);
+                    }catch(CmdError noOre){
+                        if(++tries>=4) return false;
+                        continue;
+                    }
+                    if(batch.size>walls.size+40){
+                        if(++tries>=4) return false;
+                        continue;
+                    }
+                }else batch=row.grow(t,2);
                 if(row.item!=null && batch.count(p->p.block==t)==2){
-                    batch.addAll(walls);
+                    if(!local) batch.addAll(walls);
                     if(row.serves(core,batch,row.slots()) && Pilot.queueEmpty() && Plan.order(batch,false,"cmd","pair")==null){
                         row.post=true;
                         all.add(row);
@@ -943,6 +982,10 @@ class GunRow{
 
     /** So many more turrets, with the piece of lane that they need when things run on it already. */
     Seq<BuildPlan> grow(ItemTurret t, int n){
+        return grow(t,n,1);
+    }
+
+    private Seq<BuildPlan> grow(ItemTurret t,int n,int retries){
         Seq<BuildPlan> l = new Seq<>();
         Seq<int[]> at = free(t);
         if(onsite && item == null && !post) n = Math.min(n, Math.max(0, 2 - many()));
@@ -981,11 +1024,10 @@ class GunRow{
         }
         //Try to buy the inlet and the first guns together, before further construction can cut the route.
         if(onsite && !post && core != null && item == null && far >= 0 && guns().isEmpty()){
-            boolean bank = neck != null && (neck.kinds & 4) != 0;
             double previous = since;
             // A drill must see the planned walls and guns as occupied too. Try a dedicated
             // deposit before falling back to the small hand-fed emergency pair.
-            for(int attempt = 0; attempt < (bank ? 2 : 1); attempt++){
+            for(int attempt = 0; attempt < (neck!=null ? 2 : 1); attempt++){
                 try{
                     Seq<BuildPlan> supplied = attempt == 0 ? store(core,new Seq<>(),null,l,far)
                         : dug(new Seq<>(),null,Math.min(120,each * at.size),l,far);
@@ -999,8 +1041,45 @@ class GunRow{
                 item = null;
                 since = previous;
             }
+            // Try a different inlet before accepting a permanently manual
+            // supply job. Exchange reservations only while trying the site.
+            if(retries>0 && alternate!=null && neck!=null && all.contains(this,true)){
+                GunRow other=alternate;
+                alternate=null;
+                other.alternate=null;
+                other.neck=neck;
+                all.remove(this,true);
+                boolean keep=false;
+                try{
+                    if(other.buildable(t)){
+                        all.add(other);
+                        Seq<BuildPlan> attempt=other.grow(t,n,retries-1);
+                        if(other.item!=null && attempt.any()){
+                            keep=true;
+                            return attempt;
+                        }
+                    }
+                }finally{
+                    if(!keep){
+                        all.remove(other,true);
+                        all.add(this);
+                    }
+                }
+            }
+            // A single emergency pair is affordable to hand-feed. Never
+            // repeat it along the same approach after a supply search failed.
+            if(unfed(neck,this)){
+                all.remove(this,true);
+                return new Seq<>();
+            }
         }
         return l;
+    }
+
+    static boolean unfed(@Nullable Neck n,@Nullable GunRow ignore){
+        return n!=null && all.contains(r->r!=ignore && !r.post && r.item==null && r.neck!=null &&
+            (r.neck==n || (n.kinds&r.neck.kinds)!=0 && Mathf.dst(n.x,n.y,r.neck.x,r.neck.y)<10) &&
+            r.guns().size>=2);
     }
 
     private boolean serves(CoreBuild core, Seq<BuildPlan> plans, Seq<int[]> at){

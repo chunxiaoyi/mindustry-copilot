@@ -112,6 +112,29 @@ final class FrontSupport{
         return new Neck.Bearing(target.x-at.x,target.y-at.y).direction();
     }
 
+    /** A leak on a remote bank has to be intercepted there. The near-core
+     * search has a different job and never leaves its 22-tile radius. */
+    static Tile remotePost(CoreBuild core,ItemTurret gun,Tile target){
+        if(core.within(target,40*tilesize) || !indexer.hasOre(Items.copper)) return null;
+        int reach=(int)(gun.range/tilesize)-5;
+        Tile best=null;
+        float score=Float.MAX_VALUE;
+        for(int dx=-reach;dx<=reach;dx++) for(int dy=-reach;dy<=reach;dy++){
+            int d=dx*dx+dy*dy;
+            if(d<36 || d>reach*reach) continue;
+            Tile t=world.tile(target.x+dx,target.y+dy);
+            if(t==null || t.build!=null || t.floor().isDeep() || t.drop()!=null || Neck.outside(t.x,t.y)) continue;
+            Tile ore=indexer.findClosestOre(t.worldx(),t.worldy(),Items.copper);
+            if(ore==null || !t.within(ore,27*tilesize)) continue;
+            // Rank by the part that actually has to be built. A distant
+            // post's ammunition never travels all the way from the core.
+            float cost=t.dst2(ore);
+            if(cost>=score || Plan.whyNot(gun,t.x,t.y,0,null)!=null) continue;
+            if(cost<score){score=cost;best=t;}
+        }
+        return best;
+    }
+
     /** Mining districts inside a coarse land perimeter can still be reached by ships or aircraft. */
     boolean watch(Solo solo,CoreBuild core){
         if(state.tick<watchAt || !solo.may("shore post") || !Neck.found().contains(n->(n.kinds&4)!=0)) return false;
@@ -122,8 +145,11 @@ final class FrontSupport{
         if(Leaks.now>0 && Leaks.x>=0){
             target=world.tileWorld(Leaks.x,Leaks.y);
             if(target!=null && target.floor().isLiquid && guns.count(g->g.hasAmmo() &&
-                ((ItemTurret)g.block).targetGround && g.within(Leaks.x,Leaks.y,g.range()-tilesize))<2)
+                ((ItemTurret)g.block).targetGround && g.within(Leaks.x,Leaks.y,g.range()-tilesize))<2){
                 anchor=Solo.bankSpot((ItemTurret)Blocks.salvo,core,new Seq<>(),target);
+                if(anchor==null && guns.size>=12 && Plan.pays(Blocks.salvo,3))
+                    anchor=remotePost(core,(ItemTurret)Blocks.salvo,target);
+            }
         }
         if(anchor==null){
             // Do not spend the opening budget on distant posts before the front is supplied.
@@ -165,6 +191,10 @@ final class FrontSupport{
         guns.sort(t -> t.healthf() - t.dst(core) / (tilesize * 100f));
         for(var gun : guns){
             if(!Deed.holds(gun) || gun.team != core.team) continue;
+            // The row reserves its cooling and feed strips. A second planner
+            // facing a nearby lane must not close them off from the rear.
+            GunRow row=GunRow.of(gun);
+            if(row!=null && row.neck!=null && (row.neck.kinds&1)==0) continue;
             int side = incoming(gun.tile.x,gun.tile.y,gun.range()/tilesize);
             if(side < 0) continue;
             int start = walls.size;
@@ -296,7 +326,7 @@ final class FrontSupport{
             }
         }
         boolean glassBattery=team.buildings.contains(b -> b.block==Blocks.cyclone);
-        if(!Auto.board.planned(Blocks.kiln) && core.items.get(Items.metaglass) < (glassBattery?900:360) && core.items.get(Items.graphite) >= 80 &&
+        if(solo.starter(core,Items.metaglass) && !Auto.board.planned(Blocks.kiln) && core.items.get(Items.metaglass) < (glassBattery?900:360) && core.items.get(Items.graphite) >= 80 &&
             !team.buildings.contains(b -> b.block == Blocks.kiln) && (glassBattery || team.buildings.contains(b -> b.block == Blocks.scatter))){
             Tile lead = indexer.findClosestOre(core.x, core.y, Items.lead);
             if(lead != null && lead.within(core, 48 * tilesize)){
@@ -346,18 +376,21 @@ final class FrontSupport{
 
     private boolean upgrade(Solo solo, CoreBuild core, Building from, Block to, UnitType type){
         if(type.isBanned() || !type.unlockedNowHost() || Plan.available(to) != null || !Plan.pays(to, 2)) return false;
-        int d = from.rotation, dx = Geometry.d4x(d), dy = Geometry.d4y(d), distance = (to.size + from.block.size) / 2;
-        int x = from.tile.x + dx * distance, y = from.tile.y + dy * distance;
+        BuildPlan pad=solo.industry.nextStage(from,to);
+        if(pad==null) return false;
+        int d=pad.rotation,dx=Geometry.d4x(d),dy=Geometry.d4y(d);
+        int x=pad.x,y=pad.y;
         int ox = x + dx * (to.size / 2 + 1), oy = y + dy * (to.size / 2 + 1);
         if(Plan.whyNot(to, x, y, d, null) != null || Plan.whyNot(Blocks.copperWall, ox, oy, 0, null) != null) return false;
-        Tile coal = indexer.findClosestOre(from.x, from.y, Items.coal);
-        if(coal == null || !coal.within(from, 38 * tilesize)) return false;
+        Building source=core.team.data().buildings.select(b->b.block instanceof mindustry.world.blocks.power.PowerGenerator &&
+            Deed.holds(b) && b.within(from,36*tilesize) && Power.spare(b)>=1.25f*to.consPower.usage).min(b->b.dst2(from));
+        if(source==null) return false;
         works = state.tick + 3600;
         try{
-            BuildPlan pad = new BuildPlan(x, y, d, to);
-            Seq<BuildPlan> orders = Spot.lit(pad, to.consPower.usage * 60, coal.x, coal.y, core.items::get,
-                Seq.with(new BuildPlan(ox, oy, 0, Blocks.copperWall)));
-            if(orders.count(p -> p.block == Blocks.combustionGenerator) < to.consPower.usage) return false;
+            BuildPlan exit=new BuildPlan(ox,oy,0,Blocks.copperWall);
+            Seq<BuildPlan> orders=Seq.with(pad,exit);
+            Spot.connect(source,pad,orders);
+            orders.remove(exit,true);
             if(!buy(solo, core, orders, "construction help from " + type.name)) return false;
             Pilot.supplies.put(hangar, Seq.with(Items.silicon, Items.lead));
             return true;
