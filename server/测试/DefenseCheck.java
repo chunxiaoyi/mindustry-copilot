@@ -559,11 +559,37 @@ public class DefenseCheck{
         expect(made>0 && Math.abs(made-rate*o.share)<0.15f*rate*o.share,"factory delivers within 15 percent");
     }
 
+    /** Audit candidates without loading them into the public shelf or reporting
+     * titles. This is a structural check, not a prediction of a safe build. */
+    static void inventory(){
+        if(Econ.library==null) return;
+        int read=0, dry=0, power=0;
+        var counts=new java.util.TreeMap<String,Integer>();
+        for(var design:Econ.library){
+            expect(!design.tiles.contains(t->t.block instanceof mindustry.world.blocks.logic.LogicBlock),
+                "automation must never inherit a private processor program");
+            EconPrint p=new EconPrint(design);
+            p.look();
+            if(p.trouble!=null || p.rate.power<=100 && !content.items().contains(i->p.rate.item[i.id]>0)) continue;
+            p.read();
+            read++;
+            if(p.trouble!=null || !p.dry()) continue;
+            dry++;
+            if(p.rate.power>100) power++;
+            for(Item i:content.items()) if(p.rate.item[i.id]>20 && p.out.contains(q->q.item==i))
+                counts.merge(i.name,1,Integer::sum);
+        }
+        System.out.println("catalog "+Econ.library.size+" outputs "+read+" self-contained fluids "+dry+
+            " positive power "+power+" material outlets "+counts);
+        expect(Shelf.prints.size==13,"no new public designs");
+    }
+
     static void check(){
         ServerSide.shelf();
         expect(Shelf.prints.size==13,"shared shelf remains public");
         factory(Items.metaglass,600);
         factory(Items.silicon,540);
+        inventory();
         extraction();
         expect(Power.tier(put(Blocks.impactReactor,24,24),Feeds.plant)<0,"keep running reactor");
         expect(Power.tier(put(Blocks.cryofluidMixer,24,30),Feeds.fuel)==2,"preserve reactor supply until emergency");
