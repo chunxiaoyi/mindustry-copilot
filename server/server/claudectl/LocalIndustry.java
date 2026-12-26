@@ -145,14 +145,15 @@ final class LocalIndustry{
     private static boolean clear(Block b, int x, int y){
         for(int i = Plan.lo(b,x); i <= Plan.hi(b,x); i++) for(int j = Plan.lo(b,y); j <= Plan.hi(b,y); j++){
             Tile t = world.tile(i,j);
-            if(t == null || t.build != null || t.drop() != null && !t.drop().lowPriority ||
+            if(t == null || t.build != null && (!Auto.board.managed || Auto.board.clearance.blocker(t.build)==null) ||
+                t.drop() != null && !t.drop().lowPriority ||
                 t.floor().attributes.get(mindustry.world.meta.Attribute.heat) > 0) return false;
         }
         return true;
     }
 
     private static boolean canAdd(Block b, int x, int y, int d, Seq<BuildPlan> l){
-        return clear(b,x,y) && Plan.whyNot(b,x,y,d,l) == null;
+        return clear(b,x,y) && Plan.whyNot(b,x,y,d,l,"cmd",new Seq<>()) == null;
     }
 
     // Three clean intakes are preferred. Never connect unlike liquids.
@@ -221,11 +222,11 @@ final class LocalIndustry{
                 outer: for(int j = -60; j <= 60; j++){
                     if((j & 15) == 0) Slice.breathe();
                     int x = c.tile.x+i, y = c.tile.y+j;
-                    if(i*i+j*j > 3600 || i*i+j*j < 225 || !Build.validPlaceIgnoreUnits(Blocks.copperWall,c.team,x,y,0,true,true)) continue;
+                    if(i*i+j*j > 3600 || i*i+j*j < 225 || world.tile(x,y)==null) continue;
                     for(var t : s.tiles){
                         if(t.block == Blocks.message) continue;
                         int a = x+t.x-s.width/2, b = y+t.y-s.height/2;
-                        if(!Build.validPlaceIgnoreUnits(t.block,c.team,a,b,t.rotation,true,true) || !clear(t.block,a,b)) continue outer;
+                        if(!canAdd(t.block,a,b,t.rotation,null)) continue outer;
                     }
                     if(Neck.exposed(x,y,0)) continue;
                     var l = schematics.toPlans(s,x,y);
@@ -234,7 +235,6 @@ final class LocalIndustry{
                     int water = pumps(l);
                     int score = Math.min(water,24)*10 - (int)Math.hypot(i,j);
                     if(water < 17 || score <= best) continue;
-                    for(BuildPlan p : l) if(Plan.whyNot(p.block,p.x,p.y,p.rotation,null) != null) continue outer;
                     if(!startPower(l)) continue;
                     best = score;
                     chosen = l;
@@ -292,7 +292,7 @@ final class LocalIndustry{
                     BuildPlan m = l.find(p -> p.block == Blocks.multiplicativeReconstructor);
                     if(!leads(f,a) || !leads(a,m)) return null;
                     int ox = m.x+3*Geometry.d4x(m.rotation), oy = m.y+3*Geometry.d4y(m.rotation);
-                    if(!canAdd(Blocks.copperWall,ox,oy,0,l)) continue;
+                    if(!canAdd(Blocks.copperWall,ox,oy,0,l) || world.build(ox,oy)!=null) continue;
                     // Reserve the discharge tile while looking for the power connection.
                     BuildPlan exit = new BuildPlan(ox,oy,0,Blocks.copperWall);
                     l.add(exit);
@@ -420,6 +420,15 @@ final class LocalIndustry{
         }
         for(ItemStack price : Plan.cost(l).toSeq()) if(core.items.get(price.item) < price.amount * 1.3f) return false;
         if(!Pilot.queueEmpty() || Gives.meets(l,true) != null) return false;
+        if(Auto.board.managed){
+            var area=Auto.board.clearance;
+            Seq<Building> ruins=new Seq<>();
+            if(area.inspect(l,ruins)!=null || area.schedule(l,ruins)){
+                if(generator==null) searched=false;
+                next=state.tick+300;
+                return false;
+            }
+        }
         String err = Plan.order(l,false,"cmd","industry");
         if(err != null){
             Auto.log("solo",step,err);

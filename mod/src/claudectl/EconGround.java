@@ -54,7 +54,7 @@ public class EconGround{
                     int i = x + at * w;
                     var f = t.floor();
                     boolean open=t.build==null ? t.block()==Blocks.air || t.block().alwaysReplace :
-                        Auto.board.managed && Auto.board.clearance.removable(t.build);
+                        Auto.board.managed && Auto.board.clearance.blocker(t.build)!=null;
                     free[i] = open && !f.isDeep() && f.placeableOn && world.getDarkness(x, at) < 3 && (!fog || fogControl.isDiscovered(player.team(), x, at));
                     if(free[i] && Auto.board.reserved(x,at)) free[i]=false;
                     Item o = t.drop();

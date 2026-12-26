@@ -98,6 +98,22 @@ public class IndustryReplayCheck{
         }
         int baseline=core.items.get(Items.graphite)-prev;
         expect(baseline>0,"old presses never delivered");
+        // The real planner can now choose the land under ruins. Give its
+        // demolition orders the same moving Alpha as the new factory.
+        int cleared=0;
+        var main=new MainLine(solo);
+        for(int t=0;t<60*180 && (board.get(Econ.build)==null || !Pilot.queueEmpty());t++){
+            if(t%30==0){
+                solo.industry.outlook(board,core,solo);
+                main.survey(core,board);
+                if(board.get(Econ.build)==null && main.prepare(core,false)) cleared+=Seat.player.unit().plans.size;
+            }
+            if(t%2==0 && board.get(Econ.build)==null) econ.run(board);
+            Pilot.tick();
+            Seat.player.unit().updateBuilding(true);
+            tick();
+        }
+        System.out.println("clearance orders="+cleared);
         var order=board.get(Econ.build);
         if(order==null){
             for(var s:econ.looked) if(s.item==Items.graphite)

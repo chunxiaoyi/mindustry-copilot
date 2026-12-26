@@ -402,7 +402,7 @@ final class Swarm{
                 u.plans.isEmpty() && u.canBuild()){
                 while(salvage.any()){
                     Building b=salvage.remove(0);
-                    if(!SiteClearance.eligible(b,core) || claimed.contains(b.pos()) || !approachable(u,new BuildPlan(b.tile.x,b.tile.y))) continue;
+                    if(!Auto.board.clearance.eligible(b) || claimed.contains(b.pos()) || !approachable(u,new BuildPlan(b.tile.x,b.tile.y))) continue;
                     removal=Plan.salvage(u,b);
                     if(removal==null) continue;
                     claimed.add(pos(removal));

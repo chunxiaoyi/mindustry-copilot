@@ -195,6 +195,12 @@ public class Plan{
 
     /** @param by who wants it: may replace only what it queued or built itself */
     static String whyNot(Block b, int x, int y, int rot, Seq<BuildPlan> others, String by){
+        return whyNot(b,x,y,rot,others,by,null);
+    }
+
+    /** Only a dry run supplies a list of ruins. All commit paths use the
+     * ordinary engine checks above, even for the very same plan. */
+    static String whyNot(Block b,int x,int y,int rot,Seq<BuildPlan> others,String by,@Nullable Seq<Building> ruins){
         Team team = player.team();
         String av = available(b);
         if(av != null) return av;
@@ -211,7 +217,17 @@ public class Plan{
             if(!(p.x == x && p.y == y && p.block.size == b.size && (p.block != b || p.rotation != rot))) return "overlaps the queued " + p.block.name + "@" + p.x + "," + p.y;
             if(!by.equals(owner(p)) && !(by.equals("cmd") && (over || owner(p) != null))) return "the queued " + p.block.name + "@" + p.x + "," + p.y + " was put there by " + (owner(p) == null ? "hand" : owner(p));
         }
-        if(Build.validPlaceIgnoreUnits(b, team, x, y, rot, true, true)){
+        boolean projected=false;
+        if(ruins!=null && Auto.board.managed){
+            for(int cx=lo(b,x);cx<=hi(b,x);cx++) for(int cy=lo(b,y);cy<=hi(b,y);cy++){
+                Building old=Auto.board.clearance.blocker(world.build(cx,cy));
+                if(old!=null){
+                    ruins.addUnique(old);
+                    projected=true;
+                }
+            }
+        }
+        if(!projected && Build.validPlaceIgnoreUnits(b, team, x, y, rot, true, true)){
             for(int cx = lo(b, x); cx <= hi(b, x); cx++) for(int cy = lo(b, y); cy <= hi(b, y); cy++){
                 Building o = world.build(cx, cy);
                 if(o == null || o instanceof ConstructBuild c && c.current == b || ours(o, by)) continue;
@@ -227,10 +243,15 @@ public class Plan{
                 Tile t = world.tile(cx, cy);
                 String at = " at " + cx + "," + cy;
                 if(t == null) return "sticks out of the map" + at;
+                if(projected){
+                    if(t.build!=null && Auto.board.clearance.blocker(t.build)==null) return "occupied by "+t.block().name+at;
+                    if(t.build==null && t.block()!=Blocks.air && !t.block().alwaysReplace) return t.block().name+at;
+                }else{
                 if(t.build != null && t.team() != team && t.team() != Team.derelict) return "enemy " + t.block().name + at;
                 if(t.build instanceof ConstructBuild c && c.current != b) return "unfinished " + c.current.name + at;
                 if(t.block() == b && t.build != null && t.team() == team && (!b.rotate || t.build.rotation == rot)) return "there is already a " + b.name + at + (b.rotate ? " facing that way" : "");
                 if(t.block() != Blocks.air && !t.block().alwaysReplace && !b.canReplace(t.block()) && !(t.block() == b)) return (t.build == null ? "" : t.team() == Team.derelict ? "derelict " : "your ") + t.block().name + " in the way" + at;
+                }
                 if(t.floor().isDeep() && !b.floating && !b.requiresWater && !b.placeableLiquid) return "deep " + t.floor().name + at;
                 if(!t.floor().placeableOn) return t.floor().name + " can't be built on" + at;
                 if(b.requiresWater && t.floor().liquidDrop != Liquids.water) return "needs water" + at;
@@ -239,10 +260,14 @@ public class Plan{
         }
         if(state.teams.anyEnemyCoresWithinBuildRadius(team, x * tilesize + b.offset, y * tilesize + b.offset)) return "too close to an enemy core (radius " + (int)(state.rules.enemyCoreBuildRadius / 8) + " tiles)";
         if(b.isOverPlacementLimit(team)) return "placement limit for " + b.name + " reached";
-        if(b instanceof Drill d) return "no ore under it that " + b.name + " can drill (tier " + d.tier + ")";
+        if(b instanceof Drill d && (!projected || Flow.digs(d,x,y)==null)) return "no ore under it that " + b.name + " can drill (tier " + d.tier + ")";
         if(!b.canPlaceOn(tile, team, rot)) return b.name + " needs a special spot (vent, core, water, …)";
         if(world.getDarkness(x, y) >= 3) return "too close to the dark map edge";
-        if(!Build.contactsShallows(x, y, b)) return "surrounded by deep water";
+        if(!Build.contactsShallows(x, y, b) && !(projected && (b.floating || b.requiresWater || b.placeableLiquid))) return "surrounded by deep water";
+        if(projected){
+            String kept=GunRow.why(b,x,y);
+            return kept!=null ? kept : Shelled.why(b,x,y);
+        }
         return "the game refuses this spot";
     }
 

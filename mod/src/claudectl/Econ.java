@@ -101,6 +101,13 @@ public class Econ extends Algo{
     EconFlow after;
     @Nullable EconStep doing, wish;
     private double since, rest, pondered;
+    private SiteClearance.Clearing clearing;
+    private String beforeClear;
+
+    private static String describeSite(EconStep s){
+        int transport=s.plans.count(p -> EconFlow.carrier(p.block));
+        return s.what+" ["+transport+" transport tiles, "+s.plans.size+" pieces]";
+    }
     final ObjectIntMap<String> failed = new ObjectIntMap<>();
     /** blueprints and places where they would have mixed something: the next best place is tried instead */
     final ObjectSet<String> barred = new ObjectSet<>();
@@ -195,6 +202,8 @@ public class Econ extends Algo{
     @Override
     public void reset(){
         books.reset();
+        clearing=null;
+        beforeClear=null;
         installed=null;
         ground = null;
         model = null;
@@ -228,6 +237,8 @@ public class Econ extends Algo{
 
     @Override
     public void stop(){
+        clearing=null;
+        beforeClear=null;
         if(doing != null && stage == 9){
             Seq<Building> l = built.select(this::mine);
             if(l.any()) Auto.log(name, doing.what, "switched off, " + l.size + " of " + doing.plans.size + " pieces stay, the first at " + l.first().tile.x + "," + l.first().tile.y);
@@ -497,6 +508,21 @@ public class Econ extends Algo{
             return;
         }
         undone(board);
+        // Searches are spread across many ticks. Even one started while the
+        // last ruin stood must not commit its preview after the site opens.
+        if(clearing!=null && stage!=9){
+            if(clearing.clear()){
+                ground=null;
+                after=null;
+                doing=saving=asking=null;
+                stage=0;
+                rest=0;
+                clearing=null;
+            }else if(state.tick>clearing.deadline || board.clearance.work!=clearing){
+                clearing=null;
+                beforeClear=null;
+            }
+        }
         //nothing to think about: every other round is enough for the books
         if(stage == 0 && state.tick < rest || stage == 9) if((round++ & 1) == 0) return;
         long end = System.nanoTime() + 1_800_000;
@@ -705,16 +731,26 @@ public class Econ extends Algo{
                 stage = 0;
                 return;
             }
-            if(bad==null && board.managed && board.clearance.request(doing.plans,core)){
+            if(bad==null && beforeClear!=null && clearing==null){
+                Auto.log(name,"replan after clearance",beforeClear+" -> "+describeSite(doing));
+                beforeClear=null;
+            }
+            var prior=board.clearance.work;
+            Seq<Building> ruins=new Seq<>();
+            if(bad==null) bad=board.managed ? board.clearance.inspect(doing.plans,ruins) : taken(doing,board);
+            if(bad==null && board.managed && board.clearance.schedule(doing.plans,ruins)){
                 // Only an order with actual blockers must wait. A second
                 // search remains free to find a usable site in the meantime.
-                Auto.log(name,doing.what,"preparing site");
+                if(prior!=board.clearance.work){
+                    clearing=board.clearance.work;
+                    beforeClear=describeSite(doing);
+                    Auto.log(name,doing.what,"preparing site, "+clearing.ruins.size+" blockers");
+                }
                 doing=null;
                 rest=state.tick+300;
                 stage=0;
                 return;
             }
-            if(bad == null) bad = taken(doing, board);
             if(bad != null){
                 if(trace != null) trace.get("refused, " + bad + ": " + doing.plans.toString(" ", p -> p.block.name + "@" + p.x + "," + p.y + ">" + p.rotation));
                 refuse(doing, "not posted: ", bad);
@@ -902,11 +938,13 @@ public class Econ extends Algo{
     }
 
     private boolean fits(EconStep s){
+        if(Auto.board.managed) return Auto.board.clearance.inspect(s.plans,new Seq<>())==null;
         return !s.plans.contains(b -> Plan.whyNot(b.block, b.x, b.y, b.rotation, null, name) != null);
     }
 
     /** What stands in the way, or is meant to: the ground was read some seconds ago, somebody may have asked for the same spot since. */
     private @Nullable String taken(EconStep s, Board board){
+        if(board.managed) return board.clearance.inspect(s.plans,new Seq<>());
         for(BuildPlan p : s.plans){
             String bad = Plan.whyNot(p.block, p.x, p.y, p.rotation, null, name);
             if(bad != null) return bad;

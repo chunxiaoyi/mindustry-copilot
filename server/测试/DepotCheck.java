@@ -206,24 +206,40 @@ public final class DepotCheck{
         world.tile(46,40).setBlock(Blocks.scrapWall,Team.derelict,0);
         world.tile(48,37).setBlock(Blocks.container,Team.derelict,0);
         world.build(48,37).items.add(Items.copper,2);
+        world.tile(50,46).setBlock(Blocks.scrapWall,Team.derelict,0);
+        world.tile(45,35).setBlock(Blocks.titaniumConveyor,Team.derelict,0);
+        expect(area.removable(world.build(51,40)),"planning must not depend on crew availability");
         area.survey(core);
         Building wall=world.build(51,40),belt=world.build(46,40);
         expect(area.removable(wall) && area.removable(belt) && !area.removable(world.build(48,37)),"only debris");
         Seq<BuildPlan> plan=Seq.with(new BuildPlan(51,40,0,Blocks.graphitePress));
         for(int x=50;x>=43;x--) plan.add(new BuildPlan(x,40,2,Blocks.conveyor));
+        var preview=new Seq<Building>();
+        expect(area.inspect(plan,preview)==null && preview.size==2 && !area.pending(),"preview has no side effects");
+        expect(Plan.whyNot(Blocks.graphitePress,51,40,0,null,"econ")!=null,"real build still blocked");
+        world.tile(52,41).setFloor(Blocks.deepwater.asFloor());
+        expect(area.inspect(plan,new Seq<>())!=null && !area.request(plan,core),"deep water remains a blocker");
+        world.tile(52,41).setFloor(Blocks.stone.asFloor());
         expect(area.request(plan,core) && area.needed(wall) && area.needed(belt) &&
             !area.needed(world.build(34,40)),"whole route reserved first");
+        expect(area.nearby(world.build(50,46)) && area.nearby(world.build(45,35)) &&
+            !area.needed(world.build(50,46)) && !area.eligible(world.build(48,37)),"area and lane clearance without emptying a store");
         for(Building b:Seq.with(belt,wall)){
             expect(area.pending(),"wait for all planned demolition");
             expect(Plan.clearRuin(b),"salvage permission");
+            expect(area.inspect(plan,new Seq<>())==null,"queued removal is not a permanent wall");
             for(int i=0;i<600 && u.plans.size>0;i++){
                 Plan.guard(u);
                 u.updateBuilding(true);
                 logic.update();
+                if(world.build(b.tile.x,b.tile.y) instanceof mindustry.world.blocks.ConstructBlock.ConstructBuild c){
+                    String why=area.inspect(plan,new Seq<>());
+                    expect(why==null,"during removal: "+why+" "+c.activeDeconstruct+" "+c.prevBuild+" "+c.team+" original "+b.team);
+                }
             }
             expect(!b.isValid(),"actually removed");
         }
-        expect(!area.pending() && !area.request(plan,core),"site is ready");
+        expect(!area.pending() && area.work.clear() && !area.request(plan,core),"site is ready");
         for(BuildPlan p:plan) expect(Build.validPlace(p.block,us,p.x,p.y,p.rotation),"clear footprint");
         expect(Plan.clearRuin(world.build(34,40)),"start last debris");
         world.tile(34,40).setBlock(Blocks.conveyor,us,0);

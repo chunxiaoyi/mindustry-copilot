@@ -296,32 +296,41 @@ final class MainLine{
         return best;
     }
 
-    private double surveyAt, leadAt;
+    private double surveyAt, leadAt, lastRemoval, yieldUntil;
+    private float lastX,lastY;
     private final Seq<Building> sites=new Seq<>();
 
     void resetIdle(){
-        surveyAt=leadAt=0;
+        surveyAt=leadAt=yieldUntil=0;
+        lastRemoval=-1e6;
         sites.clear();
         Auto.board.clearance.reset();
     }
 
-    /** Clear the next site first. Otherwise take the nearest ruin on a free turn. */
+    /** Resolve conflicts before construction. Clear industrial land in
+     * short runs between orders. Only unrelated rubble waits for idle time. */
     void survey(CoreBuild core,Board board){
         if(state.tick<surveyAt) return;
         surveyAt=state.tick+240;
         sites.clear();
         if(Team.derelict.data().buildings.isEmpty() || core.healthf()<0.9f ||
-            core.items.get(Items.copper)<220 || Solo.turrets().count(t->t.hasAmmo())<2 ||
+            Solo.turrets().count(t->t.hasAmmo())<2 ||
             !core.team.data().buildings.contains(b->b instanceof Drill.DrillBuild d && d.dominantItem!=null) ||
             Groups.unit.contains(u->u.team==state.rules.waveTeam && u.within(core,33*tilesize))){
-            board.clearance.reset();
             Swarm.offer(sites);
             return;
         }
         sites.addAll(board.clearance.survey(core));
-        if(sites.isEmpty()) return;
-        sites.sort(b->b.dst(core)-(board.clearance.needed(b)?1e6f:0));
-        if(Swarm.automatic || Swarm.count()>1) Swarm.offer(sites);
+        if(Swarm.automatic || Swarm.count()>1){
+            orderSites(Seat.player.unit());
+            Swarm.offer(sites);
+        }
+    }
+
+    private void orderSites(Unit u){
+        boolean recent=state.tick-lastRemoval<240;
+        float x=recent?lastX:u.x, y=recent?lastY:u.y;
+        sites.sort(b->Auto.board.clearance.rank(b,u,x,y));
     }
 
     /** A short turn between construction orders. Helpers may keep working
@@ -330,20 +339,31 @@ final class MainLine{
         if(state.tick<leadAt || sites.isEmpty() || !Pilot.queueEmpty() || state.gameOver ||
             Groups.unit.contains(u->u.team==state.rules.waveTeam && u.within(core,33*tilesize))) return false;
         Unit u=Seat.player.unit();
+        SiteClearance area=Auto.board.clearance;
+        orderSites(u);
+        Building anchor=null;
+        int orders=0;
         for(int i=0;i<sites.size;i++){
             Building b=sites.get(i);
-            boolean needed=Auto.board.clearance.needed(b);
-            if(!idle && !needed) continue;
-            if(!needed && !u.within(b,Pilot.buildRange(u)+12*tilesize)) continue;
-            if(!SiteClearance.eligible(b,core) || !Plan.clearRuin(b)) continue;
-            sites.remove(i);
-            Pilot.digItem=null;
-            Pilot.digTile=null;
-            leadAt=state.tick+60;
-            Auto.log("solo","salvage",(needed?"blueprint":"land")+" removal "+b.block.name+" at "+b.tile.x+","+b.tile.y);
-            return true;
+            boolean needed=area.needed(b), nearby=area.nearby(b);
+            if(!idle && !needed && (!nearby || state.tick<yieldUntil)) break;
+            if(anchor!=null && (needed!=area.needed(anchor) || !b.within(anchor,7*tilesize))) continue;
+            if(!needed && !nearby && !u.within(b,Pilot.buildRange(u)+12*tilesize)) continue;
+            if(!area.eligible(b) || !Plan.clearRuin(b)) continue;
+            sites.remove(i--);
+            if(anchor==null) anchor=b;
+            Auto.log("solo","salvage",(needed?"blueprint":nearby?"district":"land")+" removal "+b.block.name+" at "+b.tile.x+","+b.tile.y);
+            if(++orders>=4) break;
         }
-        return false;
+        if(anchor==null) return false;
+        Pilot.digItem=null;
+        Pilot.digTile=null;
+        lastRemoval=state.tick;
+        lastX=anchor.x;
+        lastY=anchor.y;
+        leadAt=state.tick+10;
+        if(!area.needed(anchor)) yieldUntil=state.tick+120;
+        return true;
     }
 
     void idle(CoreBuild core){
