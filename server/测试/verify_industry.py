@@ -33,15 +33,17 @@ def main():
         parser.error("Catalog directory not found")
     with tempfile.TemporaryDirectory(prefix="copilot-check-") as folder:
         cp = os.pathsep.join([str(args.server.resolve(strict=True)), str(args.mod.resolve(strict=True)), folder])
-        source = Path(__file__).resolve().with_name("DefenseCheck.java")
+        checks = ("DefenseCheck", "GuardUpgradeCheck")
+        sources = [str(Path(__file__).resolve().with_name(name + ".java")) for name in checks]
         subprocess.run(["javac", "--release", "17", "-encoding", "UTF-8", "-cp", cp,
-                        "-d", folder, str(source)], check=True, cwd=folder)
+                        "-d", folder, *sources], check=True, cwd=folder)
         args_java = ["java", "-Djava.io.tmpdir=" + folder, "-Duser.home=" + folder,
                      "-Dfile.encoding=UTF-8", "-Dclaudectl.localPlanning=true"]
         if args.catalog:
             args_java.append("-Dclaudectl.catalog=" + str(args.catalog.resolve()))
-        subprocess.run([*args_java, "-cp", cp, "claudectl.DefenseCheck"], cwd=folder,
-                       timeout=120, check=True)
+        for name in checks:
+            subprocess.run([*args_java, "-cp", cp, "claudectl." + name], cwd=folder,
+                           timeout=120, check=True)
 
 
 if __name__ == "__main__":
