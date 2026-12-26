@@ -43,7 +43,8 @@ def main():
                   "DefenseSupplyCheck": [], "DefenseSafetyCheck": [], "DefenseAssessmentCheck": [],
                   "FireBudgetCheck": [], "LegacySurveyCheck": [], "NavalExposureCheck": [],
                   "ProductionBudgetCheck": [], "ProductionLedgerCheck": [], "ProductionLoadCheck": [],
-                  "ElectricPostCheck": [], "TerritoryCheck": [], "SpawnContainmentCheck": []}
+                  "ElectricPostCheck": [], "TerritoryCheck": [], "SpawnContainmentCheck": [],
+                  "HaulDemandCheck": [], "FlightCheck": [], "UnitDirectorCheck": []}
         if args.snapshots:
             if not args.fuel or not args.catalog:
                 parser.error("--snapshots requires --catalog and --fuel")
@@ -76,11 +77,12 @@ def main():
             if name == "RearGuardCheck":
                 files.append(str(args.coast.resolve(strict=True)))
             print(name, flush=True)
-            for mode in (["false", "true"] if name=="BoothTraceCheck" else ["false"]):
+            for mode in (["false", "true"] if name in ("BoothTraceCheck", "FlightCheck", "BuilderCommissionCheck") else ["false"]):
                 work = Path(folder) / (name+"-"+mode)
                 work.mkdir()
                 subprocess.run([*args_java, "-Djava.io.tmpdir=" + str(work), "-Duser.home=" + str(work),
-                                "-Dclaudectl.booth=" + mode, "-cp", cp, "claudectl." + name, *files],
+                                "-Dclaudectl." + {"FlightCheck": "haltFlight", "BuilderCommissionCheck": "builderHighStock"}.get(name, "booth") + "=" + mode,
+                                "-cp", cp, "claudectl." + name, *files],
                                cwd=work, timeout=120, check=True)
 
 

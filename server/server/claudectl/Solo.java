@@ -48,6 +48,7 @@ public class Solo extends Algo{
     private final MainLine main = new MainLine(this);
     private final FrontSupport support = new FrontSupport();
     private final DefenseDirector director=new DefenseDirector();
+    final UnitDirector units=new UnitDirector();
     private final CoreExpansion storage=new CoreExpansion();
     private final DrillUpgrade drillUpgrade=new DrillUpgrade();
 
@@ -133,8 +134,15 @@ public class Solo extends Algo{
         main.resetIdle();
         fuel=new OilSteam();
         industry.builders.stop();
+        units.reset();
         industry = new LocalIndustry();
         Skies.reset();
+    }
+
+    @Override
+    public void stop(){
+        units.stop();
+        industry.builders.stop();
     }
 
     @Override
@@ -147,6 +155,7 @@ public class Solo extends Algo{
         CoreBuild core = player.team().core();
         Unit builder = player.unit();
         if(core == null || builder == null || player.dead()) return;
+        if(board.managed) units.update(board,core,industry);
         if(storage.resume(core)) return;
         if(drillUpgrade.resume(core)) return;
         int builderId = builder.id;
@@ -803,10 +812,9 @@ public class Solo extends Algo{
         return false;
     }
 
-    /** how many small carriers there should be right now: three to begin with, more when guns run dry or silicon lies about */
+    /** Mono mine ore. Only actual transport shortages justify ordering Flare. */
     private int crew(CoreBuild core){
         int si = core.items.get(content.item("silicon")), n = 3;
-        if(turrets().count(t -> !t.hasAmmo()) > 3) n += 2;
         if(si > core.storageCapacity * 0.3f) n += 2;
         if(si > core.storageCapacity * 0.6f) n += 3;
         return Math.min(n, mindustry.entities.Units.getCap(player.team()));
@@ -853,7 +861,7 @@ public class Solo extends Algo{
     }
 
     /**
-     * Small flyers that dig copper and lead by themselves and carry shells and materials when something is short. Their factory
+     * Small flyers that dig copper and lead. Their factory
      * takes power from coal where possible, otherwise from a ring of panels. Materials are brought by hand.
      */
     LocalIndustry industry = new LocalIndustry();
@@ -864,11 +872,15 @@ public class Solo extends Algo{
     private boolean workers(CoreBuild core){
         if(!(Blocks.airFactory instanceof UnitFactory f) || Plan.available(f) != null || UnitTypes.mono.isBanned() || !UnitTypes.mono.unlockedNowHost()) return false;
         UnitFactory.UnitFactoryBuild there = null;
-        for(Building b : player.team().data().buildings) if(b instanceof UnitFactory.UnitFactoryBuild u && b.block == f && !industry.dedicated(b)) there = u;
+        for(Building b : player.team().data().buildings) if(b instanceof UnitFactory.UnitFactoryBuild u &&
+            b.block==f && !industry.dedicated(b) && Deed.holds(b)){
+            if(units.owns(b)) return false;
+            if(u.unit()==UnitTypes.mono) there=u;
+        }
         int have = player.team().data().countType(UnitTypes.mono);
-        if(have > 0) for(Algo a : Auto.algos) if(!a.on && (a.name.equals("haul") || a.name.equals("mine") || a.name.equals("crew"))){
+        if(have > 0) for(Algo a : Auto.algos) if(!a.on && (a.name.equals("mine") || a.name.equals("crew"))){
             a.on = true;
-            Auto.log(name, a.name, "switched on: there are carriers now");
+            Auto.log(name, a.name, "switched on: miners available");
         }
         Item si = content.item("silicon"), pb = content.item("lead");
         if(there != null){

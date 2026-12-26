@@ -92,6 +92,9 @@ final class LocalIndustry{
             }else if(builders.missing()!=null && core.items.get(builders.missing())<builders.target(core)){
                 goal=builders.missing();
                 target=builders.target(core);
+            }else if(solo.units.shortage()!=null){
+                goal=solo.units.shortage();
+                target=Math.min(core.storageCapacity,core.items.get(goal)+100);
             }else if(core.items.get(Items.silicon)<700 && indexer.hasOre(Items.sand) && indexer.hasOre(Items.coal)){
                 goal=Items.silicon;
                 target=1200;

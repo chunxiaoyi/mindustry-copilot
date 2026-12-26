@@ -451,7 +451,7 @@ public class Haul{
     }
 
     /** Lines a want takes, and the rest of the program. */
-    private static final int near = 18, far = 25, slot = 35, common = 160;
+    private static final int near = 18, far = 25, slot = 45, common = 160;
 
     /** Writes the program. Takes as many wants as fit, the first ones first. */
     public static Made code(Job j){
@@ -544,8 +544,18 @@ public class Haul{
             c.a("jump {e" + k + "} always 0 0");
             c.l("d" + k);
             c.a("jump {e" + k + "} strictEqual b" + k + " null");
+            c.a("sensor had @unit @totalItems");
             c.a("ucontrol itemDrop b" + k + " q" + k + " 0 0 0");
             c.a("sensor n u" + k + " @totalItems");
+            // Count actual accepted items at a job. A return to the core
+            // has J=0. A dead or reclaimed unit is not a delivery.
+            c.a("jump {ack" + k + "} equal J" + k + " 0");
+            c.a("jump {ack" + k + "} greaterThanEq n had");
+            c.a("sensor ctl @unit @controller");
+            c.a("jump {ack" + k + "} notEqual ctl @this");
+            c.a("op sub delta had n");
+            c.a("op add receipts receipts delta");
+            c.l("ack" + k);
             c.a("jump {e" + k + "} lessThan n q" + k);
             c.a("jump {n" + k + "} greaterThan D" + k + " @time");
             c.l("e" + k);
@@ -868,6 +878,9 @@ public class Haul{
             /** a person parked it or gave it an order a while ago */
             boolean personal(Unit u);
 
+            /** A different controller is funding the exact recipe. */
+            default boolean reserved(Building b){ return false; }
+
             /** what we wrote stands in it now: the moment to write down that it is ours */
             default void arrived(LogicBuild p){}
 
@@ -896,6 +909,7 @@ public class Haul{
             String key;
             /** the last program that {@link Out#arrived} heard of */
             String told = "";
+            long lastReceipt;
             /** what we know to stand in it, and what we sent and haven't seen there yet. Anything else is somebody's work. */
             String known = "", sent;
             Seq<LogicLink> links = new Seq<>(), sentLinks = new Seq<>();
@@ -921,6 +935,8 @@ public class Haul{
             /** no link that isn't on the list; those to things that are gone may be missing */
             private static boolean links(LogicBuild b, Seq<LogicLink> of){
                 for(LogicLink l : b.links) if(!of.contains(o -> o.x == l.x && o.y == l.y)) return false;
+                for(LogicLink o:of) if(world.build(o.x,o.y)!=null &&
+                    !b.links.contains(l->l.x==o.x && l.y==o.y)) return false;
                 return true;
             }
         }
@@ -937,6 +953,22 @@ public class Haul{
         public String state;
         /** how many places are left alone because of the fire on the way */
         public int risky, fallen;
+        HaulDemand demand=HaulDemand.none(0);
+        long delivered;
+
+        boolean assigned(Unit u){
+            return u.isValid() && u.team==team && u.controller() instanceof LogicAI ai &&
+                posts.contains(p->p.at==ai.controller && p.at!=null && !p.resting && p.holds() && !Haul.off(p.at));
+        }
+
+        private void receipts(){
+            for(Post p:posts) if(p.holds()){
+                var v=p.at.executor.optionalVar("receipts");
+                long n=v==null?0:(long)v.num();
+                if(n>p.lastReceipt) delivered+=n-p.lastReceipt;
+                p.lastReceipt=n;
+            }
+        }
         /** those: somebody with armour has to bring it, or a belt */
         public final Seq<Want> unsafe = new Seq<>();
         private Blast.Fire fire;
@@ -966,7 +998,7 @@ public class Haul{
 
         /** Notices carriers that were shot down on the way, whoever did it. */
         private void losses(){
-            for(Unit u : team.data().units.copy()) if(u.controller() instanceof LogicAI l && ours(l.controller)){
+            for(Unit u : team.data().units.copy()) if(assigned(u)){
                 Slice.breathe();
                 float[] p = flying.get(u.id, () -> new float[2]);
                 p[0] = u.x;
@@ -975,7 +1007,7 @@ public class Haul{
             for(var e : flying){
                 Unit u = Groups.unit.getByID(e.key);
                 if(u != null && u.isValid()){
-                    if(!(u.controller() instanceof LogicAI l && ours(l.controller))) dropped.add(e.key);
+                    if(!assigned(u)) dropped.add(e.key);
                     continue;
                 }
                 dropped.add(e.key);
@@ -1003,7 +1035,7 @@ public class Haul{
         /** Units of this kind that are ours or anybody's. */
         int usable(UnitType t){
             int n = 0;
-            for(Unit u : team.data().getUnits(t) == null ? new Seq<Unit>() : team.data().getUnits(t)) if(u.controller() instanceof LogicAI l ? posts.contains(p -> p.at == l.controller) : free(u) && !out.personal(u)) n++;
+            for(Unit u : team.data().getUnits(t) == null ? new Seq<Unit>() : team.data().getUnits(t)) if(u.controller() instanceof LogicAI ? assigned(u) : free(u) && !out.personal(u)) n++;
             return Math.max(0, n - waiting(t));
         }
 
@@ -1027,6 +1059,7 @@ public class Haul{
         public void tick(){
             off = false;
             second++;
+            receipts();
             look.tick();
             losses();
             //somebody sends one of these units somewhere: tell the processor before it gets there
@@ -1040,6 +1073,13 @@ public class Haul{
             posts.removeAll(p -> !p.core.isValid());
             strays.clear();
             for(Building b : team.data().buildings) if(ours(b) && !posts.contains(p -> p.at == b)) strays.add((LogicBuild)b);
+            if(strays.any() || refused || maxPosts<=0 || posts.contains(p->p.at!=null &&
+                (!p.at.enabled || Haul.off(p.at)) && p.holds())){
+                demand=HaulDemand.none(delivered);
+                unsafe.clear();
+                state="transport paused or ownership unknown";
+                return;
+            }
             UnitType type = null;
             int have = 0;
             for(UnitType t : content.units()){
@@ -1051,10 +1091,9 @@ public class Haul{
                     type = t;
                 }
             }
-            if(type == null || have == 0){
-                state = strays.any() ? null : "no idle small carriers (" + content.units().select(Haul::carrier).toString(", ", t -> t.name) + ")";
-                return;
-            }
+            // A lack of carriers is an input to production, not a reason to
+            // skip the shortage survey. Never place a post for a forecast.
+            if(type==null) type=UnitTypes.flare;
             carrierSpeed = type.speed * 60f / tilesize;
             state = null;
             risky = 0;
@@ -1068,6 +1107,11 @@ public class Haul{
             int left = have;
             //few units: they go where most is missing
             Seq<CoreBuild> cores = team.data().cores.select(c -> look.hub(c) == c);
+            demand=HaulDemand.survey(this,cores);
+            if(have==0){
+                state="no idle small carriers";
+                return;
+            }
             if(cores.size > 1){
                 ObjectFloatMap<CoreBuild> need = new ObjectFloatMap<>();
                 for(CoreBuild c : cores){
@@ -1088,6 +1132,7 @@ public class Haul{
             ObjectSet<String> served = new ObjectSet<>();
             for(Post p : here) served.addAll(p.served);
             Seq<Want> all = look.wants(core, served, type.itemCapacity);
+            all.removeAll(w->out.reserved(w.b));
             for(Want w : extra) if(w.b.isValid() && look.hub(look.closest(w.b)) == core && !all.contains(o -> o.key().equals(w.key()))) all.add(w);
             int before = all.size;
             all.removeAll(w -> {
@@ -1295,6 +1340,8 @@ public class Haul{
          */
         public void stop(){
             off = true;
+            receipts();
+            demand=HaulDemand.none(delivered);
             posts.removeAll(p -> !p.holds());
             for(Post p : posts){
                 Slice.breathe();

@@ -71,7 +71,10 @@ final class DefenseDirector{
         survey(solo,core);
         var patch=crew.inspectWalls(solo,core);
         boolean damaged=critical!=null && critical.isValid() && critical.damaged();
-        var tasks=options(patch!=null && patch.urgent(),patch!=null,liquid,dry,threat,damaged);
+        // Emergency aircraft buy time. A missing shipment accelerates the
+        // permanent ammunition connection, even for a single dry battery.
+        var tasks=options(patch!=null && patch.urgent(),patch!=null,liquid,dry,threat,
+            damaged || dry>0 && solo.units.needsAmmo());
         for(Task task:tasks){
             var before=Auto.board.clearance.work;
             boolean accepted=switch(task){

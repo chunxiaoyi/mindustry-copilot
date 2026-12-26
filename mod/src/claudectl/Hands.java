@@ -157,8 +157,7 @@ public class Hands extends Algo{
 
     private static boolean takeable(Unit u){
         if(!u.isValid() || !u.isAI() || u.spawnedByCore || !u.type.flying || !u.type.playerControllable || !u.canBuild() || u.healthf() < 0.5f || u instanceof Payloadc p && p.hasPayload()) return false;
-        //a processor belongs to whoever built it: not while others play
-        if(u.controller() instanceof LogicAI) return Role.now == Role.ALONE && !Herd.personal(u);
+        if(u.controller() instanceof LogicAI) return false;
         return Herd.free(u, "hands", PRIO);
     }
 

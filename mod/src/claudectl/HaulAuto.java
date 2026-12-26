@@ -14,13 +14,30 @@ import static mindustry.Vars.*;
 public class HaulAuto extends Algo{
     private Haul.Manager man;
     private long carried, since;
-    private final IntIntMap stacks = new IntIntMap();
     private final ObjectSet<String> asked = new ObjectSet<>();
     /** needs on the board with our name on them */
     private final Seq<Board.Need> taken = new Seq<>();
     private static final String me = "small carriers";
     /** the army wants every gun, also the small ones */
     private boolean away;
+
+    HaulDemand demand(){
+        if(!on || away || man==null) return HaulDemand.none(carried);
+        var d=man.demand;
+        int busy=man.team.data().units.count(man::assigned);
+        return new HaulDemand(d.production(),d.defense(),d.urgency(),d.tripTicks(),busy,man.delivered,d.available());
+    }
+
+    boolean assigned(Unit u){ return man!=null && man.assigned(u); }
+
+    boolean permitsFlights(){
+        return on && !away && man!=null && !man.refused && man.maxPosts>0 && man.strays.isEmpty() &&
+            !man.posts.contains(p->p.at!=null && (!p.holds() || !p.at.enabled || Haul.off(p.at)));
+    }
+
+    boolean needsPost(mindustry.world.blocks.storage.CoreBlock.CoreBuild core){
+        return man==null || !man.posts.contains(p->p.core==core && p.at!=null && p.holds());
+    }
 
     HaulAuto(){
         super("haul", 60, "idle small units carry shells and materials from the core to where they are short");
@@ -39,9 +56,28 @@ public class HaulAuto extends Algo{
         return man = new Haul.Manager(player.team(), new Haul.Manager.Out(){
             @Override
             public void write(LogicBuild p, byte[] config){
+                var owner=man;
+                var post=owner.posts.find(q->q.at==p);
+                if(post==null) return;
+                String sent=post.sent;
                 Gate.run(() -> {
-                    if(world.build(p.tile.x, p.tile.y) == p) Call.tileConfig(player, p, config);
+                    if(owner.posts.contains(post,true) && post.sent==sent && post.holds() && post.sent!=null)
+                        Call.tileConfig(player,p,config);
                 });
+            }
+
+            @Override
+            public boolean reserved(Building b){
+                if(Pilot.targets.containsKey(b)) return true;
+                // Managed unit factories accept two batches even while idle.
+                // Only the production controller knows which batch was ordered.
+                return Auto.board.managed && (b.block instanceof mindustry.world.blocks.units.UnitFactory ||
+                    b.block instanceof mindustry.world.blocks.units.Reconstructor);
+            }
+
+            @Override
+            public boolean mine(Building b){
+                return Deed.holds(b,name);
             }
 
             @Override
@@ -89,17 +125,19 @@ public class HaulAuto extends Algo{
             Building b = world.build(n.x, n.y);
             if(n.by.equals(name)) continue;
             if(b == null || n.item == null || b.team != player.team()) continue;
+            if(m.out.reserved(b) && !n.by.equals("cmd")) continue;
             Haul.Want w = Haul.supply(b, n.item, board.urgency(n));
             if(w == null) continue;
             m.extra.add(w);
-            boolean served = m.posts.contains(p -> p.at != null && p.served.contains(w.key()));
+            boolean served = m.posts.contains(p -> p.at != null && !p.resting && !Haul.off(p.at) && p.holds() &&
+                p.served.contains(w.key()) && player.team().data().units.contains(u->u.controller() instanceof mindustry.ai.types.LogicAI l && l.controller==p.at));
             if(n.taken == null && served){
                 n.taken = me;
                 taken.add(n);
             }else if(me.equals(n.taken) && !served) n.taken = null;
         }
         m.tick();
-        count();
+        carried=m.delivered;
         //guns under fire: small carriers would only die there, a unit from the core has armour and costs nothing
         for(Haul.Want w : m.unsafe){
             if(!(w.b instanceof mindustry.world.blocks.defense.turrets.ItemTurret.ItemTurretBuild g)) continue;
@@ -113,17 +151,7 @@ public class HaulAuto extends Algo{
             n.item = w.item;
             n.amount = Math.max(1, (((mindustry.world.blocks.defense.turrets.ItemTurret)g.block).maxAmmo - g.totalAmmo) / w.each);
         }
-        if(m.state != null && m.look.shortOf() > 0) board.post(name, "haul:none", Board.Kind.TELL, (int)(player.team().core().x / tilesize), (int)(player.team().core().y / tilesize), 20, 60 * 15, m.look.shortOf() + " machines wait for items and nobody carries: " + m.state);
-    }
-
-    private void count(){
-        for(Unit u : player.team().data().units.copy()){
-            Slice.breathe();
-            if(!(u.controller() instanceof mindustry.ai.types.LogicAI l) || !Haul.ours(l.controller)) continue;
-            int n = u.stack.amount, was = stacks.get(u.id, 0);
-            if(n < was && !u.within(l.controller, 0) && u.closestCore() != null && !u.within(u.closestCore(), u.closestCore().block.size * 4 + 60)) carried += was - n;
-            stacks.put(u.id, n);
-        }
+        if(m.state != null && m.look.shortOf() > 0 && player.team().core()!=null) board.post(name, "haul:none", Board.Kind.TELL, (int)(player.team().core().x / tilesize), (int)(player.team().core().y / tilesize), 20, 60 * 15, m.look.shortOf() + " machines wait for items and nobody carries: " + m.state);
     }
 
     /** Another world, as a rule; if it is still the same one, the processors stop too. */
@@ -134,7 +162,6 @@ public class HaulAuto extends Algo{
         away = false;
         carried = 0;
         since = (long)state.tick;
-        stacks.clear();
     }
 
     /** Works after an error too, and twice in a row. The processors stay ours, so that switching on again goes on with them. */

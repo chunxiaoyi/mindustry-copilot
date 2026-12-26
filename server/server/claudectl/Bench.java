@@ -380,6 +380,10 @@ public class Bench{
         else only = with.equals("none") ? new Seq<>() : Seq.with(with.split("\\+"));
         for(Algo a : Auto.algos){
             a.on = only == null ? !less.contains(a.name) && !Unfit.names.contains(a.name) : only.contains(a.name) && !Unfit.names.contains(a.name);
+            // A local, explicitly selected trial only. Neither "all" nor
+            // a Mono on the field authorises programming a processor.
+            if(a instanceof HaulAuto && only!=null && only.contains("haul") && only.contains("solo") &&
+                Boolean.getBoolean("claudectl.localPlanning") && Boolean.getBoolean("claudectl.unitPlanning")) a.on=true;
             a.errors = a.failures = 0;
         }
         Auto.on = only == null || only.any();

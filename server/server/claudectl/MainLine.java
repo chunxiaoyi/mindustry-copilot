@@ -130,6 +130,11 @@ final class MainLine{
 
     /** how fast we build, megas that were called along included */
     private float hands(){
+        if(s.units.report()!=null){
+            Unit pilot=player().unit();
+            return ((pilot!=null && pilot.canBuild()?pilot.type.buildSpeed:0)+s.units.hands())*
+                state.rules.buildSpeed(player().team());
+        }
         float v = 0;
         for(Unit u : player().team().data().units) if(u.canBuild() && (u == player().unit() || u.type == UnitTypes.mega || u.type == UnitTypes.poly)) v += u.type.buildSpeed;
         return v * state.rules.buildSpeed(player().team());
@@ -508,7 +513,7 @@ final class MainLine{
         return o;
     }
 
-    /** Small carriers dig by themselves and bring shells and material along, that is worth more than what they dig. */
+    /** Baseline mining value. An idle factory may later be lent to FlightOrder. */
     private @Nullable Offer carriers(){
         Solo.Hangar h = s.hangar(core);
         if(h == null) return no("carriers", "have them or can't");
