@@ -89,24 +89,44 @@ final class LocalIndustry{
             if(missing!=null) plan.get(missing).batch=builders.target(core);
             if(aircraft!=null) plan.request(aircraft,core.items.get(aircraft)+100,64,"transport");
             if(missing!=null) plan.request(missing,builders.target(core),70,"units");
+            Item protect=null;
             for(Item i:content.items()){
-                boolean ammo=AmmoDemand.inUse(i) || GunRow.all.contains(r->r.item==i && r.many()>0);
+                boolean battery=GunRow.all.contains(r->r.item==i && r.many()>0);
+                boolean ammo=AmmoDemand.inUse(i) || battery;
                 boolean glass=i==Items.metaglass && (ammo || base.contains(b->b.block==Blocks.scatter || b.block==Blocks.cyclone));
                 boolean workshop=i==Items.silicon || i==Items.graphite || glass;
                 int reserve=glass?900:i==Items.silicon?700:i==Items.graphite?350:0;
                 int refill=glass?600:i==Items.silicon?500:i==Items.graphite?450:Math.max(60,plan.get(i).reserve/2);
                 plan.evaluate(core,i,reserve,refill,ammo,workshop);
+                if(workshop && (SupplyPlan.early || IntakeReserve.enabled)){
+                    var stock=plan.get(i);
+                    boolean first=battery && !stock.blueprint && stock.verified<0 &&
+                        !base.contains(b->b.block instanceof
+                            mindustry.world.blocks.production.GenericCrafter g && g.outputItems!=null &&
+                            arc.util.Structs.contains(g.outputItems,q->q.item==i));
+                    plan.firstSource(core,i,reserve,refill,first);
+                    if(first && (protect==null || stock.empty()<plan.get(protect).empty())) protect=i;
+                }
                 if(mature && workshop && core.items.get(i)<core.storageCapacity/4 && starterCount(base,i)>0 &&
                     !plan.goals.contains(g->g.item()==i) && !plan.get(i).blueprint)
                     plan.request(i,core.storageCapacity/2,10,"upgrade");
             }
             plan.finish();
+            if(IntakeReserve.enabled) plan.approach.update(core,protect);
         }
         boolean secure=core.items.get(Items.copper)>=450 && core.healthf()>=0.9f &&
             (!state.rules.waves || (Leaks.now==0 && solo.spare(1f)));
         var chosen=plan.goals.find(g->plan.available(g,core) && !board.recovery.waiting(g.item()));
         board.outlook(secure,chosen==null?null:chosen.item(),chosen==null?0:chosen.target());
+        if(SupplyPlan.trace && (state.tick>=traceAt || state.tick<traceAt-900)){
+            traceAt=state.tick+900;
+            Auto.log("industry","outlook","open="+board.canExpand()+" selected="+
+                (chosen==null?"none":chosen.item().name)+" mouths="+CoreHub.intakes(core,null,null).size+
+                " protected="+plan.approach.status()+" goals="+plan.goals.toString(",",q->q.item().name+"/"+q.cause()));
+        }
     }
+
+    private double traceAt;
 
     private static int starterCount(Seq<Building> base,Item item){
         return base.count(b->(b.block==Blocks.graphitePress || b.block==Blocks.siliconSmelter || b.block==Blocks.kiln) &&
@@ -204,6 +224,8 @@ final class LocalIndustry{
                     l.removeAll(p -> p.block == Blocks.message);
                     int water = pumps(l);
                     int score = Math.min(water,24)*10 - (int)Math.hypot(i,j);
+                    if(IntakeReserve.enabled && Auto.board.supply.approach.overlaps(null,l))
+                        score-=Math.max(0,Math.round(score*Econ.worth));
                     if(water < 17 || score+StationGrid.maxBonus <= best) continue;
                     StationGrid grid=StationGrid.plan(l,supply);
                     if(grid==null || score+grid.bonus()<=best) continue;
@@ -521,6 +543,12 @@ final class LocalIndustry{
     static final String investment="industry-invest", expansion="industry-expand";
     private boolean order(CoreBuild core,Seq<BuildPlan> l,String step,boolean commission){
         if(commission){
+            if(IntakeReserve.enabled && Auto.board.works.get(expansion)==null &&
+                    Auto.board.supply.approach.deferOptional(l)){
+                next=state.tick+180;
+                if(SupplyPlan.trace) Auto.log("industry","defer",step+" overlaps a powered site under review");
+                return false;
+            }
             if(!builders.affordable(core,Plan.cost(l))) return false;
         }else for(ItemStack price : Plan.cost(l).toSeq()) if(Book.free(price.item)<price.amount) return false;
         if(!Pilot.queueEmpty() || Gives.meets(l,true) != null) return false;

@@ -696,6 +696,7 @@ public class Econ extends Algo{
                 //what a blueprint gives is only known once it has been looked at
                 if(who == null && s.fail == null) who = rival(s);
                 if(who != null) s.fail = "somebody is at it already, " + who;
+                if(SupplyPlan.trace && s instanceof EconStep.Make plan) plan.surveyTrace();
                 s.done = true;
                 at++;
                 if(System.nanoTime() > end) return;
@@ -715,10 +716,10 @@ public class Econ extends Algo{
                 // behind it. Keep the winning survey and its prerequisites.
                 var next=board.supply.fallback(now,core);
                 if(next!=null && !looked.contains(s->s.item==now && s.fail==null)){
-                    var failed=looked.find(s->s.item==now && s.fail!=null);
-                    board.works.delay(now,failed==null?"no supplier":failed.fail);
+                    String why=blocker(now,looked);
+                    board.works.delay(now,why);
                     board.works.cancel(build,"no supplier after survey",false);
-                    board.supply.delay(now,25,failed==null?"no supplier":failed.fail);
+                    board.supply.delay(now,25,why);
                     now=aim=next.item();
                     until=need=next.target();
                     chain.set(0,aim);
@@ -797,6 +798,9 @@ public class Econ extends Algo{
                 question(best);
             }else if(wish != null && best != null && best.allowed()) wish = null;
             if(take == null){
+                if(SupplyPlan.trace && board.managed && now!=null)
+                    Auto.log("industry","declined",now.name+" aim="+aim.name+" idle="+idle+
+                        " best="+(best==null?"none":best.time)+" permitted="+(free==null?"none":free.time));
                 saving = null;
                 say();
                 //nothing it could place: whoever plays should know what is missing
@@ -805,12 +809,12 @@ public class Econ extends Algo{
                 if(goal == null && feed == null && role == Role.ALONE){
                     dull.put(now, (float)state.tick + 60 * 60 * 4);
                     if(board.managed){
-                        EconStep failed=looked.find(s->s.item==now && s.fail!=null);
+                        String why=blocker(now,looked);
                         String reason=board.recovery.reason(now);
-                        board.works.delay(now,(reason==null?"":reason+" ")+(failed==null?"no improving plan":failed.fail));
-                        board.works.cancel(build,"no feasible layout",false);
-                        board.supply.delay(now,30,(reason==null?"":reason+" ")+
-                            (failed==null?"no improving plan":failed.fail)+" candidates="+looked.count(s->s.item==now));
+                        if(reason!=null) why=reason+" "+why;
+                        board.works.delay(now,why);
+                        board.works.cancel(build,"no improving order",false);
+                        board.supply.delay(now,30,why+" candidates="+looked.count(s->s.item==now));
                     }
                 }
                 rest = state.tick + 60 * (hasty ? 2 : dull.isEmpty() ? 30 : 5);
@@ -1027,6 +1031,40 @@ public class Econ extends Algo{
             need = c.get(worst);
         }
         return best;
+    }
+
+    // A failed core-attached design does not explain why an independent,
+    // routed blueprint was deferred. Prefer evidence from the furthest stage.
+    String blocker(Item product,Seq<EconStep> options){
+        EconStep.Make waiting=null;
+        String denied=null, failed=null;
+        for(var s:options){
+            if(s.item!=product) continue;
+            if(s.fail!=null){
+                if(failed==null || s instanceof EconStep.Make) failed=s.fail;
+                continue;
+            }
+            if(!(s instanceof EconStep.Make make) || s.cost==null || s.gain()<=0) continue;
+            if(!s.allowed()){
+                denied="permission for "+s.mouths.size+" storage ports";
+                continue;
+            }
+            if(waitFor(s.cost)>0){
+                denied="material budget for routed blueprint";
+                continue;
+            }
+            if(!s.loose && (s.needs<=1 || s.needs<=spare)){
+                // Neither space nor power is blocking this design.
+                return "routed blueprint, no improving order";
+            }
+            if(waiting==null || s.needs<waiting.needs || s.needs==waiting.needs && s.gain()>waiting.gain())
+                waiting=make;
+        }
+        if(waiting!=null){
+            if(IntakeReserve.enabled) Auto.board.supply.approach.pending(waiting);
+            return "routed blueprint needs "+Math.round(waiting.needs)+"/s power, spare "+Math.round(spare)+"/s";
+        }
+        return denied!=null?denied:failed!=null?failed:"no improving plan";
     }
 
     void choose(){

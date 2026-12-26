@@ -54,7 +54,7 @@ final class CoreHub{
 
     /** A side-by-side belt is safe. An incoming belt, splitter or unloader
      * would acquire an extra destination, even if it is currently empty. */
-    private static boolean open(int x,int y,int dir,Building sink,Item item,EconGround g){
+    static boolean open(int x,int y,int dir,Building sink,Item item,EconGround g){
         Tile t=world.tile(x,y);
         if(t==null || !SiteClearance.space(t) || t.floor().isDeep() || !t.floor().placeableOn ||
             Auto.board.reserved(x,y) || CoreSide.holds(x,y) || Depot.holds(x,y) ||

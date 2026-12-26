@@ -654,7 +654,10 @@ public class Plan{
             }
 
             float extra(int x, int y){
-                float c = 0;
+                // Prefer another ordinary way in. Even the last lane remains
+                // usable if all alternatives are blocked or much longer.
+                float c = IntakeReserve.enabled && carry!=null && fdst instanceof mindustry.world.blocks.storage.StorageBlock.StorageBuild &&
+                    Auto.board.supply.approach.avoids(carry,x,y) ? 6f : 0;
                 Tile t = world.rawTile(x, y);
                 if(t.overlay().itemDrop != null) c += snug ? 2.5f : 0.4f;
                 for(int d = 0; d < 4; d++){

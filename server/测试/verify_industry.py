@@ -43,7 +43,7 @@ def main():
                   "RuinCoverageCheck": [], "WallRuinCheck": [], "HeavyRuinCheck": [],
                   "DefenseSupplyCheck": [], "DefenseSafetyCheck": [], "DefenseAssessmentCheck": [],
                   "FireBudgetCheck": [], "LegacySurveyCheck": [], "NavalExposureCheck": [],
-                  "GunInvestmentCheck": [], "AmmoEnduranceCheck": [], "DeliveryRetryCheck": [],
+                  "IndustryTimingCheck": [], "GunInvestmentCheck": [], "AmmoEnduranceCheck": [], "DeliveryRetryCheck": [],
                   "ProductionBudgetCheck": [], "ProductionLedgerCheck": [], "ProductionLoadCheck": [],
                   "ElectricPostCheck": [], "TerritoryCheck": [], "SpawnContainmentCheck": [],
                   "HaulDemandCheck": [], "FlightCheck": [], "UnitDirectorCheck": [],
@@ -96,6 +96,18 @@ def main():
             switches = {"OilCommissionCheck": "richOpening", "FlightCheck": "haltFlight",
                         "BuilderCommissionCheck": "builderHighStock", "BoothTraceCheck": "booth",
                         "DeliveryRetryCheck": "deliveryB", "AmmoEnduranceCheck": "supplyD"}
+            if name == "IndustryTimingCheck":
+                # New JVM per switch. An unset property must exercise development defaults.
+                for disable in ("", "investmentA", "deliveryB", "batteryC", "supplyD",
+                                "firstSupply", "factoryAccess"):
+                    work = Path(folder) / (name+"-"+(disable or "default"))
+                    work.mkdir()
+                    override = ["-Dclaudectl." + disable + "=false"] if disable else []
+                    print("  disabled", disable or "none", flush=True)
+                    subprocess.run([*args_java, "-Djava.io.tmpdir=" + str(work), "-Duser.home=" + str(work),
+                                    *override, "-cp", cp, "claudectl." + name],
+                                   cwd=work, timeout=120, check=True)
+                continue
             for mode in (["false", "true"] if name in switches else ["false"]):
                 work = Path(folder) / (name+"-"+mode)
                 work.mkdir()

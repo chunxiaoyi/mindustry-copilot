@@ -19,6 +19,9 @@ import static mindustry.Vars.*;
  * Quotes expire. Only the crew can commit a project, and receipts never come from quotes. */
 final class SupplyPlan{
     static final boolean feedback=!Boolean.getBoolean("claudectl.noFeedback");
+    static final boolean early=Boolean.parseBoolean(System.getProperty("claudectl.firstSupply","true"));
+    static final boolean trace=Boolean.getBoolean("claudectl.industryTrace");
+    final IntakeReserve approach=new IntakeReserve();
     static final class Stock{
         final Item item;
         int count, previous, offers, promised, reserve, target, batch, withdrawals;
@@ -28,6 +31,34 @@ final class SupplyPlan{
         double retry, commissioning, verified=-1;
         int failures;
         float lead=240;
+        // Evidence for sizing a first line only. A commissioning fill and a
+        // later refund are both poor estimates of sustained ammunition burn.
+        int firstTarget;
+        float peakLoss;
+        double peakUntil=-1;
+        void exposure(int delta,float minutes){
+            if(state.tick>peakUntil) peakLoss=0;
+            if(delta>=0 || minutes<=0) return;
+            float rate=-delta/minutes;
+            if(rate>=peakLoss){
+                peakLoss=rate;
+                peakUntil=state.tick+lead*60;
+            }
+        }
+        int firstLine(int base,int refill,int capacity,boolean service){
+            if(!service || blueprint || verified>=0 || commissioning>state.tick ||
+               state.tick>peakUntil || count>=capacity){
+                firstTarget=0;
+                return 0;
+            }
+            // Size one commissioning window. Leave the ordinary shortage,
+            // spending floor, and the economic model's production rate alone.
+            int threshold=Math.max(reserve,base)+promised+Math.round(peakLoss*lead/60f);
+            if(count>=firstTarget) firstTarget=0;
+            if(firstTarget==0 && count<threshold)
+                firstTarget=Math.min(capacity,count+refill);
+            return firstTarget;
+        }
         Stock(Item item){this.item=item;}
 
         void observe(CoreBuild c,float minutes){
@@ -36,6 +67,7 @@ final class SupplyPlan{
             boolean full=count>=c.storageCapacity;
             if(minutes>0){
                 int delta=count-previous;
+                if(early) exposure(delta,minutes);
                 // CoreBuild also counts incinerated and overflow offers. Never
                 // turn those counters into an unconditional receipt.
                 int gross=full || capped ? 0 : Math.max(0,seen-offers);
@@ -195,6 +227,7 @@ final class SupplyPlan{
     arc.func.Cons<EconSite.Dig> sources;
 
     void reset(){
+        approach.reset();
         identity=null;
         sources=null;
         stock.clear();
@@ -321,8 +354,18 @@ final class SupplyPlan{
         request(i,target,priority,ammo?"ammo":s.outpaced?"outpaced":s.promised>0?"construction":s.withdrawals>=2?"drain":"reserve");
     }
 
+    void firstSource(CoreBuild c,Item i,int base,int refill,boolean service){
+        if(!early || !Auto.board.managed || !state.rules.schematicsAllowed) return;
+        Stock s=get(i);
+        int target=s.firstLine(base,refill,c.storageCapacity,service);
+        if(target<=s.count || goals.contains(g->g.item==i) || Auto.board.works.has(i)) return;
+        // A preventive survey may yield to an actual shortage or recovery.
+        request(i,target,58,"first-supply");
+    }
+
     void finish(){
-        goals.sort(g->-g.priority-Auto.board.works.pressure(g));
+        if(IntakeReserve.enabled) approach.watch(player.team().core(),this);
+        goals.sort(g->-g.priority-Auto.board.works.pressure(g)-approach.boost(g));
         Auto.board.works.demand(goals);
         if(state.tick>=report && goals.any()){
             report=state.tick+1800;
@@ -348,6 +391,7 @@ final class SupplyPlan{
             seconds*=Math.min(3,++s.failures);
         }
         if(s.retry<=state.tick) Auto.log("supply","defer",i.name+" "+seconds+"s "+why);
+        if(IntakeReserve.enabled) approach.delay(i);
         s.retry=state.tick+60*seconds;
     }
 

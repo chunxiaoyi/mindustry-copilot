@@ -113,7 +113,7 @@ final class Lode{
     /** belts from every tile to the nearest place that takes them, and which place that is */
     private static int[] home, end;
 
-    private static void ways(IntSeq from, boolean bridges){
+    private static void ways(IntSeq from, boolean bridges,Item product){
         int w = world.width(), h = world.height();
         if(home == null || home.length != w * h){
             home = new int[w * h];
@@ -123,9 +123,11 @@ final class Lode{
         IntSeq[] open = new IntSeq[16];
         for(int i = 0; i < 16; i++) open[i] = new IntSeq();
         for(int i = 0; i < from.size; i++){
-            home[from.get(i)] = 0;
-            end[from.get(i)] = from.get(i);
-            open[0].add(from.get(i));
+            int p=from.get(i);
+            int cost=IntakeReserve.enabled && Auto.board.supply.approach.avoids(product,p%w,p/w) ? 6 : 0;
+            home[p] = cost;
+            end[p] = p;
+            open[cost].add(p);
         }
         for(int d = 0, idle = 0; idle < 16 && d < FAR; d++){
             IntSeq l = open[d & 15];
@@ -214,7 +216,7 @@ final class Lode{
             room.put(p, Math.max(room.get(p, 0f), spare));
         }
         if(from.isEmpty()) return null;
-        ways(from, Plan.pays(Blocks.itemBridge, 2));
+        ways(from, Plan.pays(Blocks.itemBridge, 2),u.out);
 
         //how much a drill with its lower left corner there would find
         boolean low = u.ore.lowPriority;

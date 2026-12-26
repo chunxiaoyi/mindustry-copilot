@@ -556,14 +556,26 @@ abstract class EconStep{
         // failed, once per outlet choice, using the normal mine search.
         private final IntSet blockedTaps = new IntSet();
         private boolean localRetry;
+        static final boolean deliveryEnabled=Boolean.parseBoolean(System.getProperty("claudectl.deliveryB", "true"));
         private final boolean deliveryB;
+        private int outlets, collisions;
+        private final IntSet footprint=new IntSet();
+        void surveyTrace(){
+            if(item==null) return;
+            Auto.log("industry","survey",item.name+" "+p.w+"x"+p.h+
+                " ends="+(ends==null?0:ends.goals.size)+" fits="+(fit==null?0:fit.fits)+
+                " noRoute="+(fit==null?0:fit.noRoute)+" spots="+(fit==null?0:fit.spots.size)+
+                " routed="+outlets+" collisions="+collisions+" retry="+localRetry+" ports="+mouths.size+" allowed="+allowed()+
+                " net="+(int)e.income[item.id]+" gain="+(int)gain()+" grid="+(int)e.spare+"/"+(int)needs+
+                " loose="+loose+" result="+(fail!=null?fail:e.lacks(this)!=null?e.lacks(this):"ok"));
+        }
 
         /** @param item what it is built for, null for power */
         Make(Econ e, EconPrint p, @Nullable Item item){
             super(e, "make " + p.name, item, p.name);
             this.p = p;
             from = p.out.indexOf(q -> q.item == item);
-            deliveryB=from>=0 && Auto.board.managed && Boolean.parseBoolean(System.getProperty("claudectl.deliveryB", "true"));
+            deliveryB=from>=0 && Auto.board.managed && deliveryEnabled;
         }
 
         /** What a player who is asked for one way in would rather give as a way out too: an item the core gets more of than it needs. */
@@ -733,6 +745,7 @@ abstract class EconStep{
                 feed=new float[p.in.size];
                 return false;
             }
+            if(plans.isEmpty() && collisions>0) return fails("overlapping or occupied layout after routing "+item.name);
             if(plans.isEmpty()) return fails(stuck.isEmpty() ? "the best places for it were all refused" : "no way for " + stuck + ", " + fit.fits + " places");
             needs = needed;
             loose = apart;
@@ -789,6 +802,7 @@ abstract class EconStep{
                     return false;
                 }
                 if(bridges!=null && (trial=bridges.connect(road.path))==null) return false;
+                outlets++;
                 for(BuildPlan b : q.run) draft.add(new BuildPlan(b.x + x.x, b.y + x.y, b.rotation, belt));
                 draft.add(o);
                 draft.addAll(road.path);
@@ -851,11 +865,34 @@ abstract class EconStep{
             return wire(draft, over, Math.max(0, use - Math.max(0, p.rate.power + p.plans.sumf(b -> -Math.min(0, EconRate.of(b.block, 1f, null, 0, false).power)))));
         }
 
+        // A field is solved in slices. A bridge end can collide with a
+        // later feeder, or a newly completed building can take its square.
+        // Discard the quote before it displaces a buildable runner-up.
+        static boolean current(Seq<BuildPlan> plans,IntSet occupied){
+            occupied.clear();
+            for(var plan:plans){
+                if(plan.breaking || plan.block==null) return false;
+                for(int x=Plan.lo(plan.block,plan.x);x<=Plan.hi(plan.block,plan.x);x++)
+                    for(int y=Plan.lo(plan.block,plan.y);y<=Plan.hi(plan.block,plan.y);y++){
+                        if(!occupied.add(Point2.pack(x,y)) || !SiteClearance.space(world.tile(x,y)) ||
+                            Auto.board.reserved(plan.block,x,y)) return false;
+                    }
+            }
+            return true;
+        }
+
         private void judge(EconSite.Spot x){
+            if(IntakeReserve.enabled && Auto.board.managed && from>=0 && !current(draft,footprint)){
+                collisions++;
+                stuck="overlapping or occupied layout";
+                return;
+            }
             float s=load(x.dug,away,p.in.size);
             if(!(s>0)) return;
             float out=from<0 ? 0 : p.out.get(from).rate*s;
             float v = (from < 0 ? p.rate.power * s : out) / (EconRate.effort(draft) / e.speed() + e.waitFor(Plan.cost(draft)) + 1200f);
+            if(from>=0 && IntakeReserve.enabled && Auto.board.supply.approach.overlaps(item,draft))
+                v*=1f-Econ.worth;
             if(plans.any() && v <= best) return;
             best = v;
             terminal = trial;
