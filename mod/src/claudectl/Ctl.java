@@ -239,8 +239,14 @@ public class Ctl{
         Auto.add(new Aim());
         Auto.add(new Ammo());
         Auto.add(new Miners());
-        Auto.add(new Shed());
+        // Only one controller may shed or restore the same load.
+        if(Boolean.getBoolean("claudectl.processorPower")) Auto.add(new Power());
+        else Auto.add(new Shed());
         Auto.add(new Guard());
+        if(Boolean.getBoolean("claudectl.localPlanning")){
+            Auto.add(new Econ());
+            Auto.add(new Aura());
+        }
         Time.setDeltaProvider(() -> {
             if(running && !live) return 1f;
             float r = Core.graphics.getDeltaTime() * 60f;

@@ -421,6 +421,7 @@ final class MainLine{
     }
 
     private @Nullable Offer press(){
+        if(Auto.board.planned(Blocks.graphitePress) || Auto.board.planned(Blocks.multiPress)) return null;
         Item coal = Items.coal;
         if(!(Blocks.graphitePress instanceof GenericCrafter p) || Plan.available(p) != null || !indexer.hasOre(coal)) return null;
         if(!s.may("press")) return no("press", "refused just now");
@@ -448,6 +449,7 @@ final class MainLine{
     }
 
     private @Nullable Offer smelter(){
+        if(Auto.board.planned(Blocks.siliconSmelter) || Auto.board.planned(Blocks.siliconCrucible)) return null;
         if(!(Blocks.siliconSmelter instanceof GenericCrafter m) || Plan.available(m) != null || !indexer.hasOre(Items.coal) || !indexer.hasOre(Items.sand)) return null;
         if(!s.may("smelter")) return no("smelter", "refused just now");
         if(!Solo.lode && s.misses.get("smelter", 0) >= 6) return no("smelter", "refused too often");

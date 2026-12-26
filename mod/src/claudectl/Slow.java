@@ -58,6 +58,10 @@ class Slow{
     }
 
     static void breath(@Nullable String step){
+        if(Lane.inside()){
+            Lane.breathe();
+            return;
+        }
         Slow s = now;
         if(s == null || Thread.currentThread() != s.thread) return;
         long t = System.nanoTime();

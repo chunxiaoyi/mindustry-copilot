@@ -383,6 +383,8 @@ public class Bench{
             a.errors = a.failures = 0;
         }
         Auto.on = only == null || only.any();
+        Auto.board.managed=Auto.algos.contains(a->a.on && a.name.equals("solo")) &&
+            Auto.algos.contains(a->a.on && (a instanceof Econ || a instanceof Aura));
         Role.handed = true;
     }
 

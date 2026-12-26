@@ -62,8 +62,8 @@ public class Auto{
         if(!on || halted != null || player.team().core() == null) return;
         board.tidy();
         Role.tick();
-        long end = System.nanoTime() + bite;
         Lane.work();
+        long end = System.nanoTime() + bite;
         if(Slice.busy()) think(end);
         while(!Slice.busy() && System.nanoTime() < end){
             Algo a = null;

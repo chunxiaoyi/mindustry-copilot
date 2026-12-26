@@ -108,6 +108,7 @@ public class Crew extends Algo{
         for(Board.Need n : board.all(null)){
             Slice.breathe();
             if(n == doing || n.taken != null || !n.go() || later.get(n.key, -1.0) > state.tick) continue;
+            if(board.defer(n)) continue;
             //what a person queued goes first, unless it burns
             if(n.kind != Board.Kind.SUPPLY && board.urgency(n) < 80f && !player.dead() && player.unit().plans.indexOf(p -> "cmd".equals(Plan.owner(p))) >= 0) continue;
             if(n.kind == Board.Kind.BUILD && player.unit().canBuild() && affordable(board, n) && n.plans.contains(p -> todo(p) && Plan.whyNot(p.block, p.x, p.y, p.rotation, null, n.by) == null)) return n;

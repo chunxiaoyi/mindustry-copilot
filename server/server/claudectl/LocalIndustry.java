@@ -16,11 +16,69 @@ import static mindustry.Vars.*;
 
 /** Optional local designs. Nothing is put on the shared shelf or exposed to chat. */
 final class LocalIndustry{
+    /** The arena may read local files. Only the economic planner sees them.
+     * Never publish these on the command shelf or enable arbitrary processor code. */
+    static void catalog(){
+        if(!Boolean.getBoolean("claudectl.localPlanning")) return;
+        Seq<Schematic> library=new Seq<>();
+        for(Shelf.Print p:Shelf.prints) library.addUnique(p.plan);
+        String path=System.getProperty("claudectl.catalog","");
+        if(!path.isBlank()){
+            var seen=new java.util.HashSet<String>();
+            for(var s:library) seen.add(schematics.writeBase64(s));
+            Fi[] files=new Fi(path).list();
+            java.util.Arrays.sort(files,java.util.Comparator.comparing(Fi::name));
+            for(Fi f:files){
+                if(!f.extension().equals("msch") || f.length()>65536) continue;
+                try{
+                    Schematic s=Schematics.read(f);
+                    // Dedicated unit lines and reactors require their own startup,
+                    // fuel and shutdown checks. Do not dispatch them as material plants.
+                    if(s.tiles.size>450 || s.tiles.contains(t -> t.block instanceof mindustry.world.blocks.logic.LogicBlock ||
+                        t.block instanceof mindustry.world.blocks.units.UnitFactory ||
+                        t.block instanceof mindustry.world.blocks.units.Reconstructor ||
+                        t.block instanceof mindustry.world.blocks.storage.CoreBlock ||
+                        t.block instanceof mindustry.world.blocks.campaign.LaunchPad ||
+                        t.block==Blocks.impactReactor || t.block==Blocks.thoriumReactor)) continue;
+                    if(seen.add(schematics.writeBase64(s))) library.add(s);
+                }catch(Exception bad){
+                    arc.util.Log.warn("[industry] skipped an unreadable design");
+                }
+            }
+        }
+        Econ.library=library;
+        arc.util.Log.info("[industry] @ production candidates, @ on the shared shelf",library.size,Shelf.prints.size);
+    }
+
     private Schematic station, air;
     private boolean read, searched;
     private double next, supplyAt;
     private BuildPlan generator, factory, second, third;
     private final Seq<BuildPlan> cables = new Seq<>();
+
+    /** One demand at a time. Existing construction and the first battery take
+     * precedence over new industry. The economics planner chooses the design. */
+    void outlook(Board board,CoreBuild core,Solo solo){
+        boolean secure=core.items.get(Items.copper)>=450 && core.healthf()>=0.9f &&
+            (!state.rules.waves || (Leaks.now==0 && solo.spare(1f)));
+        Item goal=null;
+        int target=0;
+        if(secure && state.rules.schematicsAllowed){
+            var base=core.team.data().buildings;
+            if(core.items.get(Items.metaglass)<900 && base.contains(b->b.block==Blocks.cyclone) &&
+                !base.contains(b->b.block==Blocks.kiln) && indexer.hasOre(Items.sand)){
+                goal=Items.metaglass;
+                target=1500;
+            }else if(core.items.get(Items.silicon)<700 && indexer.hasOre(Items.sand) && indexer.hasOre(Items.coal)){
+                goal=Items.silicon;
+                target=1200;
+            }else if(core.items.get(Items.graphite)<350 && indexer.hasOre(Items.coal)){
+                goal=Items.graphite;
+                target=800;
+            }
+        }
+        board.outlook(secure,goal,target);
+    }
 
     private void load(){
         read = true;
@@ -265,6 +323,7 @@ final class LocalIndustry{
     }
 
     boolean expand(CoreBuild core){
+        if(Auto.board.planned(Blocks.airFactory) || Auto.board.planned(Blocks.steamGenerator)) return false;
         if(state.tick < next || factory != null) return false;
         next = state.tick + 1200;
         if(!read) load();
@@ -281,7 +340,7 @@ final class LocalIndustry{
             l = steam(core);
         }else{
             Building source = ours(generator,core);
-            if(source == null || source.power.graph.getLastPowerProduced() - source.power.graph.getLastPowerNeeded() < 14) return false;
+            if(Power.spare(source)<14) return false;
             l = builders(core,source);
         }
         String step = generator == null ? "steam" : "builders";

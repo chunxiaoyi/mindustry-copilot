@@ -247,11 +247,17 @@ public class Aim extends Algo{
 
     /** Free ground only: the game would let it replace a friend's memory cell or processor. Not at the core, where only what has to be there belongs, not in front of a belt, not where somebody is building. */
     private boolean free(BuildPlan p){
+        if(Auto.board.claimed(p.block,p.x,p.y,name)!=null) return false;
         int lo = -(p.block.size - 1) / 2 - 1, hi = p.block.size / 2 + 1;
         for(int dx = lo; dx <= hi; dx++) for(int dy = lo; dy <= hi; dy++){
             Building o = world.build(p.x + dx, p.y + dy);
-            if(o == null) continue;
             boolean edge = dx == lo || dx == hi || dy == lo || dy == hi;
+            if(!edge){
+                Tile t=world.tile(p.x+dx,p.y+dy);
+                if(t==null || t.drop()!=null && !t.drop().lowPriority ||
+                    t.floor().attributes.get(mindustry.world.meta.Attribute.heat)>0) return false;
+            }
+            if(o == null) continue;
             if(!edge) return false;
             if((dx == lo || dx == hi) && (dy == lo || dy == hi)) continue;
             if(o instanceof CoreBlock.CoreBuild || o instanceof StorageBlock.StorageBuild s && s.linkedCore != null) return false;

@@ -89,7 +89,7 @@ public class ServerSide{
     }
 
     /** A client keeps the blueprints of the library in its schematics folder, here they come inside the jar. */
-    private static void shelf(){
+    static void shelf(){
         try{
             //the game makes this only for clients, but turning a blueprint into plans needs nothing of theirs
             if(schematics == null) schematics = new mindustry.game.Schematics();
@@ -103,6 +103,7 @@ public class ServerSide{
                 plans.put(s.name(), s);
             }
             Shelf.load(sheets, plans::get);
+            LocalIndustry.catalog();
             Log.info("[claude-control] @ blueprints on the shelf@", Shelf.prints.size, Shelf.trouble.isEmpty() ? "" : ", " + Shelf.trouble);
         }catch(Throwable t){
             Log.warn("[claude-control] no blueprints on the shelf: @", t.toString());

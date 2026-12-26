@@ -44,6 +44,47 @@ public class Board{
         return beat >= 0 && d >= 0 && d < 180;
     }
 
+    /** Only the autonomous arena hands the unoccupied mouths of the core to Solo.
+     * Never authorise this for the mod on somebody else's server. */
+    boolean managed;
+    /** Set by the combat planner once per decision, read by the other jobs.
+     * Maintenance and emergencies remain eligible while expansion is paused. */
+    private double expandUntil=-1;
+    Item shortOf;
+    int target;
+
+    void outlook(boolean secure,@Nullable Item item,int count){
+        expandUntil=secure?state.tick+180:-1;
+        shortOf=item;
+        target=count;
+    }
+
+    boolean canExpand(){
+        return !managed || (state.tick<=expandUntil && Role.now==Role.ALONE);
+    }
+
+    boolean defer(Need n){
+        if(!managed || n.kind!=Kind.BUILD || urgency(n)>=80 || !(n.by.equals("aura") || n.key.equals(Econ.build))) return false;
+        if(!canExpand() || !Pilot.queueEmpty()) return true;
+        for(Need other:needs.values()) if(other!=n && urgency(other)>=80) return true;
+        return false;
+    }
+
+    boolean planned(mindustry.world.Block block){
+        for(Need n:needs.values()) if(n.kind==Kind.BUILD && n.plans.contains(p -> !p.breaking && p.block==block)) return true;
+        return false;
+    }
+
+    boolean freeMouth(int x,int y){
+        return managed && Role.handed && Role.now==Role.ALONE && mindustry.Vars.world.tile(x,y)!=null &&
+            !reserved(x,y) &&
+            mindustry.Vars.world.build(x,y)==null;
+    }
+
+    boolean reserved(int x,int y){
+        return managed && (Neck.exposed(x,y) || GunRow.holds(x,y));
+    }
+
     /** It was on and has gone silent: what it allowed goes on, what it refused stays refused, and reflexes work. */
     public boolean lost(){
         return beat >= 0 && !led();
@@ -240,6 +281,13 @@ public class Board{
         return needs.get(key);
     }
 
+    /** Reservations count before the crew accepts a job. */
+    public @Nullable Need claimed(mindustry.world.Block b,int x,int y,String by){
+        for(Need n:needs.values()) if(n.kind==Kind.BUILD && !n.by.equals(by))
+            for(BuildPlan p:n.plans) if(!p.breaking && p.block!=null && Plan.overlap(b,x,y,p.block,p.x,p.y)) return n;
+        return null;
+    }
+
     public void drop(String key){
         needs.remove(key);
     }
@@ -262,7 +310,10 @@ public class Board{
 
     /** What comes first: the steward's order, or the urgency while there is none. */
     public float order(Need n){
-        return led() && n.rank >= 0 && !n.reflex ? n.rank : urgency(n);
+        float u=urgency(n);
+        if(!led()) return u;
+        float r=n.rank<0 || n.reflex ? u : n.rank;
+        return u>=80f ? Math.max(r,u)+20f : r;
     }
 
     /** Open and taken needs of a kind, the first ones first. Null for all kinds. */
@@ -278,6 +329,8 @@ public class Board{
     }
 
     void clear(){
+        managed=false;
+        outlook(false,null,0);
         needs.clear();
         beat = -1;
     }

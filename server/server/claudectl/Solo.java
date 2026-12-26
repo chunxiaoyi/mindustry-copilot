@@ -138,6 +138,7 @@ public class Solo extends Algo{
         Unit builder = player.unit();
         if(core == null || builder == null || player.dead()) return;
         int builderId = builder.id;
+        if(board.managed) industry.outlook(board,core,this);
         if(!Blaze.tiles().isEmpty()) support.fire();
         industry.supply(core);
         if(player.unit() != builder || builder.id != builderId || player.dead()) return;
@@ -249,7 +250,7 @@ public class Solo extends Algo{
         if(feed(core)) return;
         if(support.watch(this,core)) return;
         if(support.shore(this, core)) return;
-        if(industry.expand(core)) return;
+        if(board.canExpand() && industry.expand(core)) return;
         if(priced){
             int rich = 0;
             for(String i : new String[]{"graphite", "titanium", "silicon"}) if(core.items.get(content.item(i)) > 1500) rich++;

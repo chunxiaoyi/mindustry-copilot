@@ -465,8 +465,133 @@ public class DefenseCheck{
         }
     }
 
+    static void yard(){
+        logic.reset();
+        Rules rules=new Rules();
+        rules.defaultTeam=us;
+        rules.waves=rules.canGameOver=false;
+        state.rules=rules;
+        world.loadGenerator(108,108,tiles->{
+            for(int x=0;x<108;x++) for(int y=0;y<108;y++)
+                tiles.set(x,y,new Tile(x,y,Blocks.stone,Blocks.air,Blocks.air));
+            tiles.get(50,50).setBlock(Blocks.coreNucleus,us,0);
+        });
+        logic.play();
+        Seat.player=Player.create();
+        Seat.player.team(us);
+        Seat.player.unit(UnitTypes.alpha.spawn(us,400,400));
+        var core=us.core();
+        for(var i:content.items()) core.items.set(i,11000);
+    }
+
+    /** Dispatch the real generated logic. Only construction and coal delivery
+     * are instant. Do not change the enabled state of any consumer in this test. */
+    static void brownout(){
+        yard();
+        Auto.board.clear();
+        Auto.on=true;
+        Role.handed=true;
+        Role.now=Role.ALONE;
+        Power power=new Power();
+        power.on=true;
+        Seq<Building> drills=new Seq<>(), sources=new Seq<>();
+        for(int j=0;j<36;j++) put(Blocks.powerNode,25+j,30);
+        for(int j=0;j<12;j++){
+            int x=26+j*3;
+            for(int dx=-1;dx<=1;dx++) for(int y=31;y<=33;y++) world.tile(x+dx,y).setOverlay(Blocks.oreCopper);
+            drills.add(put(Blocks.laserDrill,x,32));
+            for(int k=0;k<2;k++) sources.add(put(Blocks.combustionGenerator,x+k,29));
+        }
+        for(Building d:drills) Deed.take(d,"solo");
+        for(int tick=0;tick<6900;tick++){
+            for(int i=0;i<sources.size;i++){
+                Building g=sources.get(i);
+                g.enabled=tick<1800 || tick>=4500 || i<9;
+                g.items.set(Items.coal,8);
+            }
+            for(Building d:drills) d.items.clear();
+            logic.update();
+            state.tick=Math.max(tick,state.tick);
+            if(tick%10==0){
+                power.run(Auto.board);
+                for(var n:Auto.board.all(Board.Kind.BUILD)) if(n.by.equals("power")) for(var p:n.plans){
+                    if(world.build(p.x,p.y)!=null || !(p.block instanceof mindustry.world.blocks.logic.LogicBlock)) continue;
+                    Building b=put(p.block,p.x,p.y);
+                    if(p.config!=null) b.configured(Seat.player.unit(),p.config);
+                    Deed.take(b,"power");
+                }
+            }
+            if(tick==1700 || tick==3600 || tick==4400 || tick==6600){
+                int off=drills.count(b->!b.enabled);
+                System.out.println("power tick "+tick+" offline "+off);
+                expect(us.data().buildings.contains(Power::ours),"processor has executable code");
+                expect(off==(tick==3600 || tick==4400 ? 4 : 0),"shed only the deficit, then restore");
+                if(off>0) expect(Power.spare(drills.first())==0,"curtailment is not spare power");
+            }
+        }
+    }
+
+    /** Public designs, one isolated world per line. The source supplies electricity
+     * only. All raw material travels from real ore patches to a counted core. */
+    static void factory(Item item,int rate){
+        yard();
+        var core=us.core();
+        for(int x=18;x<=34;x++) for(int y=18;y<=38;y++) world.tile(x,y).setFloor(Blocks.sand.asFloor());
+        for(int x=62;x<=76;x++) for(int y=18;y<=38;y++) world.tile(x,y).setOverlay(Blocks.oreCoal);
+        for(int x=20;x<=34;x++) for(int y=62;y<=78;y++) world.tile(x,y).setOverlay(Blocks.oreLead);
+        put(Blocks.powerSource,54,50);
+        for(int j=0;j<120;j++) logic.update();
+        Book.lookAtPower();
+        var p=Shelf.prints.find(v->v.makes==item && v.rate()==rate && !v.core);
+        expect(p!=null,"public design for "+item);
+        var options=Plant.parse("sand=mine coal=mine lead=mine edge=ok r=35 least=0.35");
+        var plan=Plant.plan(p.plan,options);
+        var o=plan.offers.find(v->v.whole);
+        expect(o!=null && o.plans.contains(t->t.block instanceof Drill),"wired factory with dedicated extraction");
+        core.items.set(item,0);
+        for(var t:o.plans) world.tile(t.x,t.y).setBlock(t.block,us,t.rotation);
+        for(var t:o.plans) if(t.config!=null) world.build(t.x,t.y).configured(Seat.player.unit(),t.config);
+        for(int j=0;j<3600;j++) logic.update();
+        int before=core.items.get(item);
+        for(int j=0;j<3600;j++) logic.update();
+        int made=core.items.get(item)-before;
+        System.out.println(item.name+" estimate "+Math.round(rate*o.share)+" delivered "+made);
+        expect(made>0 && Math.abs(made-rate*o.share)<0.15f*rate*o.share,"factory delivers within 15 percent");
+    }
+
     static void check(){
+        ServerSide.shelf();
+        expect(Shelf.prints.size==13,"shared shelf remains public");
+        factory(Items.metaglass,600);
+        factory(Items.silicon,540);
         extraction();
+        expect(Power.tier(put(Blocks.impactReactor,24,24),Feeds.plant)<0,"keep running reactor");
+        expect(Power.tier(put(Blocks.cryofluidMixer,24,30),Feeds.fuel)==2,"preserve reactor supply until emergency");
+        expect(Power.tier(put(Blocks.arc,30,24),Feeds.guard)<0,"no turret blackout");
+        expect(Power.tier(put(Blocks.siliconSmelter,30,30),Feeds.make)==0,"idle industry can yield first");
+        Board claims=new Board();
+        claims.beat=state.tick;
+        var fire=claims.post("fire","urgent",Board.Kind.BUILD,8,8,80,90,"pump");
+        var future=claims.post("aura","normal",Board.Kind.BUILD,10,10,70,90,"boost");
+        fire.rank=1;
+        future.rank=99;
+        expect(claims.order(fire)>claims.order(future),"keep fire response ahead of profitable upgrades");
+        expect(!claims.freeMouth(8,8),"a player must agree to core access");
+        claims.managed=true;
+        expect(claims.defer(future) && !claims.defer(fire),"pause growth without pausing firefighting");
+        claims.clear();
+        expect(!claims.managed && claims.shortOf==null,"arena policy expires on map change");
+        Seq<BuildPlan> branch=Seq.with(new BuildPlan(10,10,0,Blocks.laserDrill));
+        var exit=new arc.math.geom.Point2(10,30);
+        for(int y=12;y<=30;y++) branch.add(new BuildPlan(10,y,1,Blocks.conveyor));
+        expect(EconStep.Mine.compact(branch,exit),"a direct ore line");
+        for(int y=0;y<30;y++) branch.add(new BuildPlan(15,y,1,Blocks.conveyor));
+        expect(!EconStep.Mine.compact(branch,exit),"reject an oversized detour");
+        expect(AimCode.fits(Blocks.cyclone) && !AimCode.fits(Blocks.scatter),"control only supported guns");
+        var pending=claims.post("power","test",Board.Kind.BUILD,23,23,50,90,"processor");
+        pending.plans.add(new BuildPlan(23,23,0,Blocks.microProcessor));
+        expect(claims.claimed(Blocks.kiln,22,22,"solo")==pending && claims.claimed(Blocks.kiln,22,22,"power")==null,
+            "pending processor blocks adjacent footprint, not its own reservation");
         logic.reset();
         Rules rules = new Rules();
         rules.defaultTeam = us;
@@ -609,5 +734,6 @@ public class DefenseCheck{
         expect(GunRow.gaps().isEmpty(), "defer repairs until the builder respawns");
         captureNames();
         largeWall();
+        brownout();
     }
 }

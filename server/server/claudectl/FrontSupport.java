@@ -296,7 +296,7 @@ final class FrontSupport{
             }
         }
         boolean glassBattery=team.buildings.contains(b -> b.block==Blocks.cyclone);
-        if(core.items.get(Items.metaglass) < (glassBattery?900:360) && core.items.get(Items.graphite) >= 80 &&
+        if(!Auto.board.planned(Blocks.kiln) && core.items.get(Items.metaglass) < (glassBattery?900:360) && core.items.get(Items.graphite) >= 80 &&
             !team.buildings.contains(b -> b.block == Blocks.kiln) && (glassBattery || team.buildings.contains(b -> b.block == Blocks.scatter))){
             Tile lead = indexer.findClosestOre(core.x, core.y, Items.lead);
             if(lead != null && lead.within(core, 48 * tilesize)){
@@ -320,7 +320,7 @@ final class FrontSupport{
         Building source = null;
         for(Building b : core.team.data().buildings){
             if(!(b.block instanceof mindustry.world.blocks.power.PowerGenerator) || !Deed.holds(b) ||
-                !b.within(kiln, 36*tilesize) || b.power.graph.getLastPowerProduced() - b.power.graph.getLastPowerNeeded() < power*1.5f) continue;
+                !b.within(kiln, 36*tilesize) || Power.spare(b) < power*1.5f) continue;
             if(source == null || b.dst2(kiln) < source.dst2(kiln)) source = b;
         }
         if(source != null) try{
@@ -419,7 +419,7 @@ final class FrontSupport{
             if(drill.consPower != null){
                 for(Building s : core.team.data().buildings){
                     if(s.block != Blocks.steamGenerator || !Deed.holds(s) ||
-                        s.power.graph.getLastPowerProduced() - s.power.graph.getLastPowerNeeded() < drill.consPower.usage + 4) continue;
+                        Power.spare(s) < drill.consPower.usage + 4) continue;
                     if(source == null || s.dst2(b) < source.dst2(b)) source = s;
                 }
                 if(source == null) continue;
