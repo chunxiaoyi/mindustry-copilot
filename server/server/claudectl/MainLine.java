@@ -187,7 +187,9 @@ final class MainLine{
     boolean run(CoreBuild core, float enough){
         this.core = core;
         s.learn();
-        int guns = Solo.turrets().size, dry = Solo.turrets().count(t -> !t.hasAmmo() && Solo.ammo((ItemTurret)t.block, core) != null);
+        var installed = Solo.turrets();
+        int guns = installed.size, dry = installed.count(t -> !t.hasAmmo() && Solo.ammo((ItemTurret)t.block, core) != null);
+        int empty = GunInvestment.enabled ? installed.count(t -> !t.hasAmmo()) : dry;
         int wave = breaks(enough);
         //a gun that doesn't reach who breaks through is no gun
         boolean air = wave > 0 && s.at(true, wave) < s.at(false, wave);
@@ -271,7 +273,7 @@ final class MainLine{
                 if(o.wait > 0) return false;
                 if(o.go.get()) return true;
             }
-            if(s.gun(core)) return true;
+            if(s.gun(core,GunInvestment.due(wave,need,left,ready))) return true;
         }
         //while guns are being saved for, only what brings its price back before they are due
         float until = due ? Math.max(0.5f, left - up) : jump ? horizon * 0.4f : horizon;
@@ -287,16 +289,18 @@ final class MainLine{
             if(best.wait > 0 && best.wait < 3f && !due) return false;
         }
         if(s.faster(core)) return true;
-        if(jump && !due && more && s.gun(core)) return true;
+        if(jump && !due && more && s.gun(core,new GunInvestment.Request(GunInvestment.Cause.jump,leap,need,left,ready))) return true;
         if(!due && s.bigger(core)) return true;
         //nothing left that pays: what comes in makes the line stronger
         //guns that hands have to feed make it no stronger
         if(!more || due || !s.surplus(core) || GunRow.fed && s.byHand() > 12) return false;
-        if(s.gun(core)) return true;
+        if(GunInvestment.enabled && (empty > 2+guns/4 || need==0)) return false;
+        var extra = new GunInvestment.Request(GunInvestment.Cause.surplus,wave,need,left,ready);
+        if(s.gun(core,extra)) return true;
         //the best one waits for something that is short: the rest of the store needn't
         s.force = s.plenty(core);
         if(established && GunRow.starter(s.force)) s.force=null;
-        return s.force != null && s.gun(core);
+        return s.force != null && s.gun(core,extra);
     }
 
     /** What the hands dig while there is nothing to build: the dearer of the two that they can. */

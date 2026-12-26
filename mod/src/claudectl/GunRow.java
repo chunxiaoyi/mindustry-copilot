@@ -316,7 +316,7 @@ class GunRow{
         return l;
     }
 
-    private Seq<Turret.TurretBuild> guns(){
+    Seq<Turret.TurretBuild> guns(){
         Seq<Turret.TurretBuild> l = new Seq<>();
         for(int[] s : slots()) if(world.build(s[0], s[1]) instanceof Turret.TurretBuild t && t.team == player.team()) l.addUnique(t);
         return l;
@@ -1301,6 +1301,7 @@ class GunRow{
     /** What its belt brings in a minute, as far as the drills behind it go. */
     float supply(){
         if(item == null) return 0;
+        if(AmmoEndurance.enabled) return AmmoEndurance.reliable(this);
         if(state.tick < measured || state.tick - measured > 60 * 10){
             measured = state.tick;
             Building b = world.build(x, y);
@@ -1316,7 +1317,8 @@ class GunRow{
 
     /** It has a belt, but one that brings a few shells for a crowd of guns: a second one is worth more than another gun. */
     boolean thirsty(){
-        return fed && item != null && state.tick - since > 60 * 60 && failed < 4 && guns().size >= 4 && supply() < Math.min(200, each * guns().size) * 0.6f;
+        return fed && item != null && state.tick - since > 60 * 60 && failed < 4 && guns().size >= 4 &&
+            (!AmmoEndurance.enabled || AmmoEndurance.needsFeed(this)) && supply() < Math.min(200, each * guns().size) * 0.6f;
     }
 
     /** Which row that gun belongs to. */
@@ -1350,7 +1352,7 @@ class GunRow{
                 }else if(p instanceof mindustry.world.blocks.storage.Unloader.UnloaderBuild u){
                     if(u.sortItem != i || b instanceof Conveyor.ConveyorBuild c && c.next == p) continue;
                     seen.add(p);
-                    sum += 60f * 11f;
+                    sum += AmmoEndurance.enabled ? AmmoEndurance.unloader(u,i) : 60f * 11f;
                 }else if(p.block instanceof GenericCrafter c && c.outputItem != null && c.outputItem.item == i){
                     seen.add(p);
                     sum += 3600f / c.craftTime * c.outputItem.amount * p.efficiency;
@@ -1396,7 +1398,8 @@ class GunRow{
             if(through!=null) through.add(n.build);
             if(n.block==Blocks.unloader && n.config==i && n.set==0 && !n.shut &&
                 n.build.proximity.contains(b->b.team==at.team && b.block instanceof mindustry.world.blocks.storage.StorageBlock &&
-                    b.items!=null && b.items.has(i))) estimate=120;
+                    b.items!=null && b.items.has(i))) estimate=AmmoEndurance.enabled ?
+                Math.min(120,AmmoEndurance.unloader((mindustry.world.blocks.storage.Unloader.UnloaderBuild)n.build,i)) : 120;
             else if(n.build instanceof Drill.DrillBuild drill && drill.dominantItem==i)
                 estimate+=DrillFlow.capacity(drill)/Math.max(1,drill.proximity.count(b->Flow.carrier(b.block)));
             else if(n.block instanceof GenericCrafter c && c.outputItem!=null && c.outputItem.item==i)

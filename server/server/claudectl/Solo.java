@@ -156,6 +156,7 @@ public class Solo extends Algo{
         CoreBuild core = player.team().core();
         Unit builder = player.unit();
         if(core == null || builder == null || player.dead()) return;
+        AmmoDemand.observe(core);
         if(board.managed){
             strategy.observe(core);
             units.update(board,core,industry);
@@ -188,6 +189,12 @@ public class Solo extends Algo{
             //what they are brought is thought over once a wave
             if(now != null && core.items.get(now.first()) >= 20 && (!shells || state.tick < notBefore.get("shells", -1e9))) continue;
             Item a = ammo((ItemTurret)t.block, core);
+            // Keep an empty gun serviceable with the last confirmed fallback
+            // even below the stock threshold for commissioning another gun.
+            if(AmmoDemand.enabled && a == null && !t.hasAmmo()){
+                Item backup = AmmoDemand.serving(t);
+                if(backup != null && core.items.has(backup)) a = backup;
+            }
             if(a != null) Pilot.supplies.put(t, Seq.with(a));
         }
         if(state.tick >= notBefore.get("shells", -1e9)) notBefore.put("shells", state.tick + 60 * 40);
@@ -1747,7 +1754,7 @@ public class Solo extends Algo{
                 if(n == null || Flow.gets(n) == 0) return true;
                 //a belt that brings next to nothing is none
                 GunRow r = GunRow.of(t);
-                return GunRow.fed && r != null && r.supply() < 2f * r.many();
+                return GunRow.fed && r != null && (!AmmoEndurance.enabled || AmmoEndurance.needsFeed(r)) && r.supply() < 2f * r.many();
             };
             CoreBuild core = player.team().core();
             //beside the core the hands have no way to go: three of those are as much work as one at the line
@@ -1776,19 +1783,23 @@ public class Solo extends Algo{
 
     /** The weaker side gets the next one. When both are too weak they take turns: what nothing stops in the air is no reason to let everybody in at the gate. */
     boolean gun(CoreBuild core){
+        return gun(core,GunInvestment.legacy);
+    }
+
+    boolean gun(CoreBuild core,GunInvestment.Request reason){
         float up = strength(true), low = strength(false);
         //Ground guns can look strong against air on paper and still miss the flight path.
         //Cover it once there is a front, but never buy anti-air on a ground-only wave list.
-        if(force == null && turrets().size >= 6 && low >= 1f && glassCover(core, 2) && gun(core, true)) return true;
+        if(force == null && turrets().size >= 6 && low >= 1f && glassCover(core, 2) && gun(core, true,reason)) return true;
         boolean air = up < low;
         if(turns && up < 1f && low < 1f) air = !lastAir;
-        if(gun(core, air)){
+        if(gun(core, air,reason)){
             lastAir = air;
             return true;
         }
         //the other side only as far as it needs some: a hundred guns for the sky that never fire are no use to anybody
         if(!turns || force != null || (air ? low : up) >= (surplus(core) ? 3f : 1f)) return false;
-        if(!gun(core, !air)) return false;
+        if(!gun(core, !air,reason)) return false;
         lastAir = !air;
         return true;
     }
@@ -1800,7 +1811,7 @@ public class Solo extends Algo{
         return false;
     }
 
-    private boolean gun(CoreBuild core, boolean air){
+    private boolean gun(CoreBuild core, boolean air,GunInvestment.Request reason){
         ObjectIntMap<UnitType> foes = AmmoWorth.foes(player.team(), ahead), some = new ObjectIntMap<>();
         for(var e : foes) if(e.key.flying == air) some.put(e.key, e.value);
         if(some.isEmpty()) some.put(air ? UnitTypes.flare : UnitTypes.dagger, 1);
@@ -1878,8 +1889,26 @@ public class Solo extends Algo{
         int many = 5;
         for(ItemStack i : pick.requirements) many = Math.min(many, (int)(core.items.get(i.item) / 3 / Math.max(1f, i.amount * state.rules.buildCostMultiplier)));
         many = Math.max(1, many);
+        int offered = many, rowsBefore = GunRow.all.size;
         GunRow row = GunRow.room(pick, core, air);
-        if(row != null && misses.get("turret " + pick.name, 0) < 3) return order("turret " + pick.name, "battery " + pick.name + " " + many + (air ? " air" : ""));
+        GunInvestment.Quote quote = GunInvestment.enabled || GunInvestment.trace ?
+            GunInvestment.quote(core,pick,row,ammo(pick,core),many,reason) : null;
+        if(GunInvestment.enabled) many = quote.count();
+        if(many<=0){
+            // room() registers a newly proposed battery. A veto must not claim land.
+            if(row != null && GunRow.all.size > rowsBefore && GunRow.all.peek()==row && row.many()==0)
+                GunRow.all.pop();
+            if(may("reserve " + pick.name)){
+                notBefore.put("reserve " + pick.name,state.tick+600);
+                GunInvestment.note(reason,pick,row,offered,quote,false);
+            }
+            return false;
+        }
+        if(row != null && misses.get("turret " + pick.name, 0) < 3){
+            boolean submitted = order("turret " + pick.name,"battery " + pick.name + " " + many + (air ? " air" : ""));
+            if(submitted) GunInvestment.note(reason,pick,row,offered,quote,true);
+            return submitted;
+        }
         if(!air && GunRow.unfed(GunRow.aim,null) && state.enemies==0)
             return GunRow.hungry()!=null && may("feed") && order("feed","battery feed");
         //one that stands by itself hangs on two hands, and they have enough to do already
@@ -1894,7 +1923,10 @@ public class Solo extends Algo{
         ItemTurret what = pick;
         if(at.any() && Neck.found().contains(q -> (q.kinds & 4) != 0)){
             if(!may("turret " + pick.name)) return false;
-            if(!air && support.pair(pick,at.first(),core,naval)) return true;
+            if(!air && (!GunInvestment.enabled || !reason.optional() || many>=2) && support.pair(pick,at.first(),core,naval)){
+                GunInvestment.note(reason,pick,row,offered,quote,true);
+                return true;
+            }
             if(established){
                 supplyNote(at.first(),"skip hand-fed "+pick.name+", no supplied position");
                 return false;

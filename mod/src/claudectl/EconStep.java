@@ -551,12 +551,19 @@ abstract class EconStep{
         private float[] fed;
         private boolean[] core;
         private final int from;
+        // A payable surplus is not proof that an unloader still fits after
+        // routing the product. Retry only the inputs whose taps actually
+        // failed, once per outlet choice, using the normal mine search.
+        private final IntSet blockedTaps = new IntSet();
+        private boolean localRetry;
+        private final boolean deliveryB;
 
         /** @param item what it is built for, null for power */
         Make(Econ e, EconPrint p, @Nullable Item item){
             super(e, "make " + p.name, item, p.name);
             this.p = p;
             from = p.out.indexOf(q -> q.item == item);
+            deliveryB=from>=0 && Auto.board.managed && Boolean.parseBoolean(System.getProperty("claudectl.deliveryB", "true"));
         }
 
         /** What a player who is asked for one way in would rather give as a way out too: an item the core gets more of than it needs. */
@@ -616,7 +623,7 @@ abstract class EconStep{
                     EconPrint.Port q = p.in.get(digs.size);
                     float need = q.rate*load(1f,EconBooks.carries(belt),0);
                     if(!(need>0)) return fails("no working inlet for "+q.item.name);
-                    if(fromCore(q.item, need,false)){
+                    if(!(localRetry && blockedTaps.contains(digs.size)) && fromCore(q.item, need,false)){
                         core[digs.size] = true;
                         digs.add((EconSite.Dig)null);
                         continue;
@@ -684,8 +691,13 @@ abstract class EconStep{
                     if(e.barred.contains(place(x))) continue;
                     draft = x.plans();
                     over = new EconGround.Over();
-                    over.add(draft);
-                    for(var q : x.t.in) over.taken.add(Point2.pack(q.at.x + x.x, q.at.y + x.y));
+                    IntIntMap inlets=deliveryB ? new IntIntMap() : null;
+                    for(var q : x.t.in){
+                        int cell=Point2.pack(q.at.x + x.x, q.at.y + x.y);
+                        over.taken.add(cell);
+                        if(inlets!=null && q.at.block instanceof Conveyor) inlets.put(cell,q.at.rotation);
+                    }
+                    over.add(draft,inlets);
                     if(from >= 0) for(var q : x.t.out.get(from).run) over.taken.add(Point2.pack(q.x + x.x, q.y + x.y));
                     port = from < 0 ? 0 : -1;
                     feeder = null;
@@ -702,15 +714,18 @@ abstract class EconStep{
                 //two that work are enough to choose from
                 if(plans.any() && s >= 1) break;
             }
-            if(plans.isEmpty() && (fallback!=null || bridgeEnds())){
+            boolean retry = !localRetry && blockedTaps.size>0;
+            if(plans.isEmpty() && (retry || fallback!=null || bridgeEnds())){
                 // A free mouth need not be reachable. Expanding into an
                 // existing line is safe only at its checked spare throughput.
-                if(fallback!=null){
+                if(!retry && fallback!=null){
                     join=fallback;
                     fallback=null;
                     ends=e.joins(join,joinRate);
                     if(ends.goals.size==0 && !bridgeEnds()) return fails("no room left on "+item.name+" line");
                 }
+                localRetry=retry;
+                if(!retry) blockedTaps.clear();
                 s=0;
                 stage=1;
                 digs.clear();
@@ -737,6 +752,12 @@ abstract class EconStep{
 
         private String place(EconSite.Spot x){
             return p.name + "@" + x.x + "," + x.y + "/" + x.t.rot;
+        }
+
+        private boolean tapFailed(){
+            if(deliveryB && !localRetry)
+                blockedTaps.add(port);
+            return false;
         }
 
         private float near(EconSite.Spot x, BuildPlan p, Seq<Point2> l){
@@ -792,7 +813,7 @@ abstract class EconStep{
                     goal.put(cell, 1 << to.rotation);
                     if(digs.get(port) == null){
                         taps = e.taps(q.item, over);
-                        if(taps.isEmpty()) return false;
+                        if(taps.isEmpty()) return tapFailed();
                         field = e.ground.new Field(q.item, belt, bridge(), goal, over);
                         for(BuildPlan u : taps) field.starts.add(EconGround.Field.state(u, e.ground.w));
                     }else{
@@ -806,7 +827,7 @@ abstract class EconStep{
                     if(!field.step(until)) return null;
                     BuildPlan u = null;
                     for(BuildPlan o : taps) if(field.length(o) >= 0 && (u == null || field.length(o) < field.length(u))) u = o;
-                    if(u == null) return false;
+                    if(u == null) return tapFailed();
                     Seq<BuildPlan> way = field.path(u);
                     bounds.add(new BuildPlan(u.x, u.y, 0, null, q.item.name + " out at " + u.x + "," + u.y));
                     draft.add(u);

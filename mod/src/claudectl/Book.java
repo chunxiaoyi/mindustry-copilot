@@ -204,10 +204,10 @@ public class Book{
             //a twentieth of the base can be put up again
             if(!(b instanceof CoreBuild)) for(ItemStack s : b.block.requirements) f[s.item.id] += s.amount * state.rules.buildCostMultiplier * 0.05f;
             //and every gun can be filled twice with what it shoots now
-            if(b instanceof ItemTurret.ItemTurretBuild t && t.ammo.any()){
+            if(b instanceof ItemTurret.ItemTurretBuild t){
                 ItemTurret k = (ItemTurret)t.block;
-                Item shot = ((ItemTurret.ItemEntry)t.ammo.peek()).item;
-                f[shot.id] += 2f * k.maxAmmo / Math.max(1f, k.ammoTypes.get(shot).ammoMultiplier);
+                Item shot = AmmoDemand.serving(t);
+                if(shot != null) f[shot.id] += 2f * k.maxAmmo / Math.max(1f, k.ammoTypes.get(shot).ammoMultiplier);
             }
         }
         for(int i = 0; i < n; i++) floor[i] = Math.min(Mathf.ceil(f[i]), c.storageCapacity / 4);
@@ -326,6 +326,7 @@ public class Book{
     }
 
     static void reset(){
+        AmmoDemand.reset();
         base = null;
         promised.clear();
         commissioning.clear();

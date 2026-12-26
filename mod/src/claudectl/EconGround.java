@@ -265,6 +265,13 @@ public class EconGround{
         }
 
         void add(Seq<BuildPlan> plans){
+            add(plans,null);
+        }
+
+        /** A blueprint's inlet is already a directed conveyor. In v160.9
+         * ConveyorBuild.acceptItem rejects returns from its front, even
+         * for multiblock crafters. Side and rear sources can still mix. */
+        void add(Seq<BuildPlan> plans, @Nullable IntIntMap inlets){
             for(BuildPlan p : plans){
                 for(int d = 0; d < 4; d++) if(p.block instanceof Conveyor ? d == p.rotation : p.block instanceof ItemBridge && p.config == null) fed.add(Point2.pack(p.x + Geometry.d4x(d), p.y + Geometry.d4y(d)));
                 int x0 = Plan.lo(p.block, p.x) - 1, x1 = Plan.hi(p.block, p.x) + 1, y0 = Plan.lo(p.block, p.y) - 1, y1 = Plan.hi(p.block, p.y) + 1;
@@ -275,6 +282,8 @@ public class EconGround{
                     else if(ex != ey){
                         if(EconFlow.moves(p.block)) beside.add(Point2.pack(x, y));
                         if(gives != 0){
+                            if(inlets!=null && p.block instanceof GenericCrafter &&
+                                inlets.get(Point2.pack(x,y),-1)==(x==x0?0:x==x1?2:y==y0?1:3)) continue;
                             long[] l = drops.get(Point2.pack(x, y));
                             if(l == null) drops.put(Point2.pack(x, y), l = new long[1]);
                             l[0] |= gives;

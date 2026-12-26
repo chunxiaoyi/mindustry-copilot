@@ -134,14 +134,15 @@ final class DefenseAssessment{
 
     /** What one turret takes off such a unit while it walks through its range. */
     static float bite(Turret t, BulletType b, UnitType u){
-        return bite(t,b,u,false);
+        float seconds=contact(t,b,u,false);
+        return seconds>0 ? AmmoWorth.against(t,b,u)*seconds : 0;
     }
 
     private static float window(float range,float speed){
         return Mathf.clamp(range*1.2f/speed,2f,15f);
     }
 
-    private static float bite(Turret t,BulletType b,UnitType u,boolean measured){
+    private static float contact(Turret t,BulletType b,UnitType u,boolean measured){
         if(!Firepower.targets(t,b,u.flying)) return 0;
         float range = t.range + b.rangeChange, seconds = window(range,Math.max(0.05f,u.speed*60f));
         //who shoots further stays outside, only what stands in front of it gets hurt
@@ -149,7 +150,7 @@ final class DefenseAssessment{
         //shells land where the target was, and nothing hits what has come too close
         if(b instanceof ArtilleryBulletType) seconds *= Mathf.clamp(0.4f / Math.max(0.05f, u.speed), 0.2f, 1f) * (t.shoot.shots > 1 ? 1f : 0.35f);
         if(t.minRange > 0 && !measured) seconds *= 0.8f;
-        return AmmoWorth.against(t, b, u) * seconds;
+        return seconds;
     }
 
     static float hardness(SpawnGroup g, int wave){
@@ -181,18 +182,49 @@ final class DefenseAssessment{
             Turret kind=(Turret)t.block;
             float share=budget.against(t,n,u,b);
             if(share<=0) continue;
-            float does = bite(kind,b,u,Mobility.of(u)==Mobility.ship);
+            float seconds=contact(kind,b,u,Mobility.of(u)==Mobility.ship);
+            if(seconds<=0) continue;
+            float dps=AmmoWorth.against(kind,b,u), does=dps*seconds;
             //as long as the wall stands they stand before it, and whatever reaches that far goes on shooting
-            if(held>0 && does>0 && Firepower.reaches(t,n.x*tilesize,n.y*tilesize,0))
-                does+=AmmoWorth.against(kind,b,u)*held*(u.maxRange>t.range()?0.4f:1f);
-            take+=share*does*Firepower.factor(t,b)*(t instanceof ItemTurret.ItemTurretBuild it?lasts(it,b):1);
+            if(held>0 && does>0 && Firepower.reaches(t,n.x*tilesize,n.y*tilesize,0)){
+                float reach=u.maxRange>t.range()?0.4f:1f;
+                does+=dps*held*reach;
+                seconds+=held*reach;
+            }
+            take+=share*volley(t,b,u,seconds,does);
         }
         return take;
     }
 
+    /** Price additional, already loaded stacks only for the unused part of
+     * this contact. A shorter-range round may not reach the same approach. */
+    float volley(Turret.TurretBuild t,BulletType first,UnitType foe,float seconds,float full){
+        float damage=full*Firepower.factor(t,first);
+        if(!(t instanceof ItemTurret.ItemTurretBuild gun)) return damage;
+        float used=lasts(gun,first,seconds);
+        damage*=used;
+        if(!AmmoEndurance.enabled || used>=1 || gun.ammo.size<2) return damage;
+        ItemTurret kind=(ItemTurret)t.block;
+        for(int i=gun.ammo.size-1;i>=0 && used<1;i--){
+            var entry=gun.ammo.get(i);
+            BulletType next=entry.type();
+            if(next==first || entry.amount<kind.ammoPerShot) continue;
+            if(next.rangeChange<first.rangeChange || !Firepower.targets(kind,next,foe.flying)) break;
+            float part=Math.min(1-used,AmmoEndurance.lasting(gun,next,seconds));
+            damage+=seconds*part*AmmoWorth.against(kind,next,foe)*Firepower.factor(t,next);
+            used+=part;
+        }
+        return damage;
+    }
+
     /** Credit ammunition already in the magazine plus deliveries during combat. */
-    private float lasts(ItemTurret.ItemTurretBuild t, BulletType b){
+    float lasts(ItemTurret.ItemTurretBuild t, BulletType b){
+        return lasts(t,b,AmmoEndurance.fight);
+    }
+
+    private float lasts(ItemTurret.ItemTurretBuild t, BulletType b, float seconds){
         if(!GunRow.fed) return 1f;
+        if(AmmoEndurance.enabled) return AmmoEndurance.lasting(t,b,seconds);
         ItemTurret k = (ItemTurret)t.block;
         GunRow r = GunRow.of(t);
         //hands bring a dozen rounds twenty times a minute, whoever they go to
@@ -210,8 +242,12 @@ final class DefenseAssessment{
             BulletType b=Firepower.shot(t);
             if(b == null || air && !Skies.on && outside && !t.within(core, 35 * tilesize)) continue;
             float share=budget.share(t,null,air);
-            if(share>0) take+=share*bite((Turret)t.block,b,u)*Firepower.factor(t,b)*
-                (t instanceof ItemTurret.ItemTurretBuild it?lasts(it,b):1)*
+            if(share<=0) continue;
+            Turret kind=(Turret)t.block;
+            float seconds=contact(kind,b,u,false);
+            if(seconds<=0) continue;
+            float does=AmmoWorth.against(kind,b,u)*seconds;
+            take+=share*volley(t,b,u,seconds,does)*
                 (air && Skies.on ? Skies.share(t.team,u,t.x,t.y,t.range()) : 1f);
         }
         return take;

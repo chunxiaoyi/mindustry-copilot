@@ -271,7 +271,171 @@ final class Swarm{
         if(lead != null && lead.buildPlan() != null) claim(lead.buildPlan());
         for(Helper w : workers) w.check(lead, active);
         if(!active) return;
-        for(Helper w : workers) if(!w.pilot.dead()) w.work(lead, core);
+        int free = 0;
+        for(Helper w : workers){
+            w.prepare();
+            if(w.ready) free++;
+        }
+        if(free > 0 && lead != null && !lead.plans.isEmpty()) dispatch(lead,core,free);
+        for(Helper w : workers) if(!w.pilot.dead() && !w.defending) w.work(lead, core);
+    }
+
+    /** A forecast lasts one frame. It never adds, removes or reserves a future order.
+     * Estimate where a builder first reaches the tile, not the distance to its centre. */
+    private static final class Route{
+        float x, y, range, speed, rate, delay, vx, vy, acceleration;
+
+        void start(Unit u){
+            x = u.x;
+            y = u.y;
+            range = Pilot.buildRange(u);
+            speed = Math.max(.1f,u.speed());
+            rate = Math.max(.01f,u.type.buildSpeed * u.buildSpeedMultiplier * state.rules.buildSpeed(u.team));
+            vx = u.vel.x;
+            vy = u.vel.y;
+            acceleration = Math.max(.01f,u.type.accel * speed);
+            delay = 0;
+        }
+
+        float travel(BuildPlan q){
+            float dx = q.tile().worldx() - x, dy = q.tile().worldy() - y;
+            float length = arc.math.Mathf.len(dx,dy), walk = length - range;
+            if(walk <= 0) return 0;
+            // First leg starts with the actual velocity. A miner turning around cannot
+            // cross even a small gap at cruise speed. Later legs use a rolling estimate.
+            if(delay > 0) return walk / speed;
+            float v = Math.min(speed,(dx * vx + dy * vy) / length);
+            float ramp = (speed - v) / acceleration;
+            float cruise = walk - (speed + v) * ramp * .5f;
+            if(cruise >= 0) return ramp + cruise / speed;
+            return ((float)Math.sqrt(v * v + 2 * acceleration * walk) - v) / acceleration;
+        }
+
+        void cover(BuildPlan q, float effort){
+            float ticks = travel(q);
+            if(ticks > 0){
+                float fraction = 1 - range / q.tile().dst(x,y);
+                x += (q.tile().worldx() - x) * fraction;
+                y += (q.tile().worldy() - y) * fraction;
+            }
+            delay += ticks + Math.max(1, (float)Math.ceil(effort / rate));
+        }
+    }
+
+    private static final Route leader = new Route();
+    private static final Seq<BuildPlan> started = new Seq<>();
+    private static final Seq<Helper> arrivals = new Seq<>();
+
+    private static float remaining(BuildPlan q){
+        if(q.build() instanceof ConstructBuild c) return c.buildCost * (q.breaking ? c.progress : 1 - c.progress);
+        Block block = q.breaking ? q.tile().block() : q.block;
+        return block == null ? 0 : block.buildTime * state.rules.buildCostMultiplier;
+    }
+
+    private static boolean allowed(BuildPlan q, CoreBuild core){
+        if(q.tile() == null) return false;
+        return q.breaking ? Plan.canShareSalvage(q) : safe(q) && !Pilot.cantAfford(q,core);
+    }
+
+    /** Compare one new flight with work already in range or on its way. For short jobs
+     * count up to one return flight too. Long jobs can amortize the entire trip. */
+    private static Helper pick(BuildPlan q, float effort, boolean localOnly){
+        Helper best = null;
+        float score = Float.MAX_VALUE;
+        for(Helper w : workers){
+            if(!w.ready) continue;
+            float travel = w.route.travel(q);
+            if(localOnly && travel > 0) continue;
+            float cost = travel + Math.max(0, travel - effort / w.route.rate);
+            if(cost >= score || !w.approachable(w.body,q)) continue;
+            best = w;
+            score = cost;
+            if(score == 0) break;
+        }
+        if(best == null || score == 0) return best;
+        Route follow = null;
+        float leadTime = leader.delay + leader.travel(q);
+        if(leadTime <= score){
+            follow = leader;
+            score = leadTime;
+        }
+        for(Helper w : workers){
+            if(w.ready || w.route.delay > score) continue;
+            float eta = w.route.delay + w.route.travel(q);
+            if(eta <= score && w.approachable(w.body,q)){
+                follow = w.route;
+                score = eta;
+            }
+        }
+        if(follow == null) return best;
+        follow.cover(q,effort);
+        return null;
+    }
+
+    private static void dispatch(Unit lead, CoreBuild core, int free){
+        BuildPlan first = lead.buildPlan();
+        leader.start(lead);
+        if(lead.canBuild() && allowed(first,core)) leader.cover(first,remaining(first));
+        else leader.delay = Float.POSITIVE_INFINITY;
+
+        started.clear();
+        int visited = 0;
+        for(BuildPlan q : lead.plans){
+            if(++visited > 128) break;
+            int hands = claimed.get(pos(q),0);
+            if(hands > 0 && q.build() instanceof ConstructBuild){
+                if(allowed(q,core)) started.add(q);
+                continue;
+            }
+            // The lead keeps the first order. Only help immediately from in range.
+            boolean front = hands == 1 && q == first && q.tile() != null && !lead.within(q.tile(),Pilot.buildRange(lead));
+            if((hands > 0 && !front) || !allowed(q,core)) continue;
+            Helper chosen = pick(q,remaining(q),front);
+            if(chosen != null && chosen.assign(q)){
+                claim(q);
+                if(--free == 0){
+                    started.clear();
+                    return;
+                }
+            }
+        }
+
+        // Prefer another independent order over diverting a pilot already en route.
+        // Transfer only a sole, unstarted copy if a local pilot can finish before arrival.
+        for(int i = 0; i < workers.size; i++){
+            Helper w = workers.get(i);
+            BuildPlan q = w.source;
+            if(q == null || w.copy.initialized || q.build() != null || claimed.get(pos(q),0) != 1) continue;
+            float travel = w.arrival;
+            if(travel <= 1) continue;
+            Helper local = pick(q,0,true);
+            if(local != null && travel > Math.ceil(remaining(q) / local.route.rate) && local.assign(q)){
+                w.stop(w.body);
+                w.prepare();
+            }
+        }
+
+        // Join in order of arrival. A distant pilot must not race a nearby spare hand.
+        for(BuildPlan q : started){
+            float effort = remaining(q);
+            int hands = claimed.get(pos(q),0);
+            arrivals.clear();
+            for(Helper w : workers){
+                if(!w.ready) continue;
+                w.arrival = w.route.travel(q);
+                if(effort > (w.arrival + 1) * w.route.rate * hands) arrivals.add(w);
+            }
+            arrivals.sort((a,b) -> Float.compare(a.arrival,b.arrival));
+            for(Helper w : arrivals){
+                if(effort <= (w.arrival + 1) * w.route.rate * hands) continue;
+                if(w.approachable(w.body,q) && w.assign(q)){
+                    hands++;
+                    claim(q);
+                }
+            }
+            arrivals.clear();
+        }
+        started.clear();
     }
 
     private static void claim(BuildPlan q){
@@ -306,7 +470,9 @@ final class Swarm{
         int finished;
         float distance, lastX, lastY;
         double until, retry;
-        boolean returning;
+        final Route route = new Route();
+        float arrival;
+        boolean returning, defending, ready;
         HandMining.Site mine;
 
         Helper(int number){
@@ -372,36 +538,38 @@ final class Swarm{
             claim(source);
         }
 
-        BuildPlan next(Unit u, Unit lead, CoreBuild core){
-            if(lead == null || lead.plans.isEmpty() || !u.canBuild() || state.tick < retry) return null;
-            BuildPlan best = null, shared = null;
-            float score = Float.MAX_VALUE;
-            int i = 0;
-            for(BuildPlan q : lead.plans){
-                if(++i > 128) break;
-                int hands = claimed.get(pos(q),0);
-                if(hands > 0){
-                    if(shared != null || !(q.build() instanceof ConstructBuild site)) continue;
-                    float remaining = site.buildCost * (q.breaking ? site.progress : 1 - site.progress);
-                    float perTick = u.type.buildSpeed * state.rules.buildSpeed(core.team);
-                    float travel = Math.max(0,u.dst(q) - Pilot.buildRange(u) * .86f) / Math.max(.1f,u.speed());
-                    if(remaining <= (travel + 1) * perTick * hands) continue;
-                }
-                if(q.breaking ? !Plan.canShareSalvage(q) : !safe(q) || Pilot.cantAfford(q,core)) continue;
-                if(hands > 0){
-                    if(approachable(u,q)) shared = q;
-                    continue;
-                }
-                float d = Math.max(0, u.dst(q) - u.type.buildRange * 0.8f) + i * 2;
-                if(d >= score || !approachable(u, q)) continue;
-                score = d;
-                best = q;
+        void prepare(){
+            ready = defending = false;
+            route.delay = Float.POSITIVE_INFINITY;
+            if(body == null || returning) return;
+            boolean idle = source == null && removal == null;
+            defending = idle && RearGuard.respond(pilot);
+            if(defending || !body.canBuild() || state.tick < retry || idle && !body.plans.isEmpty()) return;
+            route.start(body);
+            ready = idle;
+            if(!idle){
+                BuildPlan current = source == null ? removal : source;
+                arrival = route.travel(current);
+                route.cover(current,remaining(current));
             }
-            // A distinct order comes first. Spare builders join one already started site.
-            if(best == null) best = shared;
+        }
 
-            if(best == null) retry = state.tick + 10;
-            return best;
+        boolean assign(BuildPlan job){
+            if(job.breaking){
+                removal = Plan.shareSalvage(body,job);
+                if(removal == null) return false;
+                root = job;
+            }else{
+                source = job;
+                copy = new BuildPlan(job.x,job.y,job.rotation,job.block);
+                Plan.own(copy,Plan.owner(job));
+                body.addBuild(copy);
+            }
+            ready = false;
+            until = state.tick + 60 * 20;
+            arrival = route.travel(job);
+            route.cover(job,remaining(job));
+            return true;
         }
 
         /** Stop inside build range, never at the job itself. Check the path to that stand, not the target tile. */
@@ -424,29 +592,8 @@ final class Swarm{
                 Pilot.shoot(pilot, u, null);
                 return;
             }
-            if(source==null && removal==null && RearGuard.respond(pilot)) return;
-            if(source == null && removal==null && u.plans.isEmpty()){
-                BuildPlan job = next(u,lead,core);
-                if(job != null){
-                    if(job.breaking){
-                        removal = Plan.shareSalvage(u,job);
-                        if(removal != null) root = job;
-                    }else{
-                        source = job;
-                        copy = new BuildPlan(source.x, source.y, source.rotation, source.block);
-                        Plan.own(copy, Plan.owner(source));
-                        u.addBuild(copy);
-                    }
-                    if(removal != null || source != null){
-                        claim(job);
-                        until = state.tick + 60 * 20;
-                    }
-                }
-            }
-
             // Idle offers are actual derelicts, never a copy of another player's demolition.
-            if(source==null && removal==null && lead!=null && state.tick<validUntil && state.tick>=retry-10 &&
-                u.plans.isEmpty() && u.canBuild()){
+            if(ready && lead!=null && state.tick<validUntil){
                 while(salvage.any()){
                     Building b=salvage.remove(0);
                     if(!Auto.board.clearance.eligible(b) || claimed.containsKey(b.pos()) || !approachable(u,new BuildPlan(b.tile.x,b.tile.y))) continue;

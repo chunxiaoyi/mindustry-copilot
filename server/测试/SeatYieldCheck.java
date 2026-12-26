@@ -103,7 +103,7 @@ public final class SeatYieldCheck{
         return u;
     }
 
-    private static void check(){
+    static void host(){
         yard();
         net = new Net(new Offline());
         netServer = new NetServer(){
@@ -115,6 +115,10 @@ public final class SeatYieldCheck{
         Swarm.init();
         Seat.wanted = Auto.on = true;
         Seat.sit();
+    }
+
+    private static void check(){
+        host();
         SeatAudit.start();
         Swarm.begin(Swarm.adaptive);
         Swarm.sync();

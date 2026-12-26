@@ -43,12 +43,13 @@ def main():
                   "RuinCoverageCheck": [], "WallRuinCheck": [], "HeavyRuinCheck": [],
                   "DefenseSupplyCheck": [], "DefenseSafetyCheck": [], "DefenseAssessmentCheck": [],
                   "FireBudgetCheck": [], "LegacySurveyCheck": [], "NavalExposureCheck": [],
+                  "GunInvestmentCheck": [], "AmmoEnduranceCheck": [], "DeliveryRetryCheck": [],
                   "ProductionBudgetCheck": [], "ProductionLedgerCheck": [], "ProductionLoadCheck": [],
                   "ElectricPostCheck": [], "TerritoryCheck": [], "SpawnContainmentCheck": [],
                   "HaulDemandCheck": [], "FlightCheck": [], "UnitDirectorCheck": [],
                   "SupplyNetworkCheck": [], "SupplyRecoveryCheck": [], "LineUpgradeCheck": [], "SupplyMeterCheck": [],
                   "SupplyPlanCheck": [], "SeatCapacityCheck": [], "SeatYieldCheck": [],
-                  "HandMiningCheck": [], "SharedBuildCheck": [], "SharedSalvageCheck": []}
+                  "HandMiningCheck": [], "SwarmDispatchCheck": [], "SharedBuildCheck": [], "SharedSalvageCheck": []}
         if args.fuel:
             checks["StrategyCheck"] = []
             if args.catalog:
@@ -92,11 +93,14 @@ def main():
             if name == "RearGuardCheck":
                 files.append(str(args.coast.resolve(strict=True)))
             print(name, flush=True)
-            for mode in (["false", "true"] if name in ("BoothTraceCheck", "FlightCheck", "BuilderCommissionCheck", "OilCommissionCheck") else ["false"]):
+            switches = {"OilCommissionCheck": "richOpening", "FlightCheck": "haltFlight",
+                        "BuilderCommissionCheck": "builderHighStock", "BoothTraceCheck": "booth",
+                        "DeliveryRetryCheck": "deliveryB", "AmmoEnduranceCheck": "supplyD"}
+            for mode in (["false", "true"] if name in switches else ["false"]):
                 work = Path(folder) / (name+"-"+mode)
                 work.mkdir()
                 subprocess.run([*args_java, "-Djava.io.tmpdir=" + str(work), "-Duser.home=" + str(work),
-                                "-Dclaudectl." + {"OilCommissionCheck": "richOpening", "FlightCheck": "haltFlight", "BuilderCommissionCheck": "builderHighStock"}.get(name, "booth") + "=" + mode,
+                                "-Dclaudectl." + switches.get(name, "booth") + "=" + mode,
                                 "-cp", cp, "claudectl." + name, *files],
                                cwd=work, timeout=120, check=True)
 

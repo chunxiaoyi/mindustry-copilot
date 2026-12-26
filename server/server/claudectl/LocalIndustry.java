@@ -90,7 +90,7 @@ final class LocalIndustry{
             if(aircraft!=null) plan.request(aircraft,core.items.get(aircraft)+100,64,"transport");
             if(missing!=null) plan.request(missing,builders.target(core),70,"units");
             for(Item i:content.items()){
-                boolean ammo=GunRow.all.contains(r->r.item==i && r.many()>0);
+                boolean ammo=AmmoDemand.inUse(i) || GunRow.all.contains(r->r.item==i && r.many()>0);
                 boolean glass=i==Items.metaglass && (ammo || base.contains(b->b.block==Blocks.scatter || b.block==Blocks.cyclone));
                 boolean workshop=i==Items.silicon || i==Items.graphite || glass;
                 int reserve=glass?900:i==Items.silicon?700:i==Items.graphite?350:0;
