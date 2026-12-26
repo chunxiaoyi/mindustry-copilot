@@ -12,7 +12,7 @@ from feedback import encoded
 WATCH = HERE.parent / "watch"
 
 
-def make(server, mod, outbox, edition, first, seed, plays):
+def make(server, mod, outbox, edition, first, seed, plays, auto_swarm=False):
     if not re.fullmatch(r"(协作|守波)\d{2,6}(?:\.\d{1,3})?",edition):
         raise ValueError("name the release explicitly, e.g. 协作09")
     if not re.fullmatch(r"[\w+-]+",plays) or not 0 < seed < 2**31:
@@ -49,7 +49,8 @@ def make(server, mod, outbox, edition, first, seed, plays):
                          (WATCH/"开看.bat","开看.bat"),(WATCH/"截图.ps1","shot.ps1"),
                          (WATCH/"地图.txt","地图.txt"),(HERE/"feedback.py","feedback.py")]:
             shutil.copyfile(src,stage/name)
-        (stage/"对局.txt").write_text(f"6567 {first} {seed-1000} {plays} {edition}\n",encoding="utf8")
+        swarm=" swarm=it" if auto_swarm else ""
+        (stage/"对局.txt").write_text(f"6567 {first} {seed-1000} {plays} {edition}{swarm}\n",encoding="utf8")
         subprocess.run(["javac","--release","17","-encoding","UTF-8","-cp","server-release.jar",
                         "WatchServer.java"],check=True,cwd=stage,timeout=60)
         # Also compile the source-launcher at packaging time without putting test classes in the kit.
@@ -70,5 +71,6 @@ if __name__=="__main__":
     p.add_argument("--first",type=int,default=1)
     p.add_argument("--seed",type=int,default=27001)
     p.add_argument("--plays",default="solo")
+    p.add_argument("--auto-swarm",action="store_true",help="Start each listed match in automatic staffing mode")
     a=p.parse_args()
-    print(make(a.server,a.mod,a.outbox.resolve(),a.edition,a.first,a.seed,a.plays))
+    print(make(a.server,a.mod,a.outbox.resolve(),a.edition,a.first,a.seed,a.plays,a.auto_swarm))

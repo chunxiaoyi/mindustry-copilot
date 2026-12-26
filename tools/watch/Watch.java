@@ -19,6 +19,13 @@ public class Watch{
 
     public static void main(String[] a) throws Exception{
         Path home = Path.of("").toAbsolutePath(), jar = home.resolve("server-release.jar"), mod;
+        // Optional machine-local settings. Do not copy private libraries into the kit.
+        Properties local = new Properties();
+        Path settings = home.resolve("watch.properties");
+        if(Files.isRegularFile(settings)){
+            try(var in = Files.newBufferedReader(settings)){ local.load(in); }
+        }
+        boolean trace = Boolean.parseBoolean(local.getProperty("trace", "false"));
         try(var l = Files.list(home)){ mod = l.filter(p -> p.getFileName().toString().matches("claude-control.*\\.jar")).findFirst().orElseThrow(); }
         List<Process> all = Collections.synchronizedList(new ArrayList<>());
         List<Process> servers = new ArrayList<>();
@@ -41,6 +48,7 @@ public class Watch{
             line = line.replace("\uFEFF", "").trim();
             if(line.isEmpty() || line.startsWith("#")) continue;
             String[] w = line.split("\\s+");
+            boolean autoSwarm = w.length > 5 && w[5].equals("swarm=it");
             int firstPort=Integer.parseInt(w[0]),port=available(firstPort);
             if(port<0){
                 System.out.println("从 " + firstPort + " 起没有空闲端口，这一场没开。");
@@ -59,25 +67,27 @@ public class Watch{
             for(int i = 0; i < maps.size(); i++){
                 String[] m = maps.get(i);
                 if(m[0].equals(w[1])) first = i;
-                list.append("map ").append(m[2]).append(" survival 70 ").append(w[3]).append(" win=30\n");
+                list.append("map ").append(m[2]).append(" survival 70 ").append(w[3]).append(" win=30")
+                    .append(autoSwarm ? " swarm=it\n" : "\n");
                 if(!m[3].equals("-")) try(ZipFile z = new ZipFile(jar.toFile()); InputStream in = z.getInputStream(z.getEntry("maps/serpulo/" + m[3] + ".msav"))){ Files.copy(in, d.resolve("config/maps/" + m[3] + ".msav"), StandardCopyOption.REPLACE_EXISTING); }
             }
             String name = maps.get(first)[1];
             Files.writeString(bench.resolve("list.txt"), list.toString());
             Files.writeString(bench.resolve("state"), "round=" + w[2] + "\nnext=" + first + "\n");
             Path out = d.resolve("out.log");
-            String library = System.getProperty("claudectl.localIndustry", "");
+            String library = System.getProperty("claudectl.localIndustry", local.getProperty("localIndustry", ""));
             if(!library.isBlank()) library = home.resolve(library).normalize().toString();
             String edition = w.length > 4 ? w[4] : home.getFileName().toString();
-            String fuel = System.getProperty("claudectl.localFuel", "");
+            String fuel = System.getProperty("claudectl.localFuel", local.getProperty("localFuel", ""));
             if(!fuel.isBlank()) fuel = home.resolve(fuel).normalize().toString();
-            String catalog=System.getProperty("claudectl.catalog","");
+            String catalog=System.getProperty("claudectl.catalog",local.getProperty("catalog", ""));
             if(!catalog.isBlank()) catalog=home.resolve(catalog).normalize().toString();
             var jobs=Arrays.asList(w[3].split("\\+"));
             String instance = UUID.randomUUID().toString();
             Process p = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                 "-Dwatch.instance=" + instance,
                 "-Xmx1200m", "-Dclaudectl.fast=true", "-Dclaudectl.booth=true", "-Dwatch.edition=" + edition,
+                "-Dclaudectl.batteryTrace=" + trace, "-Dclaudectl.industryTrace=" + trace, "-Dclaudectl.strategyTrace=" + trace,
                 "-Dclaudectl.localIndustry=" + library, "-Dclaudectl.localFuel=" + fuel, "-Dclaudectl.catalog=" + catalog,
                 "-Dclaudectl.localPlanning=" + (jobs.contains("econ") || jobs.contains("aura")),
                 "-Dclaudectl.processorPower=" + jobs.contains("power"),
@@ -99,9 +109,10 @@ public class Watch{
                 if(p.isAlive()) p.destroyForcibly();
                 continue;
             }
-            System.out.println("开好了  " + name + (w[3].contains("skip") ? "（跳波）" : "") + "   地址 127.0.0.1:" + w[0]);
+            System.out.println("开好了  " + name + (w[3].contains("skip") ? "（跳波）" : "") + "   地址 127.0.0.1:" + w[0]
+                + (autoSwarm ? "  自动协作" : ""));
         }
-        System.out.println("\n打开游戏，加入游戏，添加服务器，填上面的地址。\n/swarm it 自动调人数，/swarm 4 四人协作，/swarm 1 单人，/swarm 查看人数。换图和重开保留人数，关闭服务器后恢复默认单人。\n聊天里打 /speed 8 换挡（1 2 3 4 6 8 10 12 16 32 64），+ 和 - 可连发，++ 和 -- 跨两挡，+++ 和 --- 跨三挡，/speed 0 暂停，/to 20 快进到第 20 波。\n/maps 看有哪些图，/map 7 换到 7 号，/next 下一张，/again 重来。看到不对劲，鼠标指着按 P，再打一句话，每按一次 P 在「问题」文件夹里存一个文件，带截图。输了或赢了会自己换下一张。看够了关掉这个窗口就全停。");
+        System.out.println("\n打开游戏，加入游戏，添加服务器，填上面的地址。\n/swarm it 自动调人数，/swarm 4 四人协作，/swarm 1 单人，/swarm 查看人数。换图和重开按本包设置启动，自动协作会给真人留位。\n聊天里打 /speed 8 换挡（1 2 3 4 6 8 10 12 16 32 64），+ 和 - 可连发，++ 和 -- 跨两挡，+++ 和 --- 跨三挡，/speed 0 暂停，/to 20 快进到第 20 波。\n/maps 看有哪些图，/map 7 换到 7 号，/next 下一张，/again 重来。看到不对劲，鼠标指着按 P，再打一句话，每按一次 P 在「问题」文件夹里存一个文件，带截图。输了或赢了会自己换下一张。看够了关掉这个窗口就全停。");
         for(Process p : servers) p.waitFor();
     }
 

@@ -1,5 +1,15 @@
 # Mindustry Copilot · 游戏算法主线交接
 
+## 当前开发主线
+
+`gpt/bastion-defense` 已合流至 v160.9 开发构建 `c0a8935a`。观战、测试与反馈工具单独存档于 `deaa10fb`，共享的席位生命周期与 Swarm 一并接入 `ce677e05`。当前游戏算法提交 `b9447ae9`。协作 12 使用同一模组，自动协作、正常波次。没有更新稳定发行版。
+
+- 01 全局战略和 03 防御共用自然波次补防预测。工业按最晚回防余量复核开工，02 保留部分补产和硅启动调查。超速收益按重构厂实际工作情况估算。开发默认开启，实验可按[生产专题](docs/design/production.md)和[防御专题](docs/design/defense.md)逐项消融。
+- 优秀对照组固定为本地标签 `gpt/excellent-30w-1dcc87d5`。沉没码头 27001 默认开关，单人、28 人各一局守完 30 波，均无算法报错。此版统一火力余量，仍分别前瞻。相邻的共用预测版本另标 `gpt/reference-30w-c9310092`，其单人默认局有一次油料规划异常。不要用关闭新开关的当前包冒充历史构建。
+- `c0a8935a` 同条件默认组单人第 30 波失守，28 人第 29 波失守。保留工业提前启动的收益，继续追查玻璃实收和海侧射界。席位和种子相同也可能发生分歧，需重复对照。旧文第 10 节仅代表交接当时的分工。
+
+## 历史交接 · 工程预约阶段
+
 2026-12-27，本机 Windows。接手人是下一位 GPT 主代理。小亦要求本轮验证和分支存档后暂停，收到新对话里的开发指令再开始。**先看 [项目主文档](docs/design/architecture.md)，再看 [工程预约与验收](docs/design/engineering.md) 和本文。** 跟踪代码请锁定下列 Git 对象，工作树同时有另一条开发线。
 
 - GitHub 仓库 [chunxiaoyi/mindustry-copilot](https://github.com/chunxiaoyi/mindustry-copilot)，游戏开发分支 [gpt/bastion-defense](https://github.com/chunxiaoyi/mindustry-copilot/tree/gpt/bastion-defense)。本轮算法提交 `b42bf31e635e81217a1c580a7ce50486d6e69d32`，服务端算法构建 `5cdaa97c`，直接对照 `8a061cd` / `ee9fc873`。紧随其后的交接提交仅加本文，用下列命令查完整编号。项目父目录同名索引也存有交接时的提交号。
