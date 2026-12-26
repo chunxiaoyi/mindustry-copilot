@@ -22,25 +22,39 @@ final class OilSteam{
     private boolean loaded;
     private double retry;
     private EconGround inspected;
+    private Unit inspectedBy;
+
+    private static Unit pilot(){
+        Player seat=Seat.player;
+        return seat==null || seat.dead()?null:seat.unit();
+    }
     private final Seq<EconSite.Row> outlets=new Seq<>();
 
     /** Reuse just the validated, directly coupled pump and centrifuge from
      * a local fuel blueprint. The factory router provides the grid and belt.
      * Nothing is synthesized when the corresponding module isn't present. */
     void feedstock(EconSite.Dig dig){
-        if(dig.item!=Items.coal || Plan.available(Blocks.mechanicalPump)!=null ||
+        Unit owner=pilot();
+        if(owner==null || owner.team.core()==null || dig.item!=Items.coal || Plan.available(Blocks.mechanicalPump)!=null ||
             Plan.available(Blocks.coalCentrifuge)!=null || !Plan.pays(Blocks.coalCentrifuge,1)) return;
         if(!loaded) load();
         if(patterns.isEmpty()) return;
-        if(inspected!=dig.g){
-            inspected=dig.g;
+        if(inspected!=dig.g || inspectedBy!=owner){
+            inspected=null;
+            inspectedBy=null;
             outlets.clear();
-            findOutlets(dig);
+            CoreBuild origin=owner.team.core();
+            findOutlets(dig,owner,origin);
+            // A sliced survey can lose its pilot. Never publish or cache
+            // the old pilot's partial list for the replacement.
+            if(pilot()!=owner || owner.team.core()!=origin) return;
+            inspected=dig.g;
+            inspectedBy=owner;
         }
         dig.rows.addAll(outlets);
     }
 
-    private void findOutlets(EconSite.Dig dig){
+    private void findOutlets(EconSite.Dig dig,Unit owner,CoreBuild core){
         var g=dig.g;
         var offsets=new IntSet();
         for(var s:patterns){
@@ -54,13 +68,13 @@ final class OilSteam{
             int k=g.liquids.get(j);
             if(world.tile(k%g.w,k/g.w).floor().liquidDrop==Liquids.oil) oil.add(k);
         }
-        var core=Seat.player.team().core();
         oil.sort(k->core.dst2(world.tile(k%g.w,k/g.w)));
         var machine=(GenericCrafter)Blocks.coalCentrifuge;
         float rate=EconRate.of(machine,1,null,0,false).item[Items.coal.id];
         if(!(rate>0)) return;
         for(int i=0;i<Math.min(128,oil.size);i++){
             Slice.breathe();
+            if(pilot()!=owner || owner.team.core()!=core) return;
             int pos=oil.get(i), x=pos%g.w, y=pos/g.w;
             var pump=new BuildPlan(x,y,0,Blocks.mechanicalPump);
             if(!enough(world.tile(x,y),Liquids.oil,machine) || !isolated(pump) || !fits(pump,new Seq<>())) continue;
@@ -147,12 +161,14 @@ final class OilSteam{
             t.floor().liquidMultiplier*((Pump)Blocks.mechanicalPump).pumpAmount*60f>=Print.drinks(consumer,fluid);
     }
 
-    private static boolean isolated(BuildPlan p){
-        for(BuildPlan queued:Seat.player.unit().plans)
+    static boolean isolated(BuildPlan p){
+        var unit=pilot();
+        if(unit==null) return false;
+        for(BuildPlan queued:unit.plans)
             if(!queued.breaking && queued.block!=null && queued.block.hasLiquids && touches(queued,p)) return false;
         for(Point2 e:Edges.getEdges(p.block.size)){
             Building b=world.build(p.x+e.x,p.y+e.y);
-            if(b!=null && b.team==Seat.player.team() && b.block.hasLiquids) return false;
+            if(b!=null && b.team==unit.team && b.block.hasLiquids) return false;
         }
         return true;
     }
@@ -222,7 +238,8 @@ final class OilSteam{
 
     // Evaluate the power blueprint without any demand for a unit factory.
     Seq<BuildPlan> station(CoreBuild c){
-        if(!state.rules.schematicsAllowed || state.rules.solarMultiplier*(1+Attribute.light.env()-
+        Unit owner=pilot();
+        if(owner==null || c==null || !c.isValid() || owner.team!=c.team || !state.rules.schematicsAllowed || state.rules.solarMultiplier*(1+Attribute.light.env()-
             (state.rules.lighting?state.rules.ambientLight.a:0))<0.35f || !Plan.pays(Blocks.coalCentrifuge,1)) return null;
         if(state.tick<retry) return null;
         if(!loaded) load();
@@ -240,6 +257,7 @@ final class OilSteam{
         ObjectSet<Site> checked=new ObjectSet<>();
         for(Schematic s:patterns){
             Slice.breathe();
+            if(pilot()!=owner || !c.isValid() || c.team!=owner.team) return null;
             var cent=s.tiles.find(a->a.block==Blocks.coalCentrifuge);
             var intake=s.tiles.find(a->a.block==Blocks.mechanicalPump &&
                 touches(new BuildPlan(cent.x,cent.y,0,cent.block),new BuildPlan(a.x,a.y,0,a.block)));

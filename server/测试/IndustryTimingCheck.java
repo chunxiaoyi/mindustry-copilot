@@ -9,10 +9,10 @@ import static claudectl.DepotCheck.*;
 public final class IndustryTimingCheck{
     static void switches(){
         String[] keys={"investmentA","deliveryB","batteryC","supplyD","firstSupply","factoryAccess",
-            "industrialWindow","partialSupply","siliconStart"};
+            "industrialWindow","partialSupply","siliconStart","reconstructorDuty"};
         boolean[] actual={GunInvestment.enabled,EconStep.Make.deliveryEnabled,AmmoDemand.enabled,
             AmmoEndurance.enabled,SupplyPlan.early,IntakeReserve.enabled,IndustryWindow.enabled,
-            SupplyRelief.enabled,SiliconStart.enabled};
+            SupplyRelief.enabled,SiliconStart.enabled,AuraWorth.reconstructorDuty};
         for(int i=0;i<keys.length;i++){
             String value=System.getProperty("claudectl."+keys[i]);
             expect(actual[i]==(value==null || Boolean.parseBoolean(value)),keys[i]);

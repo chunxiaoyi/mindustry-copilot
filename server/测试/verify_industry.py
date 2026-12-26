@@ -43,7 +43,7 @@ def main():
                   "RuinCoverageCheck": [], "WallRuinCheck": [], "HeavyRuinCheck": [],
                   "DefenseSupplyCheck": [], "DefenseSafetyCheck": [], "DefenseAssessmentCheck": [],
                   "FireBudgetCheck": [], "LegacySurveyCheck": [], "NavalExposureCheck": [],
-                  "StrategyWindowCheck": [], "IndustryTimingCheck": [], "GunInvestmentCheck": [], "AmmoEnduranceCheck": [], "DeliveryRetryCheck": [],
+                  "FuelSeatCheck": [], "AuraDutyCheck": [], "StrategyWindowCheck": [], "IndustryTimingCheck": [], "GunInvestmentCheck": [], "AmmoEnduranceCheck": [], "DeliveryRetryCheck": [],
                   "ProductionBudgetCheck": [], "ProductionLedgerCheck": [], "ProductionLoadCheck": [],
                   "ElectricPostCheck": [], "TerritoryCheck": [], "SpawnContainmentCheck": [],
                   "HaulDemandCheck": [], "FlightCheck": [], "UnitDirectorCheck": [],
@@ -95,11 +95,11 @@ def main():
             print(name, flush=True)
             switches = {"OilCommissionCheck": "richOpening", "FlightCheck": "haltFlight",
                         "BuilderCommissionCheck": "builderHighStock", "BoothTraceCheck": "booth",
-                        "DeliveryRetryCheck": "deliveryB", "AmmoEnduranceCheck": "supplyD"}
+                        "AuraDutyCheck": "reconstructorDuty", "DeliveryRetryCheck": "deliveryB", "AmmoEnduranceCheck": "supplyD"}
             if name == "IndustryTimingCheck":
                 # New JVM per switch. An unset property must exercise development defaults.
                 for disable in ("", "investmentA", "deliveryB", "batteryC", "supplyD",
-                                "firstSupply", "factoryAccess", "industrialWindow", "partialSupply", "siliconStart"):
+                                "firstSupply", "factoryAccess", "industrialWindow", "partialSupply", "siliconStart", "reconstructorDuty"):
                     work = Path(folder) / (name+"-"+(disable or "default"))
                     work.mkdir()
                     override = ["-Dclaudectl." + disable + "=false"] if disable else []

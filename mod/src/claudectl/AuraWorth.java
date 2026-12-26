@@ -297,8 +297,13 @@ class AuraWorth{
         return Mathf.clamp(2f * (1f - core.items.get(i) / (float)Math.max(1, core.getMaximumAccepted(i))), 0.1f, 1f);
     }
 
+    static final boolean reconstructorDuty=Boolean.parseBoolean(System.getProperty("claudectl.reconstructorDuty","true"));
+
     /** share of the time it works; speeding up a machine that waits for input or can't get rid of its goods gives nothing */
     static float busy(Building b){
+        // Watch deliberately excludes an empty reconstructor from fault
+        // alerts. That is not evidence of productive work for an overdrive.
+        if(reconstructorDuty && b instanceof Reconstructor.ReconstructorBuild r && r.payload==null) return 0f;
         //a pump never says that it waits, but one that stays full pumps more than anybody drinks
         if(b instanceof Pump.PumpBuild && b.liquids != null) return b.efficiency <= 0.01f ? 0f : Mathf.clamp((1f - b.liquids.currentAmount() / b.block.liquidCapacity) * 4f, 0.1f, 1f);
         float s = Watch.share(b);
