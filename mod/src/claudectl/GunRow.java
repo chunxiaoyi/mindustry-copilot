@@ -343,10 +343,13 @@ class GunRow{
             if(l.isEmpty()) return null;
             Front f = new Front(l);
             f.bank = (n.kinds & 1) == 0;
+            if(f.bank && !n.approach.isEmpty()) f.approach = n;
             return f;
         }
 
         boolean bank;
+        @Nullable Neck approach;
+        @Nullable ItemTurret gun;
 
         /** The part of it that is within reach from there, 0 to 1. */
         float worth(float gx, float gy, float range){
@@ -372,7 +375,9 @@ class GunRow{
             Tile at = world.tile(n.px, n.py);
             int there = all.count(b -> b.neck == n && b.size == size);
             if(at == null || there >= rows(n, core) || best != null && there >= few) continue;
-            GunRow b = site(size, core, Seq.with(at), n.x - n.px, n.y - n.py, cover ? Front.of(n) : null, t.range / tilesize - 1);
+            Front f = cover ? Front.of(n) : null;
+            if(f != null) f.gun = t;
+            GunRow b = site(size, core, Seq.with(at), n.x - n.px, n.y - n.py, f, t.range / tilesize - 1);
             if(b == null) continue;
             b.neck = n;
             best = b;
@@ -390,6 +395,7 @@ class GunRow{
     private static @Nullable GunRow site(int size, CoreBuild core, Seq<Tile> doors, float outx, float outy, @Nullable Front front, float range){
         int per = period(size), w = world.width(), h = world.height();
         IntIntMap known = new IntIntMap();
+        Screen screen = front != null && front.approach != null ? new Screen(core) : null;
         GunRow best = null;
         float value = 0;
         for(Tile g : doors){
@@ -429,10 +435,17 @@ class GunRow{
                     if(sees <= 0.2f) continue;
                     //what counts is who stands before the wall within reach of it; a long one has room for more guns
                     float u = 12f * sees + (side == 0 ? 0.4f : 0.2f) * n - (side == 0 ? 0f : 3f) - tight * 0.6f - 0.25f * ore - 0.03f * Mathf.dst(cx, cy, core.tile.x, core.tile.y) - 4f * there + 20f;
-                    if(u > value){
+                    if(u <= value) continue;
+                    GunRow row = new GunRow(cx, cy, d, size, n);
+                    row.side = side == 0 ? 0 : side == 1 ? 1 : -1;
+                    if(screen != null){
+                        int breaks = screen.solve(row, front.approach, null);
+                        // A viable alternative nearby wins. Never sacrifice an entire firing arc for a wall.
+                        if(breaks > 0) u -= Math.min(8f, 2f + 14f * breaks / n);
+                    }
+                    if(u > value && (screen == null || front.gun == null || row.buildable(front.gun))){
                         value = u;
-                        best = new GunRow(cx, cy, d, size, n);
-                        best.side = side == 0 ? 0 : side == 1 ? 1 : -1;
+                        best = row;
                     }
                     continue;
                 }
@@ -444,6 +457,16 @@ class GunRow{
             }
         }
         return best;
+    }
+
+    boolean buildable(ItemTurret gun){
+        if(gun.size != size || Plan.whyNot(Blocks.conveyor,tx(-1,0),ty(-1,0),d,null) != null) return false;
+        for(int a = 0; a < length; a++){
+            BuildPlan p = lane(a);
+            if(Plan.whyNot(p.block,p.x,p.y,p.rotation,null) != null) return false;
+        }
+        for(int[] slot : slots()) if(Plan.whyNot(gun,slot[0],slot[1],0,null) != null) return false;
+        return true;
     }
 
     private static boolean open(int x, int y, CoreBuild core, IntIntMap known, int w, int h){
@@ -481,6 +504,7 @@ class GunRow{
         Neck to = out && aim != null && Neck.all(core).contains(aim) ? aim : null;
         GunRow b = to == null ? null : all.find(o -> o.suits(t) && o.neck == to && o.free(t).any());
         Front front = cover && to != null ? Front.of(to) : null;
+        if(front != null) front.gun = t;
         float reach = 0;
         if(front != null){
             b = null;
@@ -588,54 +612,100 @@ class GunRow{
         return l;
     }
 
-    /** A short screen between a flank battery and its approach. Bend towards the guns around deep water.
-     * Reuse existing wall and leave ore, other reservations, the delivery lane and the row ends untouched. */
+    /** A narrow strip of three legal depths along a battery. Each column has one cell per
+     * depth plus an emergency gap. A turn must include the elbow, not just touch diagonally.
+     * Solve the same strip before committing the site and again when ordering actual walls. */
+    static final class Screen{
+        private final IntIntMap tiles = new IntIntMap();
+        private final Block wall;
+        private final int[] cost = new int[4 * most], prev = new int[4 * most], masks = new int[most];
+        static final int gap = 3, broken = 128, missing = 256;
+        Screen(CoreBuild core){
+            wall = wallOf(core);
+        }
+
+        private int cell(int x, int y){
+            Tile t = world.tile(x,y);
+            if(t == null) return 0;
+            int key = t.pos(), known = tiles.get(key,-1);
+            if(known >= 0) return known;
+            // 0 blocked, 1 reusable, 2 new, 3 ordinary sand. Avoid covering deposits or a thermal vent.
+            int v = 0;
+            if(t.build != null){
+                if(t.team() == player.team() && t.block() instanceof mindustry.world.blocks.defense.Wall) v = 1;
+            }else if(!t.floor().isDeep() && (t.drop() == null || t.drop() == Items.sand && t.floor() == Blocks.sand)
+                && t.floor().attributes.get(mindustry.world.meta.Attribute.heat) <= 0
+                && Plan.whyNot(wall,x,y,0,null) == null) v = t.drop() == null ? 2 : 3;
+            tiles.put(key,v);
+            return v;
+        }
+
+        /** Number of exposed or disconnected columns. Optional output contains only missing pieces. */
+        int solve(GunRow row, Neck neck, @Nullable Seq<BuildPlan> out){
+            int px = Geometry.d4x((row.d+1)%4), py = Geometry.d4y((row.d+1)%4), mid = row.length / 2;
+            int sign = (neck.x-row.tx(mid,0))*px + (neck.y-row.ty(mid,0))*py >= 0 ? 1 : -1;
+            int edge = (sign * row.side < 0 ? 0 : row.size) + 1;
+            int end = -1;
+            for(int a = 0; a < row.length; a++){
+                masks[a] = 0;
+                end = a*4 + gap;
+                for(int r = 0; r <= gap; r++){
+                    int i = a*4 + r;
+                    cost[i] = 1_000_000;
+                    int off = sign * (edge+r);
+                    int tile = r == gap ? -1 : cell(row.tx(a,off),row.ty(a,off));
+                    if(tile == 0) continue;
+                    if(r != gap) masks[a] |= 1<<r;
+                    int add = r == gap ? missing : tile-1;
+                    if(a == 0){
+                        cost[i] = add;
+                        continue;
+                    }
+                    for(int s = 0; s <= gap; s++){
+                        int score = cost[i-r-4+s] + add;
+                        if(s != gap && r != gap && s != r){
+                            int lo = Math.min(s,r), hi = Math.max(s,r);
+                            int mask = (2<<hi) - (1<<lo);
+                            boolean elbow = (masks[a-1]&mask) == mask || (masks[a]&mask) == mask;
+                            score += elbow ? (hi-lo)*2 : broken;
+                        }
+                        if(score < cost[i]){
+                            cost[i] = score;
+                            prev[i] = s;
+                        }
+                    }
+                }
+                for(int i = a*4+2; i >= a*4; i--) if(cost[i] < cost[end]) end = i;
+            }
+            int units = cost[end]/broken;
+            if(out == null) return units;
+            int r = end%4;
+            for(int a = row.length-1; a >= 0; a--){
+                int s = prev[a*4+r];
+                if(r != gap){
+                    emit(row,a,sign*(edge+r),out);
+                    if(a > 0 && s != gap && s != r){
+                        int lo = Math.min(s,r), hi = Math.max(s,r), mask = (2<<hi) - (1<<lo);
+                        int bend = (masks[a]&mask) == mask ? a : a-1;
+                        if((masks[bend]&mask) == mask) for(int k = lo; k <= hi; k++) emit(row,bend,sign*(edge+k),out);
+                    }
+                }
+                r = s;
+            }
+            out.reverse();
+            return units;
+        }
+
+        private void emit(GunRow row, int a, int c, Seq<BuildPlan> plans){
+            int x = row.tx(a,c), y = row.ty(a,c);
+            if(world.build(x,y) == null && !plans.contains(p -> p.x == x && p.y == y)) plans.add(new BuildPlan(x,y,0,wall));
+        }
+    }
+
     private Seq<BuildPlan> screen(CoreBuild core){
         Seq<BuildPlan> plans = new Seq<>();
-        int px = Geometry.d4x((d + 1) % 4), py = Geometry.d4y((d + 1) % 4);
-        int mid = length / 2;
-        int sign = (neck.x - tx(mid, 0)) * px + (neck.y - ty(mid, 0)) * py >= 0 ? 1 : -1;
-        int edge = (sign * side < 0 ? 0 : size) + 1;
-        Block k = wallOf(core);
-        int last = -1;
-        for(int a = 0; a < length; a++){
-            int here = -1;
-            for(int r = edge + 2; r >= edge; r--){
-                int x = tx(a, sign * r), y = ty(a, sign * r);
-                if(!surface(k, x, y)) continue;
-                if(last != -1 && !bend(k, a, sign, last, r)) continue;
-                here = r;
-                break;
-            }
-            if(here >= 0){
-                if(last < 0) last = here;
-                for(int r = Math.min(last, here); r <= Math.max(last, here); r++){
-                    int at = here < last ? a - 1 : a;
-                    int x = tx(at, sign * r), y = ty(at, sign * r);
-                    if(world.build(x, y) == null && !plans.contains(p -> p.x == x && p.y == y)) plans.add(new BuildPlan(x, y, 0, k));
-                }
-                if(here < last){
-                    int x = tx(a, sign * here), y = ty(a, sign * here);
-                    if(world.build(x, y) == null) plans.add(new BuildPlan(x, y, 0, k));
-                }
-            }
-            last = here;
-        }
+        new Screen(core).solve(this,neck,plans);
         return plans;
-    }
-
-    private boolean bend(Block k, int a, int sign, int last, int here){
-        int at = here < last ? a - 1 : a;
-        for(int r = Math.min(last, here); r <= Math.max(last, here); r++)
-            if(!surface(k, tx(at, sign * r), ty(at, sign * r))) return false;
-        return true;
-    }
-
-    private boolean surface(Block k, int x, int y){
-        Tile t = world.tile(x, y);
-        if(t == null || t.floor().isDeep()) return false;
-        if(t.build != null) return t.build.team == player.team() && t.block() instanceof mindustry.world.blocks.defense.Wall;
-        return t.drop() == null && Plan.whyNot(k, x, y, 0, null) == null;
     }
 
     /** Asks as whoever this ground is kept for. */
@@ -664,7 +734,14 @@ class GunRow{
         for(int[] s : at) far = Math.max(far, s[2]);
         if(item != null) lay(far, l);
         //two or three walls and the gun behind them, then the next such piece: each of them holds by itself
-        Seq<BuildPlan> wall = wall().reverse();
+        Seq<BuildPlan> wall = wall();
+        // Build the short stretch in front of the guns we can buy right now.
+        if(neck != null && (neck.kinds & 1) == 0 && at.any()) wall.sort(p -> {
+            int nearest = Integer.MAX_VALUE;
+            for(int[] s : at) nearest = Math.min(nearest, Math.abs(p.x-s[0]) + Math.abs(p.y-s[1]));
+            return nearest;
+        });
+        wall.reverse();
         for(int[] s : at){
             for(int k = 0; k < 3 && wall.any(); k++) l.add(wall.pop());
             l.add(new BuildPlan(s[0], s[1], 0, t));

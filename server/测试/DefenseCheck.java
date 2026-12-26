@@ -111,6 +111,48 @@ public class DefenseCheck{
         expect(w.contains(p -> p.x == 25 && p.y == 34) && w.contains(p -> p.x == 27 && p.y == 34), "connected bends");
         put(Blocks.copperWall, 26, 34);
         expect(!row.wall().contains(p -> p.x == 26 && p.y == 34), "reuse the wall already there");
+        var core = us.core();
+        expect(row.buildable((ItemTurret)Blocks.salvo), "footprint plus feed can be built");
+        expect(new GunRow.Screen(core).solve(row,n,null) == 0, "bent wall has no gap");
+        world.tile(28,33).setFloor(Blocks.deepwater.asFloor());
+        world.tile(28,34).setFloor(Blocks.deepwater.asFloor());
+        var planning = new GunRow.Screen(core);
+        expect(planning.solve(row,n,null) > 0, "deep channel and ore make this position unprotectable");
+        GunRow inland = new GunRow(24,29,0,2,6);
+        expect(inland.buildable((ItemTurret)Blocks.salvo) && planning.solve(inland,n,null) == 0, "one tile back allows a screen");
+        world.tile(23,29).setFloor(Blocks.deepwater.asFloor());
+        expect(!inland.buildable((ItemTurret)Blocks.salvo), "inlet must be legal too");
+        world.tile(23,29).setFloor(Blocks.stone.asFloor());
+        world.tile(25,31).setFloor(Blocks.deepwater.asFloor());
+        expect(!inland.buildable((ItemTurret)Blocks.salvo), "check the whole multi-tile gun");
+        world.tile(26,34).setAir();
+        world.tile(28,35).setOverlay(Blocks.air);
+        // Exhaust every 4x3 patch of deep water between two open ends. Flood fill
+        // is independent of the planner and requires real edge contact at every turn.
+        for(int mask = 0; mask < 4096; mask++){
+            int land = 7 | (7 << 15) | (mask << 3);
+            for(int i = 0; i < 12; i++) world.tile(25+i/3,33+i%3).setFloor(
+                ((mask & (1<<i)) == 0 ? Blocks.deepwater : Blocks.stone).asFloor());
+            var test = new GunRow.Screen(core);
+            Seq<BuildPlan> planned = new Seq<>();
+            boolean covered = test.solve(row,n,planned) == 0;
+            int built = 0;
+            for(BuildPlan p : planned){
+                int bit = 1 << ((p.x-24)*3 + p.y-33);
+                expect((land & bit) != 0 && (built & bit) == 0, "no water or duplicate tile in "+mask);
+                built |= bit;
+            }
+            expect(covered == across(land) && covered == across(built), "wall feasibility versus flood fill "+mask);
+        }
+    }
+
+    static boolean across(int bits){
+        int reached = bits & 7, before;
+        do{
+            before = reached;
+            reached |= bits & ((before << 3) | (before >>> 3) | ((before & 0x1b6db) << 1) | ((before & 0x36db6) >>> 1));
+        }while(before != reached);
+        return (reached & (7 << 15)) != 0;
     }
 
     static void escort(ItemTurret.ItemTurretBuild gun){
