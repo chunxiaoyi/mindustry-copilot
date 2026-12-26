@@ -17,13 +17,20 @@ public class Gate{
     private static final LongSeq used = new LongSeq();
     private static final Seq<Runnable> later = new Seq<>();
 
+    /** A bench that plays faster than the clock counts the seconds of the game, or everything done by hand would starve there. */
+    private static final boolean fast = Boolean.getBoolean("claudectl.fast");
+
+    private static long now(){
+        return fast ? (long)(state.tick * 1000 / 60) : Time.millis();
+    }
+
     static void reset(){
         used.clear();
         later.clear();
     }
 
     private static int recent(){
-        long from = Time.millis() - window;
+        long from = now() - window;
         while(used.size > 0 && used.get(0) < from) used.removeIndex(0);
         return used.size;
     }
@@ -31,9 +38,9 @@ public class Gate{
     /** Asks for one interaction and counts it. @param urgent may use what is kept back for people's orders and emergencies */
     public static boolean pass(boolean urgent){
         if(!net.client()) return true;
-        int most = Time.millis() < tight ? limit / 2 : limit;
+        int most = now() < tight ? limit / 2 : limit;
         if(recent() >= most - (urgent ? 0 : kept)) return false;
-        used.add(Time.millis());
+        used.add(now());
         return true;
     }
 
@@ -45,7 +52,7 @@ public class Gate{
 
     /** The server said that it was too much; its limit may be lower than the usual one. */
     static void slower(){
-        tight = Time.millis() + 60000;
+        tight = now() + 60000;
         Auto.log("gate", "the server says we are too quick", "half as many interactions for a minute");
     }
 

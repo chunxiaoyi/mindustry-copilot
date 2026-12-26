@@ -1,0 +1,85 @@
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.util.*;
+import java.util.zip.*;
+
+/** Starts the 160.9 servers that 对局.txt names, each of them can go to every map of 地图.txt (/map 7 in the chat), for people to join and watch. In the chat: /speed 8 changes gear, /to 20 runs ahead to wave 20. Closing the window stops them. */
+public class Watch{
+    public static void main(String[] a) throws Exception{
+        Path home = Path.of("").toAbsolutePath(), jar = home.resolve("server-release.jar"), mod;
+        try(var l = Files.list(home)){ mod = l.filter(p -> p.getFileName().toString().matches("claude-control.*\\.jar")).findFirst().orElseThrow(); }
+        List<Process> all = Collections.synchronizedList(new ArrayList<>());
+        Path notes = home.resolve("问题");
+        Files.createDirectories(notes);
+        pictures(home, notes, all);
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> all.forEach(Process::destroyForcibly)));
+        for(String line : Files.readAllLines(home.resolve("对局.txt"), StandardCharsets.UTF_8)){
+            line = line.replace("\uFEFF", "").trim();
+            if(line.isEmpty() || line.startsWith("#")) continue;
+            String[] w = line.split("\\s+");
+            try(var probe = new java.net.Socket("127.0.0.1", Integer.parseInt(w[0]))){
+                System.out.println("端口 " + w[0] + " 还被旧的观战窗口占着，这一场没开。关掉旧窗口再点一次开看。");
+                continue;
+            }catch(IOException free){
+                //nobody listens there
+            }
+            Path d = home.resolve("运行").resolve(w[0]), bench = d.resolve("config/claude-control/bench");
+            Files.createDirectories(d.resolve("config/mods")); Files.createDirectories(d.resolve("config/maps")); Files.createDirectories(bench);
+            Files.copy(mod, d.resolve("config/mods/claude-control.jar"), StandardCopyOption.REPLACE_EXISTING);
+            List<String[]> maps = new ArrayList<>();
+            for(String l : Files.readAllLines(home.resolve("地图.txt"), StandardCharsets.UTF_8)) if(!(l = l.replace("\uFEFF", "").trim()).isEmpty() && !l.startsWith("#")) maps.add(l.split("\\s*\\|\\s*"));
+            Files.copy(home.resolve("地图.txt"), d.resolve("maps.txt"), StandardCopyOption.REPLACE_EXISTING);
+            StringBuilder list = new StringBuilder();
+            int first = 0;
+            for(int i = 0; i < maps.size(); i++){
+                String[] m = maps.get(i);
+                if(m[0].equals(w[1])) first = i;
+                list.append("map ").append(m[2]).append(" survival 70 ").append(w[3]).append(" win=30\n");
+                if(!m[3].equals("-")) try(ZipFile z = new ZipFile(jar.toFile()); InputStream in = z.getInputStream(z.getEntry("maps/serpulo/" + m[3] + ".msav"))){ Files.copy(in, d.resolve("config/maps/" + m[3] + ".msav"), StandardCopyOption.REPLACE_EXISTING); }
+            }
+            String name = maps.get(first)[1];
+            Files.writeString(bench.resolve("list.txt"), list.toString());
+            Files.writeString(bench.resolve("state"), "round=" + w[2] + "\nnext=" + first + "\n");
+            Path out = d.resolve("out.log");
+            Process p = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-Xmx1200m", "-Dclaudectl.fast=true", "-Dclaudectl.booth=true", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", home + File.pathSeparator + jar, "WatchServer")
+                .directory(d.toFile()).redirectErrorStream(true).redirectOutput(out.toFile()).start();
+            all.add(p);
+            for(int i = 0; i < 240 && p.isAlive() && !new String(Files.readAllBytes(out), StandardCharsets.UTF_8).contains("Server loaded"); i++) Thread.sleep(250);
+            Writer in = new OutputStreamWriter(p.getOutputStream(), StandardCharsets.UTF_8);
+            in.write("config port " + w[0] + "\nconfig name " + home.getFileName() + " " + name + (w[3].contains("skip") ? " 跳波" : "") + "\n"); in.flush();
+            Thread.sleep(500);
+            in.write("claude bench on\n"); in.flush();
+            System.out.println((p.isAlive() && !new String(Files.readAllBytes(out), StandardCharsets.UTF_8).contains("Port " + w[0] + " already in use") ? "开好了  " : "没起来  ") + name + (w[3].contains("skip") ? "（跳波）" : "") + "   地址 127.0.0.1:" + w[0]);
+        }
+        System.out.println("\n打开游戏，加入游戏，添加服务器，填上面的地址。\n聊天里打 /speed 8 换挡（1 2 4 8 16 32 64），+ 和 - 升降一挡，/speed 0 暂停，/to 20 快进到第 20 波。\n换图：/maps 看有哪些，/map 7 换到 7 号，/next 下一张，/again 重来。看到不对劲，鼠标指着按 P，再打一句话，每按一次 P 在「问题」文件夹里存一个文件，带截图。输了或赢了会自己换下一张。看够了关掉这个窗口就全停。");
+        for(Process p : List.copyOf(all)) if(!p.info().command().orElse("").toLowerCase().contains("powershell")) p.waitFor();
+    }
+
+    /** A picture of the game's window for every note, taken by Windows itself. Only when the game is the window in front, nothing else of the screen. */
+    static void pictures(Path home, Path notes, List<Process> all){
+        Thread t = new Thread(() -> {
+            try{
+                String[] by = System.getProperty("watch.shot", "powershell -NoProfile -ExecutionPolicy Bypass -File ..\\shot.ps1").split(" ");
+                Process p = new ProcessBuilder(by).directory(notes.toFile()).redirectErrorStream(true).redirectOutput(home.resolve("截图.log").toFile()).start();
+                all.add(p);
+                Writer in = new OutputStreamWriter(p.getOutputStream(), StandardCharsets.US_ASCII);
+                while(p.isAlive()){
+                    try(var l = Files.newDirectoryStream(notes, "*.shot")){
+                        for(Path f : l){
+                            in.write(f.getFileName().toString().replace(".shot", ".png") + "\n");
+                            in.flush();
+                            Files.deleteIfExists(f);
+                        }
+                    }
+                    Thread.sleep(40);
+                }
+                System.out.println("截图程序没跑起来，问题照样能记，只是没有图。原因在 截图.log 里。");
+            }catch(Exception e){
+                System.out.println("截图用不了（" + e.getMessage() + "），问题照样能记，只是没有图。");
+            }
+        });
+        t.setDaemon(true);
+        t.start();
+    }
+}

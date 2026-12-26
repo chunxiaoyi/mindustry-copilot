@@ -58,6 +58,13 @@ public class Seat{
     static void sit0(){
         if(player != null) return;
         player = Player.create();
+        //the game allows two deliveries a second by the clock on the wall; a bench that plays faster than that keeps to the pause of the rules in game time
+        if(Boolean.getBoolean("claudectl.fast")) player.itemDepositRate = new Ratekeeper(){
+            @Override
+            public boolean allow(long spacing, int cap){
+                return true;
+            }
+        };
         player.name = "Claude";
         player.color.set(Color.valueOf("d97757"));
         player.locale = "zh_CN";

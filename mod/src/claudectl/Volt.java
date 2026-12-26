@@ -402,7 +402,8 @@ public class Volt{
 
     /** Places for nodes are looked at on a coarse net, a laser is long enough to find another one a tile further. */
     private @Nullable Way way(Seq<Unit> left, int home, Block k){
-        if(Plan.available(k) != null || !(k instanceof PowerNode n)) return null;
+        //a node that the core can't pay leaves the machine dark for good
+        if(Plan.available(k) != null || !(k instanceof PowerNode n) || !Plan.pays(k, 1)) return null;
         float reach = n.laserRange;
         int step = reach > 10 ? 2 : 1, room = (int)(reach > 10 ? 60 : 25);
         //the part of the map between what needs power and the nearest bits of the grid

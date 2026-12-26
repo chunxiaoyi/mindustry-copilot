@@ -219,6 +219,7 @@ public class Ctl{
     static void init(){
         Auto.init();
         Role.listen();
+        Shelled.listen();
         Deed.init();
         Wire.init();
         Lessons.init();
@@ -227,6 +228,7 @@ public class Ctl{
         Auto.add(new Hold());
         Auto.add(new Firewatch());
         Auto.add(new Crew());
+        Auto.add(new Hands());
         Steward st = new Steward();
         Steward.init(st);
         Auto.add(st);
@@ -237,6 +239,8 @@ public class Ctl{
         Auto.add(new Aim());
         Auto.add(new Ammo());
         Auto.add(new Miners());
+        Auto.add(new Shed());
+        Auto.add(new Guard());
         Time.setDeltaProvider(() -> {
             if(running && !live) return 1f;
             float r = Core.graphics.getDeltaTime() * 60f;

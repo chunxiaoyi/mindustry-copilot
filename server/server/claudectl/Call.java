@@ -52,6 +52,10 @@ public class Call extends mindustry.gen.Call{
         ask(() -> mindustry.gen.Call.transferInventory(p, b));
     }
 
+    public static void unitControl(Player p, Unit u){
+        ask(() -> mindustry.gen.Call.unitControl(p, u));
+    }
+
     public static void unitClear(Player p){
         ask(() -> mindustry.gen.Call.unitClear(p));
     }

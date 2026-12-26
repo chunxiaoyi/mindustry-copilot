@@ -100,7 +100,7 @@ public class Track{
         w = g.w;
         h = g.h;
         Block b = Plan.bridgeOf(belt);
-        bridge = b instanceof ItemBridge && Plan.available(b) == null ? b : null;
+        bridge = b instanceof ItemBridge && Plan.available(b) == null && Plan.pays(b, 2) ? b : null;
         range = bridge instanceof ItemBridge i ? i.range : 0;
         land = g.land();
         bend = land != null ? Land.bend : 0.2f;
@@ -122,7 +122,9 @@ public class Track{
         Block[] l = fluid ? new Block[]{Blocks.pulseConduit, Blocks.conduit} : rate > 0 && rate <= 4.5f ? new Block[]{Blocks.conveyor, Blocks.titaniumConveyor} : new Block[]{Blocks.titaniumConveyor, Blocks.conveyor};
         var core = player.team().core();
         for(Block b : l) if(Plan.available(b) == null && (state.rules.infiniteResources || core == null || !Structs.contains(b.requirements, s -> core.items.get(s.item) < s.amount * 60))) return b;
-        for(Block b : l) if(Plan.available(b) == null) return b;
+        //none of them in plenty: rather the one whose material is there at all
+        for(Block b : l) if(Plan.available(b) == null && Plan.pays(b, 1)) return b;
+        for(int i = l.length - 1; i >= 0; i--) if(Plan.available(l[i]) == null) return l[i];
         throw new CmdError(Plan.available(l[1]));
     }
 

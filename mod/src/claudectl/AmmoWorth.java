@@ -56,7 +56,7 @@ public class AmmoWorth{
     /** What comes next as far as the rules tell: the coming waves and the enemies that are here already. Empty when nothing is known. */
     public static ObjectIntMap<UnitType> foes(Team team, int waves){
         ObjectIntMap<UnitType> l = new ObjectIntMap<>();
-        if(Vars.state.rules.waves) for(int w = Vars.state.wave; w < Vars.state.wave + waves; w++) for(SpawnGroup g : Vars.state.rules.spawns){
+        if(Vars.state.rules.waves) for(int w = Vars.state.wave; w < Vars.state.wave + waves; w++) for(SpawnGroup g : Broods.all()){
             int n = g.getSpawned(w);
             if(n > 0) l.increment(g.type, 0, n);
         }

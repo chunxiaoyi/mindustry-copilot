@@ -8,6 +8,8 @@ import arc.util.*;
 import mindustry.game.*;
 import mindustry.game.EventType.*;
 import mindustry.gen.*;
+import mindustry.type.Item;
+import mindustry.world.blocks.storage.CoreBlock;
 import mindustry.io.*;
 import mindustry.core.GameState.*;
 import mindustry.maps.Map;
@@ -329,6 +331,8 @@ public class Bench{
                 state.set(State.playing);
             }else{
                 Map m = maps.all().find(x -> x.plainName().replace('_', ' ').equalsIgnoreCase(e.name));
+                //a map somebody made may have any name, its file is called what the list says
+                if(m == null) m = maps.all().find(x -> x.file.nameWithoutExtension().replace('_', ' ').equalsIgnoreCase(e.name));
                 if(m == null) throw new IllegalArgumentException("no map called " + e.name);
                 ServerControl.instance.lastMode = e.mode;
                 world.loadMap(m, m.applyRules(e.mode));
@@ -360,7 +364,11 @@ public class Bench{
     /** all · none · all-a-b · a+b */
     private static void play(String with){
         Seq<String> less = new Seq<>(), only = null;
-        if(with.startsWith("all")) less.addAll(with.substring(3).split("-"));
+        if(with.startsWith("all")){
+            less.addAll(with.substring(3).split("-"));
+            //calling waves early is another game, it is played only where somebody asks for it
+            less.add("skip");
+        }
         else only = with.equals("none") ? new Seq<>() : Seq.with(with.split("\\+"));
         for(Algo a : Auto.algos){
             a.on = only == null ? !less.contains(a.name) && !Unfit.names.contains(a.name) : only.contains(a.name) && !Unfit.names.contains(a.name);
@@ -372,6 +380,7 @@ public class Bench{
 
     static void tick(){
         if(now == null || over) return;
+        if(!net.client()) Booth.leak(Leaks.tick());
         spent += ServerSide.cost;
         frameCount++;
         frames[Math.min(1000, (int)(ServerSide.cost / 50_000))]++;
@@ -392,6 +401,39 @@ public class Bench{
             at = at == null ? new arc.math.geom.Vec2(u.x, u.y) : at.set(u.x, u.y);
         }
         if(state.updateId % 15 == 0) for(Building b : player.team().data().buildings) if(b instanceof Turret.TurretBuild g && g.wasShooting) fired.add(b.pos());
+    }
+
+    /** What a comparison of versions needs besides the end: health of the core, what comes in a minute, what was lost, belts that carry two things, power that is short. */
+    private static String measures(CoreBlock.CoreBuild core){
+        if(core == null || Solo.now == null) return "";
+        var s = new StringBuilder(" · core ").append(Math.round(core.healthf() * 100)).append("% · a minute:");
+        for(Item i : content.items()){
+            int n = Math.round(Solo.now.income(i));
+            if(n > 0) s.append(' ').append(i.name).append(' ').append(n);
+        }
+        s.append(" · lost guns ").append(Shelled.gunsLost).append(" others ").append(Shelled.othersLost).append(" let in ").append(Leaks.all).append(" walls ").append(player.team().data().buildings.count(b -> b.block instanceof mindustry.world.blocks.defense.Wall));
+        int mixed = 0, dark = 0;
+        var seen = new ObjectSet<mindustry.world.blocks.power.PowerGraph>();
+        for(Building b : player.team().data().buildings){
+            if(b instanceof mindustry.world.blocks.distribution.Conveyor.ConveyorBuild c && c.items.total() > 1){
+                int k = 0;
+                for(Item i : content.items()) if(c.items.has(i)) k++;
+                if(k > 1) mixed++;
+            }
+            if(b.power != null && seen.add(b.power.graph) && b.power.graph.getLastPowerNeeded() > 0 && b.power.graph.getSatisfaction() < 0.9f) dark++;
+        }
+        if(Shelled.by.size > 0){
+            var who = new Seq<String>();
+            for(var e : Shelled.by) who.add(e.key + " " + e.value);
+            who.sort((a, b) -> Shelled.by.get(b.substring(0, b.lastIndexOf(' '))) - Shelled.by.get(a.substring(0, a.lastIndexOf(' '))));
+            who.truncate(5);
+            s.append(" (broken by ").append(who.toString(", ")).append(')');
+            Shelled.by.clear();
+        }
+        //shells that a belt brings are fire that lasts, shells brought by hand are not
+        s.append(" · guns on a belt ").append(Solo.now.byBelt()).append(", by hand ").append(Solo.now.byHand()).append(", rounds brought by hand ").append(Pilot.brought);
+        Pilot.brought = 0;
+        return s.append(" · mixed belts ").append(mixed).append(" · short of power ").append(dark).toString();
     }
 
     /** Turrets by kind: standing, with something to shoot, and how many did shoot since the last wave came. */
@@ -430,7 +472,7 @@ public class Bench{
             waveSeen = state.wave;
             var items = new StringBuilder();
             if(core != null) core.items.each((i, n) -> items.append(' ').append(i.name).append(' ').append(n));
-            note("wave " + waveSeen + " · enemies " + state.enemies + " · units " + player.team().data().units.size + " · buildings " + player.team().data().buildings.size + " ·" + items + " · " + guns() + " · flown " + Math.round(flown));
+            note("wave " + waveSeen + " · enemies " + state.enemies + " · units " + player.team().data().units.size + " · buildings " + player.team().data().buildings.size + " ·" + items + " · " + guns() + " · flown " + Math.round(flown) + measures(core));
             fired.clear();
         }
         if(t - written > 60_000){
@@ -441,9 +483,29 @@ public class Bench{
             now();
         }
         if(errors > 300) end("error", "too many errors");
-        else if(minutes() >= now.minutes) end("time", "");
+        else if(minutes() >= now.minutes) end("time", state.enemies == 0 ? "" : "still there: " + left());
         else if(t - began > now.minutes * 60_000L * 3) end("time", "the machine is too slow for it");
         else if(core == null && !over && t - began > 20_000) end("loss", "no core");
+    }
+
+    /** the enemies that are alive, by kind, and where the first of each stands */
+    private static String left(){
+        var kinds = new OrderedMap<String, String>();
+        var n = new ObjectIntMap<String>();
+        for(Unit u : Groups.unit) if(u.team != player.team()){
+            if(n.increment(u.type.name, 0, 1) == 0) kinds.put(u.type.name, " at " + u.tileX() + "," + u.tileY() + " health " + (int)(u.health + u.shield));
+        }
+        var s = new StringBuilder();
+        for(var e : kinds) s.append(s.length() == 0 ? "" : "; ").append(n.get(e.key)).append(' ').append(e.key).append(e.value);
+        return s.toString();
+    }
+
+    static int seed(){
+        return seed;
+    }
+
+    static String build(){
+        return version;
     }
 
     private static float minutes(){
@@ -559,7 +621,7 @@ public class Bench{
         for(Algo a : Auto.algos) if(a.on || a.failures > 0) s.append(a.name).append(": ").append(a.rounds).append(" rounds, ").append(a.failures).append(" errors, worst ").append(Strings.fixed(a.worst / 1e6f, 1)).append(" ms").append(a.line() == null ? "" : " · " + a.line()).append('\n');
         s.append("\n== the last of the match log\n");
         for(int i = Math.max(0, Ctl.log.size - 120); i < Ctl.log.size; i++) s.append(Ctl.log.get(i)).append('\n');
-        s.append("\n== why they did it\n").append(Auto.diary(120));
+        s.append("\n== why they did it\n").append(Auto.diary(400));
         if(trouble.any()) s.append("\n== errors\n").append(trouble.toString("\n"));
         String all = clean(s.toString());
         if(all.length() > logBytes) all = all.substring(0, logBytes / 2) + "\n…\n" + all.substring(all.length() - logBytes / 2);
@@ -667,6 +729,17 @@ public class Bench{
     }
 
     static String command(String w){
+        //go 7: the seventh of the list, now
+        if(w.startsWith("go ")){
+            int n = Strings.parseInt(w.substring(3).trim(), 0);
+            if(n < 1 || n > list().size) return "the list has " + list().size + " matches";
+            if(now != null) end("stop", "on to number " + n);
+            book.setProperty("next", (n - 1) + "");
+            book.remove("crash:" + list().get(n - 1).text);
+            store();
+            pauseUntil = Time.millis() + 1500;
+            return "number " + n + " in a moment";
+        }
         switch(w){
             case "on" -> {
                 if(now == null && state.isGame()) SaveIO.save(saveDirectory.child("before-bench." + saveExtension));

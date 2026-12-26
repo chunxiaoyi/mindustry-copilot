@@ -67,6 +67,7 @@ public class Grid{
             if(f.isLiquid) g |= wet;
             if(t.overlay().itemDrop != null) g |= ore;
             if(state.rules.fog && state.rules.staticFog && !fogControl.isDiscovered(team, t.x, t.y)) g |= wall;
+            if(t.build == null && !Plan.over && (Shelled.reached(t.x, t.y) || GunRow.holds(t.x, t.y) || !Neck.open && Neck.outside(t.x, t.y))) g |= wall;
             ground[i] = g;
             if(t.build != null){
                 block[i] = t.build instanceof mindustry.world.blocks.ConstructBlock.ConstructBuild c && c.current != null ? c.current : t.block();

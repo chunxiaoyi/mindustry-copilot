@@ -405,7 +405,7 @@ public class Cmd{
                 if(control.saves.getSaveSlots().isEmpty()) b.print("no saves");
             }
 
-            case "build", "line", "rect", "belt", "mine", "copy", "schem", "remove", "rotate", "rebuild" -> {
+            case "build", "line", "rect", "belt", "mine", "battery", "onsite", "station", "handed", "side", "copy", "schem", "remove", "rotate", "rebuild" -> {
                 Plan.over = a.flag("over");
                 try{
                     order(b, verb, a, dry, (dry ? "?" : "") + line);
@@ -732,6 +732,15 @@ public class Cmd{
         b.failed = false;
     }
 
+    /** Whether something of ours stands where that was: it was put back or something else took its place. */
+    private static boolean taken(Block b, int x, int y){
+        for(int cx = Plan.lo(b, x); cx <= Plan.hi(b, x); cx++) for(int cy = Plan.lo(b, y); cy <= Plan.hi(b, y); cy++){
+            Building o = world.build(cx, cy);
+            if(o != null && o.team == player.team() && !(o instanceof ConstructBuild)) return true;
+        }
+        return false;
+    }
+
     static Building own(int[] p){
         Building x = world.build(p[0], p[1]);
         if(x == null || x.team != player.team()) throw new CmdError("no building of yours at " + p[0] + "," + p[1]);
@@ -746,7 +755,7 @@ public class Cmd{
         Seq<BuildPlan> want = new Seq<>(), ok = new Seq<>();
         String head = null;
         boolean front = a.flag("first");
-        boolean checked = false;
+        boolean checked = false, mixed = a.flag("mixed");
         if(a.flag("anyway")) b.anyway = true;
 
         switch(verb){
@@ -795,11 +804,111 @@ public class Cmd{
             case "belt" -> {
                 Block k = block(a.next("belt block"));
                 int[] p = pos(a.next("from")), q = pos(a.next("to"));
-                Plan.Route r = Plan.route(k, p[0], p[1], q[0], q[1], null, a.opts.containsKey("carry") ? item(a.opts.get("carry")) : null);
+                Item goods = a.opts.containsKey("carry") ? item(a.opts.get("carry")) : null;
+                Plan.Route r = Plan.neat(k, p[0], p[1], q[0], q[1], null, goods, Plan.route(k, p[0], p[1], q[0], q[1], null, goods));
                 want.addAll(r.plans);
                 checked = true;
                 BuildPlan f = r.plans.first(), l = r.plans.peek();
                 head = k.name + " route " + f.x + "," + f.y + " → " + l.x + "," + l.y + ": " + r.length + " pieces" + (r.bridges > 0 ? ", " + r.bridges + " bridges" : "") + (r.junctions > 0 ? ", " + r.junctions + " crossings" : "");
+            }
+            case "side" -> {
+                if(CoreSide.next == null) throw new CmdError("no machine is waiting for its place at the core");
+                want.addAll(CoreSide.all(CoreSide.next));
+                head = CoreSide.next.block.name + " at the core";
+            }
+            case "station" -> {
+                //generators between the drills that dig their coal: `station 60 [near=x,y]`
+                float need = a.integer("power per second");
+                int[] near = pos(a.opts.get("near", "core"));
+                want.addAll(Spot.station(need, near[0], near[1], i -> state.rules.infiniteResources ? Integer.MAX_VALUE / 4 : player.team().core().items.get(i)));
+                checked = true;
+                head = want.count(p -> p.block instanceof ConsumeGenerator) + " generators between their coal drills";
+            }
+            case "handed" -> {
+                //worked out by an algorithm that has no words for it, checked like everything else
+                if(handed == null || handed.isEmpty()) throw new CmdError("nothing was handed over");
+                want.addAll(handed);
+                handed = null;
+                head = words(a);
+            }
+            case "onsite" -> {
+                //a small plant beside its ore, balanced: `onsite graphite-press near=x,y [drill=..] [r=9] [to=core|x,y]`
+                if(!(block(a.next("machine")) instanceof GenericCrafter m)) throw new CmdError("that isn't a machine that makes something out of an ore");
+                int[] to = pos(a.opts.get("to", "core")), near = pos(a.opts.get("near", "core"));
+                Drill d = a.opts.containsKey("drill") && block(a.opts.get("drill")) instanceof Drill dd ? dd : null;
+                int r = Mathf.clamp(a.opt("r", 12), 3, 40);
+                if(Brew.ores(m) != null){
+                    Brew o = new Brew(m, d, near[0], near[1], r, to[0], to[1]);
+                    want.addAll(o.plans);
+                    head = o.toString();
+                }else{
+                    Onsite o = new Onsite(m, d, near[0], near[1], r, to[0], to[1], Mathf.clamp(Strings.parseFloat(a.opts.get("least", "0.45"), 0.45f), 0f, 1f));
+                    want.addAll(o.plans);
+                    head = o.toString();
+                }
+                checked = true;
+            }
+            case "battery" -> {
+                CoreBuild c = player.team().core();
+                if(c == null) throw new CmdError("no core");
+                String w = a.next("turret, or feed");
+                if(w.equals("where")){
+                    Seq<Neck> l = Neck.all(c);
+                    b.print(l.isEmpty() ? "no way in to shut, the turrets go to the core" : l.toString("\n") + "\n" + Seal.text());
+                    return;
+                }
+                if(w.equals("seal")){
+                    Neck.all(c);
+                    Seq<BuildPlan> l = Seal.missing(c, false);
+                    if(l.isEmpty()) throw new CmdError("every other way in is shut");
+                    ItemStack price = l.first().block.requirements[0];
+                    int n = l.size;
+                    l.truncate(Math.max(3, (c.items.get(price.item) - 120) / Math.max(1, price.amount)));
+                    want.addAll(l);
+                    head = "wall where nobody shall come in, " + l.size + " of " + n + " tiles";
+                }else if(w.equals("thick")){
+                    Neck.all(c);
+                    Seq<BuildPlan> l = Seal.thick(c, a.has() ? a.integer("rows") : 2, a.flag("weak"));
+                    if(l.isEmpty()) throw new CmdError("the walls are as thick as that");
+                    int n = l.size;
+                    ObjectIntMap<Item> goes = new ObjectIntMap<>();
+                    for(BuildPlan p : l){
+                        boolean pays = want.size < 60;
+                        for(ItemStack i : p.block.requirements) pays &= state.rules.infiniteResources || goes.increment(i.item, 0, i.amount) + i.amount <= c.items.get(i.item) * 0.6f;
+                        if(!pays && want.size >= 2) break;
+                        want.add(p);
+                    }
+                    l = want.copy();
+                    head = "more wall where they come in, " + l.size + " of " + n + " tiles";
+                }else if(w.equals("better")){
+                    Neck.all(c);
+                    want.addAll(Seal.better(c, a.has() ? a.integer("how many") : 4));
+                    if(want.isEmpty()) throw new CmdError("no wall that could be a better one now");
+                    head = "better walls in the line";
+                }else if(w.equals("feed")){
+                    GunRow r = GunRow.hungry();
+                    if(r == null) throw new CmdError("every row of turrets has its belt");
+                    want.addAll(r.feed(c));
+                    head = "belt for the " + r;
+                }else if(w.equals("wall")){
+                    GunRow r = GunRow.bare();
+                    if(r == null) throw new CmdError("no row of turrets at a narrow way in needs a wall");
+                    //as many as can be paid now, the middle first
+                    Seq<BuildPlan> l = r.wall();
+                    ItemStack price = l.first().block.requirements[0];
+                    l.truncate(Math.max(3, (c.items.get(price.item) - 40) / Math.max(1, price.amount)));
+                    want.addAll(l);
+                    head = "wall for the " + r;
+                }else{
+                    if(!(block(w) instanceof ItemTurret t)) throw new CmdError(w + " is no turret that takes shells");
+                    int[] by = a.opts.containsKey("post") ? pos(a.opts.get("post")) : null;
+                    GunRow r = by == null ? GunRow.room(t, c, a.flag("air")) : GunRow.post(t, by[0], by[1], c);
+                    if(r == null) throw new CmdError("no free ground for a row of " + t.name + " near the way of the enemy");
+                    want.addAll(r.grow(t, a.has() ? a.integer("number of turrets") : 2));
+                    if(want.isEmpty()) throw new CmdError("the " + r + " has no place left");
+                    head = t.name + " in the " + r;
+                }
+                checked = true;
             }
             case "mine" -> {
                 Item it = item(a.next("item"));
@@ -828,6 +937,7 @@ public class Cmd{
                     for(Tile t : world.tiles){
                         if(t.build != null || t.block() != Blocks.air && !t.block().alwaysReplace) continue;
                         if(t.overlay().itemDrop != it && !(t.overlay().itemDrop == null && t.floor().itemDrop == it)) continue;
+                        if(!Plan.over && Shelled.reached(t.x, t.y)) continue;
                         float ds = Mathf.dst2(t.x, t.y, to[0], to[1]);
                         if(ds < bd){
                             bd = ds;
@@ -839,11 +949,16 @@ public class Cmd{
                     near = new int[]{bx, by};
                 }
                 Plan.Mine m = Plan.mine(it, d, belt, Mathf.clamp(n, 1, 40), near[0], near[1], Mathf.clamp(a.opt("r", 14), 3, 40), to[0], to[1]);
+                float rate = 60f / d.getDrillTime(it) * m.ore * 60f;
+                //pays=<minutes>: a hundred belts for three tiles of ore are never earned back
+                if(a.opts.containsKey("pays")){
+                    float price = m.route.plans.size + m.belt.size + m.drills.size * (float)Structs.find(d.requirements, q -> q.item == Items.copper).amount;
+                    if(price > rate * a.opt("pays", 5)) throw new CmdError("no spot within reach that pays: " + Math.round(rate) + " a minute for " + Math.round(price) + " copper");
+                }
                 want.addAll(m.route.plans);
                 want.addAll(m.belt);
                 want.addAll(m.drills);
                 checked = true;
-                float rate = 60f / d.getDrillTime(it) * m.ore * 60f;
                 head = m.drills.size + (m.drills.size < n ? " (of " + n + " wanted, the field holds no more beside one belt)" : "") + " " + d.name + " on " + it.name + " along " + m.bx1 + "," + m.by1 + " – " + m.bx2 + "," + m.by2 + ", " + m.ore + " ore tiles, about " + Math.round(rate) + "/min, belt to " + (world.build(to[0], to[1]) == null ? to[0] + "," + to[1] : world.build(to[0], to[1]).block.name) + " " + m.route.length + " pieces" + (m.route.bridges > 0 ? ", " + m.route.bridges + " bridges" : "");
             }
             case "remove" -> {
@@ -873,8 +988,16 @@ public class Cmd{
                 want.add(new BuildPlan(x.tile.x, x.tile.y, r, x.block, x.config()));
             }
             case "rebuild" -> {
-                for(var p : player.team().data().plans) want.add(new BuildPlan(p.x, p.y, p.rotation, p.block, p.config));
-                if(want.isEmpty()) throw new CmdError("nothing was destroyed");
+                int left = 0;
+                if(a.has() && a.next("").equals("line")){
+                    want.addAll(GunRow.gaps());
+                    if(want.isEmpty()) throw new CmdError("the line has no gap");
+                    checked = true;
+                    break;
+                }
+                for(var p : player.team().data().plans) if(Plan.over || Shelled.why(p.block, p.x, p.y) == null) want.add(new BuildPlan(p.x, p.y, p.rotation, p.block, p.config));
+                else left++;
+                if(want.isEmpty()) throw new CmdError(left > 0 ? left + " lost buildings lie where they would only be shot down again; `rebuild over` puts them back all the same" : "nothing was destroyed");
             }
             case "copy" -> {
                 int[] p = pos(a.next("corner")), q = pos(a.next("other corner")), t = pos(a.next("centre of the copy"));
@@ -927,7 +1050,7 @@ public class Cmd{
             }
         }
 
-        leftovers(a, "set", "carry", "near", "r", "drill", "belt", "to");
+        leftovers(a, "set", "carry", "near", "r", "drill", "pays", "belt", "to", "least", "post");
         OrderedMap<String, Seq<String>> no = new OrderedMap<>();
         Seq<BuildPlan> later = new Seq<>();
         ObjectSet<Building> going = Plan.going();
@@ -936,6 +1059,19 @@ public class Cmd{
             if(w == null) ok.add(p);
             else if(Plan.fitsLater(p.block, p.x, p.y, going, later)) later.add(p);
             else no.get(want.size > 1 ? w.replaceAll(" at \\d+,\\d+$", "") : w, Seq::new).add(p.x + "," + p.y);
+        }
+        if(verb.equals("rebuild") && !checked){
+            //something else stands there now: that loss is over
+            if(!dry) for(var it = player.team().data().plans.iterator(); it.hasNext(); ){
+                var p = it.next();
+                if(taken(p.block, p.x, p.y)) it.remove();
+            }
+            if(Plan.pure && !mixed && !state.rules.editor && Gives.prune(ok) > 0) no.get("it would mix now", Seq::new).add("some");
+        }
+        if(Plan.pure && !dry && !mixed && !state.rules.editor){
+            //a blueprint may mix inside itself, the rest never
+            String met = Gives.meets(ok, !verb.equals("schem") && !verb.equals("plant") && !verb.equals("copy") && !verb.equals("build"));
+            if(met != null) throw new CmdError(met + " (say mixed if that is meant)");
         }
         StringBuilder s = new StringBuilder();
         if(ok.size > 0){
@@ -1003,7 +1139,16 @@ public class Cmd{
         for(String k : a.opts.keys()) if(!Structs.contains(opts, k)) throw new CmdError("no option called " + k + "= here, nothing was ordered");
     }
 
+    /** what `handed` builds */
+    static @Nullable Seq<BuildPlan> handed;
+
     static Schematic named(String n){
+        //a server has no schematics folder, there the shelf is all there is
+        if(headless){
+            Shelf.Print p = Shelf.prints.find(x -> x.name.equals(n) || x.name.toLowerCase().contains(n.toLowerCase()));
+            if(p == null) throw new CmdError("no blueprint called " + n + " on the shelf");
+            return p.plan;
+        }
         Schematic s = schematics.all().select(x -> x.name().trim().replaceAll("\\s+", " ").equals(n)).max(x -> x.file == null ? 0 : x.file.lastModified());
         if(s == null && n.startsWith("bXNja")) s = Schematics.readBase64(n);
         if(s != null) return s;

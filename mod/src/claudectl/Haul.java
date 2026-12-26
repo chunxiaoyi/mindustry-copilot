@@ -189,7 +189,10 @@ public class Haul{
                     }
                 }
             }
-            for(Want w : l) w.tier += Math.min(0.4f, w.b.dst(core) / tilesize / 500f);
+            //among machines of one tier the one goes first whose standing still costs most
+            float top = 0;
+            for(Want w : l) if(!w.ammo) top = Math.max(top, Worth.adds(w.b));
+            for(Want w : l) w.tier += Math.min(0.4f, w.b.dst(core) / tilesize / 500f) * (top > 0 ? 0.4f : 1f) + (w.ammo || top <= 0 ? 0f : 0.5f * (1f - Worth.adds(w.b) / top));
             l.sort(w -> w.tier);
             return l;
         }

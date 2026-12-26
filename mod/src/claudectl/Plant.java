@@ -31,7 +31,7 @@ import static mindustry.Vars.*;
  * that is what Job does once an offer is taken.
  */
 public class Plant{
-    static final String usage = "plant <blueprint> [item=core|mine|x,y …] [out=core|x,y|none] [item.out=…] [water=x,y|none …] [near=x,y] [r=tiles] [edge=ok] [by=driver] [power=ok|none] [pick=n] [anyway=ok]";
+    static final String usage = "plant <blueprint> [item=core|mine|x,y …] [out=core|x,y|none] [item.out=…] [water=x,y|none …] [near=x,y] [r=tiles] [edge=ok] [by=driver] [power=ok|none] [pick=n] [least=0.35] [anyway=ok]";
 
     static class Offer{
         Site.Spot spot;
@@ -118,7 +118,7 @@ public class Plant{
         o.put("", name.toString());
         for(String k : o.keys()){
             String i = k.endsWith(".out") ? k.substring(0, k.length() - 4) : k;
-            if(k.isEmpty() || i.equals("out") || i.equals("near") || i.equals("r") || i.equals("edge") || i.equals("by") || i.equals("pick") || i.equals("turn") || i.equals("power") || i.equals("anyway")) continue;
+            if(k.isEmpty() || i.equals("out") || i.equals("near") || i.equals("r") || i.equals("edge") || i.equals("by") || i.equals("pick") || i.equals("least") || i.equals("turn") || i.equals("power") || i.equals("anyway")) continue;
             if(content.item(i) == null && content.liquid(i) == null) throw new CmdError("no option or item called " + i + "=, use: " + usage);
         }
         return o;
@@ -220,29 +220,41 @@ public class Plant{
         return new int[]{c.tile.x, c.tile.y};
     }
 
+    /** mines that belong to it already, the next one keeps clear of them */
+    private final Seq<BuildPlan> dugFor = new Seq<>();
+
     /** Drills on the nearest field, before the plant looks for its own place. */
     private Port mine(Item i, float rate, @Nullable int[] near){
         int[] to = near != null ? near : core();
         Drill d = null;
         for(Block x : content.blocks()) if(x instanceof Drill k && k.consPower == null && k.tier >= i.hardness && Plan.available(k) == null && (d == null || k.tier > d.tier)) d = k;
         if(d == null) throw new CmdError("none of the drills that need no power can dig " + i.name);
-        int bx = -1, by = -1;
-        float bd = Float.MAX_VALUE;
-        for(Tile t : world.tiles){
-            if(!base.free(t.x, t.y)) continue;
-            if(t.overlay().itemDrop != i && !(t.overlay().itemDrop == null && t.floor().itemDrop == i)) continue;
-            float ds = Mathf.dst2(t.x, t.y, to[0], to[1]);
-            if(ds < bd){
-                bd = ds;
-                bx = t.x;
-                by = t.y;
-            }
-        }
-        if(bx < 0) throw new CmdError("there is no free " + i.name + " on this map");
         float each = 60f / d.getDrillTime(i) * d.size * d.size;
         int n = Mathf.clamp(Mathf.ceil(rate * 1.15f / each), 2, 24);
         Block belt = Track.pick(false, Math.min(rate, n * each));
-        Plan.Mine m = Plan.mine(i, d, belt, n, bx, by, 14, core()[0], core()[1]);
+        //fields, not the closest single tile: the first one that yields enough, else the one that yields most
+        Seq<Vec2> where = Spot.patches(i, to[0], to[1], 12);
+        if(where.isEmpty()) throw new CmdError("there is no free " + i.name + " on this map");
+        where.removeAll(v -> v.dst(to[0], to[1]) > 75);
+        if(where.isEmpty()) throw new CmdError("the closest " + i.name + " is too far away, say where with " + i.name + "=x,y");
+        where.sort(v -> v.dst(to[0], to[1]));
+        Plan.Mine m = null;
+        int bx = 0, by = 0;
+        CmdError no = null;
+        for(Vec2 v : where){
+            try{
+                Plan.Mine q = Plan.mine(i, d, belt, n, (int)v.x, (int)v.y, 12, core()[0], core()[1], dugFor);
+                if(m == null || q.ore > m.ore * 1.25f){
+                    m = q;
+                    bx = (int)v.x;
+                    by = (int)v.y;
+                }
+                if(m.ore * 60f / d.getDrillTime(i) >= Math.min(rate, n * each) * 0.8f) break;
+            }catch(CmdError e){
+                no = e;
+            }
+        }
+        if(m == null) throw no;
         BuildPlan end = m.route.plans.first();
         Seq<BuildPlan> l = new Seq<>(m.belt);
         l.reverse();
@@ -253,6 +265,7 @@ public class Plant{
         for(BuildPlan b : l) if(!base.fits(b.block, b.x, b.y)) throw new CmdError("the drills for it don't fit any more at " + bx + "," + by);
         for(BuildPlan b : l) base.carried.put(Point2.pack(b.x, b.y), Flow.bit(i));
         base.add(l);
+        dugFor.addAll(l);
         notes.add(m.drills.size + " " + d.name + " on " + i.name + " at " + m.bx1 + "," + m.by1 + ", " + Budget.amount(p.rate * 60f) + " a minute" + (d.consumers.length > 0 ? " without water" : ""));
         return p;
     }
@@ -446,7 +459,7 @@ public class Plant{
             o.share = volt.share;
             o.limit = "power";
         }
-        if(o.share < 0.35f && o.problems.isEmpty()) ("ok".equals(opts.get("anyway")) && o.share > 0.02f ? o.notes : o.problems).add("it would only make " + Math.round(o.share * 100) + " % of what it could: " + o.limit + (o.share > 0.02f ? ". Another place with near=x,y, or anyway=ok" : ""));
+        if(o.share < Strings.parseFloat(opts.get("least", "0.35"), 0.35f) && o.problems.isEmpty()) ("ok".equals(opts.get("anyway")) && o.share > 0.02f ? o.notes : o.problems).add("it would only make " + Math.round(o.share * 100) + " % of what it could: " + o.limit + (o.share > 0.02f ? ". Another place with near=x,y, or anyway=ok" : ""));
         o.plans = order(g.plans);
         int far = 0;
         for(Track.Line l : o.lines) if(l.drivers == 0) far += l.tiles;

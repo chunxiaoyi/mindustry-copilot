@@ -65,6 +65,8 @@ public class Pilot{
     static float depositWait;
     /** buildings that are kept stocked from the core by hand, with the items they get */
     static final OrderedMap<Building, Seq<Item>> supplies = new OrderedMap<>();
+    /** served before all others */
+    static final ObjectSet<Building> urgent = new ObjectSet<>();
     static String lastFail;
     static @arc.util.Nullable Player friend;
     static boolean assist;
@@ -175,7 +177,8 @@ public class Pilot{
             Ctl.note("badly hurt (" + (int)(u.healthf() * 100) + "%), falling back to the core");
         }
 
-        if(jobs.isEmpty() && supplies.size > 0 && !fleeing && (u.plans.isEmpty() || savingUp)) restock(u);
+        //building goes on while the hands are full, so an empty turret needn't wait until everything stands
+        if(jobs.isEmpty() && supplies.size > 0 && !fleeing && (u.plans.isEmpty() || savingUp || empty())) restock(u);
 
         if(fleeing){
             move = new Vec2(home.x, home.y);
@@ -211,6 +214,11 @@ public class Pilot{
         }else if(u.plans.size > 0 && !savingUp){
             move = buildTarget(u);
             stop = buildRange(u) * 0.6f;
+            Vec2 calm = shelter(u, home);
+            if(calm != null){
+                move = calm;
+                stop = 4f;
+            }
         }else if(friend != null && !friend.dead() && digItem == null){
             move = new Vec2(friend.unit().x, friend.unit().y);
             stop = 40f;
@@ -295,6 +303,22 @@ public class Pilot{
         player.shooting = fire;
     }
 
+    /** rounds that hands brought to guns since somebody last asked */
+    static int brought;
+
+    private static void carried(Unit u, Building to){
+        if(to instanceof ItemTurret.ItemTurretBuild t && u.item() != null){
+            var b = ((ItemTurret)t.block).ammoTypes.get(u.item());
+            if(b != null) brought += Math.round(Math.min(u.stack.amount, t.acceptStack(u.item(), u.stack.amount, u)) * b.ammoMultiplier);
+        }
+    }
+
+    /** Whether a turret that is fed by hand has nothing left to shoot. */
+    private static boolean empty(){
+        for(Building b : supplies.keys()) if(b instanceof ItemTurret.ItemTurretBuild t && t.isValid() && !t.hasAmmo()) return true;
+        return false;
+    }
+
     /** Turns an empty hopper into a take and a put errand. */
     static void restock(Unit u){
         CoreBuild core = u.closestCore();
@@ -312,6 +336,7 @@ public class Pilot{
             }
             if(room <= 0 || core.items.get(i) <= 0) continue;
             float share = room / (float)(room + have);
+            if(share > 0.45f && urgent.contains(e.key)) share += 1f;
             if(share > bestShare){
                 bestShare = share;
                 best = e.key;
@@ -333,6 +358,50 @@ public class Pilot{
     }
 
     /** Nearest plan worth flying to, or null when something useful is already in range. */
+    static final boolean sheltered = !Boolean.getBoolean("claudectl.nocover");
+    private static final Menders.Threats around = new Menders.Threats();
+    private static @arc.util.Nullable Vec2 cover;
+    private static double coverAt = -1e9;
+
+    /**
+     * The building tool reaches far, so there is no need to stand where they shoot: somewhere on the calm side of the work
+     * does as well. When the way there leads through their fire it goes round by the core.
+     * @return where to go, null when it is quiet anyway
+     */
+    static @arc.util.Nullable Vec2 shelter(Unit u, @arc.util.Nullable CoreBuild home){
+        if(!sheltered || state.rules.infiniteResources || home == null) return null;
+        if(state.tick >= coverAt && state.tick - coverAt < 20) return cover;
+        coverAt = state.tick;
+        cover = null;
+        around.look();
+        BuildPlan p = u.buildPlan();
+        if(p == null) return null;
+        boolean fly = u.isFlying();
+        float range = u.type.buildRange, px = p.drawx(), py = p.drawy();
+        boolean here = around.fire(u.x, u.y, fly) > 0;
+        if(!here && u.within(px, py, range * 0.95f)) return null;
+        Vec2 best = null;
+        float least = Float.MAX_VALUE;
+        for(int k = 0; k < 48; k++){
+            float a = k % 16 * 22.5f, r = range * (k < 16 ? 0.85f : k < 32 ? 0.55f : 0.25f), x = px + Angles.trnsx(a, r), y = py + Angles.trnsy(a, r);
+            if(x < 0 || y < 0 || x > world.unitWidth() || y > world.unitHeight() || Neck.outside((int)(x / tilesize), (int)(y / tilesize)) && !Neck.outside(p.x, p.y) || around.fire(x, y, fly) > 0) continue;
+            float v = Mathf.dst(x, y, u.x, u.y) + 0.4f * Mathf.dst(x, y, home.x, home.y);
+            if(v >= least) continue;
+            least = v;
+            best = new Vec2(x, y);
+        }
+        //nowhere to stand: wait at home until they are gone
+        if(best == null) return here ? cover = new Vec2(home.x, home.y) : null;
+        if(!here && !crossed(u, best, fly)) return null;
+        if(crossed(u, best, fly) && !u.within(home, 80f) && !crossed(u, new Vec2(home.x, home.y), fly)) best.set(home.x, home.y);
+        return cover = best;
+    }
+
+    private static boolean crossed(Unit u, Vec2 to, boolean fly){
+        for(int k = 1; k < 8; k++) if(around.fire(Mathf.lerp(u.x, to.x, k / 8f), Mathf.lerp(u.y, to.y, k / 8f), fly) > 0) return true;
+        return false;
+    }
+
     static Vec2 buildTarget(Unit u){
         float range = buildRange(u) - 8f, best = Float.MAX_VALUE;
         BuildPlan pick = null;
@@ -588,7 +657,8 @@ public class Pilot{
             asked(u);
             before = carried;
             stage = 2;
-            Call.transferInventory(player, to);
+            carried(u, to);
+                Call.transferInventory(player, to);
             depositWait = state.rules.itemDepositCooldown;
             return false;
         }
@@ -656,6 +726,7 @@ public class Pilot{
                 if(!Gate.pass(false)) return false;
                 asked(u);
                 sent = true;
+                carried(u, to);
                 Call.transferInventory(player, to);
                 depositWait = state.rules.itemDepositCooldown;
                 return false;
@@ -697,6 +768,7 @@ public class Pilot{
                 }
                 if(depositWait > 0 || !Gate.pass(false)) return false;
                 asked(u);
+                carried(u, to);
                 Call.transferInventory(player, to);
                 depositWait = state.rules.itemDepositCooldown;
                 fed++;

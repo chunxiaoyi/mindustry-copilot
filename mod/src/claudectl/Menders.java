@@ -296,7 +296,7 @@ public class Menders extends Algo{
             if(t == null || t.block() == p.block && t.team() == player.team()) continue;
             //not into a fire
             if(fires.contains(f -> Mathf.dst(f.x, f.y, p.x, p.y) < f.amount)) continue;
-            if(!safe.get(new Point2(p.x / 6, p.y / 6), () -> threats.safe(p.x * 8f, p.y * 8f, 400f) && !avoid.contains(s -> Mathf.dst(s.x, s.y, p.x * 8f, p.y * 8f) < 120f))){
+            if(Shelled.why(p.block, p.x, p.y) != null || !safe.get(new Point2(p.x / 6, p.y / 6), () -> threats.safe(p.x * 8f, p.y * 8f, 400f) && !avoid.contains(s -> Mathf.dst(s.x, s.y, p.x * 8f, p.y * 8f) < 120f))){
                 waiting++;
                 float w = worth(p.block);
                 if(guard == null || w > guard.worth){

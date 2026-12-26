@@ -144,6 +144,15 @@ public class Plan{
         return null;
     }
 
+    /** Whether the core holds what so many of these cost: a queue that waits for something nobody digs blocks everything behind it. */
+    static boolean pays(Block b, int n){
+        if(state.rules.infiniteResources || player.team().rules().infiniteResources) return true;
+        var core = player.team().core();
+        if(core == null) return true;
+        for(var q : b.requirements) if(core.items.get(q.item) < q.amount * n * state.rules.buildCostMultiplier) return false;
+        return true;
+    }
+
     /** @return null when the block can go there, otherwise the reason it can't */
     static String whyNot(Block b, int x, int y, int rot, Seq<BuildPlan> others){
         return whyNot(b, x, y, rot, others, asking());
@@ -173,7 +182,9 @@ public class Plan{
                 if(o == null || o instanceof ConstructBuild c && c.current == b || ours(o, by)) continue;
                 return "would replace a " + (o instanceof ConstructBuild c ? "unfinished " + c.current.name : o.block.name) + " that isn't known to be ours at " + cx + "," + cy;
             }
-            return null;
+            if(over) return null;
+            String kept = GunRow.why(b, x, y);
+            return kept != null ? kept : Shelled.why(b, x, y);
         }
 
         for(int cx = lo(b, x); cx <= hi(b, x); cx++){
@@ -363,6 +374,9 @@ public class Plan{
 
     static final int CONV = 0, BRIDGE_OUT = 1, JUNC = 2;
 
+    /** Lines gather beside each other. Only what a belt faces gets its goods, so different goods may lie side by side. */
+    static final boolean bundles = !Boolean.getBoolean("claudectl.loose");
+
     /**
      * Cheapest way for a belt from one place to another. Goes around obstacles, crosses other belts with junctions and
      * jumps with bridges when those are available. from/to may be a free tile or a building.
@@ -391,6 +405,35 @@ public class Plan{
 
     /** @param most give up beyond this cost, instead of looking all over the map */
     static Route route(Block belt, int fx, int fy, int tx, int ty, Seq<BuildPlan> blocked, @Nullable Item carry, float most){
+        return search(belt, fx, fy, tx, ty, blocked, carry, most, null);
+    }
+
+    /** how far beside the first line the tidying up looks */
+    static final int aside = 5;
+
+    /**
+     * The same line tucked in: the first search says where it goes, this one looks only right beside it and prices the open
+     * ground so high that the line follows every wall into its dents, unless ore lies there. A dent that is deeper than wide
+     * is left alone, going in and out again would take more ground than it saves.
+     */
+    static Route neat(Block belt, int fx, int fy, int tx, int ty, Seq<BuildPlan> blocked, @Nullable Item carry, Route rough){
+        if(!tuck || rough.plans.size < 4) return rough;
+        int w = world.width(), h = world.height();
+        boolean[] near = new boolean[w * h];
+        for(BuildPlan p : rough.plans) for(int x = Math.max(0, p.x - aside); x <= Math.min(w - 1, p.x + aside); x++) for(int y = Math.max(0, p.y - aside); y <= Math.min(h - 1, p.y + aside); y++) near[x + y * w] = true;
+        try{
+            Route r = search(belt, fx, fy, tx, ty, blocked, carry, Float.MAX_VALUE, near);
+            return r.bridges <= rough.bridges && r.length <= rough.length * 1.35f + 6 ? r : rough;
+        }catch(CmdError e){
+            return rough;
+        }
+    }
+
+    static boolean tuck = !Boolean.getBoolean("claudectl.notuck"), pure = !Boolean.getBoolean("claudectl.mixes");
+
+    /** @param strip only these tiles, and then tight along what stands there; null for the whole map */
+    private static Route search(Block belt, int fx, int fy, int tx, int ty, Seq<BuildPlan> blocked, @Nullable Item carry, float most, @Nullable boolean[] strip){
+        final boolean snug = strip != null;
         String av = available(belt);
         if(av != null) throw new CmdError(av);
         if(!isBelt(belt) || belt.size != 1) throw new CmdError(belt.name + " isn't a belt or pipe that can be routed");
@@ -401,7 +444,7 @@ public class Plan{
         if(dst != null && dst.team != player.team()) dst = null;
 
         Block bridge = bridgeOf(belt), junction = junctionOf(belt);
-        if(bridge != null && available(bridge) != null) bridge = null;
+        if(bridge != null && (available(bridge) != null || !pays(bridge, 2))) bridge = null;
         if(junction != null && available(junction) != null) junction = null;
         int range = bridge instanceof ItemBridge ib ? ib.range : bridge instanceof DirectionBridge db ? db.range : 0;
 
@@ -412,6 +455,9 @@ public class Plan{
             for(int x = lo(p.block, p.x); x <= hi(p.block, p.x); x++) for(int y = lo(p.block, p.y); y <= hi(p.block, p.y); y++) blockedTiles.add(x + y * w);
         if(!player.dead()) for(BuildPlan p : player.unit().plans) if(!p.breaking && p.block != null)
             for(int x = lo(p.block, p.x); x <= hi(p.block, p.x); x++) for(int y = lo(p.block, p.y); y <= hi(p.block, p.y); y++) blockedTiles.add(x + y * w);
+
+        final IntIntMap waiting = new IntIntMap();
+        if(bundles && !player.dead()) for(BuildPlan p : player.unit().plans) if(!p.breaking && p.block != null && isBelt(p.block)) waiting.put(p.x + p.y * w, p.rotation);
 
         Marks mk = marks.get();
         mk.need(w * h * 4 * 3);
@@ -431,35 +477,84 @@ public class Plan{
         final Block fb = bridge, fj = junction;
         final String me = asking();
         final Building fdst = dst, fsrc = src;
+        //which goods, when nobody said it: what the source holds
+        final long bits = carry != null ? Flow.bit(carry) : !belt.hasItems || !pure || src == null ? 0 : Gives.now().carries(src);
+        final Gives gives = pure && belt.hasItems && bits != 0 ? Gives.now() : null;
         final int near = dst == null ? 0 : Math.abs(dst.tile.x - tx) + Math.abs(dst.tile.y - ty) + dst.block.size + 1;
         class S{
             boolean free(int x, int y){
                 if(x < 0 || y < 0 || x >= w || y >= h) return false;
                 int i = x + y * w;
+                if(snug && !strip[i]) return false;
                 if(free[i] == 0){
                     Tile t = world.rawTile(x, y);
-                    boolean ok = !blockedTiles.contains(i) && t.build == null && Build.validPlaceIgnoreUnits(belt, player.team(), x, y, 0, true, true);
+                    boolean ok = !blockedTiles.contains(i) && t.build == null && (over || !Shelled.reached(x, y) && !GunRow.holds(x, y) && (Neck.open || !Neck.outside(x, y))) && Build.validPlaceIgnoreUnits(belt, player.team(), x, y, 0, true, true);
                     free[i] = (byte)(ok ? 1 : 2);
                 }
                 return free[i] == 1;
             }
 
+            /** What has no business on this line but would run into it here. */
+            boolean dirty(int x, int y, int d){
+                return gives != null && gives.into(x, y, d, bits) != 0;
+            }
+
+            /** The end of a bridge gives to every side but the one it comes from, so to a belt that passes there too. */
+            float leak(int x, int y, int d){
+                if(gives != null) return gives.leaks(fb, x, y, d, bits, fdst) ? Float.POSITIVE_INFINITY : 0f;
+                float c = 0;
+                for(int o = 0; o < 4; o++){
+                    if(o == (d + 2) % 4) continue;
+                    Building n = world.build(x + Geometry.d4x(o), y + Geometry.d4y(o));
+                    if(n != null && n != fdst && n.team == player.team() && isBelt(n.block) && n.rotation != (o + 2) % 4) c += 40f;
+                }
+                return c;
+            }
+
             float extra(int x, int y){
                 float c = 0;
                 Tile t = world.rawTile(x, y);
-                if(t.overlay().itemDrop != null) c += 0.4f;
+                if(t.overlay().itemDrop != null) c += snug ? 2.5f : 0.4f;
                 for(int d = 0; d < 4; d++){
                     Building n = world.build(x + Geometry.d4x(d), y + Geometry.d4y(d));
                     if(n == null || n.team != player.team() || n == fsrc || n == fdst) continue;
                     //something else would spill into this belt
-                    if(isBelt(n.block) && n.rotation == (d + 2) % 4) c += 15f;
+                    if(isBelt(n.block) && n.rotation == (d + 2) % 4) c += gives != null ? 0f : 15f;
                     //belts side by side are hard to change later and easy to get wrong
                     else if(isBelt(n.block)) c += 1.2f;
-                    else if(n.block instanceof Drill dr && (carry == null || ((Drill.DrillBuild)n).dominantItem != carry)) c += 6f;
-                    else if(n.block instanceof GenericCrafter) c += 6f;
+                    else if(gives != null) continue;
+                    else if(n.block instanceof Drill dr && (carry == null || ((Drill.DrillBuild)n).dominantItem != carry)) c += carry == null ? 6f : 120f; //it puts its ore into everything beside it
+                    //it pushes what it holds into everything beside it
+                    else if(n.block instanceof Router) c += 40f;
+                    else if(n.block instanceof GenericCrafter g) c += carry != null && g.outputItem != null && g.outputItem.item != carry ? 120f : 6f;
                     else if(n.block instanceof ItemBridge) c += 6f;
                 }
                 return c;
+            }
+
+            /**
+             * What it costs to run in this direction there: beside a line of ours that goes the same way nothing, along a wall a
+             * little, across the open most. So lines gather into bundles by themselves and leave the ground between them whole.
+             */
+            float loose(int x, int y, int d){
+                if(!bundles) return 0f;
+                int tied = 0;
+                boolean edge = false;
+                for(int o = 1; o <= 3; o += 2){
+                    int nx = x + Geometry.d4x((d + o) % 4), ny = y + Geometry.d4y((d + o) % 4);
+                    Tile t = world.tile(nx, ny);
+                    if(t == null || t.build == null && t.solid() || snug && t.build != null && t.build != fsrc && t.build != fdst && !isBelt(t.build.block)){
+                        edge = true;
+                        continue;
+                    }
+                    Building n = t.build;
+                    if(n != null && n != fsrc && n != fdst && n.team == player.team() && n.rotation == d && isBelt(n.block)) tied++;
+                    else if(n == null){
+                        if(waiting.get(nx + ny * w, -1) == d) return 0f;
+                    }
+                }
+                //extra() counts every belt beside it as a nuisance
+                return tied > 0 ? -1.2f * tied : snug ? edge ? 0f : 1.5f : edge ? 0.25f : 0.6f;
             }
 
             boolean crossable(int x, int y, int d){
@@ -489,7 +584,7 @@ public class Plan{
             }
 
             void push(int id, float c, int par){
-                if(c < best[id]){
+                if(c < best[id] && c < Float.POSITIVE_INFINITY){
                     if(best[id] == Float.MAX_VALUE) mk.used.add(id);
                     best[id] = c;
                     parent[id] = par;
@@ -501,10 +596,11 @@ public class Plan{
 
         for(int[] st : starts){
             if(!s.free(st[0], st[1])) continue;
-            for(int d = 0; d < 4; d++) s.push(s.id(st[0], st[1], d, CONV), 1f + s.extra(st[0], st[1]), -1);
-            if(bridge != null) for(int d = 0; d < 4; d++) for(int k = 2; k <= range; k++){
+            for(int d = 0; d < 4; d++) if(!s.dirty(st[0], st[1], d)) s.push(s.id(st[0], st[1], d, CONV), 1f + s.extra(st[0], st[1]) + s.loose(st[0], st[1], d), -1);
+            float beside = s.extra(st[0], st[1]);
+            if(bridge != null) for(int d = 0; d < 4; d++) if(!s.dirty(st[0], st[1], d)) for(int k = 2; k <= range; k++){
                 int bx = st[0] + Geometry.d4x(d) * k, by = st[1] + Geometry.d4y(d) * k;
-                if(s.free(bx, by)) s.push(s.id(bx, by, d, BRIDGE_OUT), 8f + k * 0.5f, -2 - (st[0] + st[1] * w));
+                if(s.free(bx, by)) s.push(s.id(bx, by, d, BRIDGE_OUT), 8f + k * 0.5f + beside + s.leak(bx, by, d), -2 - (st[0] + st[1] * w));
             }
         }
         if(open.isEmpty()) throw new CmdError("the start " + fx + "," + fy + " has no free tile to lay a " + belt.name + (src == null ? ": " + whyNot(belt, fx, fy, 0, blocked) : " next to it"));
@@ -528,16 +624,18 @@ public class Plan{
                 float e = s.extra(nx, ny);
                 if(k == JUNC || k == BRIDGE_OUT){
                     //straight on after a jump keeps the output clean
-                    for(int nd = 0; nd < 4; nd++) if(nd != (d + 2) % 4) s.push(s.id(nx, ny, nd, CONV), c + 1f + e + (nd == d ? 0 : 0.3f), id);
+                    for(int nd = 0; nd < 4; nd++) if(nd != (d + 2) % 4 && !s.dirty(nx, ny, nd)) s.push(s.id(nx, ny, nd, CONV), c + 1f + e + s.loose(nx, ny, nd) + (nd == d ? 0 : 0.3f), id);
                 }else{
-                    for(int nd = 0; nd < 4; nd++) if(nd != (d + 2) % 4) s.push(s.id(nx, ny, nd, CONV), c + 1f + e + (nd == d ? 0 : 0.3f), id);
+                    for(int nd = 0; nd < 4; nd++) if(nd != (d + 2) % 4 && !s.dirty(nx, ny, nd)) s.push(s.id(nx, ny, nd, CONV), c + 1f + e + s.loose(nx, ny, nd) + (nd == d ? 0 : 0.3f), id);
                 }
                 if(fb != null && k != JUNC){
+                    //its first end stands here and takes in what the neighbours give away
+                    c += e;
                     for(int bd = 0; bd < 4; bd++){
-                        if(bd == (d + 2) % 4) continue;
+                        if(bd == (d + 2) % 4 || s.dirty(nx, ny, bd)) continue;
                         for(int r = 2; r <= range; r++){
                             int bx = nx + Geometry.d4x(bd) * r, by = ny + Geometry.d4y(bd) * r;
-                            if(s.free(bx, by)) s.push(s.id(bx, by, bd, BRIDGE_OUT), c + 8f + r * 0.5f + s.extra(bx, by), id);
+                            if(s.free(bx, by)) s.push(s.id(bx, by, bd, BRIDGE_OUT), c + 8f + r * 0.5f + s.extra(bx, by) + s.leak(bx, by, bd), id);
                         }
                     }
                 }
@@ -599,7 +697,7 @@ public class Plan{
 
     static class Mine{
         Seq<BuildPlan> drills = new Seq<>(), belt = new Seq<>();
-        int ore, bx1, by1, bx2, by2;
+        int ore, bx1, by1, bx2, by2, ex, ey;
         Route route;
         float score;
         boolean vertical;
@@ -620,6 +718,55 @@ public class Plan{
             if(!o.lowPriority && m.get(o) >= mine) return 0;
         }
         return mine;
+    }
+
+    /** Whether a drill there would put its ore into something that is meant for something else. */
+    static boolean spills(Drill drill, int x, int y, Item item){
+        if(pure) return Gives.now().spoils(drill, x, y, Flow.bit(item), null);
+        for(Point2 e : Edges.getEdges(drill.size)){
+            Building b = world.build(x + e.x, y + e.y);
+            if(b == null || b.team != player.team()) continue;
+            //a bridge takes in what lies beside its first end, a junction hands it across to somebody else
+            if(b.block instanceof Junction || b instanceof ItemBridge.ItemBridgeBuild i && i.link >= 0 && world.tile(i.link) != null){
+                if(b.block instanceof Junction || !b.items.has(item)) return true;
+                continue;
+            }
+            if(!(isBelt(b.block) && b.block.hasItems || b.block instanceof Router)) continue;
+            //what lies on it tells, and what the drills beside it dig; one that is still empty belongs to somebody too
+            if(b.items.has(item)) continue;
+            boolean same = false;
+            if(!b.items.any()) for(Building o : b.proximity) same |= o instanceof Drill.DrillBuild d && d.dominantItem == item;
+            if(!same) return true;
+        }
+        return false;
+    }
+
+    /** Whether a machine there would push its product into something that stands beside it already: machines give to whatever takes it, belts, bridge ends and junctions alike. */
+    static boolean pushes(Block machine, int x, int y){
+        if(pure) return Gives.now().spoils(machine, x, y, machine instanceof GenericCrafter g && g.outputItem != null ? Flow.bit(g.outputItem.item) : -1L, null);
+        for(Point2 e : Edges.getEdges(machine.size)){
+            Building b = world.build(x + e.x, y + e.y);
+            if(b == null || b.team != player.team()) continue;
+            if(b.block instanceof Junction || b.block instanceof Router || b instanceof ItemBridge.ItemBridgeBuild i && i.link >= 0 && world.tile(i.link) != null) return true;
+            //a belt that runs straight at the machine takes nothing from it
+            if(isBelt(b.block) && b.block.hasItems){
+                Building front = b.nearby(b.rotation);
+                Tile f = world.tile(b.tile.x + Geometry.d4x(b.rotation), b.tile.y + Geometry.d4y(b.rotation));
+                if(front != null || f == null || f.x < lo(machine, x) || f.x > hi(machine, x) || f.y < lo(machine, y) || f.y > hi(machine, y)) return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether something beside that tile would put other goods onto a belt there: another ore's drill, a router. */
+    private static boolean taints(int x, int y, Item item){
+        if(pure) return Gives.now().into(x, y, -1, Flow.bit(item)) != 0;
+        for(int d = 0; d < 4; d++){
+            Building b = world.build(x + Geometry.d4x(d), y + Geometry.d4y(d));
+            if(b == null || b.team != player.team()) continue;
+            if(b instanceof Drill.DrillBuild o ? o.dominantItem != item : b.block instanceof Router || b.block instanceof GenericCrafter || isBelt(b.block) && b.rotation == (d + 2) % 4) return true;
+        }
+        return false;
     }
 
     /** Rows of drills on both sides of a belt, then a route from the belt to the destination. */
@@ -645,10 +792,11 @@ public class Plan{
             int i = (x - x0) + (y - y0) * W;
             Tile t = world.rawTile(x, y);
             if((i & 31) == 0) Slice.breathe();
-            beltOk[i] = t.build == null && !shut.contains(x + y * w) && whyNot(belt, x, y, 0, null) == null;
+            beltOk[i] = t.build == null && !shut.contains(x + y * w) && whyNot(belt, x, y, 0, null) == null && !taints(x, y, item);
             int o = oreCount(drill, x, y, item);
             boolean clear = true;
             if(shut.size > 0 && o > 0) for(int cx = lo(drill, x); cx <= hi(drill, x); cx++) for(int cy = lo(drill, y); cy <= hi(drill, y); cy++) clear &= !shut.contains(cx + cy * w);
+            if(clear && o > 0) clear = !spills(drill, x, y, item);
             val[i] = clear && o >= Math.max(1, s * s / 2) && whyNot(drill, x, y, 0, null) == null ? o : 0;
         }
 
@@ -737,6 +885,8 @@ public class Plan{
                         bestValue = value;
                         best = m;
                         m.route = r;
+                        m.ex = ex;
+                        m.ey = ey;
                         m.belt = line;
                     }
                 }catch(CmdError e){
@@ -745,6 +895,11 @@ public class Plan{
             }
         }
         if(best == null) throw new CmdError("found ore, but " + lastErr);
+        int ex = best.ex, ey = best.ey;
+        Seq<BuildPlan> avoid = new Seq<>(best.drills);
+        avoid.addAll(best.belt);
+        if(not != null) avoid.addAll(not);
+        best.route = neat(belt, ex, ey, tx, ty, avoid, item, best.route);
         return best;
     }
 }

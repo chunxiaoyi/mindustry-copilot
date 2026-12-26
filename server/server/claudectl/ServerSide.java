@@ -71,6 +71,7 @@ public class ServerSide{
             Seat.sit0();
             Ctl.init();
             Auto.add(new Solo());
+            Auto.add(new Skip());
             Auto.algos.peek().on = false;
             Time.setDeltaProvider(() -> Math.min(Core.graphics.getDeltaTime() * 60f, maxDeltaServer));
             Events.run(Trigger.beforeGameUpdate, () -> cost += System.nanoTime() - from);
@@ -80,6 +81,7 @@ public class ServerSide{
             });
             shelf();
             Bench.init();
+            Booth.init();
             guard(before);
         });
     }
@@ -87,6 +89,8 @@ public class ServerSide{
     /** A client keeps the blueprints of the library in its schematics folder, here they come inside the jar. */
     private static void shelf(){
         try{
+            //the game makes this only for clients, but turning a blueprint into plans needs nothing of theirs
+            if(schematics == null) schematics = new mindustry.game.Schematics();
             var sheets = new arc.files.Fi("shelf/blueprints.json"){
                 @Override public boolean exists(){ return ServerSide.class.getResource("/shelf/blueprints.json") != null; }
                 @Override public String readString(String set){ return text("blueprints.json"); }

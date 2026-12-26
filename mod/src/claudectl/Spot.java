@@ -531,10 +531,124 @@ class Spot{
                 sun = b;
             }
         }
-        if(sun == null) throw new CmdError("no grid with " + (int)need + " power/s to spare, and nothing that makes it can be paid");
+        if(sun == null){
+            fire(need, node, plug, l);
+            return l;
+        }
         int n = Mathf.ceil(need * 1.05f / (((PowerGenerator)sun).powerProduction * 60f * light()));
         field(sun, n, node, plug, l);
         return l;
+    }
+
+    /** A small power station by itself, with a node that others can be tied to. */
+    static Seq<BuildPlan> station(float need, int nx, int ny, Func<Item, Integer> purse){
+        Spot s = new Spot(null, 1f, purse);
+        Seq<BuildPlan> l = new Seq<>();
+        s.fire(need, (PowerNode)Blocks.powerNode, null, nx, ny, l);
+        return l;
+    }
+
+    /** Something that needs power, a station of its own on the coal at cx,cy, and the line from there. Coal costs nothing, panels cost silicon. */
+    static Seq<BuildPlan> lit(BuildPlan what, float need, int cx, int cy, Func<Item, Integer> purse){
+        PowerNode node = (PowerNode)Blocks.powerNode;
+        if(Plan.available(node) != null) throw new CmdError("no power nodes here");
+        Spot s = new Spot(null, 1f, purse);
+        s.take(Seq.with(what));
+        Seq<BuildPlan> l = new Seq<>(), line = new Seq<>();
+        s.fire(need, node, null, cx, cy, l);
+        BuildPlan from = l.select(p -> p.block == node).min(p -> Mathf.dst2(p.x, p.y, what.x, what.y));
+        s.chain(node, from, what.x, what.y, what.block, line);
+        l.addAll(line);
+        l.insert(0, what);
+        return l;
+    }
+
+    private void fire(float need, PowerNode node, BuildPlan plug, Seq<BuildPlan> out){
+        fire(need, node, plug, plug.x, plug.y, out);
+    }
+
+    /** Generators right between the drills that dig their coal: no belt, nothing to run dry. */
+    private void fire(float need, PowerNode node, @Nullable BuildPlan plug, int nx, int ny, Seq<BuildPlan> out){
+        String none = "no grid with " + (int)need + " power/s to spare, and nothing that makes it can be paid";
+        ConsumeGenerator gen = (ConsumeGenerator)Blocks.combustionGenerator;
+        Item coal = Items.coal;
+        if(Plan.available(gen) != null) throw new CmdError(none);
+        int n = Math.max(1, Mathf.ceil(need / (gen.powerProduction * 60f) - 0.15f));
+        float burns = 3600f / gen.itemDuration;
+        Drill d = drill(coal, burns * n);
+        if(d == null || purse.get(gen.requirements[0].item) < gen.requirements[0].amount * n) throw new CmdError(none);
+        float tile = 3600f / d.getDrillTime(coal);
+        Seq<BuildPlan> gens = new Seq<>(), made = new Seq<>();
+        for(int k = 0; k < n; k++){
+            Seq<BuildPlan> best = null, not = avoid(null);
+            not.addAll(made);
+            float value = 0;
+            for(Vec2 v : patches(coal, nx, ny, 3)) for(int x = (int)v.x - 9; x <= v.x + 9; x++) for(int y = (int)v.y - 9; y <= v.y + 9; y++){
+                Slice.breathe();
+                if(Plan.whyNot(gen, x, y, 0, not) != null) continue;
+                Seq<BuildPlan> l = new Seq<>();
+                l.add(new BuildPlan(x, y, 0, gen));
+                float dug = 0;
+                //every place where a drill touches it, the richest first
+                Seq<int[]> at = new Seq<>();
+                int s = d.size, o = (s - 1) / 2;
+                for(int a = 0; a < s; a++) for(int[] c : new int[][]{{x + 1, y - a}, {x - s, y - a}, {x - a, y + 1}, {x - a, y - s}}){
+                    int c0 = Plan.oreCount(d, c[0] + o, c[1] + o, coal);
+                    if(c0 >= Math.max(2, s * s / 2)) at.add(new int[]{c[0] + o, c[1] + o, c0});
+                }
+                at.sort(c -> -c[2]);
+                for(int[] c : at){
+                    if(dug >= burns * 0.95f) break;
+                    Seq<BuildPlan> with = new Seq<>(not);
+                    with.addAll(l);
+                    if(Plan.whyNot(d, c[0], c[1], 0, with) != null || Plan.spills(d, c[0], c[1], coal)) continue;
+                    l.add(new BuildPlan(c[0], c[1], 0, d));
+                    dug += c[2] * tile;
+                }
+                if(dug < burns * 0.6f) continue;
+                float far = Mathf.dst(x, y, gens.isEmpty() ? nx : gens.peek().x, gens.isEmpty() ? ny : gens.peek().y);
+                float q = Math.min(1f, dug / burns) * 100f / (far + 30f) / (l.size + 6f);
+                if(q > value){
+                    value = q;
+                    best = l;
+                }
+            }
+            if(best == null) break;
+            gens.add(best.first());
+            made.addAll(best);
+        }
+        if(gens.isEmpty()) throw new CmdError(none + ", and there is no coal to burn");
+        poorest = Math.min(poorest, Math.min(1f, gens.size * gen.powerProduction * 60f / need));
+        out.addAll(made);
+        take(made);
+        BuildPlan from = plug;
+        if(from == null){
+            //the first node beside the first generator, within reach of as many of them as it gets
+            Seq<BuildPlan> not = avoid(null);
+            int most = 0, r = (int)node.laserRange;
+            BuildPlan g = gens.first();
+            for(int dx = -r; dx <= r; dx++) for(int dy = -r; dy <= r; dy++){
+                int x = g.x + dx, y = g.y + dy, k = 0;
+                if(!reaches(node, x, y, gen, g.x, g.y) || Plan.whyNot(node, x, y, 0, not) != null) continue;
+                for(BuildPlan o : gens) if(reaches(node, x, y, gen, o.x, o.y)) k++;
+                if(k <= most) continue;
+                most = k;
+                from = new BuildPlan(x, y, 0, node, new Point2[0]);
+            }
+            if(from == null) throw new CmdError("no room for a node beside the generators");
+            out.add(from);
+            take(Seq.with(from));
+        }
+        for(BuildPlan g : gens){
+            Seq<BuildPlan> line = new Seq<>();
+            if(from != plug && from.block == node && reaches(node, from.x, from.y, gen, g.x, g.y) && ((Point2[])from.config).length < node.maxNodes){
+                from.config = Seq.with((Point2[])from.config).add(new Point2(g.x - from.x, g.y - from.y)).toArray(Point2.class);
+                continue;
+            }
+            chain(node, from, g.x, g.y, gen, line);
+            out.addAll(line);
+            from = line.peek();
+        }
     }
 
     private static float light(){

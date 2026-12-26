@@ -1,0 +1,31 @@
+# 编号 | 中文名 | 英文名 | 图文件（没有写 -） | 说明
+1 | 岔路 | Fork | - | 新版四个种子都赢过了
+2 | 菌丝堡垒 | Mycelial_Bastion | mycelialBastion | 新版第 26 波倒
+3 | 荒芜裂谷 | Desolate_Rift | desolateRift | 老版第 3 波倒
+4 | Domain | Domain | - | Erekir 的图，算法没写过，先别看
+5 | 海滨船厂 | Littoral_Shipyard | littoralShipyard | 老版第 3 波倒
+6 | Cruxscape | cruxscape | cruxscape | 进攻图，不该按守波数比，先别看
+7 | 熔石要塞 | geothermalStronghold | geothermalStronghold | 老版第 6 到 7 波倒
+8 | Molten Lake | Molten_Lake | - | 老版第 2 波倒，偶尔到 30
+9 | 深险峡湾 | Perilous_Harbor | perilousHarbor | 老版第 10 到 11 波倒
+10 | 焦油田 | Tar_Fields | tarFields | 老版第 5 到 16 波倒
+11 | 工业区 32M | Facility_32_M | facility32m | 老版第 2 到 18 波倒
+12 | 核裂阵 | Nuclear_Production_Complex | nuclearComplex | 老版第 12 到 17 波倒
+13 | 菌疫峡谷 | Infested_Canyons | infestedCanyons | 老版第 16 到 18 波倒
+14 | 实验禁区 | Testing_Grounds | testingGrounds | 老版第 17 到 18 波倒
+15 | 遗迹海岸 | Ruinous_Shores | ruinousShores | 老版第 8 到 29 波倒
+16 | 生物质合成区 | Biomass_Synthesis_Facility | biomassFacility | 老版第 20 波倒
+17 | Archipelago | Archipelago | - | 老版第 19 到 24 波倒
+18 | 风化海峡 | Weathered_Channels | weatheredChannels | 新版第 27 波倒，老版 21 到 23
+19 | 绵延群山 | Stained_Mountains | stainedMountains | 老版第 18 到 27 波倒
+20 | Triad | Triad | - | 守得住，但 70 分钟只到 23 波
+21 | 海军要塞 | Naval_Fortress | navalFortress | 老版第 23 到 25 波倒
+22 | 陨坑战场 | Cratered_Battleground | crateredBattleground | 老版第 24 到 26 波倒
+23 | 沉没码头 | Sunken_Pier | sunkenPier | 新版第 29 波倒
+24 | 飞船遗址 | fallenVessel | fallenVessel | 老版第 26 到 27 波倒
+25 | Shattered | Shattered | - | 新版赢了
+26 | Ancient Caldera | Ancient_Caldera | - | 老版第 26 到 30 波倒
+27 | Wasteland | Wasteland | - | 新版赢了
+28 | 风吹群岛 | Windswept_Islands | windsweptIslands | 新版赢了
+29 | 孢染丛林 | Tainted_Woods | taintedWoods | 新版赢了，封口老版第 8 波倒
+30 | Fortress | Fortress | - | 新版赢了，只掉一百多个建筑

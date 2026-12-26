@@ -1,0 +1,946 @@
+//守家
+package claudectl;
+
+import arc.math.*;
+import arc.math.geom.*;
+import arc.struct.*;
+import arc.util.*;
+import mindustry.ai.*;
+import mindustry.content.*;
+import mindustry.entities.units.*;
+import mindustry.gen.*;
+import mindustry.type.*;
+import mindustry.world.*;
+import mindustry.world.blocks.defense.turrets.*;
+import mindustry.world.blocks.distribution.*;
+import mindustry.world.blocks.production.*;
+import mindustry.world.blocks.storage.CoreBlock.*;
+
+import static mindustry.Vars.*;
+
+/**
+ * Turrets in two rows with a belt between them that feeds both. The place is chosen once, across the way of the enemy and
+ * on free ground, then it fills up from the end where the belt comes in: every new turret stands in line, and none needs a
+ * belt of its own.
+ */
+class GunRow{
+    static final Seq<GunRow> all = new Seq<>();
+    /** tiles of a lane at most, and how few are still worth one */
+    static final int most = 15, least = 6;
+    private static Object map;
+    /** while it plans for itself its own ground is free */
+    private static boolean own;
+
+    /** first tile of the lane, where it runs to, how wide its turrets are, how many tiles it has, and after how many it repeats */
+    final int x, y, d, size, length, period;
+    /** what the belt brings, null as long as there is none */
+    @Nullable Item item;
+    private double since;
+    /** the narrow way in that it holds, null for one that stands at the core */
+    @Nullable Neck neck;
+    /** guns on both sides of the belt, or on one of them only where there is no room for more */
+    int side;
+    /** it looks after something that lies outside the line, and nothing else */
+    boolean post;
+
+    private GunRow(int x, int y, int d, int size, int length){
+        this.x = x;
+        this.y = y;
+        this.d = d;
+        this.size = size;
+        this.length = length;
+        period = period(size);
+    }
+
+    private boolean covers(int across, int more){
+        return across <= (side < 0 ? 0 : size) + more && across >= -(side > 0 ? 0 : size) - more;
+    }
+
+    /** its belt is being laid right now: the place where that comes in is free for it */
+    private static GunRow comesIn;
+
+    static void reset(){
+        all.clear();
+        Neck.reset();
+        map = null;
+    }
+
+    private static void look(){
+        if(map != world.tiles) all.clear();
+        map = world.tiles;
+    }
+
+    private static boolean gates(){
+        return Plan.available(Blocks.underflowGate) == null;
+    }
+
+    private static int period(int size){
+        return size == 1 ? gates() ? 3 : 2 : size;
+    }
+
+    private int tx(int along, int across){
+        return x + Geometry.d4x(d) * along + Geometry.d4x((d + 1) % 4) * across;
+    }
+
+    private int ty(int along, int across){
+        return y + Geometry.d4y(d) * along + Geometry.d4y((d + 1) % 4) * across;
+    }
+
+    /** Ground that is kept for turrets still to come. */
+    static boolean holds(int x, int y){
+        if(CoreSide.holds(x, y) || Depot.holds(x, y)) return true;
+        if(!own && Seal.holds(x, y)) return true;
+        if(own || all.isEmpty() || map != world.tiles) return false;
+        for(GunRow b : all){
+            int ox = x - b.x, oy = y - b.y, a = ox * Geometry.d4x(b.d) + oy * Geometry.d4y(b.d), c = ox * Geometry.d4x((b.d + 1) % 4) + oy * Geometry.d4y((b.d + 1) % 4);
+            //and the two tiles where its belt comes in
+            if(a >= 0 && a < b.length && b.covers(c, 0) || c == 0 && a < 0 && a >= -2 && b.item == null && b != comesIn) return true;
+        }
+        return false;
+    }
+
+    /** So close to a row that a wall there would shut out its belt or the guns still to come. */
+    static boolean crowds(int x, int y){
+        if(all.isEmpty() || map != world.tiles) return false;
+        for(GunRow b : all){
+            int ox = x - b.x, oy = y - b.y, a = ox * Geometry.d4x(b.d) + oy * Geometry.d4y(b.d), c = ox * Geometry.d4x((b.d + 1) % 4) + oy * Geometry.d4y((b.d + 1) % 4);
+            if(a >= -4 && a <= b.length && b.covers(c, 1) || a < 0 && a >= -8 && Math.abs(c) <= 1) return true;
+        }
+        return false;
+    }
+
+    /** Rows at a narrow way in that was given up stay as they are, nobody mends them first any more. */
+    private boolean held(){
+        CoreBuild core = player.team().core();
+        return neck == null || core != null && Neck.all(core).contains(neck);
+    }
+
+    /** What the line has lost and nobody is on the way to put back. */
+    static Seq<BuildPlan> gaps(){
+        look();
+        Seq<BuildPlan> l = new Seq<>();
+        if(all.isEmpty() || player.unit() == null) return l;
+        for(var p : player.team().data().plans){
+            if(!line(p.block, p.x, p.y) || Shelled.reached(p.block, p.x, p.y)) continue;
+            arc.func.Boolf<BuildPlan> same = q -> q.x == p.x && q.y == p.y && !q.breaking;
+            if(Pilot.waiting.contains(same) || Pilot.held.contains(same) || player.unit().plans.indexOf(same) >= 0) continue;
+            //its own ground is free for it, a wall of the first row that lies where the second one stands is not
+            own = true;
+            boolean ok = Plan.whyNot(p.block, p.x, p.y, p.rotation, null) == null;
+            own = false;
+            if(ok && !(p.block instanceof mindustry.world.blocks.defense.Wall && holds(p.x, p.y))) l.add(new BuildPlan(p.x, p.y, p.rotation, p.block, p.config));
+        }
+        //guns before walls, walls before the rest
+        l.sort(p -> p.block instanceof Turret ? 0 : p.block instanceof mindustry.world.blocks.defense.Wall ? 1 : 2);
+        return l;
+    }
+
+    /** How many guns stand at the narrow way in that is held now, -1 when none is held. */
+    static int ahead(){
+        look();
+        int n = 0;
+        boolean any = false;
+        for(GunRow b : all) if(b.neck != null && b.held()){
+            any = true;
+            n += b.guns().size;
+        }
+        return any ? n : -1;
+    }
+
+    /** Part of a row, or a wall right before one. */
+    static boolean line(Block k, int x, int y){
+        if(k instanceof mindustry.world.blocks.defense.Wall && Seal.wall(k, x, y)) return true;
+        if(all.isEmpty() || map != world.tiles) return false;
+        for(GunRow b : all) if(b.held()){
+            int ox = x - b.x, oy = y - b.y, a = ox * Geometry.d4x(b.d) + oy * Geometry.d4y(b.d), c = ox * Geometry.d4x((b.d + 1) % 4) + oy * Geometry.d4y((b.d + 1) % 4);
+            if(a >= -2 && a < b.length + 2 && b.covers(c, k instanceof mindustry.world.blocks.defense.Wall ? 5 : 0)) return true;
+        }
+        return false;
+    }
+
+    static @Nullable String why(Block k, int x, int y){
+        if(Depot.meant(k, x, y)) return null;
+        for(int cx = Plan.lo(k, x); cx <= Plan.hi(k, x); cx++) for(int cy = Plan.lo(k, y); cy <= Plan.hi(k, y); cy++) if(holds(cx, cy)) return "that ground is kept for something else at " + cx + "," + cy;
+        return null;
+    }
+
+    /** What lies on this tile of the lane: belts take things on, routers and gates in between hand them to both sides. */
+    private BuildPlan lane(int a){
+        int k = a % period;
+        Block b = Blocks.conveyor;
+        //two gates in a row hand things on, a third would not take them any more; unlike routers they never push anything back
+        if(size == 1) b = k == 0 ? Blocks.conveyor : gates() || k == 2 ? Blocks.underflowGate : Blocks.router;
+        else if(k == 1) b = gates() ? Blocks.underflowGate : Blocks.router;
+        return new BuildPlan(tx(a, 0), ty(a, 0), b == Blocks.conveyor ? d : 0, b);
+    }
+
+    /** Places for turrets in the order in which they get filled, with the last lane tile that each one needs. */
+    private Seq<int[]> slots(){
+        Seq<int[]> l = new Seq<>();
+        for(int a = 0; a + period <= length; a += period){
+            if(size == 1){
+                for(int k = 1; k < period; k++) for(int s = -1; s <= 1; s += 2) if(side * s >= 0) l.add(new int[]{tx(a + k, s), ty(a + k, s), a + k});
+                continue;
+            }
+            for(int s = 0; s < 2; s++){
+                if(side != 0 && (s == 0) != (side > 0)) continue;
+                int near = s == 0 ? 1 : -size, far = near + size - 1;
+                int x0 = Math.min(Math.min(tx(a, near), tx(a, far)), Math.min(tx(a + size - 1, near), tx(a + size - 1, far)));
+                int y0 = Math.min(Math.min(ty(a, near), ty(a, far)), Math.min(ty(a + size - 1, near), ty(a + size - 1, far)));
+                l.add(new int[]{x0 + (size - 1) / 2, y0 + (size - 1) / 2, a + 1});
+            }
+        }
+        return l;
+    }
+
+    private Seq<Turret.TurretBuild> guns(){
+        Seq<Turret.TurretBuild> l = new Seq<>();
+        for(int[] s : slots()) if(world.build(s[0], s[1]) instanceof Turret.TurretBuild t && t.team == player.team()) l.addUnique(t);
+        return l;
+    }
+
+    private Seq<int[]> free(Block gun){
+        own = true;
+        try{
+            Seq<int[]> l = slots().select(s -> world.build(s[0], s[1]) == null && Plan.whyNot(gun, s[0], s[1], 0, null) == null);
+            //at a narrow way in the first ones stand in the middle of it
+            if(neck != null){
+                Front f = cover && !post ? Front.of(neck) : null;
+                l.sort(f == null ? s -> Math.abs(s[2] - middle()) : s -> Math.abs(s[2] - middle()) - 60f * f.worth(s[0], s[1], gun instanceof Turret t ? t.range / tilesize - 1 : 12));
+            }
+            return l;
+        }finally{
+            own = false;
+        }
+    }
+
+    /** The tile of the lane that lies in the middle of the way in. */
+    private int middle(){
+        return Mathf.clamp((neck.px - x) * Geometry.d4x(d) + (neck.py - y) * Geometry.d4y(d), 0, length - 1);
+    }
+
+    private boolean suits(ItemTurret t){
+        return t.size == size && (item == null || t.ammoTypes.containsKey(item));
+    }
+
+    /** tiles between the outermost gun and the line: as many as three layers of large walls take, and one to spare */
+    static final int room = 7;
+
+    /** Where the enemy comes close to the core, one place for each way in. */
+    static Seq<Tile> doors(CoreBuild core){
+        Seq<Tile> from = new Seq<>(), at = new Seq<>();
+        for(Tile t : spawner.getSpawns()) from.add(t);
+        if(from.isEmpty()){
+            CoreBuild foe = state.teams.closestEnemyCore(core.x, core.y, core.team);
+            if(foe != null) from.add(foe.tile);
+        }
+        float near = (core.block.size / 2f + 9) * tilesize;
+        for(Tile s : from){
+            Tile door = null;
+            try{
+                var field = pathfinder.getField(s.build == null ? state.rules.waveTeam : s.build.team, Pathfinder.costGround, Pathfinder.fieldCore);
+                Tile t = s;
+                for(int i = 0; i < 3000 && !t.within(core, near); i++){
+                    Tile n = pathfinder.getTargetTile(t, field);
+                    if(n == null || n == t) break;
+                    t = n;
+                }
+                if(t.within(core, near + 8)) door = t;
+            }catch(Throwable ignored){
+            }
+            if(door == null){
+                float a = core.angleTo(s.worldx(), s.worldy());
+                door = world.tileWorld(core.x + Angles.trnsx(a, near), core.y + Angles.trnsy(a, near));
+            }
+            Tile f = door;
+            if(f != null && !at.contains(o -> o.within(f, 8 * tilesize))) at.add(f);
+        }
+        if(at.isEmpty()) at.add(core.tile);
+        return at;
+    }
+
+    static final boolean cover = !Boolean.getBoolean("claudectl.nocover");
+
+    /** Where they stand before the wall, and how much each of those tiles still needs a gun that reaches it. */
+    private static class Front{
+        final int[] x, y;
+        final float[] need;
+        float all;
+
+        Front(IntSeq l){
+            int step = Math.max(1, l.size / 48), n = (l.size + step - 1) / step, w = world.width();
+            x = new int[n];
+            y = new int[n];
+            need = new float[n];
+            Seq<Turret.TurretBuild> guns = new Seq<>();
+            for(Building b : player.team().data().buildings) if(b instanceof Turret.TurretBuild t) guns.add(t);
+            for(int i = 0; i < n; i++){
+                x[i] = l.get(i * step) % w;
+                y[i] = l.get(i * step) / w;
+                float has = 0;
+                for(Turret.TurretBuild t : guns) if(Mathf.dst(t.x, t.y, x[i] * tilesize, y[i] * tilesize) < t.range() - tilesize) has += t.block.size * t.block.size;
+                all += need[i] = 1f / (1f + has / 3f);
+            }
+        }
+
+        static @Nullable Front of(Neck n){
+            IntSeq l = Seal.front(n);
+            return l.isEmpty() ? null : new Front(l);
+        }
+
+        /** The part of it that is within reach from there, 0 to 1. */
+        float worth(float gx, float gy, float range){
+            float sum = 0;
+            for(int i = 0; i < x.length; i++) if(Mathf.dst2(gx, gy, x[i], y[i]) < range * range) sum += need[i];
+            return sum / Math.max(0.001f, all);
+        }
+    }
+
+    /** What the best free place of this row reaches of it. */
+    private float reaches(Front f, ItemTurret t){
+        float best = 0;
+        for(int[] s : free(t)) best = Math.max(best, f.worth(s[0], s[1], t.range / tilesize - 1));
+        return best;
+    }
+
+    /** Behind every narrow way in, for guns against what walks. What flies doesn't care for walls, it comes straight to the core. */
+    private static @Nullable GunRow ahead(ItemTurret t, CoreBuild core){
+        int size = t.size;
+        GunRow best = null;
+        int few = 0;
+        for(Neck n : Neck.all(core)){
+            Tile at = world.tile(n.px, n.py);
+            int there = all.count(b -> b.neck == n && b.size == size);
+            if(at == null || there >= rows(n, core) || best != null && there >= few) continue;
+            GunRow b = site(size, core, Seq.with(at), n.x - n.px, n.y - n.py, cover ? Front.of(n) : null, t.range / tilesize - 1);
+            if(b == null) continue;
+            b.neck = n;
+            best = b;
+            few = there;
+        }
+        return best;
+    }
+
+    /** A new one where the longest lane fits close to a door that has the fewest. */
+    private static @Nullable GunRow site(int size, CoreBuild core, Seq<Tile> doors, float outx, float outy){
+        return site(size, core, doors, outx, outy, null, 0);
+    }
+
+    /** @param front what it has to reach, null when that isn't known */
+    private static @Nullable GunRow site(int size, CoreBuild core, Seq<Tile> doors, float outx, float outy, @Nullable Front front, float range){
+        int per = period(size), w = world.width(), h = world.height();
+        IntIntMap known = new IntIntMap();
+        GunRow best = null;
+        float value = 0;
+        for(Tile g : doors){
+            int there = all.count(b -> b.size == size && Mathf.dst(b.tx(b.length / 2, 0), b.ty(b.length / 2, 0), g.x, g.y) < 14);
+            float wx = outx == 0 && outy == 0 ? g.x - core.tile.x : outx, wy = outx == 0 && outy == 0 ? g.y - core.tile.y : outy, wl = Math.max(1f, Mathf.len(wx, wy));
+            int wide = front == null ? 10 : 14;
+            for(int cx = g.x - wide; cx <= g.x + wide; cx++) for(int cy = g.y - wide; cy <= g.y + wide; cy++) for(int d = 0; d < 4; d++) for(int side = 0; side < (front == null ? 1 : 3); side++){
+                int dx = Geometry.d4x(d), dy = Geometry.d4y(d), px = Geometry.d4x((d + 1) % 4), py = Geometry.d4y((d + 1) % 4);
+                //the tile before the lane is where the belt arrives
+                if(!open(cx - dx, cy - dy, core, known, w, h)) continue;
+                int n = 0;
+                float ore = 0;
+                along:
+                for(; n < most; n++) for(int c = side == 1 ? 0 : -size; c <= (side == 2 ? 0 : size); c++){
+                    int tx = cx + dx * n + px * c, ty = cy + dy * n + py * c;
+                    if(!open(tx, ty, core, known, w, h)) break along;
+                    if(world.rawTile(tx, ty).drop() != null && world.rawTile(tx, ty).overlay().itemDrop != null) ore++;
+                }
+                n = n / per * per;
+                if(n < Math.max(least, per * 2)) continue;
+                float mx = cx + dx * n / 2f, my = cy + dy * n / 2f;
+                //the wall and everything behind it stay on our side of the narrow place
+                if((outx != 0 || outy != 0) && ((mx - g.x - outx) * outx + (my - g.y - outy) * outy) / Mathf.len(outx, outy) > -(size + 3)) continue;
+                //three layers of large walls fit in between, the whole length of it: a row that runs up to the line keeps the wall thin there
+                float tight = 0;
+                if(Seal.squares && (outx != 0 || outy != 0)){
+                    float gap = Seal.off(cx, cy, cx + dx * (n - 1), cy + dy * (n - 1)) - size;
+                    if(gap < 3) continue;
+                    tight = Math.max(0, room - gap) * 2.5f;
+                }
+                if(front != null){
+                    float sees = 0;
+                    for(int k = 0; k < 5; k++) sees += front.worth(cx + dx * (n - 1) * k / 4f, cy + dy * (n - 1) * k / 4f, range);
+                    if(sees <= 0.2f) continue;
+                    //what counts is who stands before the wall within reach of it; a long one has room for more guns
+                    float u = 12f * sees + (side == 0 ? 0.4f : 0.2f) * n - (side == 0 ? 0f : 3f) - tight * 0.6f - 0.25f * ore - 0.03f * Mathf.dst(cx, cy, core.tile.x, core.tile.y) - 4f * there + 20f;
+                    if(u > value){
+                        value = u;
+                        best = new GunRow(cx, cy, d, size, n);
+                        best.side = side == 0 ? 0 : side == 1 ? 1 : -1;
+                    }
+                    continue;
+                }
+                float v = n - tight - 0.6f * Mathf.dst(mx, my, g.x, g.y) - 4f * Math.abs(dx * wx + dy * wy) / wl - 0.25f * ore - 0.1f * Mathf.dst(cx, cy, core.tile.x, core.tile.y) - 12f * there + 20f;
+                if(v > value){
+                    value = v;
+                    best = new GunRow(cx, cy, d, size, n);
+                }
+            }
+        }
+        return best;
+    }
+
+    private static boolean open(int x, int y, CoreBuild core, IntIntMap known, int w, int h){
+        if(x < 1 || y < 1 || x >= w - 1 || y >= h - 1) return false;
+        int k = x + y * w, v = known.get(k, -1);
+        if(v < 0){
+            Tile t = world.rawTile(x, y);
+            v = t.build == null && Math.max(Math.abs(x - core.tile.x), Math.abs(y - core.tile.y)) > core.block.size / 2 + 3 && Plan.whyNot(Blocks.conveyor, x, y, 0, null) == null ? 1 : 0;
+            known.put(k, v);
+        }
+        return v == 1;
+    }
+
+    /** the way in that needs guns most, whoever counts them says so */
+    static @Nullable Neck aim;
+
+    /** The one that has room for this turret, a new one when there is none. */
+    static @Nullable GunRow room(ItemTurret t, CoreBuild core, boolean air){
+        look();
+        boolean out = !air && Neck.all(core).any();
+        //guns against what flies stand on its way, and that way can be reckoned
+        Tile sky = air && Skies.on ? Skies.best(core.team, t.range, player.team().data().buildings.select(o -> o instanceof ItemTurret.ItemTurretBuild k && ((ItemTurret)k.block).targetAir), core) : null;
+        Neck to = out && aim != null && Neck.all(core).contains(aim) ? aim : null;
+        GunRow b = to == null ? null : all.find(o -> o.suits(t) && o.neck == to && o.free(t).any());
+        Front front = cover && to != null ? Front.of(to) : null;
+        float reach = 0;
+        if(front != null){
+            b = null;
+            for(GunRow o : all) if(o.suits(t) && o.neck == to){
+                float r = o.reaches(front, t);
+                if(r <= reach) continue;
+                reach = r;
+                b = o;
+            }
+        }
+        if((b == null || front != null && reach < 0.3f) && to != null && all.count(o -> o.neck == to && o.size == t.size) < rows(to, core)){
+            Tile at = world.tile(to.px, to.py);
+            GunRow was = b;
+            b = at == null ? null : site(t.size, core, Seq.with(at), to.x - to.px, to.y - to.py, front, t.range / tilesize - 1);
+            if(b != null && was != null){
+                b.neck = to;
+                if(b.reaches(front, t) < reach * 1.4f) return was;
+            }else if(b == null && was != null) return was;
+            if(b != null){
+                b.neck = to;
+                all.add(b);
+            }
+        }
+        if(b != null) return b;
+        b = all.find(o -> !o.post && o.suits(t) && (o.neck != null) == out && o.held() && o.free(t).any() && (sky == null || Mathf.dst(o.tx(o.length / 2, 0), o.ty(o.length / 2, 0), sky.x, sky.y) * tilesize < t.range));
+        if(b == null){
+            b = out ? ahead(t, core) : sky != null ? site(t.size, core, Seq.with(sky), 0, 0) : null;
+            if(b == null && !out) b = site(t.size, core, doors(core), 0, 0);
+            if(b != null) all.add(b);
+        }
+        //no room there any more: then as it was without
+        if(b == null && out) b = all.find(o -> !o.post && o.suits(t) && o.held() && o.free(t).any());
+        return b;
+    }
+
+    static final boolean plenty = !Boolean.getBoolean("claudectl.noplenty");
+
+    /** How many rows of one size a way in may have: more where they get in, and when the store is so full that nothing is taken from anybody. */
+    private static int rows(Neck n, CoreBuild core){
+        int k = n.extra > 1.15f || n.step > 1.15f ? 5 : 3;
+        if(plenty && core.items.get(Items.copper) > Math.min(5000, core.storageCapacity * 0.6f)) k += 3;
+        return k;
+    }
+
+    /** Guns that stand with something outside the line, between it and the way the enemy takes. */
+    static @Nullable GunRow post(ItemTurret t, int x, int y, CoreBuild core){
+        look();
+        GunRow b = all.find(o -> o.post && o.suits(t) && o.by(x, y) && o.free(t).any());
+        Tile at = world.tile(x, y), foe = Seal.passes(x, y);
+        if(b != null || at == null) return b;
+        float ox = foe == null ? x - core.tile.x : foe.x - x, oy = foe == null ? y - core.tile.y : foe.y - y, l = Math.max(1f, Mathf.len(ox, oy));
+        b = site(t.size, core, Seq.with(at), ox / l * 12f, oy / l * 12f);
+        if(b == null) return null;
+        b.post = true;
+        all.add(b);
+        return b;
+    }
+
+    private boolean by(int x, int y){
+        return Mathf.dst(tx(length / 2, 0), ty(length / 2, 0), x, y) < 24;
+    }
+
+    /** What guns stand at such a place, in the smallest ones. */
+    static int posted(int x, int y){
+        look();
+        int n = 0;
+        for(GunRow b : all) if(b.post && b.by(x, y)) n += b.guns().size * (b.size == 1 ? 1 : 3);
+        return n;
+    }
+
+    /** Walls in front of a post, on the side they would come from, as far as its guns go. */
+    private Seq<BuildPlan> shield(CoreBuild core){
+        Seq<BuildPlan> l = new Seq<>();
+        int mx = tx(length / 2, 0), my = ty(length / 2, 0), px = Geometry.d4x((d + 1) % 4), py = Geometry.d4y((d + 1) % 4);
+        Tile foe = Seal.passes(mx, my);
+        float ox = foe == null ? mx - core.tile.x : foe.x - mx, oy = foe == null ? my - core.tile.y : foe.y - my;
+        int side = ox * px + oy * py >= 0 ? 1 : -1, far = -1;
+        for(int[] s : slots()) if(world.build(s[0], s[1]) instanceof mindustry.world.blocks.defense.turrets.Turret.TurretBuild) far = Math.max(far, s[2] + size - 1);
+        Block k = wallOf(core);
+        for(int a = 0; a <= Math.min(far, length - 1); a++){
+            int x = tx(a, side * (size + 1)), y = ty(a, side * (size + 1));
+            Tile t = world.tile(x, y);
+            if(t != null && t.build == null && t.drop() == null && Plan.whyNot(k, x, y, 0, null) == null) l.add(new BuildPlan(x, y, 0, k));
+        }
+        return l;
+    }
+
+    /** A row that has guns but gaps in front of them. */
+    static @Nullable GunRow bare(){
+        look();
+        return all.find(b -> (b.neck != null || b.post) && b.held() && b.guns().size >= 2 && b.wall().any());
+    }
+
+    /** What is missing of the wall in the place that it holds, from where they come outwards. The way itself stays open until the others are shut. */
+    Seq<BuildPlan> wall(){
+        Seq<BuildPlan> l = new Seq<>();
+        CoreBuild core = player.team().core();
+        if(post && core != null) return shield(core);
+        if(neck == null || core == null) return l;
+        l.addAll(Seal.missing(core, true));
+        l.removeAll(p -> Mathf.dst(p.x, p.y, neck.x, neck.y) > 40);
+        l.sort(p -> Mathf.dst2(p.x, p.y, neck.x, neck.y));
+        if(neck.ajar || Seal.missing(core, false).any() || Seal.thickOn && Seal.layers(core, false, 1 + Seal.spareRows, false).any()) l.removeAll(p -> Mathf.dst(p.x, p.y, neck.x, neck.y) < 1.5f);
+        return l;
+    }
+
+    /** Asks as whoever this ground is kept for. */
+    static <T> T mine(arc.func.Prov<T> ask){
+        boolean was = own;
+        own = true;
+        try{
+            return ask.get();
+        }finally{
+            own = was;
+        }
+    }
+
+    static Block wallOf(CoreBuild core){
+        for(Block o : new Block[]{Blocks.thoriumWall, Blocks.titaniumWall}) if(Plan.available(o) == null && core.items.get(o.requirements[0].item) > 1200) return o;
+        return Blocks.copperWall;
+    }
+
+    /** So many more turrets, with the piece of lane that they need when things run on it already. */
+    Seq<BuildPlan> grow(ItemTurret t, int n){
+        Seq<BuildPlan> l = new Seq<>();
+        Seq<int[]> at = free(t);
+        at.truncate(n);
+        int far = -1;
+        for(int[] s : at) far = Math.max(far, s[2]);
+        if(item != null) lay(far, l);
+        //two or three walls and the gun behind them, then the next such piece: each of them holds by itself
+        Seq<BuildPlan> wall = wall().reverse();
+        for(int[] s : at){
+            for(int k = 0; k < 3 && wall.any(); k++) l.add(wall.pop());
+            l.add(new BuildPlan(s[0], s[1], 0, t));
+        }
+        return l;
+    }
+
+    private void lay(int far, Seq<BuildPlan> l){
+        for(int a = 0; a <= far; a++){
+            BuildPlan p = lane(a);
+            Building b = world.build(p.x, p.y);
+            if(b == null || b.block != p.block && !(b instanceof mindustry.world.blocks.ConstructBlock.ConstructBuild)) l.add(p);
+        }
+    }
+
+    /** One without a belt that has turrets, null when all are served. */
+    static @Nullable GunRow hungry(){
+        look();
+        for(GunRow b : all){
+            //its line was shot to pieces or never came to be
+            if(b.item != null && state.tick - b.since > 60 * 150 && b.guns().any() && !b.runs()) b.item = null;
+            if((b.item == null && b.guns().size >= 2 || b.thirsty()) && b.held() && state.tick >= b.later) return b;
+        }
+        return null;
+    }
+
+    /** what a gun shoots away in a minute of an ordinary fight, spread over the time between two waves */
+    static final float each = 8f;
+    static final boolean fed = !Boolean.getBoolean("claudectl.nofed");
+    private float supply;
+    private double measured = -1e9;
+
+    /** What its belt brings in a minute, as far as the drills behind it go. */
+    float supply(){
+        if(item == null) return 0;
+        if(state.tick < measured || state.tick - measured > 60 * 10){
+            measured = state.tick;
+            Building b = world.build(x, y);
+            supply = b == null ? 0 : rate(b, item, null);
+        }
+        return supply;
+    }
+
+    int many(){
+        return guns().size;
+    }
+
+    /** It has a belt, but one that brings a few shells for a crowd of guns: a second one is worth more than another gun. */
+    boolean thirsty(){
+        return fed && item != null && state.tick - since > 60 * 60 && failed < 4 && guns().size >= 4 && supply() < Math.min(200, each * guns().size) * 0.6f;
+    }
+
+    /** Which row that gun belongs to. */
+    static @Nullable GunRow of(Building t){
+        for(GunRow b : all){
+            int ox = t.tile.x - b.x, oy = t.tile.y - b.y, a = ox * Geometry.d4x(b.d) + oy * Geometry.d4y(b.d), c = ox * Geometry.d4x((b.d + 1) % 4) + oy * Geometry.d4y((b.d + 1) % 4);
+            if(a >= 0 && a < b.length && Math.abs(c) <= b.size) return b;
+        }
+        return null;
+    }
+
+    /** Items a minute that come down to this belt: what the drills and presses above it make, as far as one belt takes it. @param through collects what lies above it */
+    static float rate(Building at, Item i, @Nullable ObjectSet<Building> through){
+        ObjectSet<Building> seen = through == null ? new ObjectSet<>() : through;
+        Seq<Building> go = Seq.with(at);
+        seen.add(at);
+        float sum = 0;
+        while(go.any()){
+            Building b = go.pop();
+            if(b instanceof ItemBridge.ItemBridgeBuild k) for(int n = 0; n < k.incoming.size; n++){
+                Building o = world.build(k.incoming.items[n]);
+                if(o != null && seen.add(o)) go.add(o);
+            }
+            for(Building p : b.proximity){
+                if(p.team != b.team || seen.contains(p)) continue;
+                if(p instanceof Drill.DrillBuild d){
+                    //it hands over to all belts beside it in turn
+                    if(d.dominantItem != i) continue;
+                    seen.add(p);
+                    sum += 3600f / ((Drill)d.block).getDrillTime(i) * d.dominantItems / Math.max(1, d.proximity.count(o -> o instanceof Conveyor.ConveyorBuild));
+                }else if(p instanceof mindustry.world.blocks.storage.Unloader.UnloaderBuild u){
+                    if(u.sortItem != i || b instanceof Conveyor.ConveyorBuild c && c.next == p) continue;
+                    seen.add(p);
+                    sum += 60f * 11f;
+                }else if(p.block instanceof GenericCrafter c && c.outputItem != null && c.outputItem.item == i){
+                    seen.add(p);
+                    sum += 3600f / c.craftTime * c.outputItem.amount * p.efficiency;
+                }else if(p instanceof Conveyor.ConveyorBuild c){
+                    if(c.next != b) continue;
+                    seen.add(p);
+                    go.add(p);
+                }else if(p instanceof Junction.JunctionBuild && b instanceof Conveyor.ConveyorBuild c){
+                    //straight across: only what comes from behind
+                    if(p != c.back()) continue;
+                    Building o = p.nearby(p.relativeTo(b) + 2 & 3);
+                    if(o instanceof Conveyor.ConveyorBuild q && q.next == p && seen.add(o)) go.add(o);
+                }else if(p instanceof ItemBridge.ItemBridgeBuild k){
+                    //only its far end lets go
+                    if(k.link != -1 && world.build(k.link) instanceof ItemBridge.ItemBridgeBuild || !(b instanceof Conveyor.ConveyorBuild c) || c.next == p) continue;
+                    seen.add(p);
+                    go.add(p);
+                }else if(p.block instanceof Router || p.block instanceof OverflowGate || p.block instanceof Sorter){
+                    if(b instanceof Conveyor.ConveyorBuild c && c.next == p) continue;
+                    seen.add(p);
+                    go.add(p);
+                }
+            }
+        }
+        return at.block instanceof Conveyor c ? Math.min(sum, c.displayedSpeed * 60f) : sum;
+    }
+
+    private boolean runs(){
+        Flow.Node n = new Grid().flow().at(x, y);
+        return n != null && item != null && (n.items & Flow.bit(item)) != 0;
+    }
+
+    /** no belt was found: the others get their turn before it is tried again, and it waits longer each time */
+    private double later;
+    private int failed;
+
+    /** copper that comes in within a minute, as whoever plays reckons it */
+    static float comes = 1e9f;
+
+    private static class Dear extends CmdError{
+        Dear(String s){
+            super(s);
+        }
+    }
+
+    Seq<BuildPlan> feed(CoreBuild core){
+        try{
+            Item had = before = item;
+            double was = since;
+            Seq<BuildPlan> l = way(core);
+            if(onsite){
+                float cost = 0;
+                for(BuildPlan p : l) for(ItemStack k : p.block.requirements) if(k.item == Items.copper) cost += k.amount * state.rules.buildCostMultiplier;
+                //a queue that waits for copper holds up everything else; two hands feed a few guns meanwhile
+                if(!state.rules.infiniteResources && cost > core.items.get(Items.copper) + 40 + comes){
+                    item = had;
+                    since = was;
+                    refused.clear();
+                    digAgain = 0;
+                    later = state.tick + 60 * 20;
+                    throw new Dear("the belt costs " + Math.round(cost) + " copper, that is too much yet");
+                }
+            }
+            failed = 0;
+            return l;
+        }catch(Dear e){
+            throw e;
+        }catch(CmdError e){
+            later = state.tick + 60 * 30 * Math.min(10, ++failed);
+            throw e;
+        }
+    }
+
+    private @Nullable Item before;
+
+    /** What would mix is refused as a whole when it is ordered: said here the next way gets its turn at once. */
+    private Seq<BuildPlan> pure(Seq<BuildPlan> l){
+        String met = onsite && Plan.pure ? Gives.meets(l, true) : null;
+        if(met == null) return l;
+        item = before;
+        throw new CmdError(met);
+    }
+
+    private double digAgain;
+    /** belts that a branch was planned from already, and until when they aren't asked again: when it stands nobody asks any more */
+    private final IntIntMap refused = new IntIntMap();
+
+    /** The lane as far as turrets stand, and the way to it from the closest belt that carries nothing but what they shoot. */
+    private Seq<BuildPlan> way(CoreBuild core){
+        if(gates() && !Plan.pays(Blocks.underflowGate, 4)) throw new CmdError("the core can't pay the gates of such a row yet");
+        Seq<Turret.TurretBuild> guns = guns();
+        Flow flow = new Grid().flow();
+        ObjectMap<Building, Item> belts = new ObjectMap<>();
+        for(Building b : player.team().data().buildings){
+            if(!(b instanceof Conveyor.ConveyorBuild) || !b.within(x * tilesize, y * tilesize, (fed ? 85 : 60) * tilesize)) continue;
+            Flow.Node n = flow.at(b.tile.x, b.tile.y);
+            if(n == null || Long.bitCount(n.items) != 1) continue;
+            Item i = content.items().find(o -> n.items == Flow.bit(o));
+            if(i != null && !guns.contains(t -> !(t.block instanceof ItemTurret k) || !k.ammoTypes.containsKey(i))) belts.put(b, i);
+        }
+        Seq<Building> near = belts.keys().toSeq().sort(b -> b.dst2(x * tilesize, y * tilesize));
+        Building lane = item == null ? null : world.build(x - Geometry.d4x(d), y - Geometry.d4y(d));
+        boolean second = fed && lane != null && lane.team == player.team();
+        CmdError none = null;
+        if(onsite){
+            float want = Math.min(200, each * Math.max(6, guns.size));
+            //from the middle of a match on the store is full: that shoots further than any mine
+            if(second || rich(core, guns)) try{
+                Seq<BuildPlan> l = store(core, guns, second ? lane : null);
+                if(l != null) return pure(l);
+            }catch(CmdError e){
+                none = e;
+                Auto.log("solo", "from the core", "no belt for the " + this + ": " + e.getMessage());
+            }
+            //until then a few drills right beside the guns: a short line that hangs on nothing else. Only a good belt that passes close by is better
+            Building by = near.isEmpty() ? null : near.first();
+            if(state.tick >= digAgain && (second || by == null || !by.within(x * tilesize, y * tilesize, 8 * tilesize) || rate(by, belts.get(by), null) < want)) try{
+                Seq<BuildPlan> l = pure(dug(guns, second ? lane : null, want));
+                //when the order is refused after all the other ways get their turn
+                digAgain = state.tick + 60 * 180;
+                return l;
+            }catch(CmdError e){
+                none = e;
+                digAgain = state.tick + 60 * 60;
+                Auto.log("solo", "on the spot", "no mine for the " + this + ": " + e.getMessage());
+            }
+            near.removeAll(b -> state.tick < refused.get(b.pos(), 0));
+        }
+        if(fed){
+            float want = Math.min(200, each * Math.max(6, guns.size));
+            ObjectSet<Building> own = new ObjectSet<>();
+            float now = second ? rate(lane, item, own) : 0;
+            if(second) near.removeAll(b -> belts.get(b) != item || own.contains(b));
+            //one place every few tiles is enough to ask
+            Seq<Building> some = new Seq<>();
+            for(Building b : near) if(some.size < 60 && !some.contains(o -> o.within(b, 4 * tilesize))) some.add(b);
+            ObjectFloatMap<Building> cost = new ObjectFloatMap<>();
+            for(Building b : some){
+                float r = rate(b, belts.get(b), null);
+                //the way counts, and what it brings counts as far as it is needed
+                cost.put(b, r < Math.max(10, now * 1.3f) ? 1e9f : (b.dst(x * tilesize, y * tilesize) / tilesize + 15) / Math.min(r, want));
+            }
+            some.removeAll(b -> cost.get(b, 1e9f) >= 1e9f);
+            some.sort(b -> cost.get(b, 1e9f));
+            //a full store shoots further than any mine: straight out of the core, unless a good belt runs right there
+            if(!onsite) if(some.isEmpty() || cost.get(some.first(), 1e9f) > 0.6f || some.first().dst(x * tilesize, y * tilesize) > core.dst(x * tilesize, y * tilesize)) try{
+                Seq<BuildPlan> l = store(core, guns, second ? lane : null);
+                if(l != null) return l;
+            }catch(CmdError e){
+                //then one of the belts
+                Auto.log("solo", "from the core", "no belt for the " + this + ": " + e.getMessage());
+            }
+            if(second && some.isEmpty()) throw new CmdError("no belt brings more " + item.name + " than the one that is there");
+            if(some.any()) near = some;
+        }
+        CmdError no = none;
+        //a few drills of its own are cheaper than a belt from the other end of the base
+        if(!onsite && !second && neck != null && (near.isEmpty() || !near.first().within(x * tilesize, y * tilesize, 18 * tilesize))) try{
+            return dug(guns, null, 0);
+        }catch(CmdError e){
+            no = e;
+        }
+        int tries = 0;
+        Building last = null;
+        for(Building b : near){
+            if(last != null && last.within(b, 3 * tilesize)) continue;
+            last = b;
+            Item i = belts.get(b);
+            Port from;
+            try{
+                from = Ends.source(new Grid(), i, new int[]{b.tile.x, b.tile.y}, false);
+            }catch(CmdError e){
+                no = e;
+                continue;
+            }
+            if(++tries > 8) break;
+            own = true;
+            try{
+                Seq<BuildPlan> l = new Seq<>();
+                int far = 0;
+                for(int[] s : slots()) if(world.build(s[0], s[1]) instanceof Turret.TurretBuild) far = Math.max(far, s[2]);
+                lay(far, l);
+                Grid g = new Grid();
+                g.add(l);
+                Port to;
+                if(second){
+                    //into the belt that is there, somewhere on its last stretch
+                    CmdError why = null;
+                    to = null;
+                    Building at = lane;
+                    for(int n = 0; n < 14 && to == null && at != null; n++){
+                        try{
+                            to = Ends.sink(g, i, new int[]{at.tile.x, at.tile.y}, false);
+                        }catch(CmdError e){
+                            why = e;
+                        }
+                        at = at instanceof Conveyor.ConveyorBuild c ? c.back() : null;
+                    }
+                    if(to == null) throw why != null ? why : new CmdError("no place to join the belt of these turrets");
+                }else{
+                    to = new Port("the turrets").item(i, 1f);
+                    to.end(x - Geometry.d4x(d), y - Geometry.d4y(d), d);
+                }
+                Track.Line line = Track.find(g, from, to, Blocks.conveyor);
+                l.addAll(line.plans);
+                pure(l);
+                item = i;
+                since = state.tick;
+                refused.put(b.pos(), (int)state.tick + 60 * 240);
+                return l;
+            }catch(CmdError e){
+                no = e;
+            }finally{
+                own = false;
+            }
+        }
+        throw no != null ? no : new CmdError("no belt that carries only ammunition is close enough to the turrets at " + x + "," + y);
+    }
+
+    static final boolean stored = !Boolean.getBoolean("claudectl.nostore");
+
+    /** A belt from an unloader at the core, when there lies more of what these guns shoot than is needed. @param into the belt that is there, null for the lane itself */
+    private @Nullable Seq<BuildPlan> store(CoreBuild core, Seq<Turret.TurretBuild> guns, @Nullable Building into){
+        if(!stored || Plan.available(Blocks.unloader) != null || !Plan.pays(Blocks.unloader, 2) || !core.within(x * tilesize, y * tilesize, 80 * tilesize)) return null;
+        Item with = null;
+        for(Item i : new Item[]{Items.graphite, Items.silicon, Items.copper}){
+            if(into != null && i != item || guns.contains(t -> !(t.block instanceof ItemTurret k) || !k.ammoTypes.containsKey(i))) continue;
+            if(core.items.get(i) < Math.min(i == Items.copper ? 2000 : 2500, core.storageCapacity * 0.5f)) continue;
+            with = i;
+            break;
+        }
+        if(with == null) return null;
+        Item i = with;
+        own = Depot.open = true;
+        try{
+            Seq<BuildPlan> l = new Seq<>();
+            int far = 0;
+            for(int[] s : slots()) if(world.build(s[0], s[1]) instanceof Turret.TurretBuild) far = Math.max(far, s[2]);
+            lay(far, l);
+            Grid g = new Grid();
+            g.add(l);
+            Port from = Ends.source(g, i, null, true), to = null;
+            if(into != null){
+                Building at = into;
+                CmdError why = null;
+                for(int n = 0; n < 14 && to == null && at != null; n++){
+                    try{
+                        to = Ends.sink(g, i, new int[]{at.tile.x, at.tile.y}, false);
+                    }catch(CmdError e){
+                        why = e;
+                    }
+                    at = at instanceof Conveyor.ConveyorBuild c ? c.back() : null;
+                }
+                if(to == null) throw why != null ? why : new CmdError("no place to join the belt of these turrets");
+            }else{
+                to = new Port("the turrets").item(i, 1f);
+                to.end(x - Geometry.d4x(d), y - Geometry.d4y(d), d);
+            }
+            Block belt = Plan.available(Blocks.titaniumConveyor) == null && core.items.get(Items.titanium) > 1000 && core.items.get(Items.graphite) > 300 ? Blocks.titaniumConveyor : Blocks.conveyor;
+            Track.Line line = Track.find(g, from, to, belt);
+            l.addAll(line.plans);
+            if(!l.contains(p -> p.block == Blocks.unloader)) throw new CmdError("no unloader in that line");
+            item = i;
+            since = state.tick;
+            return l;
+        }finally{
+            own = Depot.open = false;
+        }
+    }
+
+    static final boolean onsite = !Boolean.getBoolean("claudectl.noonsite");
+
+    /** So much lies in the core that a belt out of it is worth the unloader. */
+    private boolean rich(CoreBuild core, Seq<Turret.TurretBuild> guns){
+        if(Plan.available(Blocks.unloader) != null || !Plan.pays(Blocks.unloader, 2)) return false;
+        for(Item i : new Item[]{Items.graphite, Items.silicon, Items.copper}) if(core.items.get(i) >= (i == Items.copper ? core.storageCapacity * (Depot.stands() ? 0.7f : 9f) : Math.min(2500, core.storageCapacity * 0.5f)) && !guns.contains(t -> !(t.block instanceof ItemTurret k) || !k.ammoTypes.containsKey(i))) return true;
+        return false;
+    }
+
+    /** The lane and a small mine for it on the ore right there. @param into the belt that is there already, null for the lane itself. @param want so many shells a minute */
+    private Seq<BuildPlan> dug(Seq<Turret.TurretBuild> guns, @Nullable Building into, float want){
+        CmdError no = null;
+        for(Item i : content.items()){
+            if(i.hardness > 3 || into != null && i != item || !indexer.hasOre(i) || guns.contains(t -> !(t.block instanceof ItemTurret k) || !k.ammoTypes.containsKey(i))) continue;
+            Drill drill = null;
+            for(Block b : content.blocks()) if(b instanceof Drill k && k.consPower == null && k.size == 2 && k.tier >= i.hardness && Plan.available(k) == null && Plan.pays(k, 4) && (drill == null || k.tier > drill.tier)) drill = k;
+            if(drill == null) continue;
+            Seq<BuildPlan> l = new Seq<>();
+            int far = 0;
+            for(int[] s : slots()) if(world.build(s[0], s[1]) instanceof Turret.TurretBuild) far = Math.max(far, s[2]);
+            lay(far, l);
+            float one = 3600f / drill.getDrillTime(i);
+            int many = want <= 0 ? 4 : Mathf.clamp(Mathf.ceil(want / (one * 3.5f)), 2, 8);
+            Building to = into;
+            for(int tries = 0; tries < (into == null ? 1 : 10); tries++){
+                comesIn = this;
+                try{
+                    Plan.Mine m = Plan.mine(i, drill, Blocks.conveyor, many, x, y, onsite ? 28 : 22, to == null ? x - Geometry.d4x(d) : to.tile.x, to == null ? y - Geometry.d4y(d) : to.tile.y, l);
+                    if(want > 0 && m.ore * one < Math.min(want, 60) * 0.4f) throw new CmdError("only " + Math.round(m.ore * one) + " " + i.name + " a minute to be dug there");
+                    if(to == null) for(BuildPlan p : m.route.plans) if(p.x == x - Geometry.d4x(d) && p.y == y - Geometry.d4y(d) && p.block == Blocks.conveyor) p.rotation = d;
+                    l.addAll(m.route.plans);
+                    l.addAll(m.belt);
+                    l.addAll(m.drills);
+                    item = i;
+                    since = state.tick;
+                    return l;
+                }catch(CmdError e){
+                    no = e;
+                }finally{
+                    comesIn = null;
+                }
+                if(to == null || !(to instanceof Conveyor.ConveyorBuild c) || (to = c.back()) == null || to.team != player.team()) break;
+            }
+        }
+        throw no != null ? no : new CmdError("nothing to dig that these turrets shoot");
+    }
+
+    @Override
+    public String toString(){
+        return "row at " + x + "," + y + Plan.arrows[d] + ", " + length + " long, " + guns().size + " turrets" + (item == null ? ", no belt" : ", " + item.name);
+    }
+}

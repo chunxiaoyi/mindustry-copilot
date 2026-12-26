@@ -813,7 +813,7 @@ public class Flow{
         lines(s, "mixes, but all of it is taken at the end: ", fine, Math.max(3, max / 2));
     }
 
-    private static String key(Meeting m){
+    static String key(Meeting m){
         return m.at.x + "," + m.at.y + ":" + (m.carries | m.adds);
     }
 
