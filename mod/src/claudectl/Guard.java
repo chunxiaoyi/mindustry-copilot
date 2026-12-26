@@ -46,6 +46,7 @@ final class Guard extends Algo{
 
     private double wait = -1e9;
     private double review;
+    private double postAt;
     private record Change(ItemTurretBuild old, ItemTurret gun, int pos, double expires){}
     private @Nullable Change change;
     private int stopped, lastLeaks;
@@ -61,6 +62,7 @@ final class Guard extends Algo{
     public void reset(){
         change = null;
         review = 0;
+        postAt=0;
         wait = -1e9;
         stopped = lastLeaks = 0;
         mine.clear();
@@ -86,12 +88,76 @@ final class Guard extends Algo{
         Pilot.urgent.removeAll(Pilot.urgent.toSeq().select(b -> !b.isValid()));
         Seq<Leak> l = state.enemies == 0 ? new Seq<>() : walk(core, guns(null));
         lastLeaks = l.size;
+        // A previous core order must not silence a new distress call far away.
+        if(l.isEmpty() && board.managed && Role.handed && Role.now==Role.ALONE && outpost(core)) return;
         if(state.tick < wait) return;
         if(l.any()) meet(core, l);
         else if(state.wave >= 2 && core.items.get(Items.copper) > 150){
             garrison(core);
             if(wait<=state.tick) modernize(core,board);
         }
+    }
+
+    /** One lasting guard for a district under sustained fire. Prefer to refill
+     * an existing gun. An isolated passing target only needs a flyer. */
+    boolean outpost(CoreBuild core){
+        var signal=RearGuard.alarm();
+        if(signal==null || state.tick<postAt || !player.unit().canBuild()) return false;
+        var site=signal.site();
+        var enemy=signal.attacker();
+        if(site.team!=core.team || Neck.outside(site.tile.x,site.tile.y)) return false;
+        if(state.tick-signal.first()<120 && RearGuard.engaged()) return false;
+        postAt=state.tick+120;
+        boolean air=enemy.isFlying();
+        for(Building b:core.team.data().buildings){
+            if(!(b instanceof ItemTurretBuild gun) || !b.enabled || !gun.within(site,gun.range()-3*tilesize)) continue;
+            ItemTurret type=(ItemTurret)b.block;
+            if(air?!type.targetAir:!type.targetGround) continue;
+            if(gun.hasAmmo()) return false;
+            Item ammo=shell(type,core);
+            if(ammo!=null && Deed.holds(gun)){
+                Pilot.supplies.put(gun,Seq.with(ammo));
+                Pilot.urgent.add(gun);
+                return true;
+            }
+        }
+        if(!enemy.isValid() && core.team.data().buildings.count(b->b.damaged() && b.within(site,12*tilesize))<3) return false;
+        if(signal.seen()-signal.first()<90 && RearGuard.engaged()) return false;
+        for(BuildPlan q:player.unit().plans) if(q.breaking || Plan.owner(q)==null ||
+            q.block instanceof ItemTurret && q.tile().within(site,18*tilesize)) return false;
+        // Keep the shot on both the victim and the raider. Build on the
+        // sheltered side, leaving the mine, its belts and the repair queue clear.
+        float best=Float.MAX_VALUE;
+        Tile chosen=null;
+        ItemTurret kind=null;
+        for(Block b:content.blocks()){
+            if(!(b instanceof ItemTurret gun) || gun.size>2 || gun.consPower!=null ||
+                (air?!gun.targetAir:!gun.targetGround) || Plan.available(gun)!=null || !Plan.pays(gun,1)) continue;
+            Item ammo=shell(gun,core);
+            if(ammo==null || !funded(gun,ammo)) continue;
+            var shot=gun.ammoTypes.get(ammo);
+            float damage=covers(gun,shot,enemy.type,site.tile,site.x,site.y);
+            if(damage<=0 || gun.minRange>0) continue;
+            float reach=gun.range+shot.rangeChange-2*tilesize;
+            float dx=core.x-site.x,dy=core.y-site.y;
+            float shift=Math.min(1,Math.min(9*tilesize,reach*.55f)/Math.max(1,site.dst(core)));
+            spot: for(Tile t:free(gun,24,World.toTile(site.x+dx*shift),World.toTile(site.y+dy*shift),core,7)){
+                if(!t.within(site,reach) || t.within(site,4*tilesize) || resource(gun,t) ||
+                    Neck.outside(t.x,t.y) || enemy.isValid() && !t.within(enemy,reach)) continue;
+                for(var q:core.team.data().plans) if(Plan.overlap(gun,t.x,t.y,q.block,q.x,q.y)) continue spot;
+                float score=ready(gun,1,player.unit().dst(t)+2*core.dst(t))+
+                    enemy.maxHealth/damage+gun.size*.25f;
+                if(score<best){
+                    best=score;
+                    chosen=t;
+                    kind=gun;
+                }
+            }
+        }
+        if(chosen==null || best>35 || !put(kind,Seq.with(chosen),300)) return false;
+        postAt=state.tick+1800;
+        Auto.log(name,"rear guard",kind.name+" near "+site.block.name+" against "+enemy.type.name);
+        return true;
     }
 
     // ---- ahead in time ----

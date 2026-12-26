@@ -174,7 +174,8 @@ final class Swarm{
         }else if(quiet == 0) quiet = state.tick + 60 * 15;
         else if(state.tick >= quiet || state.tick < caution){
             //Give an active builder a chance to finish. The original plan remains on the lead if it leaves.
-            if(workers.any() && (workers.peek().source != null || workers.peek().removal!=null) && state.tick < quiet + 600 && state.tick >= caution) return;
+            if(workers.any() && (workers.peek().source != null || workers.peek().removal!=null ||
+                RearGuard.assigned(workers.peek().body)) && state.tick < quiet + 600 && state.tick >= caution) return;
             resize(Math.max(target, desired - 2));
             quiet = 0;
         }
@@ -321,7 +322,7 @@ final class Swarm{
                 stop(u);
                 return;
             }
-            if(u.healthf() < 0.45f || danger.fire(u.x, u.y, u.isFlying()) > 0) returning = true;
+            if(u.healthf() < 0.45f || !RearGuard.assigned(u) && danger.fire(u.x, u.y, u.isFlying()) > 0) returning = true;
             if(returning || source != null && !approachable(u, source)){
                 stop(u);
                 retry = state.tick + 45;
@@ -385,6 +386,7 @@ final class Swarm{
                 Pilot.shoot(pilot, u, null);
                 return;
             }
+            if(source==null && removal==null && RearGuard.respond(pilot)) return;
             if(source == null && removal==null && u.plans.isEmpty()){
                 source = next(u, lead, core);
                 if(source != null){

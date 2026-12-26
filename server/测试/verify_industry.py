@@ -29,6 +29,7 @@ def main():
     parser.add_argument("--catalog", type=Path, help="Optional local directory of private schematics")
     parser.add_argument("--snapshots", type=Path, help="Optional local 05 saves, 01.msav to 09.msav")
     parser.add_argument("--fuel", type=Path, help="Local startup designs for the intake replay")
+    parser.add_argument("--coast", type=Path, help="Optional private 05 coast incident save")
     args = parser.parse_args()
     check_shelf(args.mod)
     if args.catalog and not args.catalog.is_dir():
@@ -41,6 +42,8 @@ def main():
                 parser.error("--snapshots requires --catalog and --fuel")
             checks.update(DepotCheck=[1, 2, 8], CoolingCheck=[1, 2], OilSupplyCheck=[2, 3],
                           IndustryReplayCheck=[6], OutpostCheck=[7, 9], SiteReplayCheck=[4, 5, 7])
+        if args.coast:
+            checks["RearGuardCheck"] = []
         sources = [str(Path(__file__).resolve().with_name(name + ".java")) for name in checks]
         subprocess.run(["javac", "--release", "17", "-encoding", "UTF-8", "-cp", cp,
                         "-d", folder, *sources], check=True, cwd=folder)
@@ -52,6 +55,8 @@ def main():
             args_java.append("-Dclaudectl.localFuel=" + str(args.fuel.resolve(strict=True)))
         for name, saves in checks.items():
             files = [str((args.snapshots / f"{n:02d}.msav").resolve(strict=True)) for n in saves]
+            if name == "RearGuardCheck":
+                files.append(str(args.coast.resolve(strict=True)))
             work = Path(folder) / name
             work.mkdir()
             subprocess.run([*args_java, "-Djava.io.tmpdir=" + str(work), "-Duser.home=" + str(work),

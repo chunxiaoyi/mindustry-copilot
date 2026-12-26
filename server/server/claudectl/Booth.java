@@ -203,7 +203,8 @@ final class Booth{
         s.append(Swarm.automatic ? "  Copilot 自动 ×" : "  Copilot ×").append(Swarm.count());
         s.append("\n核心 ").append(k == null ? 0 : Math.round(k.healthf() * 100)).append("%  敌人 ").append(state.enemies)
             .append("  炮 ").append(all).append("（带子送 ").append(all - hand).append("，人肉补 ").append(hand).append(empty == 0 ? "" : "[scarlet]，没弹 " + empty + "[white]").append("）");
-        s.append("\n掉炮 ").append(Shelled.gunsLost).append("  掉建筑 ").append(Shelled.othersLost).append("  这波漏进圈 ").append(Leaks.now == 0 ? "0" : "[scarlet]" + Leaks.now + "[white]");
+        s.append("\n掉炮 ").append(Shelled.gunsLost).append("  掉建筑 ").append(Shelled.othersLost).append("  陆海漏入 ").append(Leaks.now == 0 ? "0" : "[scarlet]" + Leaks.now + "[white]");
+        if(RearGuard.engaged()) s.append("  [accent]正在回防[white]");
         if(open != null) s.append("\n[scarlet]抓拍好了，现在打一句话说明，回车后接着跑");
         return s.toString();
     }

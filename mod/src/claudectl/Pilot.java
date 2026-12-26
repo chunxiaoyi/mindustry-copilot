@@ -88,6 +88,7 @@ public class Pilot{
     }
 
     static void reset(){
+        RearGuard.reset();
         waiting.clear();
         held.clear();
         last.clear();
@@ -132,6 +133,7 @@ public class Pilot{
         //frame to where that player last said it was. Whoever sits here never says anything, so it would stand on the core for good
         if(!net.client()) u.lastUpdated(0);
         if(depositWait > 0) depositWait -= arc.util.Time.delta / 60f;
+        if(!fleeing && RearGuard.respond(player)) return;
 
         if(waiting.size > 0 && u.canBuild()){
             for(BuildPlan p : waiting) u.addBuild(p);
