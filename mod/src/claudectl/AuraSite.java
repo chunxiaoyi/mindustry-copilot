@@ -571,7 +571,8 @@ class AuraSite{
                 float mx = nx * tilesize + node.offset, my = ny * tilesize + node.offset;
                 float d = Mathf.dst2(mx, my, px, py) + (tidy ? rich(node.size, nx, ny) * 1e6f : 0f);
                 if(d >= least || !in(mx, my, r, px, py, s) || Plan.overlap(node, nx, ny, b, x, y) || !free(node, nx, ny, others)) continue;
-                if(PowerNode.insulated(nx, ny, x, y) || touches(node, nx, ny)) continue;
+                if(Neck.exposedRelay(node,nx,ny) || GunRow.why(node,nx,ny)!=null ||
+                    PowerNode.insulated(nx, ny, x, y) || touches(node, nx, ny)) continue;
                 for(int i = 0; i < Math.min(ends.size, 12); i++){
                     Building o = ends.get(i);
                     if(!in(mx, my, r, o.x, o.y, o.hitSize()) || PowerNode.insulated(nx, ny, o.tile.x, o.tile.y)) continue;

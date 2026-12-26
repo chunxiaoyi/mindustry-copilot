@@ -78,6 +78,30 @@ class Neck{
         return beyond != null && map == world.tiles && x >= 0 && y >= 0 && x < world.width() && y < world.height() && beyond.get(x + y * world.width());
     }
 
+    /** A power relay must stay behind the actual screen even when the terrain
+     * cut is further out, or an ore expedition is temporarily allowed outside.
+     * A ray from the site crossing our wall before our gun faces inward. */
+    static boolean exposedRelay(mindustry.world.Block block,int x,int y){
+        for(int cx=Plan.lo(block,x);cx<=Plan.hi(block,x);cx++)
+            for(int cy=Plan.lo(block,y);cy<=Plan.hi(block,y);cy++){
+                if(outside(cx,cy)) return true;
+                for(int d=0;d<4;d++){
+                    int dx=arc.math.geom.Geometry.d4x(d),dy=arc.math.geom.Geometry.d4y(d);
+                    boolean screen=false;
+                    for(int r=1;r<=10;r++){
+                        var b=world.build(cx+dx*r,cy+dy*r);
+                        if(b==null || b.team!=player.team()) continue;
+                        if(b.block instanceof mindustry.world.blocks.defense.Wall) screen=true;
+                        if(b.block instanceof mindustry.world.blocks.defense.turrets.Turret){
+                            if(screen) return true;
+                            break;
+                        }
+                    }
+                }
+            }
+        return false;
+    }
+
     /** A snapshot of the same frontier as outside(). A gate is a point on land.
      * At sea the last reachable water can be much closer than that gate.
      * Never use the temporary permission to build outside to turn the walls around. */
@@ -90,6 +114,9 @@ class Neck{
         int bx=x-sx, by=y-sy, best=bx*bx+by*by;
         if((kind&6)!=0){
             IntSeq path=(kind&4)!=0 && !water.isEmpty()?water:approach;
+            // A route, when known, replaces the virtual point used to seed
+            // the search. The seed itself may be on the opposite bank.
+            if(!path.isEmpty()) best=Integer.MAX_VALUE;
             for(int j=0;j<path.size;j++){
                 int p=path.get(j), dx=p%world.width()-sx, dy=p/world.width()-sy;
                 int d=dx*dx+dy*dy;

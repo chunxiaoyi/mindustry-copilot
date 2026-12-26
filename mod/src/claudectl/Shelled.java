@@ -253,6 +253,8 @@ class Shelled{
     /** Why nothing should be put there now, null when nothing speaks against it. */
     static @Nullable String why(Block b, int x, int y){
         if(reached(b, x, y)) return "enemy turrets or a wave coming out of the ground reach " + x + "," + y;
+        if(b instanceof mindustry.world.blocks.power.PowerNode && Neck.exposedRelay(b,x,y))
+            return "power relay on the exposed side of the line at " + x + "," + y;
         //what holds the line is there to be shot at
         if(GunRow.line(b, x, y)) return null;
         if(Neck.exposed(x, y)) return x + "," + y + " lies outside, on the enemy's side of the turrets";

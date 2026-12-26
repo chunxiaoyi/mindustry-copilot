@@ -1379,6 +1379,7 @@ public class Aura extends Algo{
             f.left = false;
             String why = null;
             if(Plan.available(p.block) != null) why = Plan.available(p.block);
+            else if(p.block instanceof PowerNode && Neck.exposedRelay(p.block,p.x,p.y)) why = "relay outside the current walls";
             else if(AuraSite.landing(p.block, p.x, p.y)) why = "every wave that lands breaks it again";
             else if(AuraSite.shot(fire, p.block, p.x, p.y)) why = "a turret of an enemy base reaches it";
             else if(f.times > 3) why = "it fell " + f.times + " times in ten minutes";
