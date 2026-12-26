@@ -81,7 +81,8 @@ final class SiteClearance{
     }
 
     private static boolean conflicts(BuildPlan q,Building b){
-        return q.breaking ? world.build(q.x,q.y)==b && !Plan.clearing(q,b) :
+        // A demolition placeholder occupies the same footprint as its original wreck.
+        return q.breaking ? !Plan.clearing(q,b) && world.build(q.x,q.y)==world.build(b.tile.x,b.tile.y) :
             q.block!=null && Plan.overlap(q.block,q.x,q.y,b.block,b.tile.x,b.tile.y);
     }
 
@@ -123,9 +124,25 @@ final class SiteClearance{
         if(c==null || !b.isValid() || world.build(b.tile.x,b.tile.y)!=b || b.block.privileged ||
             b.block instanceof CoreBlock || b.block instanceof ConstructBlock ||
             !Build.validBreak(c.team,b.tile.x,b.tile.y)) return false;
+        return noClaims(b,c.team);
+    }
+
+    /** The exact original must still be under demolition. activeDeconstruct is cleared
+     * every building update, so use the saved building and the direction of work. */
+    boolean continuing(Building original, ConstructBlock.ConstructBuild site){
+        if(site.team!=player.team() || site.wasConstructing || site.previous!=original.block ||
+            site.current!=original.block || site.prevBuild==null || !site.prevBuild.contains(original,true) ||
+            original.team!=Team.derelict || repairable(original) || !site.isValid() ||
+            site.tile!=original.tile || site.team.core()==null) return false;
+        Player last=site.lastBuilder==null ? null : site.lastBuilder.getPlayer();
+        if(last!=null && last.isAdded() && !People.ours(last)) return false;
+        return noClaims(original,site.team);
+    }
+
+    private boolean noClaims(Building b, Team team){
         if(claimed(player,b)) return false;
-        for(Player p:Groups.player) if(p!=player && p.team()==c.team && claimed(p,b)) return false;
-        for(var q:c.team.data().plans) if(Plan.overlap(q.block,q.x,q.y,b.block,b.tile.x,b.tile.y)) return false;
+        for(Player p:Groups.player) if(p!=player && p.team()==team && claimed(p,b)) return false;
+        for(var q:team.data().plans) if(Plan.overlap(q.block,q.x,q.y,b.block,b.tile.x,b.tile.y)) return false;
         for(BuildPlan q:Pilot.waiting) if(conflicts(q,b)) return false;
         for(BuildPlan q:Pilot.held) if(conflicts(q,b)) return false;
         return Auto.board.claimed(b.block,b.tile.x,b.tile.y,"salvage")==null;
@@ -141,8 +158,7 @@ final class SiteClearance{
         if(b==null) return null;
         // activeDeconstruct is still false on the first demolition tick.
         if(b instanceof ConstructBlock.ConstructBuild c && c.team==player.team() && c.prevBuild!=null)
-            return c.prevBuild.find(old -> old.team==Team.derelict && !repairable(old) && c.previous==old.block &&
-                c.current==old.block && Plan.clearing(old));
+            return c.prevBuild.find(old -> Plan.clearing(old) && continuing(old,c));
         return removable(b) ? b : null;
     }
 

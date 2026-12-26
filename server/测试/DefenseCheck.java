@@ -870,7 +870,7 @@ public class DefenseCheck{
         Seat.player.unit(UnitTypes.alpha.spawn(us, core.x, core.y));
         core.items.clear();
         Unit lead = Seat.player.unit();
-        expect(Swarm.parse("it") == Swarm.adaptive && Swarm.parse("9") == -1, "adaptive mode and cap");
+        expect(Swarm.parse("it") == Swarm.adaptive && Swarm.parse("9") == 9 && Swarm.parse("0") < 0, "mode and request");
         expect(Swarm.need(lead, core) == 1, "no idle swarm");
         for(int i = 0; i < 10; i++){
             BuildPlan p = new BuildPlan(3 + 4*i, 39, 0, Blocks.salvo);

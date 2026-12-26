@@ -141,6 +141,8 @@ public class Pilot{
         if(waiting.size > 0 && u.canBuild()){
             for(BuildPlan p : waiting) u.addBuild(p);
             waiting.clear();
+            // A pilot returning after yielding its seat may find a reclaimed ruin.
+            Plan.guard(u);
         }
         if(held.size > 0 && u.canBuild()){
             var it = held.iterator();

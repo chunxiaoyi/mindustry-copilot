@@ -47,7 +47,8 @@ def main():
                   "ElectricPostCheck": [], "TerritoryCheck": [], "SpawnContainmentCheck": [],
                   "HaulDemandCheck": [], "FlightCheck": [], "UnitDirectorCheck": [],
                   "SupplyNetworkCheck": [], "SupplyRecoveryCheck": [], "LineUpgradeCheck": [], "SupplyMeterCheck": [],
-                  "SupplyPlanCheck": []}
+                  "SupplyPlanCheck": [], "SeatCapacityCheck": [], "SeatYieldCheck": [],
+                  "HandMiningCheck": [], "SharedBuildCheck": [], "SharedSalvageCheck": []}
         if args.fuel:
             checks["StrategyCheck"] = []
             if args.catalog:

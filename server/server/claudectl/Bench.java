@@ -53,7 +53,7 @@ public class Bench{
                 if(w[i].startsWith("win=")) e.win = Integer.parseInt(w[i].substring(4));
                 else if(w[i].startsWith("swarm=")){
                     e.swarm = Swarm.parse(w[i].substring(6));
-                    if(e.swarm == -1) throw new IllegalArgumentException("swarm must be it or 1.." + Swarm.limit);
+                    if(e.swarm == -1) throw new IllegalArgumentException("swarm must be it or a positive integer");
                 }
             }
             return e;
@@ -116,7 +116,10 @@ public class Bench{
             else end(e.winner == player.team() ? "win" : "loss", "");
         };
         Events.on(BlockBuildEndEvent.class, e -> {
-            if(now != null && e.team == player.team() && !e.breaking) built++;
+            if(now != null && e.team == player.team() && !e.breaking){
+                built++;
+                if(e.unit != null) SeatAudit.built(e.unit.getPlayer());
+            }
         });
         Events.on(BlockDestroyEvent.class, e -> {
             if(now == null || e.tile.build == null) return;
@@ -351,12 +354,13 @@ public class Bench{
             if(!open) netServer.openServer();
             Seat.wanted = true;
             Seat.sit();
+            SeatAudit.start();
             Swarm.begin(e.swarm);
-            Swarm.sync();
             Mathf.rand.setSeed(seed);
             now = e;
             tick0 = state.tick;
             play(e.with);
+            Swarm.sync();
             Log.info("[bench] match @: @, seed @", id, e.text, seed);
             note("start " + e.text + " seed " + seed + " version " + version);
             now();
@@ -394,7 +398,12 @@ public class Bench{
 
     static void tick(){
         if(now == null || over) return;
-        if(!Seat.wanted || !Seat.seated() || player.con==null || player.con.kicked){
+        int missing = SeatAudit.invalid(true);
+        if(missing != 0){
+            lostSeat(missing);
+            return;
+        }
+        if(!Seat.wanted || !Seat.yielded && (!Seat.seated() || player.con==null || player.con.kicked)){
             lostSeat(1);
             return;
         }
@@ -562,8 +571,13 @@ public class Bench{
 
     private static void end(String how, String why){
         if(over) return;
+        int missing = SeatAudit.invalid(false);
+        if(missing != 0 && (how.equals("win") || how.equals("loss") || how.equals("time"))){
+            lostSeat(missing);
+            return;
+        }
         if((how.equals("win") || how.equals("loss") || how.equals("time")) &&
-            (!Seat.wanted || !Seat.seated() || player.con==null || player.con.kicked)){
+            (!Seat.wanted || !Seat.yielded && (!Seat.seated() || player.con==null || player.con.kicked))){
             lostSeat(1);
             return;
         }
@@ -610,13 +624,25 @@ public class Bench{
         put(o, "minutes", Math.round(minutes * 10) / 10f);
         put(o, "wave", wave);
         if(lived){
+            put(o,"visited",visited);
+            put(o,"seatHistory",new StringBuilder(SeatAudit.end()));
+            put(o,"benchBooth",Booth.on);
+            if(Booth.on) put(o,"watchRun",Booth.runId());
+            put(o,"winWave",state.rules.winWave);
+            put(o,"infiniteResources",state.rules.infiniteResources);
+            put(o,"localPlanning",Boolean.getBoolean("claudectl.localPlanning"));
+            put(o,"moduleRounds",Auto.algos.select(a -> a.on).toString(" ", a -> a.name + "=" + a.rounds));
+            put(o,"autoActive",Auto.on && Auto.halted == null);
+            put(o,"enabled",Auto.algos.select(a -> a.on).toString("+", a -> a.name));
             put(o,"pilotConnected",Seat.seated() && player.con!=null && !player.con.kicked && Seat.wanted);
             put(o,"pilotFlown",Math.round(flown));
             put(o,"simulationClock",player!=null && player.itemDepositRate instanceof Seat.SimulationRate);
-            put(o,"localActions",player!=null && player.getInfo().rate instanceof Seat.LocalActions);
+            put(o,"localActions",player!=null && player.con!=null && player.getInfo().rate instanceof Seat.LocalActions);
             put(o, "copilots", Swarm.initial);
             put(o, "swarmAuto", Swarm.automatic);
             put(o, "swarmPeak", Swarm.peak);
+            put(o, "capacityLimited", Swarm.capacityLimited);
+            put(o, "playerLimit", netServer.admins.getPlayerLimit());
             put(o, "swarmChanged", Swarm.changed);
             put(o, "helperBuilt", Swarm.built);
             put(o, "helperFlownMin", Swarm.minFlown());

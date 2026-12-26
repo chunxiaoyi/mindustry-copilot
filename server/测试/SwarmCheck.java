@@ -82,11 +82,12 @@ public class SwarmCheck extends ServerLauncher{
                 lead.admin = true;
             }
             Vars.netServer.clientCommands.handleMessage("/swarm it", lead);
-            expect(Groups.player.size() >= 1 && Groups.player.size() <= 8, "adaptive size");
+            int room = Vars.netServer.admins.getPlayerLimit() - 1;
+            expect(Groups.player.size() >= 1 && (room < 0 || Groups.player.size() <= room), "adaptive size");
             chat(" 4", 4);
             chat("", 4);
             chat(" 4", 4);
-            for(String bad : new String[]{" 0", " -1", " 2.5", " 9", " 999999999999", " test"}) chat(bad, 4);
+            for(String bad : new String[]{" 0", " -1", " 2.5", " 2147483648", " 999999999999", " test"}) chat(bad, 4);
             stage++;
         }else if(stage == 1 && t >= 1000){
             check(4, true);

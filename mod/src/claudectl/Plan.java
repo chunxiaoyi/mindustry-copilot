@@ -52,10 +52,9 @@ public class Plan{
             if(p.breaking){
                 Building original = debris.get(p);
                 if(original == null) continue;
-                Building here = world.build(p.x, p.y);
-                if(here==original && Auto.board.clearance.removable(original)) continue;
-                if(p.initialized && here instanceof ConstructBuild c && c.team==u.team && c.previous==original.block &&
-                    c.current==original.block && c.prevBuild!=null && c.prevBuild.contains(original,true)) continue;
+                BuildPlan root = sharedSalvage.get(p);
+                if(root == null ? u.team == player.team() && validSalvage(p, original) :
+                    helper(u) && p.x == root.x && p.y == root.y && canShareSalvage(root)) continue;
                 if(off == null) off = new Seq<>();
                 off.add(p);
                 continue;
@@ -76,6 +75,45 @@ public class Plan{
 
     /** A salvage permit names the original ruin, never a location that a player may reclaim. */
     private static final Map<BuildPlan, Building> debris = new WeakHashMap<>();
+    /** Copies never acquire an independent right to demolish or to delegate. */
+    private static final Map<BuildPlan, BuildPlan> sharedSalvage = new WeakHashMap<>();
+
+    private static boolean validSalvage(BuildPlan p, Building original){
+        if(p.x != original.tile.x || p.y != original.tile.y) return false;
+        Building here = world.build(p.x, p.y);
+        if(here == original) return Auto.board.clearance.removable(original);
+        // A helper can start a later queued job while the lead is still on
+        // the first one. The lead's own BuildPlan.initialized is then false.
+        return here instanceof ConstructBuild c && Auto.board.clearance.continuing(original,c);
+    }
+
+    static boolean canShareSalvage(BuildPlan root){
+        if(root == null || !root.breaking || sharedSalvage.containsKey(root) || player == null || player.dead()) return false;
+        Building original = debris.get(root);
+        return original != null && player.unit().plans.indexOf(root,true) >= 0 && validSalvage(root,original);
+    }
+
+    private static boolean helper(Unit u){
+        if(u == null || !u.isValid() || u.team != player.team() || !u.canBuild()) return false;
+        Player p = u.getPlayer();
+        return p != null && p.isAdded() && p.unit() == u && People.crew.contains(p,true);
+    }
+
+    /** Keep the root queued. A retiring or diverted pilot leaves progress
+     * in the one engine-owned ConstructBuild, including the refund ledger. */
+    static @Nullable BuildPlan shareSalvage(Unit u, BuildPlan root){
+        if(!helper(u) || !u.plans.isEmpty() || !canShareSalvage(root)) return null;
+        BuildPlan copy = new BuildPlan(root.x,root.y);
+        own(copy,"salvage");
+        debris.put(copy,debris.get(root));
+        sharedSalvage.put(copy,root);
+        u.addBuild(copy,true);
+        return u.plans.indexOf(copy,true) >= 0 ? copy : null;
+    }
+
+    static void releaseSalvage(Unit u, BuildPlan copy){
+        if(u != null && copy != null && sharedSalvage.containsKey(copy)) u.plans.remove(copy,true);
+    }
 
     static boolean clearing(BuildPlan p,Building b){
         return p.breaking && debris.get(p)==b;

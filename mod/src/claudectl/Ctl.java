@@ -399,7 +399,7 @@ public class Ctl{
         Watch.tick();
         Plant.tick();
         Herd.tick();
-        Auto.tick();
+        if(!headless || player.isAdded()) Auto.tick();
 
         CoreBuild core = player.team().core();
         if(core != null){

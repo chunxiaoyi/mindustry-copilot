@@ -25,6 +25,7 @@ public class Seat{
     private static final Queue<BuildPlan> plans = new Queue<>();
     /** false: the seat stays empty, an admin sent it away */
     static boolean wanted = true;
+    static boolean yielded;
 
     static Queue<BuildPlan> lastPlans(){
         return control != null ? control.input.lastPlans : plans;
@@ -44,6 +45,10 @@ public class Seat{
 
     static void tick(){
         if(!headless || !net.server() || !state.isGame()) return;
+        if(Bench.now != null && !yielded && (!seated() || player.con == null)){
+            Bench.lostSeat(1);
+            return;
+        }
         if(player != null && player.con != null && player.con.kicked && wanted){
             wanted = false;
             Bench.lostSeat(1);
@@ -52,7 +57,59 @@ public class Seat{
         }
         if(!wanted){
             leave();
-        }else if(player == null || !player.isAdded()) sit();
+            return;
+        }
+        int room = SeatCapacity.available();
+        if(room == 0){
+            yieldSeat();
+            return;
+        }
+        if(!seated()){
+            boolean returning = yielded;
+            sit();
+            if(returning){
+                SeatAudit.join(1,player);
+                Bench.note("capacity restored");
+            }
+        }
+        Swarm.reconcile(room);
+    }
+
+    private static void yieldSeat(){
+        if(yielded) return;
+        yielded = true;
+        Swarm.reconcile(0);
+        SeatAudit.retire(1,"capacity");
+        if(seated()){
+            Unit u = player.dead() ? null : player.unit();
+            if(u != null){
+                Plan.guard(u);
+                for(BuildPlan q : u.plans) if(q != Pilot.assistPlan && Plan.owner(q) != null)
+                    Pilot.waiting.addUnique(q);
+                u.plans.clear();
+                u.mineTile = null;
+            }
+            disconnect(player);
+        }
+        String why = "Copilot 已全部让位，服务器需保留一个空位，名额恢复后自动返回";
+        Bench.note(why);
+        Log.info(why);
+        Call.sendMessage(why);
+    }
+
+    static void disconnect(Player p){
+        if(!p.isAdded()) return;
+        Unit u = p.dead() ? null : p.unit();
+        if(u != null && u.spawnedByCore && u.stack.amount > 0){
+            var core = u.closestCore();
+            if(core != null && u.within(core,Vars.itemTransferRange) && Pilot.room(core,u.item(),u.stack.amount))
+                Call.transferInventory(p,core);
+            if(u.stack.amount > 0)
+                Auto.log("swarm","capacity","could not return "+u.stack.amount+" "+u.item().name+" before leaving");
+        }
+        p.remove();
+        if(u != null && u.isAdded() && u.spawnedByCore) Call.unitDespawn(u);
+        Call.playerDisconnect(p.id);
     }
 
     /** The one who sits there exists from the start, so that nothing has to ask. */
@@ -95,6 +152,11 @@ public class Seat{
 
     static void sit(){
         sit0();
+        if(SeatCapacity.available() == 0){
+            yieldSeat();
+            return;
+        }
+        yielded = false;
         occupy(player, 1);
         plans.clear();
         wanted = true;
@@ -118,6 +180,7 @@ public class Seat{
     }
 
     static void leave(){
+        yielded = false;
         Swarm.clear();
         if(player != null && player.isAdded()) player.remove();
     }
