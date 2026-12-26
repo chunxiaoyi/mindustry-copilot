@@ -2,11 +2,15 @@
 
 **合流更新**　测试工具见 `deaa10fb`，共享席位接入见 `ce677e05`。协作 12 使用开发模组 `c0a8935a`，首图 23，种子 27001，正常波次，自动协作。已核启动握手、隔离观战验收与自动收件，本版真人按键及截图时机仍待实看。下文的首次交付状态及 Git 边界是历史记录。
 
+**核查实际条件**　开局清单、最终 `enabled`、`moduleRounds` 和关键触发日志分别留存。`Solo` 发现可用采矿单位时可在局中启用 `mine`。`swarmPeak` 是峰值，实际并行时段以 `seatHistory` 为准。`benchBooth=true` 的场次即使 `visited=false` 仍归观战。核对 `watchRun`、构建和换局时钟后再切分追加日志。不要将不同局的同一 tick 拼起来。
+
+游戏端 `WorkLedger` 的工单号在单局内使用。以局号、版本、票号、尝试次数和接收端联合查证。取证层目前没有完整跨规划器候选标识。新实验需保留首个拒因、备用方案是否变化、实际扣款和受益方，详见[履约口径](engineering.md#读懂工程统计)。历史日志缺项保持未知。
+
 制作自动协作包时给 `kit.py` 增加 `--auto-swarm`，生成的第六列 `swarm=it` 适用于每个地图条目。省略时沿用旧包行为。观战目录可单独放 UTF-8 的 `watch.properties`，用 `localIndustry`、`localFuel`、`catalog` 指向本机库，路径相对于该目录，Windows 可用正斜杠。设置 `trace=true` 记录增炮、工业与战略决策。此配置和私有材料留在本机。复测用固定席位，真人观战会随加入和退出调整，统计时单列。
 
-2026-12-27 · Mindustry v160.9 · 程序候选 `db8140de` · 数据格式 1 · 判分规则 2
+Mindustry v160.9 · 现行开发构建 `c0a8935a` · 数据格式 1 · 判分规则 2
 
-**从这里接手。** 第一轮已有可执行程序和隔离引擎验证。当前代码在 `gpt/bastion-defense` 本地工作树，未发布新版观战包，未修改已安装的协作 08.1 或线上服。最新有效验收批次为 `probe03`。真人客户端的真实 P 按键、截图及时性和关闭窗口后的清理仍待实机验证。请先读[项目主架构](architecture.md)，再按需要查[20 个测试子模块和关系图](testing.md)、[AI 复盘手册](mindustry-review/SKILL.md)、[数据格式](feedback-schema.md)。
+**首轮历史检查点**　`db8140de` 对应观战系统第一轮，`probe03` 是当时的隔离验收。现行分支已包含这批工具与后续席位接口。接手先读[项目主架构](architecture.md)、[职责](testing.md)、[复盘手册](mindustry-review/SKILL.md)与[数据格式](feedback-schema.md)。
 
 **最短路径**　收到“看新反馈”先确认玩家允许查看的版本和批次，按下文的[收件与复盘](#收件与复盘)处理。只想核实旧成绩，直接看[判分与历史兼容](#判分与历史兼容)。需要跑程序时看[构建与隔离验证](#构建与隔离验证)。准备交付新观战包时看[制作和使用观战包](#制作和使用观战包)。接手前核对[Git 边界](#git-边界)。
 
@@ -59,7 +63,7 @@
 
 ## 构建与隔离验证
 
-以下 PowerShell 命令从本机项目根目录 `E:\Program Files\GPT-mindustry` 执行。`gpt-bastion` 是源码仓库。测试结果写入其外面的 `outbox/测试系统/`。本机验证使用 Python 3.10 标准库和 JDK 24，编译目标为 Java 17，需 `java`、`javac` 在 PATH。游戏包沿用项目内已有的 v160.9 副本。若只有仓库，另指定本机对应版本的 server-release.jar。脚本不拉取私图。
+以下 PowerShell 命令从包含源码仓库的项目父目录执行。`gpt-bastion` 是源码仓库。测试结果写入其外面的 `outbox/测试系统/`。本机验证使用 Python 3.10 标准库和 JDK 24，编译目标为 Java 17，需 `java`、`javac` 在 PATH。游戏包沿用项目内已有的 v160.9 副本。若只有仓库，另指定本机对应版本的 server-release.jar。脚本不拉取私图。
 
 ```powershell
 $lab = ".\gpt-bastion\tools\lab"
@@ -183,7 +187,7 @@ python -B -X utf8 "$lab\feedback.py" batch --release 协作09
 
 ## Git 边界
 
-最后核对时分支 `gpt/bastion-defense`，HEAD `68a46e7d2e6df22d2dc8abf29da7b67513cb2573`。该提交只增加了主线的[游戏算法交接](../../GPT-HANDOFF.md)，其第 10 节说明并行归属。游戏工程基线为 `b42bf31`。本轮测试系统在工作树，未暂存、未提交、未推送。新对话要打开同一本地工作树，仅克隆 GitHub 会缺少未提交文件。主线试接过的工程统计字段已由主线撤回，工程记录仍以游戏端日志为准。
+工具与游戏端已经在 `gpt/bastion-defense` 合流。仓库包含测试工具提交 `deaa10fb`、席位适配 `ce677e05` 和自动协作观战入口 `f2e411f`。以下清单说明职责边界。历史 `68a46e7` 只代表合流前的工程交接，旧版未提交状态已结束。
 
 | 范围 | 文件与用途 |
 |---|---|

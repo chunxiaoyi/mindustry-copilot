@@ -2,6 +2,12 @@
 
 目标版本 v160.9。参见[主架构](architecture.md)、[生产](production.md)和[兵种](units.md)。这里记录自主测试局的实现边界，供下次开发直接定位。测试者只在隔离场启用托管，玩家服的权限、接管和物流开关分别生效。
 
+## 下一轮先区分哪一端失败
+
+`EconStep.Make` 在选址前寻找同类干线、核心或连核仓入口和可用桥接。`no way into the core` 说明该次没有找到可用目标。若已有目标，`EconGround.ReturnPath.outward` 的距离判定参与厂址评分，`EconSite` 将非有限分计入 `noRoute`。检查 `fits`、`noRoute`、`spots` 和 `routed` 的组合。预筛全拒需验证可达性模型，不能认定详细走线已穷尽。托管成品单的详细阶段最多试十个排序位置。进入详查仍可能被真实场地、预算或异料相邻拒绝。
+
+建议记录候选标识、目标集合、端口朝向、路径及失效时刻。复用 `CoreHub` 与 `IntakeReserve` 做短期竞争复核。比较复选仓口、留口、扩仓时逐项改变，计入保护带来的闲置成本。直供时接收方是实际机器。电、油、煤、带宽和仓口分别扣一次，按原下游和新增下游合计的实际受益验收。详见[核心送料的受控条件](../knowledge/logistics-v160.9.md)和[工程统计](engineering.md#读懂工程统计)。
+
 ```text
    actual buildings        planned buildings          incoming fire / crew / unit line
      Flow + Doctor             EconFlow                               |

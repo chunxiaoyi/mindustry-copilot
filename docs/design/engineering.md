@@ -1,6 +1,13 @@
 # 工程预约、核心收货和履约验收
 
-以 `8a061cd` 为直接对照。此文描述算法候选，保留[主架构](architecture.md#工程预约与核心物流)的目标口径。测试与观战线独立维护。所有时间使用游戏 tick，每秒 60 tick，物品流量以件/游戏分钟计。不要把每帧耗时当工期。
+工程预约从 `b42bf31` 接入，当时直接对照为 `8a061cd`。当前开发构建保留该路径，新增供给、接入口与准入协同。见[主架构](architecture.md#工程预约与核心物流)。时间用游戏 tick，每秒 60 tick，物品流量以件/游戏分钟计。
+
+## 读懂工程统计
+
+1. `WorkLedger.need` 复用同物品的未结需求。过期后再次登记会产生新票，选中的前置项目也可独立登记。总票数与勘测次数、物品种数、缺货分钟数含义不同。
+2. `EconStep.Make.surveyTrace` 的 `result=ok` 和 `allowed=true` 属于单个勘测时点。`WorkOrders.reserve` 进入校验就可能写 `feasible`，晚于勘测、早于检查空计划、重叠和预约冲突。只有 `reserved` 表示已取得承诺。`posted`、`started`、`built` 是另三个阶段。
+3. `WorkLedger.Entry.commit` 初次预约时保存承诺速率和期限。重排不能重新起算。`DeliveryAudit` 观察窗为 `max(600, ceil(7200/max(1, rate)))` tick。按相邻两窗合计速率判定，`first` 不保证达到承诺。`sustained` 记录曾达标的票，后来仍可能 `shortfall`。复核原承诺要看 `Entry.receipt` 的判据与终局计数，日志打印速率有取整。
+4. `onTime` 分母只含终局前已到期的承诺。另报预约数/需求数、首次收货数/建成数、曾达标数/需求数、逾期、未到期及未知归属。没有终局汇总时注明最后周期与截尾。对照同时按接收方记录连续净交付、低于需求时长和原线中断。
 
 ```text
 Solo → LocalIndustry.outlook → SupplyPlan.begin/evaluate/finish → Board.shortOf
