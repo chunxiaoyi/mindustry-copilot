@@ -133,10 +133,13 @@ public class Solo extends Algo{
     @Override
     public void run(Board board){
         CoreBuild core = player.team().core();
-        if(core == null || player.dead()) return;
+        Unit builder = player.unit();
+        if(core == null || builder == null || player.dead()) return;
+        int builderId = builder.id;
         if(!Blaze.tiles().isEmpty()) support.fire();
         industry.supply(core);
-        if((player.team().data().plans.size >= 12 || player.unit().plans.size >= 4)
+        if(player.unit() != builder || builder.id != builderId || player.dead()) return;
+        if((player.team().data().plans.size >= 12 || builder.plans.size >= 4)
             && (player.team().data().countType(UnitTypes.poly) > 0 || player.team().data().countType(UnitTypes.mega) > 0))
             for(Algo a : Auto.algos) if(a.name.equals("hands")) a.on = true;
         //idle hands dig: half as much again as the first mine brings, and it costs nothing
@@ -216,8 +219,9 @@ public class Solo extends Algo{
             turn = share;
             return;
         }
+        if(player.unit() != builder || builder.id != builderId || player.dead()) return;
         if(!Pilot.queueEmpty()){
-            int left = Pilot.waiting.size + Pilot.held.size + player.unit().plans.size;
+            int left = Pilot.waiting.size + Pilot.held.size + builder.plans.size;
             if(busySince < 0 || left < leftBefore) busySince = state.tick;
             leftBefore = left;
             if(state.tick - busySince < 60 * 90) return;
@@ -1071,7 +1075,7 @@ public class Solo extends Algo{
 
     static @Nullable Item ammo(ItemTurret t, CoreBuild core){
         if((t == Blocks.spectre || t == Blocks.salvo || t == Blocks.fuse) && GunRow.thorium(core, t)) return Items.thorium;
-        if(t == Blocks.scatter && core.items.get(Items.metaglass) >= 120 && t.ammoTypes.containsKey(Items.metaglass)) return Items.metaglass;
+        if(GunRow.glass(core,t)) return Items.metaglass;
         Item best = null;
         float score = 0;
         //a few shells for every gun that stands make a stock: what is less goes to the ones in front
@@ -1834,11 +1838,22 @@ public class Solo extends Algo{
         //one that stands by itself hangs on two hands, and they have enough to do already
         if(wallsFirst && GunRow.fed && !air && byHand() >= (GunRow.plenty && core.items.get(Items.copper) > Math.min(5000, core.storageCapacity * 0.6f) ? 36 : 16)) return quiet("no gun" + air, "no row has room for a " + pick.name + ", " + byHand() + " are fed by hand already");
         Seq<Tile> at = new Seq<>();
+        Tile naval = air ? null : FrontSupport.intercept(core);
         for(int k = 0; k < many; k++){
-            Tile t = spot(pick, core, at);
+            Tile t = naval == null ? null : bankSpot(pick,core,at,naval);
+            if(t == null) t = spot(pick, core, at);
             if(t != null) at.add(t);
         }
         ItemTurret what = pick;
+        if(at.any() && Neck.found().contains(q -> (q.kinds & 4) != 0)){
+            if(!may("turret " + pick.name)) return false;
+            Seq<BuildPlan> plans = FrontSupport.singles(pick,at,core,naval);
+            if(plans.size > at.size){
+                Cmd.handed = plans;
+                return order("turret " + pick.name, "handed shore guns with cover");
+            }
+            for(int i = 0; i < at.size; i++) at.set(i,world.tile(plans.get(i).x,plans.get(i).y));
+        }
         return at.any() && order("turret " + pick.name, at.toString("\n", t -> "build " + what.name + " " + t.x + "," + t.y));
     }
 
@@ -1967,6 +1982,23 @@ public class Solo extends Algo{
         if(at.isEmpty() || !core.items.has(gun.requirements, 1)) return false;
         Auto.log(name, "rescue", f.type.name + " at " + f.tileX() + "," + f.tileY() + " and " + cover + " guns that reach");
         return order("rescue", at.toString("\n", t -> "build " + gun.name + " " + t.x + "," + t.y + " first"));
+    }
+
+    static @Nullable Tile bankSpot(ItemTurret gun, CoreBuild core, Seq<Tile> taken, Tile target){
+        float reach = gun.range/tilesize - 1;
+        float distance = core.dst(target.worldx(),target.worldy())/tilesize;
+        if(distance > reach + 22 || distance < 1) return null;
+        float forward = Mathf.clamp(distance - reach*0.7f,9,19);
+        int gx = Math.round(core.tile.x + (target.x-core.tile.x)*forward/distance);
+        int gy = Math.round(core.tile.y + (target.y-core.tile.y)*forward/distance);
+        for(int r = 0; r <= 7; r++) for(int x = gx-r; x <= gx+r; x++) for(int y = gy-r; y <= gy+r; y++){
+            if(Math.max(Math.abs(x-gx),Math.abs(y-gy)) != r || Mathf.dst(x,y,target.x,target.y) > reach) continue;
+            Tile t = world.tile(x,y);
+            if(t == null || t.build != null || t.within(core,(core.block.size/2f+2.5f+gun.size/2f)*tilesize)
+                || !t.within(core,22*tilesize) || taken.contains(o -> Math.max(Math.abs(o.x-t.x),Math.abs(o.y-t.y)) < gun.size)) continue;
+            if(Plan.whyNot(gun,x,y,0,null) == null) return t;
+        }
+        return null;
     }
 
     private static @Nullable Tile spot(Block b, CoreBuild core, Seq<Tile> taken){

@@ -245,6 +245,7 @@ class Seal{
             if(by != null){
                 if((by.kinds & 1) == 0) by.crowd++;
                 by.kinds |= kind;
+                if(kind == 4) by.shippingLane(way);
                 continue;
             }
             for(int r = kind == 2 ? 42 : 48; r >= (kind == 2 ? 10 : 0); r -= 2){
@@ -254,6 +255,7 @@ class Seal{
                 Tile o = way.get(Math.max(0, end - r - 10));
                 Neck n = new Neck();
                 n.kinds = kind;
+                if(kind == 4) n.shippingLane(way);
                 n.x = o.x;
                 n.y = o.y;
                 n.px = q.x;

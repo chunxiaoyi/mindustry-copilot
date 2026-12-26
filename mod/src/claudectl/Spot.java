@@ -540,6 +540,21 @@ class Spot{
         return l;
     }
 
+    /** Small dedicated array for an isolated consumer. Avoid the input and output routes. */
+    static Seq<BuildPlan> panels(BuildPlan consumer, Seq<BuildPlan> reserved, Func<Item,Integer> purse){
+        float light = state.rules.solarMultiplier * (state.rules.lighting ? 1f - state.rules.ambientLight.a : 1f);
+        SolarGenerator sun = (SolarGenerator)Blocks.solarPanel;
+        PowerNode node = (PowerNode)Blocks.powerNode;
+        if(light <= 0 || Plan.available(sun) != null || Plan.available(node) != null) throw new CmdError("no usable sunlight or panels");
+        int n = Mathf.ceil(consumer.block.consPower.usage * 1.12f / (sun.powerProduction * light));
+        if(n < 1 || n > 18) throw new CmdError("not enough sunlight for a small array");
+        Spot s = new Spot(null,1f,purse);
+        s.take(reserved);
+        Seq<BuildPlan> l = new Seq<>();
+        s.field(sun,n,node,consumer,l);
+        return l;
+    }
+
     /** A small power station by itself, with a node that others can be tied to. */
     static Seq<BuildPlan> station(float need, int nx, int ny, Func<Item, Integer> purse){
         Spot s = new Spot(null, 1f, purse);

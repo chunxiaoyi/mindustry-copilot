@@ -43,6 +43,69 @@ final class FrontSupport{
         }
     }
 
+    static int incoming(int x, int y, float range){
+        float best = (range + 3)*(range + 3);
+        int direction = -1;
+        for(Neck n : Neck.found()) if((n.kinds & 4) != 0){
+            IntSeq path = n.water.isEmpty() ? n.approach : n.water;
+            for(int j = -1; j < path.size; j++){
+                int dx = (j < 0 ? n.x : path.get(j)%world.width()) - x;
+                int dy = (j < 0 ? n.y : path.get(j)/world.width()) - y;
+                float d = dx*dx + dy*dy;
+                if(d >= best || d == 0) continue;
+                best = d;
+                direction = Math.abs(dx) > Math.abs(dy) ? dx > 0 ? 0 : 2 : dy > 0 ? 1 : 3;
+            }
+        }
+        return direction;
+    }
+
+    /** Pick an under-defended firing position on the actual final approach. A ship may
+     * start bombarding a core long before reaching the shore, outside a land guard's arc.
+     * Leave mixed fronts alone when the main danger is still on land. */
+    static Tile intercept(CoreBuild core){
+        if(!Neck.found().contains(n -> (n.kinds & 4) != 0 && !n.water.isEmpty())) return null;
+        float naval = 0, land = 0, reach = 0;
+        for(var e : Solo.coming()) if(e.value > 0 && !e.key.flying && e.key.canAttack){
+            float health = e.key.health * e.value;
+            if(Neck.kind(e.key) == 4){
+                naval += health;
+                reach = Math.max(reach,e.key.maxRange);
+            }else land += health;
+        }
+        if(naval <= land) return null;
+        return intercept(core,reach/tilesize);
+    }
+
+    static Tile intercept(CoreBuild core, float reach){
+        float danger = Math.min(42,Math.max(12,reach+core.block.size/2f));
+        var guns = Solo.turrets();
+        Tile chosen = null;
+        float best = Float.MAX_VALUE;
+        for(Neck n : Neck.found()) if((n.kinds & 4) != 0 && !n.water.isEmpty()){
+            Tile target = null;
+            float offset = Float.MAX_VALUE;
+            for(int k = 0; k < n.water.size; k++){
+                int v = n.water.get(k);
+                Tile tile = world.tile(v%world.width(),v/world.width());
+                if(tile == null || !tile.floor().isLiquid) continue;
+                float d = core.dst(tile.worldx(),tile.worldy())/tilesize;
+                if(d < 6 || d > danger+9 || Math.abs(d-danger) >= offset) continue;
+                offset = Math.abs(d-danger);
+                target = tile;
+            }
+            if(target == null) continue;
+            float score = offset*0.2f;
+            for(var g : guns) if(((ItemTurret)g.block).targetGround && g.hasAmmo() &&
+                g.within(target.worldx(),target.worldy(),g.range()-tilesize)) score += g.block.size;
+            if(score < best){
+                best = score;
+                chosen = target;
+            }
+        }
+        return chosen;
+    }
+
     /** Rows move or fill up, and a gun bought on its own never belonged to a row. Protect both. */
     boolean shore(Solo solo, CoreBuild core){
         if(state.tick < coverAt || !solo.may("shore")) return false;
@@ -59,19 +122,8 @@ final class FrontSupport{
         guns.sort(t -> t.healthf() - t.dst(core) / (tilesize * 100f));
         for(var gun : guns){
             if(!Deed.holds(gun) || gun.team != core.team) continue;
-            float best = Float.MAX_VALUE;
-            int tx = 0, ty = 0;
-            for(Neck n : Neck.found()) if((n.kinds & 4) != 0){
-                for(int j = -1; j < n.approach.size; j++){
-                    int x = j < 0 ? n.x : n.approach.get(j) % world.width();
-                    int y = j < 0 ? n.y : n.approach.get(j) / world.width();
-                    float d = gun.dst(x * tilesize, y * tilesize);
-                    if(d < best){ best = d; tx = x; ty = y; }
-                }
-            }
-            if(best > gun.range() + tilesize * 3) continue;
-            int dx = tx - gun.tile.x, dy = ty - gun.tile.y;
-            int side = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 0 : 2) : (dy > 0 ? 1 : 3);
+            int side = incoming(gun.tile.x,gun.tile.y,gun.range()/tilesize);
+            if(side < 0) continue;
             protect(gun, side, wall, walls);
             if(walls.size >= 8) break;
         }
@@ -105,6 +157,59 @@ final class FrontSupport{
         }
     }
 
+    /** Keep a fallback turret in range of the same approach. Test a small neighbourhood
+     * before committing any of the guns so they cannot consume each other's wall sites. */
+    static Seq<BuildPlan> singles(ItemTurret gun, Seq<Tile> sites, CoreBuild core, Tile target){
+        Block wall = core.items.get(Items.titanium) > 1500 && Plan.available(Blocks.titaniumWall) == null
+            ? Blocks.titaniumWall : Blocks.copperWall;
+        Seq<BuildPlan> order = new Seq<>();
+        for(Tile tile : sites) order.add(new BuildPlan(tile.x,tile.y,0,gun));
+        if(Plan.available(wall) != null) return order;
+        for(int idx = 0; idx < sites.size; idx++){
+            Tile tile = sites.get(idx);
+            int dir = incoming(tile.x,tile.y,gun.range/tilesize);
+            if(dir < 0) continue;
+            BuildPlan original = order.remove(idx);
+            GunRow.Screen screen = new GunRow.Screen(wall,order);
+            BuildPlan best = original;
+            float cost = Float.MAX_VALUE;
+            for(int i = -2; i <= 2; i++) for(int j = -2; j <= 2; j++){
+                int x = tile.x+i, y = tile.y+j;
+                float shift = arc.math.Mathf.dst(i,j);
+                if(shift > 2 || shift >= cost || incoming(x,y,gun.range/tilesize) != dir) continue;
+                if(target != null && arc.math.Mathf.dst(tile.x,tile.y,target.x,target.y) <= gun.range/tilesize-1
+                    && arc.math.Mathf.dst(x,y,target.x,target.y) > gun.range/tilesize-1) continue;
+                if(core.within(x*tilesize,y*tilesize,(core.block.size/2f+2.5f+gun.size/2f)*tilesize)
+                    || Plan.whyNot(gun,x,y,0,order) != null) continue;
+                boolean occupied = false;
+                for(int a = Plan.lo(gun,x); a <= Plan.hi(gun,x); a++) for(int b = Plan.lo(gun,y); b <= Plan.hi(gun,y); b++){
+                    Tile t = world.tile(a,b);
+                    if(t.build != null || t.drop() != null && t.drop() != Items.sand
+                        || t.floor().attributes.get(mindustry.world.meta.Attribute.heat) > 0) occupied = true;
+                }
+                if(occupied) continue;
+                float value = shift + 2.5f * screen.single(gun,x,y,dir,null);
+                if(value < cost){
+                    cost = value;
+                    best = new BuildPlan(x,y,0,gun);
+                }
+            }
+            Seq<BuildPlan> shield = new Seq<>();
+            if(cost < Float.MAX_VALUE) screen.single(gun,best.x,best.y,dir,shield);
+            order.insert(idx,best);
+            order.addAll(shield);
+        }
+        // Reserve the cost of all weapons first. Never queue a wall that would strand a gun.
+        if(!state.rules.infiniteResources && !core.team.rules().infiniteResources){
+            Seq<BuildPlan> weapons = order.copy();
+            weapons.truncate(sites.size);
+            int left = core.items.get(wall.requirements[0].item) - Plan.cost(weapons).get(wall.requirements[0].item);
+            int price = Math.max(1,Math.round(wall.requirements[0].amount * state.rules.buildCostMultiplier));
+            order.truncate(sites.size + Math.max(0,(left-40)/price));
+        }
+        return order;
+    }
+
     /** A second site needs an actual material or workload shortage. Never consume the last mono. */
     boolean reinforce(Solo solo, CoreBuild core){
         if(state.tick < works || !solo.may("support")) return false;
@@ -130,26 +235,45 @@ final class FrontSupport{
                 }else if(f == null && upgrade(solo, core, hangar, Blocks.additiveReconstructor, UnitTypes.poly)) return true;
             }
         }
-        if(core.items.get(Items.metaglass) < 240 && core.items.get(Items.graphite) >= 80 &&
+        if(core.items.get(Items.metaglass) < 360 && core.items.get(Items.graphite) >= 80 &&
             !team.buildings.contains(b -> b.block == Blocks.kiln) && team.buildings.contains(b -> b.block == Blocks.scatter)){
             Tile lead = indexer.findClosestOre(core.x, core.y, Items.lead);
-            Tile coal = indexer.findClosestOre(core.x, core.y, Items.coal);
-            if(lead != null && coal != null && lead.within(core, 48 * tilesize) && coal.within(lead, 40 * tilesize)){
+            if(lead != null && lead.within(core, 48 * tilesize)){
                 works = state.tick + 5400;
                 try{
-                    Brew glass = new Brew((GenericCrafter)Blocks.kiln, null, lead.x, lead.y, 12, core.tile.x, core.tile.y, true);
-                    BuildPlan kiln = glass.plans.find(p -> p.block == Blocks.kiln);
-                    if(kiln == null) return false;
-                    glass.plans.remove(kiln, true);
-                    Seq<BuildPlan> orders = Spot.lit(kiln, kiln.block.consPower.usage * 60, coal.x, coal.y, core.items::get, glass.plans);
-                    orders.addAll(glass.plans);
-                    return buy(solo, core, orders, "local glass for scatter");
+                    return buy(solo, core, glass(core,lead), "local glass for scatter");
                 }catch(CmdError e){
                     Auto.log("solo", "glass", e.getMessage());
                 }
             }
         }
         return false;
+    }
+
+    static Seq<BuildPlan> glass(CoreBuild core, Tile lead){
+        Brew line = new Brew((GenericCrafter)Blocks.kiln,null,lead.x,lead.y,12,core.tile.x,core.tile.y,true);
+        Seq<BuildPlan> plans = line.plans;
+        BuildPlan kiln = plans.find(p -> p.block == Blocks.kiln);
+        if(kiln == null) throw new CmdError("missing kiln");
+        float power = kiln.block.consPower.usage;
+        Building source = null;
+        for(Building b : core.team.data().buildings){
+            if(!(b.block instanceof mindustry.world.blocks.power.PowerGenerator) || !Deed.holds(b) ||
+                !b.within(kiln, 36*tilesize) || b.power.graph.getLastPowerProduced() - b.power.graph.getLastPowerNeeded() < power*1.5f) continue;
+            if(source == null || b.dst2(kiln) < source.dst2(kiln)) source = b;
+        }
+        if(source != null) try{
+            Spot.connect(source,kiln,plans);
+            return plans;
+        }catch(CmdError ignored){}
+        Tile coal = indexer.findClosestOre(kiln.drawx(),kiln.drawy(),Items.coal);
+        if(coal != null && coal.within(lead,40*tilesize)) try{
+            Seq<BuildPlan> clear = plans.copy();
+            clear.remove(kiln,true);
+            return Spot.lit(kiln,power*60,coal.x,coal.y,core.items::get,clear).addAll(clear);
+        }catch(CmdError ignored){}
+        if(core.items.get(Items.silicon) < 450) throw new CmdError("save silicon for defence");
+        return plans.addAll(Spot.panels(kiln,plans,core.items::get));
     }
 
     private static void feedFactory(Building b){

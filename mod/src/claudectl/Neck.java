@@ -3,6 +3,7 @@ package claudectl;
 
 import arc.struct.*;
 import arc.util.*;
+import mindustry.world.Tile;
 import mindustry.world.blocks.defense.turrets.ItemTurret.*;
 import mindustry.type.*;
 import mindustry.world.blocks.storage.CoreBlock.*;
@@ -40,6 +41,16 @@ class Neck{
     int kinds = 1;
     /** Last stretch of a route that does not cross a walkable gate. */
     IntSeq approach = new IntSeq();
+    /** Last navigable tiles all the way to shore, for guns defending a breach behind the first row. */
+    IntSeq water = new IntSeq();
+
+    void shippingLane(Seq<Tile> way){
+        for(int j = Math.max(0,way.size-64); j < way.size; j++){
+            Tile t = way.get(j);
+            int cell = t.x + t.y*world.width();
+            if(t.floor().isLiquid && !water.contains(cell)) water.add(cell);
+        }
+    }
     /** out of how many places they come together here */
     int crowd = 1;
 
@@ -175,6 +186,7 @@ class Neck{
             if(o != null){
                 o.kinds = n.kinds;
                 o.approach = n.approach;
+                o.water = n.water;
                 //the line itself has moved: a wall and guns for the place where it was are of no use any more
                 if((o.kinds & 1) != 0 && !Seal.lies(o.x, o.y)){
                     o.x = n.x;

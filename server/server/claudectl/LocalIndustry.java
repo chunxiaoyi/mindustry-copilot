@@ -199,6 +199,13 @@ final class LocalIndustry{
                         links.add(new Point2(p.x-node.x,p.y-node.y));
                     }
                     node.config = links.toArray(Point2.class);
+                    // The builder can finish the chain in either order. Each node must
+                    // retain the edge when its own configuration replaces automatic links.
+                    for(int k = 3; k+1 < l.size; k++){
+                        BuildPlan from = l.get(k), to = l.get(k+1);
+                        if(!(from.config instanceof Point2[] previous)) continue;
+                        from.config = Seq.with(previous).add(new Point2(to.x-from.x,to.y-from.y)).toArray(Point2.class);
+                    }
                     return l;
                 }
             }

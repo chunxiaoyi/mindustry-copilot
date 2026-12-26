@@ -167,6 +167,7 @@ final class Guard extends Algo{
     // ---- in his way ----
 
     static @Nullable Item shell(ItemTurret t, CoreBuild core){
+        if(GunRow.glass(core,t)) return Items.metaglass;
         Item best = null;
         float top = 0;
         ObjectIntMap<UnitType> foes = AmmoWorth.foes(player.team(), 2);

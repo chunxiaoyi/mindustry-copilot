@@ -214,6 +214,122 @@ public class DefenseCheck{
         expect(gun.totalAmmo > 0 && gun.peekAmmo() == ((ItemTurret)Blocks.spectre).ammoTypes.get(Items.thorium), "ore reaches the turret");
     }
 
+    static void supplyBeforeBuilding(){
+        logic.reset();
+        Rules rules = new Rules();
+        rules.defaultTeam = us;
+        rules.canGameOver = rules.waves = false;
+        state.rules = rules;
+        world.loadGenerator(56,56, tiles -> {
+            for(int x = 0; x < 56; x++) for(int y = 0; y < 56; y++){
+                boolean copper = x >= 13 && x <= 19 && y >= 17 && y <= 23;
+                tiles.set(x,y,new Tile(x,y,Blocks.stone,copper ? Blocks.oreCopper : Blocks.air, Blocks.air));
+            }
+            tiles.get(8,10).setBlock(Blocks.coreShard,us,0);
+        });
+        logic.play();
+        Seat.player = Player.create();
+        Seat.player.team(us);
+        var c = us.core();
+        Seat.player.unit(UnitTypes.alpha.spawn(us,c.x,c.y));
+        c.items.clear();
+        c.items.set(Items.copper,780);
+        c.items.set(Items.lead,500);
+        c.items.set(Items.graphite,90);
+        GunRow row = new GunRow(24,24,0,1,6);
+        row.neck = new Neck();
+        row.neck.kinds = 4;
+        row.neck.x = 27;
+        row.neck.y = 31;
+        row.neck.approach.add(27+31*world.width());
+        GunRow.all.add(row);
+        Seq<BuildPlan> plans = row.grow((ItemTurret)Blocks.duo,2);
+        expect(plans.contains(p -> p.block instanceof mindustry.world.blocks.production.Drill),"mine with first pair");
+        for(BuildPlan p : plans) world.tile(p.x,p.y).setBlock(p.block,us,p.rotation);
+        for(BuildPlan p : plans) if(p.config != null) world.build(p.x,p.y).configured(Seat.player.unit(),p.config);
+        for(int i=0;i<3000;i++) logic.update();
+        int loaded = us.data().buildings.count(b -> b instanceof ItemTurret.ItemTurretBuild t && t.hasAmmo());
+        expect(loaded == 2,"both turrets receive mined copper");
+    }
+
+    static void glass(){
+        logic.reset();
+        Rules rules = new Rules();
+        rules.defaultTeam = us;
+        rules.canGameOver = rules.waves = false;
+        state.rules = rules;
+        world.loadGenerator(56, 56, tiles -> {
+            for(int x = 0; x < 56; x++) for(int y = 0; y < 56; y++){
+                Block floor = x >= 27 && x <= 38 && y >= 31 && y <= 38 ? Blocks.sand : Blocks.stone;
+                Block ore = x >= 26 && x <= 34 && y >= 18 && y <= 25 ? Blocks.oreLead : Blocks.air;
+                tiles.set(x,y,new Tile(x,y,floor,ore,Blocks.air));
+            }
+            tiles.get(9,21).setBlock(Blocks.coreShard,us,0);
+        });
+        logic.play();
+        Seat.player = Player.create();
+        Seat.player.team(us);
+        var core = us.core();
+        Seat.player.unit(UnitTypes.alpha.spawn(us,core.x,core.y));
+        for(Item i : content.items()) core.items.set(i,800);
+        core.items.set(Items.metaglass,0);
+        var line = FrontSupport.glass(core,world.tile(27,22));
+        expect(line.contains(p -> p.block == Blocks.solarPanel) && line.contains(p -> p.block == Blocks.kiln),"isolated kiln without coal");
+        expect(Gives.meets(line,true) == null,"glass routing");
+        for(BuildPlan p : line) world.tile(p.x,p.y).setBlock(p.block,us,p.rotation);
+        for(BuildPlan p : line) if(p.config != null) world.build(p.x,p.y).configured(Seat.player.unit(),p.config);
+        for(int i = 0; i < 4200 && core.items.get(Items.metaglass) == 0; i++) logic.update();
+        expect(core.items.get(Items.metaglass) > 0,"fresh glass returned to the core");
+    }
+
+    static void singles(){
+        var core = us.core();
+        for(int dir = 0; dir < 4; dir++){
+            int dx = arc.math.geom.Geometry.d4x(dir), dy = arc.math.geom.Geometry.d4y(dir);
+            for(Block gun : new Block[]{Blocks.duo,Blocks.salvo,Blocks.fuse}){
+                Seq<BuildPlan> shield = new Seq<>();
+                GunRow.Screen fit = new GunRow.Screen(core);
+                int missing = fit.single(gun,33,8,dir,shield);
+                expect(missing == 0 && shield.size == gun.size,"wall for every barrel");
+                for(BuildPlan p : shield){
+                    int distance = (p.x-33)*dx + (p.y-8)*dy;
+                    expect(distance > (dx+dy > 0 ? gun.size/2 : (gun.size-1)/2),"screen is in front of the gun");
+                }
+                Seq<BuildPlan> more = new Seq<>();
+                new GunRow.Screen(Blocks.copperWall,shield).single(gun,33,8,dir,more);
+                expect(more.isEmpty(),"two planned guns may share a screen");
+            }
+        }
+        Seq<BuildPlan> taken = Seq.with(new BuildPlan(35,8,0,Blocks.duo), new BuildPlan(36,8,0,Blocks.duo), new BuildPlan(37,8,0,Blocks.duo));
+        expect(new GunRow.Screen(Blocks.copperWall,taken).single(Blocks.salvo,33,8,0,null) > 0,"no cover on a future gun");
+        Neck n = new Neck();
+        n.kinds = 4;
+        n.x = 1;
+        n.y = 45;
+        n.approach.add(n.x+n.y*world.width());
+        Neck.found().add(n);
+        try{
+            expect(FrontSupport.incoming(33,8,15) < 0,"the offshore choke alone misses this gun");
+            world.tile(26,8).setFloor(Blocks.deepwater.asFloor());
+            n.shippingLane(Seq.with(world.tile(26,8),world.tile(27,8)));
+            expect(n.water.size == 1 && FrontSupport.incoming(33,8,15) == 2,"approach follows ships to the last water tile");
+            for(int x = 30; x <= 32; x++) for(int y = 6; y <= 11; y++)
+                world.tile(x,y).setFloor(Blocks.deepwater.asFloor());
+            Seq<BuildPlan> moved = FrontSupport.singles((ItemTurret)Blocks.salvo,Seq.with(world.tile(33,8)),core,null);
+            expect(moved.size == 3 && moved.first().x == 34 && moved.first().y == 8,"retreat one tile before placing a lone coastal gun");
+            expect(moved.get(1).x == 33 && moved.get(2).x == 33,"two wall pieces on the original bank");
+            Tile target = FrontSupport.intercept(core,16);
+            expect(target == world.tile(26,8),"the ship's firing position, not its spawn");
+            ItemTurret duo = (ItemTurret)Blocks.duo;
+            Tile shot = Solo.bankSpot(duo,core,new Seq<>(),target);
+            expect(shot != null && shot.within(target.worldx(),target.worldy(),duo.range-tilesize),"gun reaches the ship from shore");
+        }finally{
+            Neck.found().remove(n,true);
+            for(int x = 30; x <= 32; x++) for(int y = 6; y <= 11; y++) world.tile(x,y).setFloor(Blocks.stone.asFloor());
+            world.tile(26,8).setFloor(Blocks.stone.asFloor());
+        }
+    }
+
     static void check(){
         logic.reset();
         Rules rules = new Rules();
@@ -255,6 +371,8 @@ public class DefenseCheck{
         core.items.add(Items.metaglass, 500);
         core.items.add(Items.lead, 1000);
         expect(Solo.ammo((ItemTurret)Blocks.scatter, core) == Items.metaglass, "glass before lead");
+        expect(Guard.shell((ItemTurret)Blocks.scatter, core) == Items.metaglass,"emergency and ordinary ammo agree");
+        singles();
         core.items.set(Items.metaglass, 0);
         expect(Solo.ammo((ItemTurret)Blocks.scatter, core) == Items.lead, "no glass left");
         core.items.set(Items.thorium, 120);
@@ -349,5 +467,9 @@ public class DefenseCheck{
         core.items.set(Items.metaglass, 500);
         expect(row.reserveAmmo(core) && tap.config() == Items.metaglass, "isolated scatter feed returns to glass");
         localSupply();
+        supplyBeforeBuilding();
+        glass();
+        Seat.player.clearUnit();
+        expect(GunRow.gaps().isEmpty(), "defer repairs until the builder respawns");
     }
 }
