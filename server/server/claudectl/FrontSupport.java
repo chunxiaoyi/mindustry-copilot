@@ -44,21 +44,8 @@ final class FrontSupport{
         }
     }
 
-    static int incoming(int x, int y, float range){
-        float best = (range + 3)*(range + 3);
-        int direction = -1;
-        for(Neck n : Neck.found()) if((n.kinds & 4) != 0){
-            IntSeq path = n.water.isEmpty() ? n.approach : n.water;
-            for(int j = -1; j < path.size; j++){
-                int dx = (j < 0 ? n.x : path.get(j)%world.width()) - x;
-                int dy = (j < 0 ? n.y : path.get(j)/world.width()) - y;
-                float d = dx*dx + dy*dy;
-                if(d >= best || d == 0) continue;
-                best = d;
-                direction = Math.abs(dx) > Math.abs(dy) ? dx > 0 ? 0 : 2 : dy > 0 ? 1 : 3;
-            }
-        }
-        return direction;
+    static int incoming(int x,int y,float range){
+        return Neck.faces(x,y,range,4).primary();
     }
 
     /** Pick an under-defended firing position on the actual final approach. A ship may
@@ -122,8 +109,7 @@ final class FrontSupport{
     }
 
     private static int facing(Tile at,Tile target){
-        int dx=target.x-at.x, dy=target.y-at.y;
-        return Math.abs(dx)>Math.abs(dy)?(dx>0?0:2):(dy>0?1:3);
+        return new Neck.Bearing(target.x-at.x,target.y-at.y).direction();
     }
 
     /** Mining districts inside a coarse land perimeter can still be reached by ships or aircraft. */
@@ -184,6 +170,17 @@ final class FrontSupport{
             int start = walls.size;
             protect(gun, side, wall, walls);
             GunRow.thicken(walls,start,side,core);
+            // Only close a second face once a working inlet is actually present.
+            if(walls.size<8 && gun.hasAmmo() && gun.proximity.contains(b -> b.team==gun.team &&
+                b.block instanceof mindustry.world.blocks.distribution.Conveyor && b.front()==gun)){
+                int sides=Neck.faces(gun.tile.x,gun.tile.y,gun.range()/tilesize,7).mask();
+                for(int k=0;k<4;k++) if(k!=side && (sides&(1<<k))!=0){
+                    int first=walls.size;
+                    protect(gun,k,wall,walls);
+                    GunRow.thicken(walls,first,k,core);
+                    if(walls.size>first) break;
+                }
+            }
             if(walls.size >= 8) break;
         }
         GunRow.funded(walls, 20);

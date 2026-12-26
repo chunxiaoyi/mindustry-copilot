@@ -1,4 +1,5 @@
 package claudectl;
+import mindustry.world.blocks.production.Drill;
 
 import arc.*;
 import arc.backend.headless.*;
@@ -210,6 +211,17 @@ public class DefenseCheck{
         var end=Seq.with(new BuildPlan(33,12,0,Blocks.copperWall));
         GunRow.thicken(end,0,0,c);
         expect(end.first().block==Blocks.copperWallLarge,"even a lone end is a large wall if possible");
+        for(Block b:new Block[]{Blocks.pneumaticDrill,Blocks.laserDrill,Blocks.blastDrill}){
+            Drill d=(Drill)b;
+            float dry=DrillFlow.capacity(d,Items.copper,4,0,1);
+            float wetSpeed=DrillFlow.capacity(d,Items.copper,4,1,1);
+            expect(dry>0 && Math.abs(wetSpeed-dry*d.liquidBoostIntensity*d.liquidBoostIntensity)<0.01f,"wet warmup "+b.name);
+            expect(DrillFlow.capacity(d,Items.copper,4,1,0)==0,"power outage "+b.name);
+        }
+        world.tile(34,34).setFloor(Blocks.water.asFloor());
+        var feed=DrillFlow.water((Drill)Blocks.laserDrill,31,34,new Seq<>());
+        expect(feed!=null && feed.size==2 && feed.peek().rotation==2,"dedicated pump to an advanced drill");
+        expect(DrillFlow.water((Drill)Blocks.laserDrill,31,34,Seq.with(new BuildPlan(33,34,1,Blocks.conveyor)))==null,"leave the ore outlet free");
     }
 
     static boolean across(int bits){
@@ -379,6 +391,17 @@ public class DefenseCheck{
             world.tile(26,8).setFloor(Blocks.deepwater.asFloor());
             n.shippingLane(Seq.with(world.tile(26,8),world.tile(27,8)));
             expect(n.water.size == 1 && FrontSupport.incoming(33,8,15) == 2,"approach follows ships to the last water tile");
+            int oldX=n.x;
+            n.x=45;
+            expect(n.face(33,8,0)==-1,"the bank, not a distant offshore gate, determines the screen");
+            Neck other=new Neck();
+            other.x=33; other.y=13;
+            Neck.found().add(other);
+            var faces=Neck.faces(33,8,15,7);
+            expect(faces.primary()==1 && faces.mask()==6,"land and water approaches survive together");
+            expect(Neck.faces(33,8,15,4).mask()==4,"a ship cannot use a land gate");
+            Neck.found().remove(other,true);
+            n.x=oldX;
             for(int x = 30; x <= 32; x++) for(int y = 6; y <= 11; y++)
                 world.tile(x,y).setFloor(Blocks.deepwater.asFloor());
             Seq<BuildPlan> moved = FrontSupport.singles((ItemTurret)Blocks.salvo,Seq.with(world.tile(33,8)),core,null);
@@ -396,7 +419,54 @@ public class DefenseCheck{
         }
     }
 
+    /** Real drill ticks with a free outlet. Count items after warmup, then cut power. */
+    static void extraction(){
+        for(Block type:new Block[]{Blocks.pneumaticDrill,Blocks.laserDrill,Blocks.blastDrill}){
+            Drill d=(Drill)type;
+            logic.reset();
+            Rules rules=new Rules();
+            rules.defaultTeam=us;
+            rules.waves=rules.canGameOver=false;
+            state.rules=rules;
+            world.loadGenerator(42,42,tiles->{
+                for(int x=0;x<42;x++) for(int y=0;y<42;y++)
+                    tiles.set(x,y,new Tile(x,y,Blocks.stone,Blocks.air,Blocks.air));
+                tiles.get(6,6).setBlock(Blocks.coreShard,us,0);
+            });
+            logic.play();
+            Seat.player=Player.create();
+            Seat.player.team(us);
+            Seat.player.unit(UnitTypes.alpha.spawn(us,48,48));
+            for(int x=Plan.lo(d,20);x<=Plan.hi(d,20);x++) for(int y=Plan.lo(d,20);y<=Plan.hi(d,20);y++)
+                world.tile(x,y).setOverlay(Blocks.oreCopper);
+            var drill=(Drill.DrillBuild)put(d,20,20);
+            put(Blocks.powerSource,Plan.lo(d,20)-1,20);
+            int dry=0;
+            for(int stage=0;stage<3;stage++){
+                if(stage==1){
+                    world.tile(Plan.hi(d,20)+2,20).setFloor(Blocks.water.asFloor());
+                    var feed=DrillFlow.water(d,20,20,new Seq<>());
+                    expect(feed!=null,"a legal feed for "+d);
+                    for(var p:feed) world.tile(p.x,p.y).setBlock(p.block,us,p.rotation);
+                }
+                if(stage==2) world.tile(Plan.lo(d,20)-1,20).setAir();
+                int made=0;
+                double cap=0;
+                for(int j=0;j<4500;j++){
+                    logic.update();
+                    if(j>=900){ made+=drill.items.total(); cap+=DrillFlow.capacity(drill)/3600d; }
+                    drill.items.clear();
+                }
+                expect(Math.abs(made-cap)<1.01,"measured drill rate "+d+" stage "+stage);
+                if(stage==0) dry=made;
+                if(stage==1) expect(made>dry,"boosted throughput");
+                if(stage==2 && d.consPower!=null) expect(made==0,"a powerless drill stops");
+            }
+        }
+    }
+
     static void check(){
+        extraction();
         logic.reset();
         Rules rules = new Rules();
         rules.defaultTeam = us;

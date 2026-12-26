@@ -217,7 +217,7 @@ final class Lode{
             have[i] = purse.have(t);
             comes[i] = purse.comes(t);
         }
-        float worth = Worth.of(u.out) * u.ratio, tile = 3600f / d.getDrillTime(u.ore);
+        float worth = Worth.of(u.out)*u.ratio, tile = DrillFlow.capacity(d,u.ore,1,0,1);
 
         Lode best = null;
         int rows = (u.most + 1) / 2 + 2;

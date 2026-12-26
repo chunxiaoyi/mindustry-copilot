@@ -455,6 +455,23 @@ class Spot{
             }
         }
         if(m == null) throw last1;
+        // Credit a boost only after reserving the entire clean water feed. The
+        // limiting reagent still caps the factory and the chosen belt caps its port.
+        Seq<BuildPlan> wet=new Seq<>();
+        if(got<rate && purse.get(Items.metaglass)>60){
+            Seq<BuildPlan> locked=not.copy();
+            locked.addAll(m.route.plans).addAll(m.belt).addAll(m.drills);
+            for(BuildPlan q:m.drills){
+                Seq<BuildPlan> pipe=DrillFlow.water(d,q.x,q.y,locked);
+                if(pipe==null) continue;
+                int ore=Plan.oreCount(d,q.x,q.y,i);
+                got+=DrillFlow.capacity(d,i,ore,1,1)-DrillFlow.capacity(d,i,ore,0,1);
+                wet.addAll(pipe);
+                locked.addAll(pipe);
+                if(got>=rate) break;
+            }
+        }
+        if(belt instanceof Conveyor c) got=Math.min(got,c.displayedSpeed*60f);
         if(got < rate * least) throw new CmdError("only " + (int)got + " " + i.name + " a minute to be had there, " + (int)rate + " needed");
         poorest = Math.min(poorest, got / rate);
         Seq<BuildPlan> l = new Seq<>();
@@ -464,12 +481,13 @@ class Spot{
         for(int k = m.route.plans.size - 1; k >= 0; k--) l.add(m.route.plans.get(k));
         for(int k = m.belt.size - 1; k >= 0; k--) l.add(m.belt.get(k));
         l.addAll(m.drills);
+        l.addAll(wet);
         take(l);
         return l;
     }
 
     static float perMinute(Drill d, Item i){
-        return 3600f / d.getDrillTime(i) * d.size * d.size;
+        return DrillFlow.capacity(d,i,d.size*d.size,0,1);
     }
 
     /** The drill that costs least for this much, among those that need nothing but the ground. */

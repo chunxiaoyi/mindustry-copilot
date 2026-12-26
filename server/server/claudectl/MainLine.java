@@ -417,7 +417,7 @@ final class MainLine{
         Offer o = new Offer("mine " + i.name, () -> s.dig(i.name, w.drills)).block(d, w.drills).block(Blocks.conveyor, 1.15f * w.length + 6);
         o.late = w.length / 8f / 60f + 0.2f;
         o.digs = i;
-        return o.brings(i, w.drills * 3600f / d.getDrillTime(i) * d.size * d.size * 0.8f);
+        return o.brings(i,w.drills*Spot.perMinute(d,i)*0.8f);
     }
 
     private @Nullable Offer press(){
@@ -470,7 +470,7 @@ final class MainLine{
             Drill.DrillBuild k = (Drill.DrillBuild)x;
             Drill was = (Drill)k.block;
             for(ItemStack i : was.requirements) o.takes.increment(i.item, 0f, -i.amount * state.rules.deconstructRefundMultiplier * state.rules.buildCostMultiplier);
-            float more = (3600f / b.to.getDrillTime(k.dominantItem) - 3600f / was.getDrillTime(k.dominantItem)) * k.dominantItems;
+            float more = Math.max(0,DrillFlow.capacity(k,b.to)-DrillFlow.capacity(k));
             //coal and sand count as what is made of them
             if(k.dominantItem == Items.coal) o.brings(Items.graphite, more / 2f);
             else if(k.dominantItem == Items.sand) o.brings(Items.silicon, more / 2f);

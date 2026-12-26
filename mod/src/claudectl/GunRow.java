@@ -45,7 +45,7 @@ class GunRow{
     private int seaSide(){
         if(neck==null || (neck.kinds&4)==0) return 0;
         int k=(d+1)%4;
-        return (neck.x-x)*Geometry.d4x(k)+(neck.y-y)*Geometry.d4y(k)>=0 ? 1 : -1;
+        return neck.face(tx(length/2,0),ty(length/2,0),k);
     }
     /** it looks after something that lies outside the line, and nothing else */
     boolean post;
@@ -397,7 +397,8 @@ class GunRow{
             if(at == null || there >= rows(n, core) || best != null && there >= few) continue;
             Front f = cover ? Front.of(n) : null;
             if(f != null) f.gun = t;
-            GunRow b = site(size, core, Seq.with(at), n.x - n.px, n.y - n.py, f, t.range / tilesize - 1);
+            Neck.Bearing threat=n.from(n.px,n.py,n.kinds);
+            GunRow b = site(size,core,Seq.with(at),threat.dx(),threat.dy(),f,t.range/tilesize-1);
             if(b == null) continue;
             b.neck = n;
             best = b;
@@ -726,8 +727,8 @@ class GunRow{
 
         /** Number of exposed or disconnected columns. Optional output contains only missing pieces. */
         int solve(GunRow row, Neck neck, @Nullable Seq<BuildPlan> out){
-            int px = Geometry.d4x((row.d+1)%4), py = Geometry.d4y((row.d+1)%4), mid = row.length / 2;
-            int sign = (neck.x-row.tx(mid,0))*px + (neck.y-row.ty(mid,0))*py >= 0 ? 1 : -1;
+            int mid=row.length/2;
+            int sign=neck.face(row.tx(mid,0),row.ty(mid,0),(row.d+1)%4);
             return solve(row,sign,out);
         }
 
@@ -806,7 +807,7 @@ class GunRow{
         Screen scan = new Screen(core);
         scan.solve(this,neck,plans);
         int dir = (d+1)%4, m = length/2;
-        int sign = (neck.x-tx(m,0))*Geometry.d4x(dir)+(neck.y-ty(m,0))*Geometry.d4y(dir) >= 0 ? 1 : -1;
+        int sign = neck.face(tx(m,0),ty(m,0),dir);
         thicken(plans,0,sign>0 ? dir : (dir+2)%4,core);
         // Reinforce only a functioning, closed frontage. One layer is a full 2x2 wall.
         if(seaSide()!=0 && item!=null && many()>=2 && Plan.pays(scan.wall,80)){
@@ -1091,7 +1092,7 @@ class GunRow{
                     //it hands over to all belts beside it in turn
                     if(d.dominantItem != i) continue;
                     seen.add(p);
-                    sum += 3600f / ((Drill)d.block).getDrillTime(i) * d.dominantItems / Math.max(1, d.proximity.count(o -> o instanceof Conveyor.ConveyorBuild));
+                    sum += DrillFlow.capacity(d) / Math.max(1, d.proximity.count(o -> o instanceof Conveyor.ConveyorBuild));
                 }else if(p instanceof mindustry.world.blocks.storage.Unloader.UnloaderBuild u){
                     if(u.sortItem != i || b instanceof Conveyor.ConveyorBuild c && c.next == p) continue;
                     seen.add(p);

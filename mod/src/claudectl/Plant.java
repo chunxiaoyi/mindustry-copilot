@@ -229,7 +229,7 @@ public class Plant{
         Drill d = null;
         for(Block x : content.blocks()) if(x instanceof Drill k && k.consPower == null && k.tier >= i.hardness && Plan.available(k) == null && (d == null || k.tier > d.tier)) d = k;
         if(d == null) throw new CmdError("none of the drills that need no power can dig " + i.name);
-        float each = 60f / d.getDrillTime(i) * d.size * d.size;
+        float each = Spot.perMinute(d,i)/60f;
         int n = Mathf.clamp(Mathf.ceil(rate * 1.15f / each), 2, 24);
         Block belt = Track.pick(false, Math.min(rate, n * each));
         //fields, not the closest single tile: the first one that yields enough, else the one that yields most
@@ -249,7 +249,7 @@ public class Plant{
                     bx = (int)v.x;
                     by = (int)v.y;
                 }
-                if(m.ore * 60f / d.getDrillTime(i) >= Math.min(rate, n * each) * 0.8f) break;
+                if(DrillFlow.capacity(d,i,m.ore,0,1)/60f >= Math.min(rate, n * each) * 0.8f) break;
             }catch(CmdError e){
                 no = e;
             }
@@ -259,7 +259,7 @@ public class Plant{
         Seq<BuildPlan> l = new Seq<>(m.belt);
         l.reverse();
         l.addAll(m.drills);
-        Port p = new Port("the drills at " + m.bx1 + "," + m.by1).item(i, m.ore * 60f / d.getDrillTime(i));
+        Port p = new Port("the drills at " + m.bx1 + "," + m.by1).item(i,DrillFlow.capacity(d,i,m.ore,0,1)/60f);
         int dir = m.belt.isEmpty() ? end.rotation : m.belt.first().rotation;
         p.end(end.x, end.y, dir);
         for(BuildPlan b : l) if(!base.fits(b.block, b.x, b.y)) throw new CmdError("the drills for it don't fit any more at " + bx + "," + by);
@@ -486,9 +486,9 @@ public class Plant{
         for(BuildPlan p : all) if(p.block instanceof Drill d){
             Item i = Flow.digs(d, p.x, p.y);
             if(i == null) continue;
-            float each = 60f / d.getDrillTime(i) * Flow.ores(d, p.x, p.y).get(i);
             Drip.Pipe on = drip.at(p.x, p.y);
-            if(on != null && Print.drinks(d, Liquids.water) < 0 && (on.liquids & Grid.bit(Liquids.water)) != 0) each *= d.liquidBoostIntensity * d.liquidBoostIntensity;
+            float water=on!=null && on.liquids==Grid.bit(Liquids.water)?1:0;
+            float each=DrillFlow.capacity(d,i,Flow.ores(d,p.x,p.y).get(i),water,1)/60f;
             dig.increment(i, 0f, each * fast.get(Point2.pack(p.x, p.y), 1f));
         }
         Seq<Item> kinds = new Seq<>();

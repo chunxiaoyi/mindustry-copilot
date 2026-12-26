@@ -75,7 +75,62 @@ class Neck{
 
     /** Whether that is ground the enemy comes through before he meets the turrets. Nothing they live on may lie there. */
     static boolean outside(int x, int y){
-        return beyond != null && map == world.tiles && x >= 0 && y >= 0 && x < world.width() && beyond.get(x + y * world.width());
+        return beyond != null && map == world.tiles && x >= 0 && y >= 0 && x < world.width() && y < world.height() && beyond.get(x + y * world.width());
+    }
+
+    /** A snapshot of the same frontier as outside(). A gate is a point on land.
+     * At sea the last reachable water can be much closer than that gate.
+     * Never use the temporary permission to build outside to turn the walls around. */
+    record Bearing(int dx,int dy){
+        int distance2(){ return dx*dx+dy*dy; }
+        int direction(){ return Math.abs(dx)>Math.abs(dy) ? dx>0?0:2 : dy>0?1:3; }
+    }
+
+    Bearing from(int sx,int sy,int kind){
+        int bx=x-sx, by=y-sy, best=bx*bx+by*by;
+        if((kind&6)!=0){
+            IntSeq path=(kind&4)!=0 && !water.isEmpty()?water:approach;
+            for(int j=0;j<path.size;j++){
+                int p=path.get(j), dx=p%world.width()-sx, dy=p/world.width()-sy;
+                int d=dx*dx+dy*dy;
+                if(d!=0 && (best==0 || d<best)){ bx=dx; by=dy; best=d; }
+            }
+        }
+        return new Bearing(bx,by);
+    }
+
+    /** Project the approach onto a row's normal. Resolve a parallel route from
+     * the actual outside tiles, then from the original gate if both banks tie. */
+    int face(int sx,int sy,int dir){
+        int ux=arc.math.geom.Geometry.d4x(dir), uy=arc.math.geom.Geometry.d4y(dir);
+        Bearing b=from(sx,sy,kinds);
+        int dot=b.dx*ux+b.dy*uy;
+        if(dot==0){
+            for(int r=1;r<=6;r++){
+                boolean a=outside(sx+r*ux,sy+r*uy), z=outside(sx-r*ux,sy-r*uy);
+                if(a!=z) return a?1:-1;
+            }
+            dot=(x-sx)*ux+(y-sy)*uy;
+        }
+        return dot>=0?1:-1;
+    }
+
+    /** One vote per distinct approach. A bend in a single shipping lane does
+     * not justify surrounding a turret and obstructing its own supply. */
+    record Faces(int primary,int mask){}
+    static Faces faces(int x,int y,float range,int kinds){
+        float limit=(range+3)*(range+3), best=limit;
+        int primary=-1, mask=0;
+        for(Neck n:found) for(int k=1;k<=4;k*=2){
+            if((kinds&n.kinds&k)==0) continue;
+            Bearing b=n.from(x,y,k);
+            int d=b.distance2();
+            if(d==0 || d>=limit) continue;
+            int dir=b.direction();
+            mask|=1<<dir;
+            if(d<best){ best=d; primary=dir; }
+        }
+        return new Faces(primary,mask);
     }
 
     //Only the current planning job may rely on an armed outpost. The defensive line itself stays put.

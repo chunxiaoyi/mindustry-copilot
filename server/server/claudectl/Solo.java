@@ -348,7 +348,7 @@ public class Solo extends Algo{
 
     @Nullable Way way(Item i, CoreBuild core, Tile at, Drill d, int n){
         Seq<Trunk> ways = trunks(i, core);
-        float each = 3600f / d.getDrillTime(i) * d.size * d.size * 0.8f, most = 0;
+        float each = Spot.perMinute(d,i)*0.8f, most = 0;
         for(Trunk t : ways) most = Math.max(most, t.room);
         boolean closed = ways.size >= doors(i, core);
         if(closed) n = Mathf.clamp((int)(most / each), 0, n);
@@ -398,7 +398,7 @@ public class Solo extends Algo{
         //lines of one kind run together until the belt is full, only then the next one opens a way in of its own
         Seq<Trunk> ways = trunks(i, core);
         int in = ways.size;
-        float each = 3600f / best.getDrillTime(i) * best.size * best.size * 0.8f, most = 0;
+        float each = Spot.perMinute(best,i)*0.8f, most = 0;
         for(Trunk t : ways) most = Math.max(most, t.room);
         //no more drills than the belt has room for
         if(in >= doors(i, core)) n = Mathf.clamp((int)(most / each), 0, n);
@@ -716,7 +716,7 @@ public class Solo extends Algo{
                     if(p instanceof Drill.DrillBuild d){
                         seen.add(p.pos());
                         t.drills.add(p);
-                        if(d.dominantItem != null) t.load += 3600f / ((Drill)d.block).getDrillTime(d.dominantItem) * d.dominantItems;
+                        if(d.dominantItem != null) t.load += DrillFlow.capacity(d);
                     }else if(p.block instanceof Junction){
                         //what crosses there is another line: only what comes straight through belongs to this one
                         int dir = p.relativeTo(at);
@@ -1478,7 +1478,7 @@ public class Solo extends Algo{
             Seq<Building> its = new Seq<>();
             for(Building b : player.team().data().buildings) if(b instanceof Drill.DrillBuild d && d.dominantItem == Onsite.ore(m).item && b.within(p, 12 * tilesize)){
                 its.add(b);
-                dug += 3600f / ((Drill)d.block).getDrillTime(d.dominantItem) * d.dominantItems;
+                dug += DrillFlow.capacity(d);
             }
             if(dug > Onsite.eats(m) * 0.92f) full.addAll(its);
         }else if(p.block instanceof mindustry.world.blocks.power.ConsumeGenerator) for(Building b : p.proximity) if(b instanceof Drill.DrillBuild) full.add(b);
@@ -1493,11 +1493,11 @@ public class Solo extends Algo{
             Seq<Building> its = new Seq<>();
             for(Building b : player.team().data().buildings) if(b instanceof Drill.DrillBuild d && d.dominantItem == k.item && b.within(p, 16 * tilesize)){
                 its.add(b);
-                dug += 3600f / ((Drill)d.block).getDrillTime(k.item) * d.dominantItems;
+                dug += DrillFlow.capacity(d);
             }
             if(dug > (need + 30) * 0.92f) full.addAll(its);
         }
-        for(Building b : player.team().data().buildings) if(b instanceof Drill.DrillBuild d && d.dominantItem == Items.sand) sandDug += 3600f / ((Drill)d.block).getDrillTime(Items.sand) * d.dominantItems;
+        for(Building b : player.team().data().buildings) if(b instanceof Drill.DrillBuild d && d.dominantItem == Items.sand) sandDug += DrillFlow.capacity(d);
         for(Building b : old) if(((Drill.DrillBuild)b).dominantItem == Items.sand ? sandDug > sandNeed * 0.85f : core.items.get(((Drill.DrillBuild)b).dominantItem) > core.storageCapacity * 0.5f) full.add(b);
         old.removeAll(full::contains);
         if(old.isEmpty()) return null;
@@ -1948,7 +1948,7 @@ public class Solo extends Algo{
             counted = state.tick;
             incomes.clear();
             for(Building b : player.team().data().buildings){
-                if(b instanceof Drill.DrillBuild d && d.dominantItem != null) incomes.increment(d.dominantItem, 0, 3600f / ((Drill)d.block).getDrillTime(d.dominantItem) * d.dominantItems);
+                if(b instanceof Drill.DrillBuild d && d.dominantItem != null) incomes.increment(d.dominantItem, 0, DrillFlow.capacity(d));
                 else if(b.block instanceof GenericCrafter g && g.outputItem != null) incomes.increment(g.outputItem.item, 0, 3600f / g.craftTime * g.outputItem.amount * Math.max(0.2f, b.efficiency > 0 ? 0.8f : 0.2f));
             }
         }
