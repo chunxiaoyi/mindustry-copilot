@@ -49,6 +49,16 @@ public class Plan{
     static void guard(Unit u){
         Seq<BuildPlan> off = null;
         for(BuildPlan p : u.plans){
+            if(p.breaking){
+                Building original = debris.get(p);
+                if(original == null) continue;
+                Building here = world.build(p.x, p.y);
+                if(here == original && here.team == Team.derelict) continue;
+                if(p.initialized && here instanceof ConstructBuild c && c.team == u.team && c.previous == original.block && c.current == original.block) continue;
+                if(off == null) off = new Seq<>();
+                off.add(p);
+                continue;
+            }
             String by = owner(p);
             if(p.breaking || p.initialized || by == null || p.block == null || swaps.get(p) != Boolean.TRUE) continue;
             Building o = foreign(p, by);
@@ -62,6 +72,21 @@ public class Plan{
 
     /** plans that were to replace something of ours */
     private static final Map<BuildPlan, Boolean> swaps = new WeakHashMap<>();
+
+    /** A salvage permit names the original ruin, never a location that a player may reclaim. */
+    private static final Map<BuildPlan, Building> debris = new WeakHashMap<>();
+
+    static boolean clearRuin(Building ruin){
+        if(player.dead() || !player.unit().canBuild() || ruin.team != Team.derelict || !ruin.isValid()) return false;
+        int x = ruin.tile.x, y = ruin.tile.y;
+        if(!Build.validBreak(player.team(), x, y) || world.build(x, y) != ruin) return false;
+        for(BuildPlan q : player.unit().plans) if(q.x == x && q.y == y) return false;
+        BuildPlan p = new BuildPlan(x, y);
+        own(p, "salvage");
+        debris.put(p, ruin);
+        player.unit().addBuild(p, true);
+        return true;
+    }
 
     /** the command said `over`: also touch what isn't known to be ours */
     static boolean over;

@@ -121,6 +121,7 @@ public class Solo extends Algo{
         then = null;
         GunRow.reset();
         support.reset();
+        industry = new LocalIndustry();
         Skies.reset();
     }
 
@@ -134,7 +135,9 @@ public class Solo extends Algo{
         CoreBuild core = player.team().core();
         if(core == null || player.dead()) return;
         if(!Blaze.tiles().isEmpty()) support.fire();
-        if(player.team().data().plans.size >= 12 && (player.team().data().countType(UnitTypes.poly) > 0 || player.team().data().countType(UnitTypes.mega) > 0))
+        industry.supply(core);
+        if((player.team().data().plans.size >= 12 || player.unit().plans.size >= 4)
+            && (player.team().data().countType(UnitTypes.poly) > 0 || player.team().data().countType(UnitTypes.mega) > 0))
             for(Algo a : Auto.algos) if(a.name.equals("hands")) a.on = true;
         //idle hands dig: half as much again as the first mine brings, and it costs nothing
         if(hand){
@@ -231,12 +234,15 @@ public class Solo extends Algo{
         }
 
         if(support.restore(this, core)) return;
+        if(support.mines(core)) return;
         if(support.reinforce(this, core)) return;
         if(player.team().data().plans.size > 0 && state.tick - lastRebuild > 1800){
             lastRebuild = state.tick;
             if(order("rebuild", "rebuild funded")) return;
         }
         if(feed(core)) return;
+        if(support.shore(this, core)) return;
+        if(industry.expand(core)) return;
         if(priced){
             int rich = 0;
             for(String i : new String[]{"graphite", "titanium", "silicon"}) if(core.items.get(content.item(i)) > 1500) rich++;
@@ -798,10 +804,11 @@ public class Solo extends Algo{
      * Small flyers that dig copper and lead by themselves and carry shells and materials when something is short. Their factory
      * takes power from coal where possible, otherwise from a ring of panels. Materials are brought by hand.
      */
+    private LocalIndustry industry = new LocalIndustry();
     private boolean workers(CoreBuild core){
         if(!(Blocks.airFactory instanceof UnitFactory f) || Plan.available(f) != null || UnitTypes.mono.isBanned() || !UnitTypes.mono.unlockedNowHost()) return false;
         UnitFactory.UnitFactoryBuild there = null;
-        for(Building b : player.team().data().buildings) if(b instanceof UnitFactory.UnitFactoryBuild u && b.block == f) there = u;
+        for(Building b : player.team().data().buildings) if(b instanceof UnitFactory.UnitFactoryBuild u && b.block == f && !industry.dedicated(b)) there = u;
         int have = player.team().data().countType(UnitTypes.mono);
         if(have > 0) for(Algo a : Auto.algos) if(!a.on && (a.name.equals("haul") || a.name.equals("mine") || a.name.equals("crew"))){
             a.on = true;

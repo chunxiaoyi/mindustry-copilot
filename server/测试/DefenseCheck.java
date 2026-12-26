@@ -191,6 +191,24 @@ public class DefenseCheck{
         var core = us.core();
         Seat.player.unit(UnitTypes.alpha.spawn(us, core.x, core.y));
         core.items.clear();
+        Unit lead = Seat.player.unit();
+        expect(Swarm.parse("it") == Swarm.adaptive && Swarm.parse("9") == -1, "adaptive mode and cap");
+        expect(Swarm.need(lead, core) == 1, "no idle swarm");
+        for(int i = 0; i < 10; i++){
+            BuildPlan p = new BuildPlan(3 + 4*i, 39, 0, Blocks.salvo);
+            Plan.own(p, "solo");
+            lead.addBuild(p, true);
+        }
+        expect(Swarm.need(lead, core) == 1, "unfunded jobs cannot recruit builders");
+        for(ItemStack s : Blocks.salvo.requirements) core.items.set(s.item, s.amount);
+        expect(Swarm.need(lead, core) == 1, "count each stack once");
+        for(ItemStack s : Blocks.salvo.requirements) core.items.set(s.item, s.amount * 10);
+        expect(Swarm.need(lead, core) > 1 && Swarm.need(lead, core) <= 6, "parallel affordable jobs");
+        rules.instantBuild = true;
+        expect(Swarm.need(lead, core) == 1, "instant building needs no crew");
+        rules.instantBuild = false;
+        lead.plans.clear();
+        core.items.clear();
         core.items.add(Items.copper, 2000);
         core.items.add(Items.metaglass, 500);
         core.items.add(Items.lead, 1000);
@@ -205,6 +223,38 @@ public class DefenseCheck{
         expect(GunRow.holds(12, 10) && !GunRow.holds(10, 12), "one exit reserved");
         breach();
         bank();
+        Building coast = put(Blocks.salvo, 36, 17);
+        Seq<BuildPlan> screen = new Seq<>();
+        FrontSupport.protect(coast, 0, Blocks.titaniumWall, screen);
+        expect(screen.size == 2 && screen.first().x == 38, "cover both barrels facing east");
+        FrontSupport.protect(coast, 0, Blocks.titaniumWall, screen);
+        expect(screen.size == 2, "no second layer over pending cover");
+        screen.clear();
+        put(Blocks.conveyor, 38, 17);
+        put(Blocks.copperWall, 39, 18);
+        world.tile(39, 17).setOverlay(Blocks.oreCopper);
+        FrontSupport.protect(coast, 0, Blocks.titaniumWall, screen);
+        expect(screen.size == 1 && screen.first().x == 40 && screen.first().y == 17, "leave ore, feed and existing cover alone");
+        FrontSupport.protect(coast, 2, Blocks.titaniumWall, screen);
+        expect(screen.size == 3 && screen.peek().x == 35, "even-sized gun has a shorter west offset");
+        Tile ruin = world.tile(26, 8);
+        ruin.setOverlay(Blocks.oreLead);
+        ruin.setBlock(Blocks.pneumaticDrill, Team.derelict, 0);
+        expect(!FrontSupport.onDeposit(ruin.build), "keep the abandoned drill for repair");
+        ruin.setBlock(Blocks.conveyor, Team.derelict, 0);
+        expect(FrontSupport.onDeposit(ruin.build) && Plan.clearRuin(ruin.build), "salvage the belt");
+        expect(Seat.player.unit().plans.size == 1, "a single demolition");
+        ruin.setBlock(Blocks.conveyor, us, 0);
+        Plan.guard(Seat.player.unit());
+        expect(Seat.player.unit().plans.size == 0 && !Plan.clearRuin(ruin.build), "no demolition after a player claims it");
+        Tile debris = world.tile(17, 14);
+        debris.setBlock(Blocks.scrapWallLarge, Team.derelict, 0);
+        expect(Plan.clearRuin(debris.build), "start salvaging a ruin");
+        for(int t = 0; t < 180 && debris.build != null; t++){
+            Plan.guard(lead);
+            logic.update();
+        }
+        expect(debris.block() == Blocks.air, "the original wreck can be removed to completion");
         Seq<BuildPlan> jobs = Seq.with(new BuildPlan(2, 3, 0, Blocks.salvo), new BuildPlan(4, 5, 0, Blocks.copperWall));
         GunRow.funded(jobs, 12);
         expect(jobs.size == 1 && jobs.first().block == Blocks.copperWall, "do not wait for graphite to repair a wall");
@@ -245,6 +295,17 @@ public class DefenseCheck{
         for(int i = 0; i < 240; i++) logic.update();
         expect(gun.hasAmmo(), "copper actually arrived");
         escort(gun);
+        world.tile(16, 21).setAir();
+        put(Blocks.scatter, 16, 21);
+        for(int x = 15; x <= 17; x++){
+            world.tile(x,20).setAir();
+            put(x == 17 ? Blocks.underflowGate : Blocks.conveyor, x, 20);
+        }
+        tap.configured(lead, Items.lead);
+        row.item = Items.lead;
+        Deed.take(tap, "solo");
+        core.items.set(Items.metaglass, 500);
+        expect(row.reserveAmmo(core) && tap.config() == Items.metaglass, "isolated scatter feed returns to glass");
         localSupply();
     }
 }

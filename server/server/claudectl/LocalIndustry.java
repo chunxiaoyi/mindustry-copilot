@@ -1,0 +1,309 @@
+package claudectl;
+
+import arc.files.*;
+import arc.math.geom.*;
+import arc.struct.*;
+import mindustry.content.*;
+import mindustry.entities.units.*;
+import mindustry.game.*;
+import mindustry.gen.*;
+import mindustry.type.*;
+import mindustry.world.*;
+import mindustry.world.blocks.storage.CoreBlock.*;
+import mindustry.world.consumers.*;
+
+import static mindustry.Vars.*;
+
+/** Optional local designs. Nothing is put on the shared shelf or exposed to chat. */
+final class LocalIndustry{
+    private Schematic station, air;
+    private boolean read, searched;
+    private double next, supplyAt;
+    private BuildPlan generator, factory, second, third;
+    private final Seq<BuildPlan> cables = new Seq<>();
+
+    private void load(){
+        read = true;
+        String dir = System.getProperty("claudectl.localIndustry", "");
+        if(dir.isEmpty() || !state.rules.schematicsAllowed || schematics == null) return;
+        for(Fi file : new Fi(dir).list()){
+            if(!file.extension().equals("msch") || file.length() > 65536) continue;
+            try{
+                var s = Schematics.read(file);
+                if(s.width > 20 || s.height > 20 || s.tiles.size > 90) continue;
+                if(s.tiles.count(t -> t.block == Blocks.airFactory) == 1 &&
+                    s.tiles.count(t -> t.block == Blocks.additiveReconstructor) == 1 &&
+                    s.tiles.count(t -> t.block == Blocks.multiplicativeReconstructor) == 1) air = s;
+                if(s.tiles.contains(t -> !supported(t.block))) continue;
+                if(s.tiles.count(t -> t.block == Blocks.powerNode) == 1 &&
+                    s.tiles.count(t -> t.block == Blocks.liquidContainer) >= 3 &&
+                    s.tiles.count(t -> t.block == Blocks.steamGenerator) >= 6 &&
+                    s.tiles.contains(t -> t.block == Blocks.cultivator)) station = s;
+            }catch(Exception ignored){
+                Auto.log("solo", "industry", "unreadable local design skipped");
+            }
+        }
+    }
+
+    private static boolean supported(Block b){
+        return b == Blocks.conveyor || b == Blocks.steamGenerator || b == Blocks.powerNode || b == Blocks.message ||
+            b == Blocks.cultivator || b == Blocks.liquidContainer || b == Blocks.conduit || b == Blocks.liquidRouter ||
+            b == Blocks.bridgeConduit || b == Blocks.liquidJunction;
+    }
+
+    private static boolean clear(Block b, int x, int y){
+        for(int i = Plan.lo(b,x); i <= Plan.hi(b,x); i++) for(int j = Plan.lo(b,y); j <= Plan.hi(b,y); j++){
+            Tile t = world.tile(i,j);
+            if(t == null || t.build != null || t.drop() != null && !t.drop().lowPriority ||
+                t.floor().attributes.get(mindustry.world.meta.Attribute.heat) > 0) return false;
+        }
+        return true;
+    }
+
+    private static boolean canAdd(Block b, int x, int y, int d, Seq<BuildPlan> l){
+        return clear(b,x,y) && Plan.whyNot(b,x,y,d,l) == null;
+    }
+
+    // Three clean intakes are preferred. Never connect unlike liquids.
+    private static int pumps(Seq<BuildPlan> l){
+        int total = 0;
+        for(BuildPlan p : l.copy()) if(p.block == Blocks.liquidContainer){
+            for(int d = 0; d < 4; d++){
+                int x = p.x + (d == 0 ? 3 : d == 2 ? -2 : 0);
+                int y = p.y + (d == 1 ? 3 : d == 3 ? -2 : 0);
+                if(!canAdd(Blocks.impulsePump,x,y,0,l)) continue;
+                int water = 0;
+                for(int i = x-1; i <= x+1; i++) for(int j = y-1; j <= y+1; j++)
+                    if(world.tile(i,j).floor().liquidDrop == Liquids.water) water++;
+                if(water < 5) continue;
+                l.add(new BuildPlan(x,y,0,Blocks.impulsePump));
+                total += water;
+                break;
+            }
+        }
+        return total;
+    }
+
+    private static boolean startPower(Seq<BuildPlan> l){
+        BuildPlan root = l.find(p -> p.block == Blocks.powerNode);
+        if(root == null) return false;
+        root.config = null;
+        for(int r = 3; r <= 9; r++) for(int i = -r; i <= r; i++) for(int j = -r; j <= r; j++){
+            if(Math.max(Math.abs(i),Math.abs(j)) != r) continue;
+            int x = root.x+i, y = root.y+j;
+            if(!canAdd(Blocks.powerNodeLarge,x,y,0,l)) continue;
+            Seq<Point2> links = Seq.with(new Point2(-i,-j));
+            boolean valid = true;
+            for(BuildPlan p : l) if(p.block == Blocks.impulsePump){
+                if(Math.hypot(p.x-x,p.y-y) > 15) valid = false;
+                links.add(new Point2(p.x-x,p.y-y));
+            }
+            if(!valid) continue;
+            int size = l.size;
+            BuildPlan hub = new BuildPlan(x,y,0,Blocks.powerNodeLarge);
+            l.add(hub);
+            for(int a = -3; a <= 3 && l.size < size+9; a++) for(int b = -3; b <= 3 && l.size < size+9; b++){
+                if(!canAdd(Blocks.solarPanel,x+a,y+b,0,l)) continue;
+                l.add(new BuildPlan(x+a,y+b,0,Blocks.solarPanel));
+                links.add(new Point2(a,b));
+            }
+            if(l.size < size+7){
+                l.truncate(size);
+                continue;
+            }
+            l.remove(hub,true);
+            hub.config = links.toArray(Point2.class);
+            l.add(hub);
+            return true;
+        }
+        return false;
+    }
+
+    Seq<BuildPlan> steam(CoreBuild c){
+        int best = 0;
+        Seq<BuildPlan> chosen = null;
+        var s = station;
+        for(int r = 0; r < 4; r++){
+            if(r > 0) s = Schematics.rotate(s,1);
+            for(int i = -60; i <= 60; i++){
+                Slice.breathe();
+                outer: for(int j = -60; j <= 60; j++){
+                    if((j & 15) == 0) Slice.breathe();
+                    int x = c.tile.x+i, y = c.tile.y+j;
+                    if(i*i+j*j > 3600 || i*i+j*j < 225 || !Build.validPlaceIgnoreUnits(Blocks.copperWall,c.team,x,y,0,true,true)) continue;
+                    for(var t : s.tiles){
+                        if(t.block == Blocks.message) continue;
+                        int a = x+t.x-s.width/2, b = y+t.y-s.height/2;
+                        if(!Build.validPlaceIgnoreUnits(t.block,c.team,a,b,t.rotation,true,true) || !clear(t.block,a,b)) continue outer;
+                    }
+                    if(Neck.exposed(x,y,0)) continue;
+                    var l = schematics.toPlans(s,x,y);
+                    if(l.size != s.tiles.size) continue;
+                    l.removeAll(p -> p.block == Blocks.message);
+                    int water = pumps(l);
+                    int score = Math.min(water,24)*10 - (int)Math.hypot(i,j);
+                    if(water < 17 || score <= best) continue;
+                    for(BuildPlan p : l) if(Plan.whyNot(p.block,p.x,p.y,p.rotation,null) != null) continue outer;
+                    if(!startPower(l)) continue;
+                    best = score;
+                    chosen = l;
+                }
+            }
+        }
+        return chosen;
+    }
+
+    private static boolean leads(BuildPlan from, BuildPlan to){
+        int d = from.block.size/2+1;
+        int x = from.x + Geometry.d4x(from.rotation)*d, y = from.y + Geometry.d4y(from.rotation)*d;
+        return x >= Plan.lo(to.block,to.x) && x <= Plan.hi(to.block,to.x) &&
+            y >= Plan.lo(to.block,to.y) && y <= Plan.hi(to.block,to.y);
+    }
+
+    // Take only the aligned production machines. No local processor code, unloaders or player messages.
+    Seq<BuildPlan> builders(CoreBuild core, Building supply){
+        var s = air;
+        for(int rot = 0; rot < 4; rot++){
+            if(rot > 0) s = Schematics.rotate(s,1);
+            for(int r = 7; r <= 23; r++) for(int i = -r; i <= r; i++){
+                Slice.breathe();
+                outer: for(int j = -r; j <= r; j++){
+                    if(Math.max(Math.abs(i), Math.abs(j)) != r) continue;
+                    int x = core.tile.x+i, y = core.tile.y+j;
+                    if(Neck.exposed(x,y,0)) continue;
+                    Seq<BuildPlan> l = new Seq<>();
+                    for(var t : s.tiles){
+                        if(t.block != Blocks.airFactory && t.block != Blocks.additiveReconstructor && t.block != Blocks.multiplicativeReconstructor) continue;
+                        int a = x+t.x-s.width/2, b = y+t.y-s.height/2;
+                        if(!canAdd(t.block,a,b,t.rotation,l)) continue outer;
+                        l.add(new BuildPlan(a,b,t.rotation,t.block,t.block == Blocks.airFactory ? UnitTypes.mono : null));
+                    }
+                    BuildPlan f = l.find(p -> p.block == Blocks.airFactory);
+                    BuildPlan a = l.find(p -> p.block == Blocks.additiveReconstructor);
+                    BuildPlan m = l.find(p -> p.block == Blocks.multiplicativeReconstructor);
+                    if(!leads(f,a) || !leads(a,m)) return null;
+                    int ox = m.x+3*Geometry.d4x(m.rotation), oy = m.y+3*Geometry.d4y(m.rotation);
+                    if(!canAdd(Blocks.copperWall,ox,oy,0,l)) continue;
+                    // Reserve the discharge tile while looking for the power connection.
+                    BuildPlan exit = new BuildPlan(ox,oy,0,Blocks.copperWall);
+                    l.add(exit);
+                    // Adjacent consumers do not exchange power. Wire all three explicitly.
+                    try{ Spot.connect(supply,a,l); }catch(CmdError ignored){ continue; }
+                    l.remove(exit,true);
+                    BuildPlan node = l.peek();
+                    if(!(node.block instanceof mindustry.world.blocks.power.PowerNode power)) continue;
+                    Seq<Point2> links = Seq.with((Point2[])node.config);
+                    for(BuildPlan p : new BuildPlan[]{f,m}){
+                        if(Math.hypot(node.x-p.x,node.y-p.y) > power.laserRange ||
+                            mindustry.world.blocks.power.PowerNode.insulated(node.x,node.y,p.x,p.y)) continue outer;
+                        links.add(new Point2(p.x-node.x,p.y-node.y));
+                    }
+                    node.config = links.toArray(Point2.class);
+                    return l;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static Building ours(BuildPlan p, CoreBuild core){
+        if(p == null) return null;
+        Building b = world.build(p.x,p.y);
+        return b != null && b.team == core.team && b.block == p.block && Deed.holds(b) ? b : null;
+    }
+
+    boolean dedicated(Building b){
+        return factory != null && factory.x == b.tile.x && factory.y == b.tile.y && Deed.holds(b);
+    }
+
+    // Parallel construction can finish a node before the building at the other end exists.
+    // Restore only missing connections between two unedited structures that we own.
+    private void finishLinks(CoreBuild core){
+        for(BuildPlan p : cables){
+            Building b = ours(p,core);
+            if(b == null || !(b.block instanceof mindustry.world.blocks.power.PowerNode node)) continue;
+            for(Point2 link : (Point2[])p.config){
+                Building other = world.build(p.x + link.x, p.y + link.y);
+                if(other == null || other.power == null || other.team != core.team || !Deed.holds(other)
+                    || other.power.graph == b.power.graph || b.power.links.contains(other.pos()) || !node.linkValid(b,other)
+                    || b.power.links.size >= node.maxNodes || !Gate.pass(true)) continue;
+                Call.tileConfig(Seat.player,b,other.pos());
+                return;
+            }
+        }
+    }
+
+    void supply(CoreBuild core){
+        if(generator == null || state.tick < supplyAt) return;
+        supplyAt = state.tick + 180;
+        finishLinks(core);
+        if(factory == null) return;
+        Building f = ours(factory,core), a = ours(second,core), m = ours(third,core);
+        if(f == null || a == null || m == null || f.front() != a || a.front() != m || f.power.graph.getLastPowerProduced() < 10) return;
+        // Each stage can already hold another unit. Stop filling the first stage
+        // as soon as the first Mega leaves. Finish what is already in the line.
+        if(core.team.data().countType(UnitTypes.mega) >= 1 || core.items.get(Items.silicon) < 900){
+            Pilot.supplies.remove(f);
+        }else Pilot.supplies.put(f,Seq.with(Items.silicon,Items.lead));
+        for(Building b : new Building[]{a,m}){
+            if(core.items.get(Items.silicon) < 600 || core.team.data().countType(UnitTypes.mega) >= 3){
+                Pilot.supplies.remove(b);
+                continue;
+            }
+            Seq<Item> items = new Seq<>();
+            for(Consume c : b.block.consumers) if(c instanceof ConsumeItems req)
+                for(ItemStack stack : req.items) items.add(stack.item);
+            if(items.any()) Pilot.supplies.put(b,items);
+        }
+    }
+
+    boolean expand(CoreBuild core){
+        if(state.tick < next || factory != null) return false;
+        next = state.tick + 1200;
+        if(!read) load();
+        if(station == null || air == null || !state.rules.schematicsAllowed || buildersBanned() ||
+            core.team.data().countType(UnitTypes.mono) < 3 || core.items.get(Items.copper) < 2400 ||
+            core.items.get(Items.silicon) < 1100 || core.items.get(Items.lead) < 1800 ||
+            core.items.get(Items.thorium) < 900 || core.items.get(Items.titanium) < 800) return false;
+        Seq<BuildPlan> l;
+        if(generator == null){
+            if(searched || core.items.get(Items.graphite) < 850 || core.items.get(Items.metaglass) < 900 ||
+                core.items.get(Items.silicon) < 1800 || state.rules.solarMultiplier <= 0 ||
+                state.rules.lighting && state.rules.ambientLight.a >= 0.99f) return false;
+            searched = true;
+            l = steam(core);
+        }else{
+            Building source = ours(generator,core);
+            if(source == null || source.power.graph.getLastPowerProduced() - source.power.graph.getLastPowerNeeded() < 14) return false;
+            l = builders(core,source);
+        }
+        String step = generator == null ? "steam" : "builders";
+        if(l == null){
+            Auto.log("solo",step,"no safe site");
+            next = state.tick + 7200;
+            return false;
+        }
+        for(ItemStack price : Plan.cost(l).toSeq()) if(core.items.get(price.item) < price.amount * 1.3f) return false;
+        if(!Pilot.queueEmpty() || Gives.meets(l,true) != null) return false;
+        String err = Plan.order(l,false,"cmd","industry");
+        if(err != null){
+            Auto.log("solo",step,err);
+            return false;
+        }
+        Auto.log("solo",step,"ordered local design, "+l.size+" structures");
+        for(BuildPlan p : l) if(p.block instanceof mindustry.world.blocks.power.PowerNode && p.config instanceof Point2[]) cables.add(p);
+        if(generator == null) generator = l.find(p -> p.block == Blocks.steamGenerator);
+        else{
+            factory = l.find(p -> p.block == Blocks.airFactory);
+            second = l.find(p -> p.block == Blocks.additiveReconstructor);
+            third = l.find(p -> p.block == Blocks.multiplicativeReconstructor);
+        }
+        return true;
+    }
+
+    private static boolean buildersBanned(){
+        for(UnitType u : new UnitType[]{UnitTypes.mono,UnitTypes.poly,UnitTypes.mega})
+            if(u.isBanned() || !u.unlockedNowHost()) return true;
+        return false;
+    }
+}

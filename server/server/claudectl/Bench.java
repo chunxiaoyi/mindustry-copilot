@@ -241,7 +241,7 @@ public class Bench{
 
     static final String first = """
         # One match a line, played from top to bottom and round again:
-        #   map <name, _ for a space> <survival|attack> <minutes at most> <what plays> [win=<wave>] [swarm=1..8]
+        #   map <name, _ for a space> <survival|attack> <minutes at most> <what plays> [win=<wave>] [swarm=it|1..8]
         #   save <name> <minutes at most> <what plays>        (a file in saves/, without .msav)
         # What plays: all · none · all-army-mine (all but these) · solo+fix (only these). haul stays off until it has passed the review.
         map Labyrinth survival 40 all win=30

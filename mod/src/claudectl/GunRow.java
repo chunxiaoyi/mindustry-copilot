@@ -1016,16 +1016,19 @@ class GunRow{
         source = first && tap != null ? Point2.pack(tap.x, tap.y) : -1;
     }
 
-    /** Switch only a depleted, dedicated core line built by this player. A live branch or edited config vetoes it. */
+    /** Switch a depleted dedicated core line, or return an isolated Scatter feed to glass once restocked. */
     boolean reserveAmmo(CoreBuild core){
-        if(source == -1 || item == null || !held() || core.items.get(item) >= 120) return false;
-        Item next = item == Items.metaglass ? Items.lead : Items.copper;
-        if(next == item || core.items.get(next) < 800) return false;
+        if(source == -1 || item == null || !held()) return false;
+        boolean glass = item == Items.lead && core.items.get(Items.metaglass) >= 400;
+        if(!glass && core.items.get(item) >= 120) return false;
+        Item next = glass ? Items.metaglass : item == Items.metaglass ? Items.lead : Items.copper;
+        if(next == item || !glass && core.items.get(next) < 800) return false;
         Building tap = world.build(source);
         if(tap == null || tap.block != Blocks.unloader || tap.config() != item || !Deed.holds(tap)) return false;
         Seq<Turret.TurretBuild> line = guns();
         if(line.isEmpty() || line.contains(b -> !(b.block instanceof ItemTurret t) || !t.ammoTypes.containsKey(next))) return false;
-        if(core.items.get(item) > 0 && !line.contains(b -> !b.hasAmmo())) return false;
+        if(glass && line.contains(b -> b.block != Blocks.scatter)) return false;
+        if(!glass && core.items.get(item) > 0 && !line.contains(b -> !b.hasAmmo())) return false;
         if(!dedicated(tap, next, line) || !Gate.pass(true)) return false;
         Item old = item;
         Call.tileConfig(player, tap, next);

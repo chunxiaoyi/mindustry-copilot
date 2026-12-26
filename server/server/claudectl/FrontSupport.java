@@ -24,13 +24,15 @@ final class FrontSupport{
     private int drillX, drillY;
     private boolean producing;
     private double works;
+    private double coverAt;
+    private double miningAt;
     private Building hangar, second, third;
 
     void reset(){
         gun = plant = null;
         survey = attempts = 0;
         producing = drilling = false;
-        works = 0;
+        miningAt = coverAt = works = 0;
         hangar = second = third = null;
     }
 
@@ -38,6 +40,68 @@ final class FrontSupport{
         for(Algo a : Auto.algos) if(!a.on && (a.name.equals("fire") || a.name.equals("crew") || a.name.equals("lifeline"))){
             a.on = true;
             Auto.log("solo", "fire", "enabled " + a.name);
+        }
+    }
+
+    /** Rows move or fill up, and a gun bought on its own never belonged to a row. Protect both. */
+    boolean shore(Solo solo, CoreBuild core){
+        if(state.tick < coverAt || !solo.may("shore")) return false;
+        coverAt = state.tick + 600;
+        if(core.items.get(Items.copper) < 450 || !Neck.found().contains(n -> (n.kinds & 4) != 0)) return false;
+        Seq<BuildPlan> walls = new Seq<>();
+        Block wall = core.items.get(Items.titanium) > 1500 && Plan.available(Blocks.titaniumWall) == null
+            ? Blocks.titaniumWall : Blocks.copperWall;
+        if(Plan.available(wall) != null) return false;
+        var guns = Solo.turrets();
+        // Establish firepower and working supply first. A rear gun must not take
+        // the building site of another gun in front of it.
+        if(guns.count(g -> g.hasAmmo() && ((ItemTurret)g.block).targetGround) < 6) return false;
+        guns.sort(t -> t.healthf() - t.dst(core) / (tilesize * 100f));
+        for(var gun : guns){
+            if(!Deed.holds(gun) || gun.team != core.team) continue;
+            float best = Float.MAX_VALUE;
+            int tx = 0, ty = 0;
+            for(Neck n : Neck.found()) if((n.kinds & 4) != 0){
+                for(int j = -1; j < n.approach.size; j++){
+                    int x = j < 0 ? n.x : n.approach.get(j) % world.width();
+                    int y = j < 0 ? n.y : n.approach.get(j) / world.width();
+                    float d = gun.dst(x * tilesize, y * tilesize);
+                    if(d < best){ best = d; tx = x; ty = y; }
+                }
+            }
+            if(best > gun.range() + tilesize * 3) continue;
+            int dx = tx - gun.tile.x, dy = ty - gun.tile.y;
+            int side = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 0 : 2) : (dy > 0 ? 1 : 3);
+            protect(gun, side, wall, walls);
+            if(walls.size >= 8) break;
+        }
+        GunRow.funded(walls, 20);
+        if(walls.isEmpty()) return false;
+        coverAt = state.tick + 1200;
+        Cmd.handed = walls;
+        return solo.order("shore", "handed cover exposed shore guns");
+    }
+
+    static void protect(Building gun, int dir, Block wall, Seq<BuildPlan> plans){
+        int dx = Geometry.d4x(dir), dy = Geometry.d4y(dir), size = gun.block.size;
+        int edge = (dx + dy > 0 ? size / 2 : (size - 1) / 2) + 1;
+        for(int a = -(size - 1) / 2; a <= size / 2; a++){
+            int px = gun.tile.x + a * Math.abs(dy), py = gun.tile.y + a * Math.abs(dx);
+            int pick = 0;
+            for(int r = edge; r <= edge + 3; r++){
+                int x = px + dx * r, y = py + dy * r;
+                Tile t = world.tile(x, y);
+                if(t == null) break;
+                if(plans.contains(p -> p.x == x && p.y == y) ||
+                    t.team() == gun.team && t.block() instanceof mindustry.world.blocks.defense.Wall){
+                    pick = 0;
+                    break;
+                }
+                if(t.build instanceof Turret.TurretBuild || t.solid() && t.build == null) break;
+                if(pick == 0 && t.build == null && t.drop() == null && !t.floor().isDeep() && !GunRow.holds(x, y)
+                    && Plan.whyNot(wall, x, y, 0, plans) == null) pick = r;
+            }
+            if(pick > 0) plans.add(new BuildPlan(px + dx * pick, py + dy * pick, 0, wall));
         }
     }
 
@@ -124,6 +188,72 @@ final class FrontSupport{
         if(Gives.meets(orders, true) != null) return false;
         Cmd.handed = orders;
         return solo.order("support", "handed " + purpose);
+    }
+
+    static boolean onDeposit(Building b){
+        if(b.team != Team.derelict || !b.isValid() ||
+            !(b.block instanceof mindustry.world.blocks.defense.Wall || b.block instanceof mindustry.world.blocks.distribution.Conveyor)
+            || b.items != null && b.items.total() != 0) return false;
+        for(int x = Plan.lo(b.block, b.tile.x); x <= Plan.hi(b.block, b.tile.x); x++)
+            for(int y = Plan.lo(b.block, b.tile.y); y <= Plan.hi(b.block, b.tile.y); y++){
+                Item item = world.tile(x, y).drop();
+                if(item != null && !item.lowPriority && item != Items.scrap) return true;
+            }
+        return false;
+    }
+
+    /** Only idle time. Keep productive ruins, even if they are too expensive to power now. */
+    boolean mines(CoreBuild core){
+        if(state.tick < miningAt || Team.derelict.data().buildings.isEmpty()) return false;
+        miningAt = state.tick + 1800;
+        Seq<Building> near = Team.derelict.data().buildings.select(b -> b.within(core, 32 * tilesize));
+        near.sort(b -> b.dst2(core));
+        int cleared = 0;
+        for(Building b : near){
+            if(onDeposit(b) && !Neck.exposed(b.tile.x, b.tile.y, 0) && Plan.clearRuin(b) && ++cleared == 4) break;
+        }
+        if(cleared > 0){
+            Auto.log("solo", "salvage", "free ore beneath " + cleared + " abandoned walls or belts");
+            return true;
+        }
+        if(core.items.get(Items.copper) < 500) return false;
+        near.sort(b -> -b.block.size);
+        for(Building b : near){
+            if(!(b.block instanceof Drill drill) || !claimable(b) || Neck.exposed(b.tile.x, b.tile.y, 0)) continue;
+            Building source = null;
+            if(drill.consPower != null){
+                for(Building s : core.team.data().buildings){
+                    if(s.block != Blocks.steamGenerator || !Deed.holds(s) ||
+                        s.power.graph.getLastPowerProduced() - s.power.graph.getLastPowerNeeded() < drill.consPower.usage + 4) continue;
+                    if(source == null || s.dst2(b) < source.dst2(b)) source = s;
+                }
+                if(source == null) continue;
+            }
+            for(Item item : new Item[]{Items.thorium, Items.coal, Items.titanium, Items.lead, Items.copper}){
+                if(core.items.get(item) > core.storageCapacity * 0.65f ||
+                    Plan.oreCount(drill, b.tile.x, b.tile.y, item) < drill.size || Plan.spills(drill, b.tile.x, b.tile.y, item)) continue;
+                Seq<BuildPlan> order = Seq.with(claim(b));
+                var edges = Seq.with(Edges.getEdges(drill.size));
+                edges.sort(e -> core.dst2((b.tile.x + e.x) * tilesize, (b.tile.y + e.y) * tilesize));
+                for(Point2 e : edges) try{
+                    int x = b.tile.x + e.x, y = b.tile.y + e.y;
+                    if(world.build(x, y) != null || Plan.whyNot(Blocks.conveyor, x, y, 0, order) != null) continue;
+                    Plan.Route route = Plan.route(Blocks.conveyor, x, y, core.tile.x, core.tile.y, order, item, 100);
+                    if(route.plans.isEmpty() || route.length > 1.5f * b.dst(core) / tilesize + 6) continue;
+                    Seq<BuildPlan> l = order.copy().addAll(route.plans);
+                    if(source != null) Spot.connect(source, l.first(), l);
+                    if(l.size > 50 || Gives.meets(l, true) != null || !claimable(b) || !Pilot.queueEmpty()) break;
+                    for(ItemStack s : Plan.cost(l).toSeq()) if(core.items.get(s.item) < s.amount * 2) return false;
+                    String err = Plan.order(l, false, "cmd", "salvage");
+                    if(err == null){
+                        Auto.log("solo", "salvage", "reclaim " + drill.name + " for " + item.name);
+                        return true;
+                    }
+                    break;
+                }catch(CmdError ignored){}
+            }
+        }
+        return false;
     }
 
     private static boolean claimable(Building b){
