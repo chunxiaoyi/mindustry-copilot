@@ -556,8 +556,15 @@ abstract class EconStep{
         }
 
         /** What a player who is asked for one way in would rather give as a way out too: an item the core gets more of than it needs. */
-        private boolean fromCore(Item i, float need){
-            return i != Items.sand && e.income[i.id] > need * 1.2f && player.team().core().items.get(i) > e.little;
+        private boolean fromCore(Item i, float need,boolean fallback){
+            // Prefer local ore unless the core has a comfortable surplus.
+            // No local deposit: a modest shortfall need not cancel a plant.
+            return i!=Items.sand && e.income[i.id]>=need*(fallback ? 0.8f : 1.2f)
+                && player.team().core().items.get(i)>e.little;
+        }
+
+        private float load(float dug,float outlet,int ready){
+            return ProductionLoad.fraction(p,from,dug,outlet,EconBooks.carries(belt),feed,ready);
         }
 
         @Override
@@ -576,7 +583,8 @@ abstract class EconStep{
                     ends.points.addAll(e.main() == null ? e.sides() : e.grid());
                 }else{
                     //its own kind of line first, a free side of the core has to be asked for
-                    float least = Math.min(out, EconBooks.carries(belt)) * 0.4f;
+                    float least = ProductionLoad.output(p,item,EconBooks.carries(belt)) * 0.4f;
+                    if(!(least>0)) return fails("no working outlet for "+item.name);
                     join = e.books.lines.find(o -> o.item == item && o.into.any() && !o.mixed && e.joins(o, least).goals.size > 0);
                     // A successor must still deliver after retiring the workshop.
                     // Prefer a separate inlet for it, and leave ammo trunks alone.
@@ -597,8 +605,9 @@ abstract class EconStep{
                 //where each input could come from
                 while(digs.size < p.in.size){
                     EconPrint.Port q = p.in.get(digs.size);
-                    float need = Math.min(q.rate, EconBooks.carries(belt));
-                    if(fromCore(q.item, need)){
+                    float need = q.rate*load(1f,EconBooks.carries(belt),0);
+                    if(!(need>0)) return fails("no working inlet for "+q.item.name);
+                    if(fromCore(q.item, need,false)){
                         core[digs.size] = true;
                         digs.add((EconSite.Dig)null);
                         continue;
@@ -613,14 +622,25 @@ abstract class EconStep{
                         }
                     }
                     if(d == null){
+                        if(fromCore(q.item,need,true)){
+                            core[digs.size]=true;
+                            digs.add((EconSite.Dig)null);
+                            continue;
+                        }
                         for(Block b : content.blocks()) if(b instanceof Drill x && x.tier >= q.item.hardness && Plan.available(x) == null) lacks(x);
                         return fails("nothing brings " + q.item.name);
                     }
                     digs.add(new EconSite.Dig(e.ground, q.item, d, belt, need, ends.points, e.dangers));
                 }
-                for(EconSite.Dig d : digs) if(d != null){
+                for(int i=0;i<digs.size;i++){
+                    EconSite.Dig d=digs.get(i);
+                    if(d==null) continue;
                     if(!d.step(until)) return false;
-                    if(d.rows.isEmpty()) return fails("no " + d.item.name + " to dig for it");
+                    if(d.rows.isEmpty()){
+                        if(!fromCore(d.item,d.need,true)) return fails("no " + d.item.name + " to dig for it");
+                        core[i]=true;
+                        digs.set(i,null);
+                    }
                 }
                 Seq<Point2> sides = e.sides();
                 fit = new EconSite.Fit(e.ground, p, e.dangers, x -> {
@@ -632,6 +652,8 @@ abstract class EconStep{
             }
             if(stage == 2){
                 if(!fit.step(until)) return false;
+                if(fit.spots.isEmpty() && fit.fits==0 && Auto.board.managed && p.digging.isEmpty())
+                    Auto.board.territory.wantSite(p.w,p.h);
                 if(fit.spots.isEmpty()) return fails(fit.fits == 0 ? "no " + p.w + "x" + p.h + " tiles free" + (p.digging.isEmpty() ? "" : " on " + p.digging.values().toSeq().first().name) : "every place for it lies under enemy guns");
                 stage = 3;
             }
@@ -719,7 +741,8 @@ abstract class EconStep{
                 over.add(Seq.with(o));
                 over.add(road.path);
                 BuildPlan end = road.path.isEmpty() ? o : road.path.peek();
-                away = Math.min(q.rate * q.share * x.dug, Math.min(EconBooks.carries(belt), ends.room.get(Point2.pack(end.x, end.y), EconBooks.carries(belt))));
+                away=ProductionLoad.lane(ends.room.get(Point2.pack(end.x,end.y),EconBooks.carries(belt)),road.path);
+                if(!(load(x.dug,away,0)>0)) return false;
                 if(join == null) bounds.add(new BuildPlan(end.x, end.y, 0, null, item.name + " in at " + end.x + "," + end.y));
                 road = null;
                 port = 0;
@@ -740,15 +763,8 @@ abstract class EconStep{
                         field = e.ground.new Field(q.item, belt, bridge(), goal, over);
                         for(BuildPlan u : taps) field.starts.add(EconGround.Field.state(u, e.ground.w));
                     }else{
-                        float need=Math.min(q.rate,EconBooks.carries(belt));
-                        if(Auto.board.managed && from>=0){
-                            var product=p.out.get(from);
-                            float nominal=product.rate*product.share*x.dug;
-                            if(nominal<=0 || away<=0) return false;
-                            float share=away/nominal;
-                            for(int i=0;i<port;i++) share=Math.min(share,feed[i]/p.in.get(i).rate);
-                            need=Math.min(need,q.rate*share);
-                        }
+                        float need=q.rate*load(x.dug,away,port);
+                        if(!(need>0)) return false;
                         feeder=new Feeder(e,digs.get(port),belt,bridge(),need,goal,over);
                         if(Auto.board.managed && from>=0) feeder.plant=draft;
                     }
@@ -764,12 +780,13 @@ abstract class EconStep{
                     draft.addAll(way);
                     over.taken.add(Point2.pack(u.x, u.y));
                     over.add(way);
-                    feed[port] = EconBooks.carries(belt);
+                    float limit=Math.min(EconBooks.carries(u.block),EconBooks.carries(belt));
+                    feed[port]=Math.min(e.income[q.item.id],ProductionLoad.lane(limit,way));
                 }else{
                     if(!feeder.step(until)) return null;
                     if(feeder.rows == 0) return false;
                     draft.addAll(feeder.plans);
-                    feed[port] = feeder.got;
+                    feed[port]=ProductionLoad.lane(feeder.got,feeder.plans);
                 }
                 field = null;
                 feeder = null;
@@ -781,17 +798,17 @@ abstract class EconStep{
         }
 
         private void judge(EconSite.Spot x){
-            float s = 1;
-            for(int i = 0; i < p.in.size; i++) s = Math.min(s, Math.min(feed[i], EconBooks.carries(belt)) / p.in.get(i).rate);
-            float out = from < 0 ? 0 : Math.min(away, p.out.get(from).rate * p.out.get(from).share * x.dug * s);
-            float v = (from < 0 ? p.rate.power * s * x.dug : out) / (EconRate.effort(draft) / e.speed() + e.waitFor(Plan.cost(draft)) + 1200f);
+            float s=load(x.dug,away,p.in.size);
+            if(!(s>0)) return;
+            float out=from<0 ? 0 : p.out.get(from).rate*s;
+            float v = (from < 0 ? p.rate.power * s : out) / (EconRate.effort(draft) / e.speed() + e.waitFor(Plan.cost(draft)) + 1200f);
             if(plans.any() && v <= best) return;
             best = v;
             share = s;
             rate = out;
             needed = needs;
             apart = loose;
-            gives = Math.max(0, p.rate.power) * s * x.dug;
+            gives = Math.max(0, p.rate.power) * s;
             fed = feed.clone();
             plans.clear();
             plans.addAll(draft);
@@ -818,26 +835,27 @@ abstract class EconStep{
 
         @Override
         void apply(EconModel m){
-            if(from < 0) return;
-            EconModel.Pool o = join == null ? null : m.pool(join);
-            if(o == null){
-                o = new EconModel.Pool(item);
-                o.cap = EconBooks.carries(belt);
-                m.pools.add(o);
-            }
             EconModel.Unit u = new EconModel.Unit();
-            u.out.add(o);
-            u.makes.add(rate);
+            if(from>=0){
+                EconModel.Pool o=join==null ? null : m.pool(join);
+                if(o==null){
+                    o=new EconModel.Pool(item);
+                    o.cap=EconBooks.carries(belt);
+                    m.pools.add(o);
+                }
+                u.out.add(o);
+                u.makes.add(rate);
+            }
             for(int i = 0; i < p.in.size; i++) if(core[i]){
                 //what it takes out of the core is missing there
                 EconModel.Pool q = new EconModel.Pool(p.in.get(i).item);
                 q.fromCore = true;
-                q.outof = EconBooks.carries(belt);
+                q.outof = fed[i];
                 m.pools.add(q);
                 u.in.add(q);
                 u.eats.add(p.in.get(i).rate * share);
             }
-            m.units.add(u);
+            if(u.in.any() || u.out.any()) m.units.add(u);
         }
     }
 
@@ -915,7 +933,7 @@ abstract class EconStep{
             long stock = 0;
             for(Item i : content.items()) stock |= EconFlow.bit(i);
             EconFlow f = new EconFlow(l, x - 7, y - 7, x + t.w + 6, y + t.h + 6, true, stock, null, null);
-            float all = 0, run = 0, home = 0;
+            float all = 0, run = 0;
             for(EconFlow.Node n : f.nodes) if(n.fresh){
                 float r = EconRate.of(n.block, 1f, null, 0, false).item[item.id];
                 if(r <= 0) continue;
@@ -923,21 +941,22 @@ abstract class EconStep{
                 if(EconPrint.lacks(n) != 0) continue;
                 run += r;
             }
-            for(EconFlow.Node n : f.nodes) if(EconBooks.core(n) && (EconFlow.gets(n) & EconFlow.bit(item)) != 0) home = 1;
-            for(EconFlow.Node n : f.nodes) if(n.fresh && n.block instanceof Unloader && f.near(n).contains(EconBooks::core) && f.near(n).contains(o -> !EconBooks.core(o) && (o.holds & EconFlow.bit(item)) != 0 && EconFlow.unloads(n) == item)) home = 1;
-            if(all <= 0 || home == 0 || run < all * 0.99f || f.jams().size > 0) return;
-            //the less of the core's sides it covers beyond what it needs, the better
+            if(all <= 0 || run < all * 0.99f || f.jams().size > 0) return;
+            float load=CorePorts.load(f,p,item);
+            if(!(load>0) || load<share) return;
+            // Prefer fewer occupied core tiles for the same deliverable rate.
             int sides = 0;
             for(BuildPlan b : l) for(int cx = Plan.lo(b.block, b.x); cx <= Plan.hi(b.block, b.x); cx++) for(int cy = Plan.lo(b.block, b.y); cy <= Plan.hi(b.block, b.y); cy++) if((g.beside[cx + cy * g.w] & EconGround.CORE) != 0) sides++;
             float v = 1000f - sides;
-            if(v <= best) return;
+            if(load==share && v<=best) return;
             EconGround.Over over = new EconGround.Over();
             over.add(l);
             if(!wire(l, over, -Math.min(0, p.rate.power))) return;
             best = v;
             plans.clear();
             plans.addAll(l);
-            rate = p.rate.item[item.id];
+            share=load;
+            rate=p.rate.item[item.id]*share;
             mouths.clear();
             asks.clear();
             if(!free){
@@ -963,10 +982,10 @@ abstract class EconStep{
             for(Item i : content.items()) if(p.rate.item[i.id] < -0.1f){
                 EconModel.Pool q = new EconModel.Pool(i);
                 q.fromCore = true;
-                q.outof = -p.rate.item[i.id];
+                q.outof = -p.rate.item[i.id]*share;
                 m.pools.add(q);
                 u.in.add(q);
-                u.eats.add(-p.rate.item[i.id]);
+                u.eats.add(q.outof);
             }
             m.units.add(u);
         }

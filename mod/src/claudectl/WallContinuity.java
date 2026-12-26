@@ -94,9 +94,7 @@ final class WallContinuity{
 
     static Proposal propose(CoreBuild core){
         if(core==null || !core.isValid() || player.dead() || player.team()!=core.team) return null;
-        Block small=GunRow.wallOf(core);
-        Block large=small==Blocks.thoriumWall ? Blocks.thoriumWallLarge :
-            small==Blocks.titaniumWall ? Blocks.titaniumWallLarge : Blocks.copperWallLarge;
+        Block large=largeWall(core);
         if(Plan.available(large)!=null || !Plan.pays(large,1)) return null;
         var offer=new Proposal(core,large);
         var pass=new WallContinuity(large);
@@ -227,6 +225,12 @@ final class WallContinuity{
             if(solid(x+j,y-1)) mask|=8;
         }
         return mask;
+    }
+
+    static Block largeWall(CoreBuild core){
+        Block small=GunRow.wallOf(core);
+        return small==Blocks.thoriumWall ? Blocks.thoriumWallLarge :
+            small==Blocks.titaniumWall ? Blocks.titaniumWallLarge : Blocks.copperWallLarge;
     }
 
     private boolean clear(int x,int y){

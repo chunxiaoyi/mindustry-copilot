@@ -48,6 +48,7 @@ public class Board{
      * Never authorise this for the mod on somebody else's server. */
     boolean managed;
     final SiteClearance clearance=new SiteClearance();
+    final TerritoryPlan territory=new TerritoryPlan();
     /** Set by the combat planner once per decision, read by the other jobs.
      * Maintenance and emergencies remain eligible while expansion is paused. */
     private double expandUntil=-1;
@@ -334,6 +335,7 @@ public class Board{
     }
 
     void clear(){
+        territory.reset();
         clearance.reset();
         managed=false;
         outlook(false,null,0);

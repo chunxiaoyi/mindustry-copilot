@@ -222,8 +222,7 @@ public class EconModel{
 
     /** What the core gets out of a line a minute, less than nothing when it feeds it. */
     private static float net(Pool p){
-        float left = p.give - p.take;
-        return left > 0 ? Math.min(p.cap, Math.max(0, left - p.over)) : p.fromCore ? Math.max(-p.outof, left) : 0;
+        return ProductionLedger.net(p.give,p.take,p.over,p.cap,p.fromCore ? p.outof : 0);
     }
 
     /** what the core gets from groups that aren't in here */

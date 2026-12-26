@@ -75,7 +75,12 @@ public class EconBooks{
 
         /** What it brings to the core at full speed. */
         float brings(){
-            return into.isEmpty() ? 0 : Math.min(cap(), Math.max(0, could - wants - over));
+            return ProductionLedger.incoming(could,wants,over,cap());
+        }
+
+        /** Estimated from the machines' sampled work, not a core counter. */
+        float observed(){
+            return ProductionLedger.incoming(gives,takes,over,cap());
         }
 
         @Override
@@ -402,7 +407,7 @@ public class EconBooks{
     /** What the core gets a minute at the speed of now, without what is taken out again. */
     float income(Item i){
         float r = 0;
-        for(Line l : lines) if(l.item == i && l.into.any()) r += Math.min(l.cap(), Math.max(0, l.gives - l.takes - l.over));
+        for(Line l : lines) if(l.item == i && l.into.any()) r += l.observed();
         return r;
     }
 

@@ -626,6 +626,16 @@ public class DefenseCheck{
                 " blueprints="+state.rules.schematicsAllowed);
         }
         expect(offer!=null && offer.old()==prior && offer.gain()>0,"measured starter versus "+item+" blueprint");
+        candidate.upgrade=offer;
+        var upgrade=new Econ.Plot(candidate);
+        var fast=new Econ.Plot();
+        fast.time=3f;
+        upgrade.time=3.1f;
+        var choices=arc.struct.Seq.with(fast,upgrade);
+        expect(ProductionStrategy.choose(choices,item,10,true)==upgrade,"profitable replacement is a planning objective");
+        expect(ProductionStrategy.choose(choices,item,10,false)==fast,"only one unverified replacement");
+        upgrade.time=7f;
+        expect(ProductionStrategy.choose(choices,item,10,true)==fast,"do not miss an urgent delivery");
         System.out.println("comparison "+offer.report());
         e.spare=0;
         expect(EconUpgrade.compare(e,candidate)==null,"insufficient grid for blueprint");

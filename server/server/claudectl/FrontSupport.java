@@ -22,12 +22,16 @@ final class FrontSupport{
     private double coverAt;
     private double watchAt, pairAt, bankAt, continuityAt;
     private int nextBank;
+    final ElectricPost electric=new ElectricPost();
+    private final IntMap<Double> drySince=new IntMap<>();
     private Building hangar, second, third;
 
     void reset(){
         survey = 0;
         continuityAt = bankAt = pairAt = watchAt = coverAt = works = 0;
         nextBank=0;
+        electric.reset();
+        drySince.clear();
         hangar = second = third = null;
     }
 
@@ -209,6 +213,7 @@ final class FrontSupport{
         if(guns.size<4 || core.healthf()<0.85f || core.items.get(Items.copper)<500 ||
             core.items.get(Items.lead)<200) return false;
         Seq<Tile> gaps=new Seq<>();
+        IntSet starved=new IntSet();
         var scores=new ObjectFloatMap<Tile>();
         Seq<Tile> approaches=SeaLanes.approaches().copy();
         for(var s:DefenseSectors.active()) if(s.mode==Mobility.ship && s.failures>0){
@@ -224,15 +229,35 @@ final class FrontSupport{
                 if(Firepower.ground(g) && g.peekAmmo().collidesGround) strength+=g.block.size;
                 else empty++;
             }
-            // An empty battery needs its feeder restored, not a duplicate.
+            // Give a feeder a short chance to recover. Two empty guns
+            // must never veto reinforcement for the rest of the match.
             int pressure=DefenseSectors.pressure(Mobility.ship,t);
-            if(empty>=2 || strength>=(state.wave<10 && pressure==0 ? 4 : 8)+Math.max(0,pressure-1)*2) continue;
+            if(empty<2 || strength>0) drySince.remove(t.pos());
+            if(strength>=(state.wave<10 && pressure==0 ? 4 : 8)+Math.max(0,pressure-1)*2) continue;
+            if(empty>=2){
+                if(strength>0 && pressure==0) continue;
+                if(strength==0 && pressure==0 && state.tick-drySince.get(t.pos(),()->(double)state.tick)<600) continue;
+                starved.add(t.pos());
+            }
             gaps.add(t);
             scores.put(t,distance+strength*1.5f-20*pressure);
         }
         gaps.sort(t->scores.get(t,0));
         int attempts=0, round=nextBank++;
+        int probes=0;
         for(Tile target:gaps){
+            if(probes++<3 && (starved.contains(target.pos()) || DefenseSectors.pressure(Mobility.ship,target)>0 ||
+                !guns.contains(g->Firepower.ground(g) && Firepower.reaches(g,target.worldx(),target.worldy(),2*tilesize)))){
+                var post=electric.plan(core,target,guns);
+                if(post!=null){
+                    if(Auto.board.clearance.defer(post)) return false;
+                    if(Plan.order(post,false,"cmd","shore-power")==null){
+                        Auto.log("solo","naval approach","buffered lancer facing "+target.x+","+target.y);
+                        bankAt=state.tick+900;
+                        return true;
+                    }
+                }
+            }
             for(Block block:new Block[]{Blocks.cyclone,Blocks.salvo}){
                 if(block==Blocks.cyclone && (state.wave<10 || core.items.get(Items.metaglass)<500)) continue;
                 ItemTurret gun=(ItemTurret)block;

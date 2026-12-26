@@ -885,18 +885,8 @@ public class Econ extends Algo{
     void choose(){
         best = plots.min(p -> p.time);
         EconStep q = best == null || best.time >= idle * (1f - worth) ? null : best.steps.find(o -> !o.allowed());
-        free = plots.select(p -> p.allowed() && (q == null || spares(p.steps.first(), q))).min(p -> p.time);
-        // Only compare affordable designs that meet the same delivery deadline.
-        // Among those, maximise the extra product over the next ten minutes.
-        if(free!=null && free.time<never*0.5f && Auto.board.managed && installed==null){
-            float limit=Math.min(free.time*1.1f,idle*(1f-worth)), gain=0;
-            for(Plot p:plots) if(p.time<=limit && p.allowed() && p.steps.size==1 &&
-                p.steps.first() instanceof EconStep.Make m && m.item==aim && m.upgrade!=null &&
-                (q==null || spares(m,q))){
-                float extra=EconUpgrade.extra(m.upgrade,600f);
-                if(extra>gain){ gain=extra; free=p; }
-            }
-        }
+        var eligible=plots.select(p->p.allowed() && (q==null || spares(p.steps.first(),q)));
+        free=ProductionStrategy.choose(eligible,aim,idle,Auto.board.managed && installed==null);
         if(trace != null){
             Seq<Plot> l = plots.copy();
             l.sort(p -> p.time);
@@ -1095,13 +1085,14 @@ public class Econ extends Algo{
 
     /** What really comes in: the lines as they settle, and what units and hands bring on top. */
     private void learn(CoreBuild core){
+        boolean settledFlow=state.tick>settled && calm()>=20;
         for(int i = 0; i < income.length; i++){
             //while new belts still fill, or somebody builds all the time, the count says nothing
-            if(state.tick > settled && calm() >= 20 || core.items.get(i) >= core.storageCapacity){
-                float d = core.items.get(i) >= core.storageCapacity ? 0 : flow[i] - model.core[i];
+            boolean full=core.items.get(i)>=core.storageCapacity;
+            if(settledFlow || full){
+                float d = full ? 0 : ProductionLedger.correction(model.core[i],flow[i]);
                 more[i] = Math.max(0, d);
-                //a table that is a little off is not a thief
-                taken[i] = -d < model.core[i] * 0.1f ? 0 : -d;
+                taken[i] = Math.max(0,-d);
             }
             income[i] = model.core[i] + more[i] - taken[i];
         }
@@ -1155,7 +1146,7 @@ public class Econ extends Algo{
         wanted = now != null;
         if(now != null) until = Math.min(until, core.storageCapacity);
         if(now != null || goal != null && pace <= 0 && amount == 0 && core.items.get(goal) < core.storageCapacity / 2) return;
-        //what runs out first, then what there is least of
+        // Negative net flow still comes before discretionary upgrades.
         float soon = Float.MAX_VALUE;
         for(Item i : content.items()){
             int have = core.items.get(i);
@@ -1168,6 +1159,14 @@ public class Econ extends Algo{
                 soon = left;
                 now = i;
                 until = Math.min(core.storageCapacity, Math.max(have * 2, core.storageCapacity * 0.5f));
+            }
+        }
+        if(goal==null && feed==null && board.managed && board.canExpand() && installed==null &&
+            (now==null || income[now.id]>=0) && state.rules.schematicsAllowed && reader==null){
+            Item upgrade=ProductionStrategy.opportunity(this,core,dull);
+            if(upgrade!=null){
+                now=upgrade;
+                until=core.storageCapacity*.5f;
             }
         }
     }
@@ -1300,11 +1299,14 @@ public class Econ extends Algo{
     /** Rough time to the goal, to look at the promising ones first. */
     private float guess(EconPrint p, Item i, CoreBuild core){
         for(ItemStack s : p.cost) if(s.amount * state.rules.buildCostMultiplier > core.storageCapacity) return never;
-        float belt = EconBooks.carries(EconStep.belt(9999)), out = p.trouble == null ? Math.min(belt, p.rate.item[i.id]) : p.rate.item[i.id];
-        for(EconPrint.Port q : p.in) out = Math.min(out, p.rate.item[i.id] * belt / q.rate);
+        float out=ProductionLoad.output(p,i,EconBooks.carries(EconStep.belt(9999)));
         //somebody has to make that power first
         out *= spare < -p.rate.power ? 0.5f : 1f;
-        return (waitFor(price(p)) + p.effort * state.rules.buildCostMultiplier / speed()) / 3600f + (until - core.items.get(i)) / Math.max(1, income[i.id] + out);
+        float wait=waitFor(price(p));
+        // A missing building material may itself be the next production
+        // goal. Rank that design last but keep it for hurdle() to inspect.
+        if(out<=0) return never;
+        return (wait + p.effort * state.rules.buildCostMultiplier / speed()) / 3600f + (until - core.items.get(i)) / Math.max(1, income[i.id] + out);
     }
 
     /** The item that costs the best steps the most waiting and isn't being looked after yet. */
@@ -1332,9 +1334,7 @@ public class Econ extends Algo{
 
     /** ticks until the core holds this much */
     private float wait(Item i, float n, CoreBuild core){
-        float miss = n - free(i);
-        if(miss <= 0) return 0;
-        return n + kept(i) > core.storageCapacity || income[i.id] <= 1 ? never : miss / income[i.id] * 3600f;
+        return ProductionBudget.ticks(ProductionBudget.minutes(n,left(i),kept(i),core.storageCapacity,income[i.id],false));
     }
 
     /** What the core never gets together for a step, null when it does. */
@@ -1349,6 +1349,7 @@ public class Econ extends Algo{
         if(state.rules.infiniteResources) return 0;
         float t = 0;
         for(ItemStack s : c) t = Math.max(t, wait(s.item, s.amount, player.team().core()));
+        for(ItemStack s : c) if(!ProductionBudget.retained(s.amount,left(s.item),kept(s.item),income[s.item.id],t/3600f)) return never;
         return t;
     }
 
@@ -1389,17 +1390,18 @@ public class Econ extends Algo{
             grid += k.gives - k.needs;
             float wait = 0;
             if(!state.rules.infiniteResources) for(ItemStack c : k.cost){
-                //what nothing brings has to last: a later step that takes the very last of it won't be payable once the first one stands a little differently
-                float miss = c.amount * (k != p.steps.first() && r[c.item.id] <= 1 ? 1.1f : 1f) + kept(c.item) - s[c.item.id];
-                if(c.amount + kept(c.item) > core.storageCapacity || miss > 0 && r[c.item.id] <= 1) return never;
-                wait = Math.max(wait, miss / r[c.item.id]);
+                wait = Math.max(wait,ProductionBudget.minutes(c.amount,s[c.item.id],kept(c.item),
+                    core.storageCapacity,r[c.item.id],k!=p.steps.first()));
+                if(wait>=never) return never;
             }
             BuildPlan a = k.plans.first();
             float work = EconRate.effort(k.plans) / speed() / 3600f + Mathf.dst(a.drawx(), a.drawy(), core.x, core.y) / 2.7f / 3600f;
             //every further step has to be thought over and asked for
             float all = Math.max(k == p.steps.first() ? 0 : 0.5f, wait);
             if(r[aim.id] > 0 && s[aim.id] + r[aim.id] * all >= need) return t + (need - s[aim.id]) / r[aim.id];
-            for(int i = 0; i < n; i++) s[i] = Math.min(core.storageCapacity, s[i] + r[i] * all);
+            if(!state.rules.infiniteResources) for(ItemStack c:k.cost)
+                if(!ProductionBudget.retained(c.amount,s[c.item.id],kept(c.item),r[c.item.id],all)) return never;
+            for(int i = 0; i < n; i++) s[i] = Mathf.clamp(s[i] + r[i] * all,0,core.storageCapacity);
             if(!state.rules.infiniteResources) for(ItemStack c : k.cost) s[c.item.id] -= c.amount;
             for(int i = 0; i < n; i++) s[i] = Mathf.clamp(s[i] + r[i] * work, 0, core.storageCapacity);
             t += all + work;

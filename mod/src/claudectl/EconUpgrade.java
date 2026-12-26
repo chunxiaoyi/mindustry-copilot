@@ -26,8 +26,7 @@ final class EconUpgrade{
     /** Compare against what the old workshop could deliver with inputs restored.
      * A temporary blackout or an empty conveyor is not a reason to demolish. */
     static boolean pays(float old,float output,float grid,float draw,float seconds){
-        return old>0 && output>=old*1.25f && output-old>=20 && draw<=Math.max(0,grid)
-            && Float.isFinite(seconds) && seconds>=0 && seconds*old <= 600f*(output-old);
+        return ProductionLedger.pays(old,output,grid,draw,seconds);
     }
 
     private static boolean dedicated(EconBooks.Line l){
@@ -42,9 +41,12 @@ final class EconUpgrade{
             !g.outputsPower && b.healthf()>=0.99f;
     }
 
+    static boolean starter(EconBooks.Line l){
+        return dedicated(l) && workshop(l.makers.first().b,l.item);
+    }
+
     static boolean replacement(EconBooks.Line l,float output){
-        return dedicated(l) && workshop(l.makers.first().b,l.item) &&
-            output>=Math.max(l.brings()*1.25f,l.brings()+20f);
+        return starter(l) && ProductionLedger.improves(l.brings(),output);
     }
 
     static @Nullable Quote compare(Econ e,EconStep.Make step){
@@ -55,9 +57,9 @@ final class EconUpgrade{
         for(EconBooks.Line l:e.books.lines){
             if(l.item!=step.item || !dedicated(l) || l==step.joinedLine()) continue;
             Building old=l.makers.first().b;
-            if(!workshop(old,step.item) || !pays(l.brings(),step.rate,e.spare,step.needs,seconds)) continue;
-            float observed=Math.min(l.cap(),Math.max(0,l.gives-l.over));
-            Quote q=new Quote(old,step.item,observed,l.brings(),step.rate,step.needs,seconds,step.cost);
+            float capacity=l.brings();
+            if(!workshop(old,step.item) || !pays(capacity,step.rate,e.spare,step.needs,seconds)) continue;
+            Quote q=new Quote(old,step.item,l.observed(),capacity,step.rate,step.needs,seconds,step.cost);
             if(best==null || q.gain()>best.gain()) best=q;
         }
         return best;
@@ -66,7 +68,7 @@ final class EconUpgrade{
     /** Compare candidates on the same planning horizon after the initial order
      * has been supplied. A larger nameplate with a slow input has no advantage. */
     static float extra(Quote q,float horizon){
-        return q.gain()*Math.max(0,horizon-q.seconds)/60f;
+        return ProductionLedger.extra(q.gain(),q.seconds,horizon);
     }
 
     private final Quote quote;
@@ -105,12 +107,12 @@ final class EconUpgrade{
                l.outof.any() || l.eaters.any() || l.makers.isEmpty() ||
                l.makers.contains(m->!successors.contains(m.b,true) || !m.b.isValid() ||
                    !m.b.enabled || m.n<EconBooks.enough || m.b.efficiency<=0)) continue;
-            delivered+=Math.min(l.cap(),Math.max(0,l.gives-l.over));
+            delivered+=l.observed();
         }
         // Use both the new machines' recorded work and the core counter.
         // Ignore a rise due solely to the starter through the same period.
         double net=(stock-before)*60d/elapsed-quote.capacity;
-        if(delivered<quote.capacity*1.2f || net<quote.capacity*1.1f) return false;
+        if(!ProductionLedger.verified(quote.capacity,delivered,net)) return false;
         if(old.power!=null && old.power.links.size>1 || old.proximity.contains(b->b.team!=core.team ||
             b.block instanceof mindustry.world.blocks.storage.Unloader)) return true;
         if(board.claimed(old.block,old.tile.x,old.tile.y,"econ")!=null) return false;

@@ -41,7 +41,9 @@ def main():
         checks = {"BenchSeatCheck": [], "DefenseCheck": [], "GuardUpgradeCheck": [], "DepotCheck": [], "DrillUpgradeCheck": [], "CoolingCheck": [],
                   "RuinCoverageCheck": [], "WallRuinCheck": [], "HeavyRuinCheck": [],
                   "DefenseSupplyCheck": [], "DefenseSafetyCheck": [], "DefenseAssessmentCheck": [],
-                  "FireBudgetCheck": [], "LegacySurveyCheck": []}
+                  "FireBudgetCheck": [], "LegacySurveyCheck": [], "NavalExposureCheck": [],
+                  "ProductionBudgetCheck": [], "ProductionLedgerCheck": [], "ProductionLoadCheck": [],
+                  "ElectricPostCheck": [], "TerritoryCheck": []}
         if args.snapshots:
             if not args.fuel or not args.catalog:
                 parser.error("--snapshots requires --catalog and --fuel")

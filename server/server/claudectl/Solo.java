@@ -108,7 +108,7 @@ public class Solo extends Algo{
         barren.clear();
         unfit.clear();
         spent.clear();
-        pushed = -9;
+        pushAt=0;
         guard.reset();
         wiped = 0;
         lodes.clear();
@@ -149,7 +149,11 @@ public class Solo extends Algo{
         if(storage.resume(core)) return;
         if(drillUpgrade.resume(core)) return;
         int builderId = builder.id;
-        if(board.managed) industry.outlook(board,core,this);
+        if(board.managed){
+            board.territory.confirm(Neck.found());
+            industry.outlook(board,core,this);
+        }
+        support.electric.observe(core);
         if(!Blaze.tiles().isEmpty()) support.fire();
         industry.supply(core);
         if(player.unit() != builder || builder.id != builderId || player.dead()) return;
@@ -273,6 +277,8 @@ public class Solo extends Algo{
             if(order("rebuild", "rebuild funded")) return;
         }
         if(director.dispatch(this,support,core)) return;
+        if(board.managed && lode && !Boolean.getBoolean("claudectl.nopush") &&
+            board.canExpand() && state.tick>=pushAt) push(core);
         if(hand && main.prepare(core,false)) return;
         if(board.canExpand() && industry.expand(core)) return;
         if(drillUpgrade.begin(core)) return;
@@ -1260,8 +1266,8 @@ public class Solo extends Algo{
         //factories go into safe ground, 99 times out of 100; when there is no copper left on this side there is no choice
         if(!Boolean.getBoolean("claudectl.outside")) Neck.open = starved && calm >= 1;
         else Neck.open = calm >= 4 && trust >= 1.3f || (starved || brim) && calm >= 1;
-        if(calm >= 5 && trust >= 1.5f && (!Neck.firm || Neck.strong) && Neck.forward()) Auto.log(name, "line", "five waves without a loss: further out again");
-        if(lode && !Boolean.getBoolean("claudectl.nopush") && core != null) push(core);
+        if(!Auto.board.managed && calm >= 5 && trust >= 1.5f && (!Neck.firm || Neck.strong) && Neck.forward())
+            Auto.log(name,"line","five waves without a loss: further out again");
         tested = Math.min(at(true, state.wave), at(false, state.wave)) / trust;
         manned = line;
         judged = state.wave;
@@ -1273,27 +1279,33 @@ public class Solo extends Algo{
      * A store full of copper wins nothing when the coal lies on their side. While the line holds without a scratch and there is
      * plenty to build another one with, it goes out as far as what we lack: that ground is counted many times over.
      */
-    private int pushed = -9;
+    private double pushAt;
 
     private void push(CoreBuild core){
-        float holds = strength(false);
-        if(calm < 3 || !Neck.all(core).any() || core.items.get(Items.copper) < Math.min(3000, core.storageCapacity * 0.5f) || holds < 1.6f || state.wave - pushed < 4){
-            Auto.log(name, "line stays", "wave " + state.wave + ", " + calm + " waves without a loss, holds " + Strings.fixed(holds, 1) + " times, trust " + Strings.fixed(trust, 1) + ", weakest " + GunRow.aim + " of " + Neck.all(core).size);
-            return;
-        }
-        for(Item i : new Item[]{Items.coal, Items.titanium, Items.sand}){
+        pushAt=state.tick+300;
+        var land=Auto.board.territory;
+        if(land.commissioning() || !TerritoryPlan.affordable(core.healthf(),core.items.get(Items.copper),
+            core.storageCapacity,strength(false),strength(true),Leaks.now>0 || calm<1,
+            !Pilot.queueEmpty() || Auto.board.clearance.pending()) ||
+            !Neck.all(core).contains(n->(n.kinds&Mobility.foot.bit)!=0)) return;
+        // Evaluate every scarce input before drawing a single new line.
+        var demand=new Seq<Item>();
+        for(Item i : new Item[]{Items.coal, Items.titanium, Items.sand, Items.lead, Items.copper, Items.thorium}){
             Item of = i == Items.coal ? Items.graphite : i == Items.sand ? Items.silicon : i;
             if(!indexer.hasOre(i) || income(of) > 40 || core.items.get(of) > 600) continue;
             Drill d = digger(i, core);
             if(d == null) continue;
             Lode v = i == Items.coal ? pressed(d, core) : lode(i, d, core, 5);
             if(v != null && !v.out && v.score > 0) continue;
-            if(Neck.out(i)){
-                pushed = state.wave;
-                Auto.log(name, "line", "further out, the " + i.name + " lies on their side: now " + Neck.all(core).toString("; "));
-                calm = 0;
-            }
-            return;
+            demand.add(i);
+        }
+        boolean redraw=land.advance() | Neck.forward();
+        for(Item i:demand) if(Neck.out(i)) redraw=true;
+        if(redraw){
+            Neck.strong=true;
+            Neck.resurvey();
+            Auto.log(name,"territory","joint survey for factory space and "+demand+" across "+Neck.all(core).size+" approaches");
+            pushAt=state.tick+1200;
         }
     }
 
@@ -2017,7 +2029,7 @@ public class Solo extends Algo{
         return bankSpot(gun,core,taken,target,false,0);
     }
 
-    static @Nullable Tile bankSpot(ItemTurret gun, CoreBuild core, Seq<Tile> taken, Tile target,boolean reinforce,int flank){
+    static @Nullable Tile bankSpot(Turret gun, CoreBuild core, Seq<Tile> taken, Tile target,boolean reinforce,int flank){
         int limit=reinforce?30:22;
         float reach = gun.range/tilesize - 1;
         float distance = core.dst(target.worldx(),target.worldy())/tilesize;
@@ -2029,9 +2041,9 @@ public class Solo extends Algo{
         for(int r = 0; r <= 7; r++) for(int x = gx-r; x <= gx+r; x++) for(int y = gy-r; y <= gy+r; y++){
             if(Math.max(Math.abs(x-gx),Math.abs(y-gy)) != r || Mathf.dst(x,y,target.x,target.y) > reach) continue;
             Tile t = world.tile(x,y);
-            if(t == null || t.build != null || t.within(core,(core.block.size/2f+2.5f+gun.size/2f)*tilesize)
+            if(!SiteClearance.space(t) || t.within(core,(core.block.size/2f+2.5f+gun.size/2f)*tilesize)
                 || !t.within(core,limit*tilesize) || taken.contains(o -> Math.max(Math.abs(o.x-t.x),Math.abs(o.y-t.y)) < gun.size)) continue;
-            if(Plan.whyNot(gun,x,y,0,null) == null) return t;
+            if(Plan.survey(gun,x,y,0,null) == null) return t;
         }
         return null;
     }

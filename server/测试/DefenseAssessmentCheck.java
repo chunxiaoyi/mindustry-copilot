@@ -29,7 +29,8 @@ public class DefenseAssessmentCheck{
             left.y=left.py=39;
             var sea=new Neck();
             sea.kinds=Mobility.ship.bit;
-            sea.water.add(32+27*world.width());
+            // Enough navigable distance for a full window alongside the land route.
+            for(int x=6;x<=57;x++) sea.water.add(x+27*world.width());
             var wave=new DefenseAssessment.Wave(core,Seq.with(left,sea),1);
             wave.kinds.clear();
             wave.kinds.add(UnitTypes.dagger,UnitTypes.risso);

@@ -363,6 +363,8 @@ class Seal{
             at.add(i);
         }
         int m = at.size;
+        TerritoryPlan land=Auto.board.managed?Auto.board.territory:null;
+        byte[] lots=land==null?null:land.plots(id);
         int[] nb = new int[m * 4], cap = new int[m], worth = new int[m];
         boolean[] first = new boolean[m];
         for(int v = 0; v < m; v++){
@@ -380,9 +382,12 @@ class Seal{
             if(mine && (b.block instanceof Wall || b.block instanceof Turret)) cap[v] = 5;
             else if(mine && !t.solid()) cap[v] = 12 * unit;
             else if(mine || Shelled.reached(x, y) || !t.floor().placeableOn) cap[v] = never;
-            else cap[v] = (int)(unit * (1f + dist[p] / 60f) * (before.contains(p) ? 0.35f : 1f));
+            else cap[v] = land==null ? (int)(unit * (1f + dist[p] / 60f) * (before.contains(p) ? 0.35f : 1f))
+                : land.wallCost(dist[p],before.contains(p));
             if(worth[v] == all) continue;
             if(mine && !(b.block instanceof Wall)) worth[v] = b.block instanceof Turret ? price(b.block) : t.solid() ? 4 * unit : unit / 2;
+            else if(!mine && land!=null)
+                worth[v]=lots[p]+land.value(t,ore,t.overlay().itemDrop==null?1:dear.get(t.overlay().itemDrop,1f));
             else if(SiteClearance.space(t) && t.overlay().itemDrop != null) worth[v] = (int)((t.overlay().itemDrop.hardness > 3 || t.overlay().itemDrop == Items.scrap ? 5 : ore) * dear.get(t.overlay().itemDrop, 1f));
         }
 

@@ -21,7 +21,8 @@ public final class FireBudgetCheck{
             a.y=a.py=39;
             var b=new Neck();
             b.kinds=Mobility.ship.bit;
-            b.water.add(32+27*world.width());
+            // A full sea crossing, not a single tile grazed at the edge.
+            for(int x=6;x<=57;x++) b.water.add(x+27*world.width());
             var wave=new DefenseAssessment.Wave(c,Seq.with(a,b),1);
             wave.kinds.clear();
             wave.kinds.add(UnitTypes.dagger,UnitTypes.risso,UnitTypes.flare);

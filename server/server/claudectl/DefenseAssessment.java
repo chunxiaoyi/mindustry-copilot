@@ -42,6 +42,7 @@ final class DefenseAssessment{
         final Seq<UnitType> kinds=new Seq<>();
         final CoreBuild core;
         final IntMap<float[]> shares=new IntMap<>();
+        private final IntMap<float[][]> lengths=new IntMap<>();
         Wave(CoreBuild core,Seq<Neck> routes,int wave){
             this.core=core;
             this.routes=routes.copy();
@@ -62,11 +63,35 @@ final class DefenseAssessment{
                 Firepower.reaches(t,n.px*tilesize,n.py*tilesize,0) || Firepower.reaches(t,core.x,core.y,0);
         }
 
+        // A gun can use only the time the ship is actually in range. Cap
+        // each approach separately before averaging: a long shared stretch
+        // affords one firing window even when many spawns converge on it.
+        private float naval(Turret.TurretBuild t,int index,UnitType u,BulletType b){
+            float[][] byRoute=lengths.get(t.id);
+            if(byRoute==null) lengths.put(t.id,byRoute=new float[routes.size][]);
+            if(byRoute[index]==null) byRoute[index]=routes.get(index).firingLengths(t);
+            float speed=Math.max(0.05f,u.speed*60f);
+            float full=window(((Turret)t.block).range+b.rangeChange,speed)*speed;
+            float sum=0;
+            for(float distance:byRoute[index]) sum+=Math.min(1f,distance/full);
+            return sum/byRoute[index].length;
+        }
+
+        float against(Turret.TurretBuild t,Neck n,UnitType u,BulletType b){
+            if(!n.takes(u) || !Firepower.targets((Turret)t.block,b,u.flying)) return 0;
+            if(Mobility.of(u)!=Mobility.ship) return reaches(t,n,core,u)?share(t,n,false):0;
+            float available=share(t,n,false);
+            // The route's share already includes exposure. Only cap a faster
+            // ship's own window, never multiply by the same fraction again.
+            return available<=0 ? 0 : Math.min(available,naval(t,routes.indexOf(n,true),u,b));
+        }
+
         float share(Turret.TurretBuild t,Neck n,boolean air){
             int index=n==null ? routes.size+(air?0:1) : routes.indexOf(n,true);
             if(index<0) return 0;
             float[] out=shares.get(t.id);
             if(out==null){
+                lengths.remove(t.id);
                 out=new float[routes.size+2];
                 var b=Firepower.shot(t);
                 for(var u:kinds){
@@ -79,7 +104,8 @@ final class DefenseAssessment{
                             Neck r=routes.get(i);
                             if(!r.takes(u)) continue;
                             located=true;
-                            if(reaches(t,r,core,u)) out[i]=1;
+                            if(Mobility.of(u)==Mobility.ship) out[i]=Math.max(out[i],naval(t,i,u,b));
+                            else if(reaches(t,r,core,u)) out[i]=1;
                         }
                         if(!located) out[routes.size+1]=1;
                     }
@@ -108,13 +134,21 @@ final class DefenseAssessment{
 
     /** What one turret takes off such a unit while it walks through its range. */
     static float bite(Turret t, BulletType b, UnitType u){
+        return bite(t,b,u,false);
+    }
+
+    private static float window(float range,float speed){
+        return Mathf.clamp(range*1.2f/speed,2f,15f);
+    }
+
+    private static float bite(Turret t,BulletType b,UnitType u,boolean measured){
         if(!Firepower.targets(t,b,u.flying)) return 0;
-        float range = t.range + b.rangeChange, seconds = Mathf.clamp(range * 1.2f / Math.max(0.05f, u.speed * 60f), 2f, 15f);
+        float range = t.range + b.rangeChange, seconds = window(range,Math.max(0.05f,u.speed*60f));
         //who shoots further stays outside, only what stands in front of it gets hurt
         if(u.maxRange > range) seconds *= 0.4f;
         //shells land where the target was, and nothing hits what has come too close
         if(b instanceof ArtilleryBulletType) seconds *= Mathf.clamp(0.4f / Math.max(0.05f, u.speed), 0.2f, 1f) * (t.shoot.shots > 1 ? 1f : 0.35f);
-        if(t.minRange > 0) seconds *= 0.8f;
+        if(t.minRange > 0 && !measured) seconds *= 0.8f;
         return AmmoWorth.against(t, b, u) * seconds;
     }
 
@@ -145,10 +179,9 @@ final class DefenseAssessment{
             BulletType b=Firepower.shot(t);
             if(b==null) continue;
             Turret kind=(Turret)t.block;
-            if(!Wave.reaches(t,n,core,u)) continue;
-            float share=budget.share(t,n,false);
+            float share=budget.against(t,n,u,b);
             if(share<=0) continue;
-            float does = bite(kind,b,u);
+            float does = bite(kind,b,u,Mobility.of(u)==Mobility.ship);
             //as long as the wall stands they stand before it, and whatever reaches that far goes on shooting
             if(held>0 && does>0 && Firepower.reaches(t,n.x*tilesize,n.y*tilesize,0))
                 does+=AmmoWorth.against(kind,b,u)*held*(u.maxRange>t.range()?0.4f:1f);

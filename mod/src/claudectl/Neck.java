@@ -5,6 +5,7 @@ import arc.struct.*;
 import arc.util.*;
 import mindustry.world.Tile;
 import mindustry.world.blocks.defense.turrets.ItemTurret.*;
+import mindustry.world.blocks.defense.turrets.Turret.TurretBuild;
 import mindustry.type.*;
 import mindustry.world.blocks.storage.CoreBlock.*;
 
@@ -43,6 +44,9 @@ class Neck{
     IntSeq approach = new IntSeq();
     /** Last navigable tiles all the way to shore, for guns defending a breach behind the first row. */
     IntSeq water = new IntSeq();
+    // water is a union for siting and observation. A ship follows one ordered
+    // track, including its shared tail, never the concatenation of that union.
+    private Seq<IntSeq> tracks = new Seq<>();
 
     /** A bank may be 13 tiles off the path. Compare waterways themselves.
      * A shared bend alone does not make two inlets the same approach. */
@@ -57,7 +61,7 @@ class Neck{
         return false;
     }
 
-    boolean reaches(mindustry.world.blocks.defense.turrets.Turret.TurretBuild gun){
+    boolean reaches(TurretBuild gun){
         if(water.isEmpty()) return false;
         for(int j=0;j<water.size;j++){
             int p=water.get(j);
@@ -67,11 +71,42 @@ class Neck{
     }
 
     void shippingLane(Seq<Tile> way){
+        IntSeq track=new IntSeq(Math.min(way.size,64));
         for(int j = Math.max(0,way.size-64); j < way.size; j++){
             Tile t = way.get(j);
             int cell = t.x + t.y*world.width();
-            if(t.floor().isLiquid && !water.contains(cell)) water.add(cell);
+            if(!t.floor().isLiquid) continue;
+            if(!water.contains(cell)) water.add(cell);
+            if(track.isEmpty() || track.peek()!=cell) track.add(cell);
         }
+        if(!track.isEmpty()) tracks.add(track);
+    }
+
+    /** World distance of the longest uninterrupted firing window per approach.
+     * Each run includes half a tile at each end. Never span islands, blind
+     * spots inside a turret's minimum range or unrelated channel fragments. */
+    float[] firingLengths(TurretBuild gun){
+        float[] lengths=new float[Math.max(1,tracks.size)];
+        int w=world.width();
+        for(int i=0;i<lengths.length;i++){
+            IntSeq path=tracks.isEmpty()?water:tracks.get(i);
+            float run=0;
+            int px=0,py=0;
+            for(int j=0;j<path.size;j++){
+                int cell=path.get(j),x=cell%w,y=cell/w;
+                if(!Firepower.reaches(gun,x*tilesize,y*tilesize,0)){
+                    run=0;
+                    continue;
+                }
+                int dx=x-px,dy=y-py;
+                if(run==0 || Math.abs(dx)>1 || Math.abs(dy)>1) run=tilesize;
+                else if(dx!=0 || dy!=0) run+=tilesize*(dx!=0 && dy!=0 ? (float)Math.sqrt(2) : 1f);
+                lengths[i]=Math.max(lengths[i],run);
+                px=x;
+                py=y;
+            }
+        }
+        return lengths;
     }
     /** out of how many places they come together here */
     int crowd = 1;
@@ -206,25 +241,28 @@ class Neck{
 
     /** The line was broken there: the next narrow place further in, or the core itself when there is none. */
     static void back(Neck from){
-        limit = Math.min(limit, from.steps - 10);
-        map = null;
+        limit = Math.min(limit, Math.max(16,from.steps - 10));
+        resurvey();
     }
+
+    // Retain the old frontier and the chosen limit on a same-map replan.
+    static void resurvey(){ at=-1e9; }
 
     /** Strong enough again to stand further out. */
     static boolean forward(){
         if(limit >= most) return false;
         limit = most;
-        map = null;
+        resurvey();
         return true;
     }
 
     /** Further out than usual, for ore that is worth it; the line itself is only moved when the wall there is worth what it takes in. */
     static boolean out(Item what){
         //when the whole way was open to it from the start only the price of that ore is left to change
-        if(limit < 190) limit = most = Math.min(190, Math.max(limit, farthest) + 35);
+        if(limit < most) limit=most;
         else if(Seal.dear.get(what, 1f) >= 12f) return false;
         Seal.dear.put(what, Math.min(12f, 2f * Seal.dear.get(what, 2f)));
-        map = null;
+        resurvey();
         return true;
     }
 
@@ -248,6 +286,7 @@ class Neck{
         if(busy && map == world.tiles) return found;
         boolean same = map == world.tiles && core == c.pos();
         if(!same){
+            Auto.board.territory.reset();
             found.clear();
             beyond = null;
             if(wide) limit = most = Seal.far(c, farthest);
@@ -268,6 +307,7 @@ class Neck{
         }
         found.clear();
         found.addAll(l);
+        if(same && Auto.board.managed) Auto.board.territory.boundary(beyond,Seal.beyond);
         beyond = Seal.beyond;
         //the game thinks about the ways of legs and ships only once somebody asks
         if(Seal.pending) at -= 60 * 50;
@@ -279,6 +319,7 @@ class Neck{
                 o.kinds = n.kinds;
                 o.approach = n.approach;
                 o.water = n.water;
+                o.tracks = n.tracks;
                 //the line itself has moved: a wall and guns for the place where it was are of no use any more
                 if((o.kinds & 1) == 0 || !Seal.lies(o.x, o.y)){
                     o.x = n.x;

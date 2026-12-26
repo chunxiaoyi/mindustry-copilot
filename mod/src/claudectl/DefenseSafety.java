@@ -36,6 +36,7 @@ final class DefenseSafety{
     /** Grid already checked the common restrictions when it was made. */
     static boolean restricted(Use use,int x,int y){
         if(use==Use.supply || use==Use.transit) return false;
+        if(use==Use.industry && Auto.board.managed && Auto.board.territory.waiting(x,y)) return true;
         if(use!=Use.pump && SeaLanes.exposed(x,y) && (use!=Use.relay || !behindBattery(x,y))) return true;
         if(Shelled.sore(x,y) || Shelled.raided(x,y)) return true;
         refresh();
