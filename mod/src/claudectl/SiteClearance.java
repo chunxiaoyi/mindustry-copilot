@@ -72,6 +72,19 @@ final class SiteClearance{
         return state.tick<=requested && priority.contains(b,true);
     }
 
+    /** Do not let a fresh search discard a site while the crew is
+     * still en route. Release it on timeout or a change of ownership. */
+    boolean pending(){
+        if(state.tick>requested) return false;
+        for(Building b:priority){
+            Building here=world.build(b.tile.x,b.tile.y);
+            if(here==b && b.team==Team.derelict) return true;
+            if(here instanceof ConstructBlock.ConstructBuild c && c.activeDeconstruct &&
+                c.prevBuild!=null && c.prevBuild.contains(b,true)) return true;
+        }
+        return false;
+    }
+
     /** No fragment of a rejected footprint may become a demolition order. */
     boolean request(Seq<BuildPlan> plans,CoreBuild core){
         Seq<Building> found=new Seq<>();

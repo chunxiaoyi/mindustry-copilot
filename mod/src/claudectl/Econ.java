@@ -511,6 +511,10 @@ public class Econ extends Algo{
         if(stage == 0){
             if(state.tick < rest || !books.look(end)) return;
             if(installed!=null && installed.finish(books,core,board)) installed=null;
+            if(board.managed && board.clearance.pending()){
+                rest=state.tick+60;
+                return;
+            }
             //the first minute the machines were hardly watched
             if(books.machs.size > 0 && !books.machs.values().toArray().contains(m -> m.n >= EconBooks.enough) || flow == null || state.tick < 60 * 30) return;
             //with a factory running, the first minute tells who takes what out of the core again

@@ -174,6 +174,7 @@ public final class DepotCheck{
         expect(area.request(plan,core) && area.needed(wall) && area.needed(belt) &&
             !area.needed(world.build(34,40)),"whole route reserved first");
         for(Building b:Seq.with(belt,wall)){
+            expect(area.pending(),"wait for all planned demolition");
             expect(Plan.clearRuin(b),"salvage permission");
             for(int i=0;i<600 && u.plans.size>0;i++){
                 Plan.guard(u);
@@ -182,7 +183,7 @@ public final class DepotCheck{
             }
             expect(!b.isValid(),"actually removed");
         }
-        expect(!area.request(plan,core),"site is ready");
+        expect(!area.pending() && !area.request(plan,core),"site is ready");
         for(BuildPlan p:plan) expect(Build.validPlace(p.block,us,p.x,p.y,p.rotation),"clear footprint");
         expect(Plan.clearRuin(world.build(34,40)),"start last debris");
         world.tile(34,40).setBlock(Blocks.conveyor,us,0);
