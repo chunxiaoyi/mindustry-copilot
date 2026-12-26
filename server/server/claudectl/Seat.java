@@ -46,8 +46,9 @@ public class Seat{
         if(!headless || !net.server() || !state.isGame()) return;
         if(player != null && player.con != null && player.con.kicked && wanted){
             wanted = false;
+            Bench.lostSeat(1);
             Auto.set(null, false);
-            Log.warn("[claude-control] an admin sent me away, the algorithms are off. Back: claude back");
+            Log.warn("[claude-control] Copilot disconnected, algorithms off. See the server kick reason.");
         }
         if(!wanted){
             leave();
@@ -62,17 +63,34 @@ public class Seat{
 
     static Player create(int number){
         Player p = Player.create();
-        //the game allows two deliveries a second by the clock on the wall; a bench that plays faster than that keeps to the pause of the rules in game time
-        if(Boolean.getBoolean("claudectl.fast")) p.itemDepositRate = new Ratekeeper(){
-            @Override
-            public boolean allow(long spacing, int cap){
-                return true;
-            }
-        };
         p.name = "mindustry_copilot" + (number == 1 ? "" : "_" + number);
         p.color.set(Color.valueOf(number == 1 ? "d97757" : "61c5f5"));
         p.locale = "zh_CN";
         return p;
+    }
+
+    /** A local, in-process pilot cannot flood the server over the network.
+     * Do not charge accelerated placement to a real-time network quota. */
+    static final class LocalActions extends Ratekeeper{
+        @Override public boolean allow(long spacing,int cap){ return true; }
+    }
+
+    /** Keep the gameplay cooldown for item deliveries in simulated milliseconds. */
+    static final class SimulationRate extends Ratekeeper{
+        private long previous=-1;
+        @Override public boolean allow(long spacing,int cap){
+            long now=(long)(state.tick*1000.0/60.0);
+            if(previous<0 || now<previous || now-lastTime>spacing){
+                occurences=0;
+                lastTime=now;
+            }
+            previous=now;
+            return ++occurences<=cap;
+        }
+        @Override public void reset(){
+            super.reset();
+            previous=-1;
+        }
     }
 
     static void sit(){
@@ -93,6 +111,10 @@ public class Seat{
         p.reset();
         p.team(number == 1 ? netServer.assignTeam(p) : player.team());
         p.add();
+        if(Bench.on && (Booth.on || Boolean.getBoolean("claudectl.fast"))){
+            p.getInfo().rate=new LocalActions();
+            p.itemDepositRate=new SimulationRate();
+        }
     }
 
     static void leave(){

@@ -390,10 +390,22 @@ public class Bench{
 
     static void tick(){
         if(now == null || over) return;
+        if(!Seat.wanted || !Seat.seated() || player.con==null || player.con.kicked){
+            lostSeat(1);
+            return;
+        }
         if(!net.client()) Booth.leak(Leaks.tick());
         spent += ServerSide.cost;
         frameCount++;
         frames[Math.min(1000, (int)(ServerSide.cost / 50_000))]++;
+    }
+
+    static void lostSeat(int number){
+        if(now==null || over) return;
+        String why="invalid match: Copilot "+number+" disconnected at wave "+state.wave+", tick "+(long)state.tick;
+        errors++;
+        end("error",why);
+        halt(why);
     }
 
     /** tiles the builder has flown, a match where it stays on the core is no match */
@@ -546,6 +558,11 @@ public class Bench{
 
     private static void end(String how, String why){
         if(over) return;
+        if((how.equals("win") || how.equals("loss") || how.equals("time")) &&
+            (!Seat.wanted || !Seat.seated() || player.con==null || player.con.kicked)){
+            lostSeat(1);
+            return;
+        }
         over = true;
         memory = Math.max(memory, rss());
         Entry e = now;
@@ -589,6 +606,10 @@ public class Bench{
         put(o, "minutes", Math.round(minutes * 10) / 10f);
         put(o, "wave", wave);
         if(lived){
+            put(o,"pilotConnected",Seat.seated() && player.con!=null && !player.con.kicked && Seat.wanted);
+            put(o,"pilotFlown",Math.round(flown));
+            put(o,"simulationClock",player!=null && player.itemDepositRate instanceof Seat.SimulationRate);
+            put(o,"localActions",player!=null && player.getInfo().rate instanceof Seat.LocalActions);
             put(o, "copilots", Swarm.initial);
             put(o, "swarmAuto", Swarm.automatic);
             put(o, "swarmPeak", Swarm.peak);

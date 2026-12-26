@@ -231,6 +231,7 @@ final class Swarm{
             Helper w = workers.get(i);
             //An admin kick must not be undone by normal respawn. Keep the lower numbered seats.
             if(!w.pilot.isAdded() || w.pilot.con.kicked || w.pilot.team() != player.team()){
+                if(w.pilot.con.kicked) Bench.lostSeat(w.number);
                 session = w.number - 1;
                 automatic = false;
                 changed = true;
