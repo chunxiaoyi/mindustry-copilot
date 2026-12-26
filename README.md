@@ -20,6 +20,7 @@ tools/check.sh                      # 无窗口核对，约 1 分钟
 
 | 想知道 | 看 |
 |---|---|
+| 项目主文档、系统分工与代码入口 | [架构总览](docs/design/architecture.md) |
 | 整体情况、接手开发 | [docs/GPT-Handoff.md](docs/GPT-Handoff.md) |
 | 规划和执行的接口（提议） | [docs/planner-interface.md](docs/planner-interface.md) |
 | 写一个新算法 | [docs/design/algorithm-interface.md](docs/design/algorithm-interface.md) |
