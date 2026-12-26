@@ -535,6 +535,13 @@ class GunRow{
                             u-=16f;
                         }
                         if(screen.thin(row,facing >= 0 ? 1 : -1)) u -= 4f;
+                        // A bend can put navigable water behind a one-sided
+                        // row as well. Prefer a bank with room for its belt screen.
+                        if(row.side!=0 && (front.approach.kinds&Mobility.ship.bit)!=0){
+                            for(int a=0;a<n;a+=2) if(row.openWater(a,false) &&
+                                (screen.cell(row.tx(a,-row.side),row.ty(a,-row.side))==0 ||
+                                 screen.cell(row.tx(a,-2*row.side),row.ty(a,-2*row.side))==0)) u-=4f;
+                        }
                         // A route approaching from inland should reach the
                         // inlet without having to go around the entire row.
                         float skew=(cx-core.tile.x)*dx+(cy-core.tile.y)*dy;
@@ -903,6 +910,37 @@ class GunRow{
         return neck!=null && (neck.kinds&1)==0 && (!neck.approach.isEmpty() || !neck.water.isEmpty());
     }
 
+    /** A second firing direction may be absent from today's shortest path.
+     * Check the unoccupied side of the lane and its far end independently.
+     * Neither an isolated pond nor a channel behind an existing screen counts. */
+    private boolean openWater(int a,boolean end){
+        for(int r=1;r<=9;r++){
+            int x=tx(end?a+r:a,end?0:-side*r),y=ty(end?a+r:a,end?0:-side*r);
+            Tile t=world.tile(x,y);
+            if(t==null || t.solid() && t.build==null) return false;
+            if(t.team()==player.team() && (t.block() instanceof mindustry.world.blocks.defense.Wall ||
+                t.block() instanceof Turret)) return false;
+            if(t.floor().isDeep() && SeaLanes.connected(x,y)) return true;
+        }
+        return false;
+    }
+
+    /** Same 2x2 layout for the first order and later repairs. No overlap
+     * with the entrance, weapon pitches or the last reserved lane tile. */
+    @Nullable BuildPlan feedWall(Block large,Seq<BuildPlan> plans){
+        if(side==0 || size<2 || length<2 || large.size!=2) return null;
+        for(int pair=0;pair<=(length+1)/2;pair++){
+            int a=Math.min(length,2*pair);
+            boolean end=a==length;
+            if(end ? !openWater(length-1,true) : !openWater(a,false) && (a+1>=length || !openWater(a+1,false))) continue;
+            int x=Math.min(tx(a,end?0:-side),tx(a+1,end?-side:-2*side));
+            int y=Math.min(ty(a,end?0:-side),ty(a+1,end?-side:-2*side));
+            if(WallContinuity.clear(large,x,y) && Plan.survey(large,x,y,0,plans)==null)
+                return new BuildPlan(x,y,0,large);
+        }
+        return null;
+    }
+
     // The same footprint must constrain the thin screen, large walls, bends and
     // end caps. A 2x2 may overhang its original wall tile on *either* side.
     private Seq<BuildPlan> screen(CoreBuild core,Seq<BuildPlan> reserved){
@@ -927,6 +965,14 @@ class GunRow{
                     plans.add(new BuildPlan(x,y,0,scan.wall));
             }
             thicken(plans,start,a<0 ? (d+2)%4 : d,core);
+        }
+        if(side!=0 && (neck.kinds&Mobility.ship.bit)!=0){
+            Block large=WallContinuity.largeWall(core);
+            while(Plan.pays(large,plans.size-reserved.size+1)){
+                BuildPlan next=feedWall(large,plans);
+                if(next==null) break;
+                plans.add(next);
+            }
         }
         if(reserved.any()) plans.removeRange(0,reserved.size-1);
         return plans;

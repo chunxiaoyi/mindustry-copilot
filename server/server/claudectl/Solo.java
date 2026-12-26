@@ -132,7 +132,6 @@ public class Solo extends Algo{
         storage.reset();
         drillUpgrade.reset();
         main.resetIdle();
-        fuel=new OilSteam();
         industry.builders.stop();
         units.reset();
         industry = new LocalIndustry();
@@ -289,6 +288,7 @@ public class Solo extends Algo{
         if(director.dispatch(this,support,core)) return;
         if(board.managed && lode && !Boolean.getBoolean("claudectl.nopush") &&
             board.canExpand() && state.tick>=pushAt) push(core);
+        if(board.managed && board.canExpand() && (industry.power(core) || industry.miners(core))) return;
         if(hand && main.prepare(core,false)) return;
         if(board.canExpand() && industry.expand(core)) return;
         if(drillUpgrade.begin(core)) return;
@@ -868,7 +868,6 @@ public class Solo extends Algo{
     boolean starter(CoreBuild core,Item product){
         return industry.starter(core,product);
     }
-    private OilSteam fuel = new OilSteam();
     private boolean workers(CoreBuild core){
         if(!(Blocks.airFactory instanceof UnitFactory f) || Plan.available(f) != null || UnitTypes.mono.isBanned() || !UnitTypes.mono.unlockedNowHost()) return false;
         UnitFactory.UnitFactoryBuild there = null;
@@ -935,7 +934,7 @@ public class Solo extends Algo{
             return order("carriers", "handed factory for small carriers, its power from " + gens + " generators on coal@" + pit.x + "," + pit.y);
         }
         if(misses.get("carriers",0)==0){
-            Seq<BuildPlan> oil=fuel.hangar(core);
+            Seq<BuildPlan> oil=LocalIndustry.poweredHangar(core);
             if(oil!=null){
                 if(ask){
                     hangar=new Hangar();
@@ -945,7 +944,7 @@ public class Solo extends Algo{
                     return false;
                 }
                 Cmd.handed=oil;
-                return order("carriers",oil.size<=2?"handed hangar on spare steam power":"handed oil to coal steam module and hangar");
+                return order("carriers","handed hangar on spare steam power");
             }
         }
         if(!(Blocks.solarPanel instanceof mindustry.world.blocks.power.SolarGenerator sun) || Plan.available(sun) != null) return false;

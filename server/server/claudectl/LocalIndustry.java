@@ -51,23 +51,25 @@ final class LocalIndustry{
     }
 
     private Schematic station, air;
-    private boolean read, searched;
+    private boolean read;
+    private final OilSteam oil=new OilSteam();
+    private BuildPlan oilPlant;
+    private double oilAt, minerAt;
     private double next, supplyAt;
     private BuildPlan generator, factory, second, third;
     final BuilderLine builders=new BuilderLine();
     private final Seq<BuildPlan> cables = new Seq<>();
-    private boolean established;
+    private boolean blueprintOnly;
     private final arc.struct.ObjectSet<Item> started=new arc.struct.ObjectSet<>();
 
     /** The first small workshop may bootstrap a product. Losing a building
      * or spending a stockpile never sends a developed base back to opening. */
     boolean starter(CoreBuild core,@arc.util.Nullable Item product){
-        if(established) return false;
+        if(blueprintOnly) return false;
         var base=core.team.data();
-        if((base.countType(UnitTypes.mono)>=3 && base.buildings.contains(b->b.block instanceof mindustry.world.blocks.production.GenericCrafter))
-            || (state.wave>=3 && core.items.get(Items.titanium)>=200 && core.items.get(Items.silicon)>=200)
+        if(Development.inspect(core).blueprints()
             || base.buildings.contains(b->b.block==Blocks.multiPress || b.block==Blocks.siliconCrucible || b.block==Blocks.multiplicativeReconstructor)){
-            established=true;
+            blueprintOnly=true;
             return false;
         }
         if(product==null) return true;
@@ -330,7 +332,7 @@ final class LocalIndustry{
     }
 
     void supply(CoreBuild core){
-        if(generator == null || state.tick < supplyAt) return;
+        if(generator==null && oilPlant==null && cables.isEmpty() || state.tick < supplyAt) return;
         supplyAt = state.tick + 180;
         finishLinks(core);
         if(stationGrid!=null && stationGrid.join(ours(generator,core))) stationGrid=null;
@@ -358,44 +360,172 @@ final class LocalIndustry{
         return guns.count(g->g.hasAmmo() && g.enabled)>=8;
     }
 
+    /** The cold-start decision belongs to production. It also runs when
+     * the team has no legal aircraft or no reason to commission one. */
+    boolean power(CoreBuild core){
+        if(state.tick<oilAt || !Pilot.queueEmpty() || !state.rules.schematicsAllowed ||
+            Auto.board.planned(Blocks.steamGenerator) || Auto.board.clearance.pending()) return false;
+        oilAt=state.tick+600;
+        if(oilPlant!=null && ours(oilPlant,core)!=null) return false;
+        if(!Development.inspect(core).wantsStart()) return false;
+        var plans=oil.station(core);
+        if(plans==null || !order(core,plans,"oil power",false)) return false;
+        oilPlant=plans.find(p->p.block==Blocks.steamGenerator);
+        return true;
+    }
+
+    static boolean factory(int gx,int gy,Seq<BuildPlan> l,CoreBuild c){
+        // Try both flush alignments on all free sides of the turbine.
+        for(int d=0;d<4;d++) for(int k=0;k<2;k++){
+            int dx=Geometry.d4x(d),dy=Geometry.d4y(d);
+            int x=gx+(dx==0?k:dx<0?-2:3),y=gy+(dy==0?k:dy<0?-2:3);
+            var f=new BuildPlan(x,y,d,Blocks.airFactory,UnitTypes.mono);
+            if(c.within(x*tilesize,y*tilesize,7*tilesize) || !OilSteam.fits(f,l) ||
+                Plan.whyNot(Blocks.copperWall,x+dx*2,y+dy*2,0,l)!=null) continue;
+            l.add(f);
+            if(Gives.meets(l,true)==null) return true;
+            l.pop();
+        }
+        // If the reservoir is cramped, span a short gap with a single node.
+        if(Plan.available(Blocks.powerNode)!=null) return false;
+        for(int d=0;d<4;d++) for(int k=0;k<2;k++){
+            int dx=Geometry.d4x(d),dy=Geometry.d4y(d);
+            int a=gx+(dx==0?k:dx<0?-1:2), b=gy+(dy==0?k:dy<0?-1:2);
+            var pole=new BuildPlan(a,b,0,Blocks.powerNode);
+            if(!OilSteam.fits(pole,l)) continue;
+            for(int r=3;r<=5;r++) for(int u=-r;u<=r;u++) for(int v=-r;v<=r;v++){
+                if(Math.max(Math.abs(u),Math.abs(v))!=r || u*u+v*v>25) continue;
+                int x=a+u,y=b+v;
+                if(c.within(x*tilesize,y*tilesize,7*tilesize)) continue;
+                var f=new BuildPlan(x,y,0,Blocks.airFactory,UnitTypes.mono);
+                if(!OilSteam.fits(f,l)) continue;
+                for(int dir=0;dir<4;dir++){
+                    int ox=x+2*Geometry.d4x(dir), oy=y+2*Geometry.d4y(dir);
+                    if(ox==a && oy==b || Plan.whyNot(Blocks.copperWall,ox,oy,0,l)!=null) continue;
+                    pole.config=new Point2[]{new Point2(u,v)};
+                    f.rotation=dir;
+                    l.add(f,pole);
+                    if(Gives.meets(l,true)==null) return true;
+                    l.pop();
+                    l.pop();
+                    break;
+                }
+            }
+        }
+        return false;
+    }
+
+    static Seq<BuildPlan> poweredHangar(CoreBuild c){
+        // A running team-owned grid with a usable outlet comes before a second station.
+        for(Building b:c.team.data().buildings){
+            if(b.block!=Blocks.steamGenerator || !Deed.holds(b) || !b.within(c,36*tilesize) ||
+                Power.spare(b)<Blocks.airFactory.consPower.usage*1.5f) continue;
+            Seq<BuildPlan> reuse=new Seq<>();
+            if(factory(b.tile.x,b.tile.y,reuse,c)) return reuse;
+        }
+        return null;
+    }
+
+    /** Only commission the first stage of an aligned aircraft design.
+     * Its payload goes into free space until engineering needs the next stage. */
+    boolean miners(CoreBuild core){
+        if(state.tick<minerAt || !state.rules.schematicsAllowed || !Pilot.queueEmpty() ||
+            Auto.board.planned(Blocks.airFactory) || Auto.board.clearance.pending()) return false;
+        minerAt=state.tick+600;
+        var dev=Development.inspect(core);
+        if(!dev.defended() || dev.miners()>=3 || dev.factory() || dev.spare()<Blocks.airFactory.consPower.usage*1.5f ||
+            UnitTypes.mono.isBanned() || !UnitTypes.mono.unlockedNowHost() ||
+            !mindustry.entities.Units.canCreate(core.team,UnitTypes.mono) || Plan.available(Blocks.airFactory)!=null) return false;
+        if(!read) load();
+        if(air==null) return false;
+        var plans=poweredHangar(core);
+        if(plans==null) return false;
+        var site=plans.find(p->p.block==Blocks.airFactory);
+        var layout=air;
+        for(int r=0;r<4;r++){
+            if(r>0) layout=Schematics.rotate(layout,1);
+            var a=layout.tiles.find(t->t.block==Blocks.airFactory && t.rotation==site.rotation);
+            if(a==null) continue;
+            var to=layout.tiles.find(t->t.block==Blocks.additiveReconstructor);
+            if(!leads(site,new BuildPlan(site.x+to.x-a.x,site.y+to.y-a.y,to.rotation,to.block))) continue;
+            plans.set(plans.indexOf(site,true),new BuildPlan(site.x,site.y,a.rotation,a.block,UnitTypes.mono));
+            var need=Plan.cost(plans);
+            need.add(BuilderLine.recipe(core.team)[0]);
+            for(var k:need.toSeq()) if(Book.forProduction(k.item)<k.amount) return false;
+            return order(core,plans,"miner stage",false);
+        }
+        return false;
+    }
+
     boolean expand(CoreBuild core){
         if(Auto.board.planned(Blocks.airFactory) || Auto.board.planned(Blocks.steamGenerator)) return false;
         if(state.tick < next || factory != null) return false;
         next = state.tick + 1200;
         if(!read) load();
-        if(station == null || air == null || !state.rules.schematicsAllowed || buildersBanned() || !covered() ||
-            core.team.data().countType(UnitTypes.mono) < 3 || core.items.get(Items.copper) < 2400 ||
-            core.items.get(Items.lead) < 1800 ||
-            core.items.get(Items.thorium) < 900 || core.items.get(Items.titanium) < 800) return false;
+        if(!state.rules.schematicsAllowed || !covered()) return false;
+        var dev=Development.inspect(core);
         Seq<BuildPlan> l;
+        // A commissioned, owned grid can skip the station entirely. Power
+        // measured on an unrelated network cannot run the proposed machines.
+        Building source=ours(generator,core);
+        if(source==null && generator!=null){
+            if(!Pilot.queueEmpty()) return false;
+            generator=null;
+        }
+        if(source==null && dev.spare()>=14){
+            source=core.team.data().buildings.find(b->b.block instanceof mindustry.world.blocks.power.PowerGenerator &&
+                b.enabled && Deed.holds(b) && b.within(core,60*tilesize) && Power.spare(b)>=14);
+            if(source!=null) generator=new BuildPlan(source.tileX(),source.tileY(),source.rotation,source.block);
+        }
         if(generator == null){
-            if(searched || core.items.get(Items.graphite) < 850 || core.items.get(Items.metaglass) < 900 ||
-                core.items.get(Items.silicon) < 1800) return false;
-            searched = true;
+            if(station==null || !dev.defended() || !dev.reserves() ||
+                core.items.get(Items.graphite)<850 || core.items.get(Items.metaglass)<900 || core.items.get(Items.silicon)<1800 ||
+                dev.spare()>=14 && dev.builders()>0 && dev.plants()==dev.productive()) return false;
             l = steam(core);
+            // With the starter already covering today's load, fund the next
+            // line and its first payload before buying another station for it.
+            if(l!=null && dev.spare()>=2 && ours(oilPlant,core)!=null && dev.plants()==dev.productive()){
+                if(air==null || dev.builders()>0 || buildersBanned()) return false;
+                var total=Plan.cost(l);
+                for(var t:air.tiles) if(t.block==Blocks.airFactory || t.block==Blocks.additiveReconstructor ||
+                    t.block==Blocks.multiplicativeReconstructor)
+                    total.add(Plan.cost(Seq.with(new BuildPlan(0,0,t.rotation,t.block))));
+                if(!builders.affordable(core,total)) return false;
+            }
         }else{
-            Building source = ours(generator,core);
+            if(air==null || buildersBanned() || dev.builders()>0) return false;
             if(Power.spare(source)<14) return false;
             l = builders(core,source);
         }
         String step = generator == null ? "steam" : "builders";
         if(l == null){
             Auto.log("solo",step,"no safe site");
-            // Daylight or a new grid may make the next cold start possible.
-            if(generator==null) searched=false;
             next = state.tick + 7200;
             return false;
         }
-        if(generator!=null){
+        if(!order(core,l,step,generator!=null)) return false;
+        if(generator == null) generator = l.find(p -> p.block == Blocks.steamGenerator);
+        else{
+            builders.ordered(core);
+            factory = l.find(p -> p.block == Blocks.airFactory);
+            second = l.find(p -> p.block == Blocks.additiveReconstructor);
+            third = l.find(p -> p.block == Blocks.multiplicativeReconstructor);
+            Auto.board.discharge=exit(third);
+        }
+        return true;
+    }
+
+    private boolean order(CoreBuild core,Seq<BuildPlan> l,String step,boolean commission){
+        if(commission){
             if(!builders.affordable(core,Plan.cost(l))) return false;
-        }else for(ItemStack price : Plan.cost(l).toSeq()) if(core.items.get(price.item) < price.amount * 1.3f) return false;
+        }else for(ItemStack price : Plan.cost(l).toSeq()) if(Book.free(price.item)<price.amount) return false;
         if(!Pilot.queueEmpty() || Gives.meets(l,true) != null) return false;
         if(Auto.board.managed){
             var area=Auto.board.clearance;
             Seq<Building> ruins=new Seq<>();
             if(area.inspect(clearanceFootprint(l),ruins)!=null || area.schedule(l,ruins)){
-                if(generator==null) searched=false;
                 next=state.tick+300;
+                oilAt=next;
                 return false;
             }
         }
@@ -406,14 +536,6 @@ final class LocalIndustry{
         }
         Auto.log("solo",step,"ordered local design, "+l.size+" structures");
         for(BuildPlan p : l) if(p.block instanceof mindustry.world.blocks.power.PowerNode && p.config instanceof Point2[]) cables.add(p);
-        if(generator == null) generator = l.find(p -> p.block == Blocks.steamGenerator);
-        else{
-            builders.ordered(core);
-            factory = l.find(p -> p.block == Blocks.airFactory);
-            second = l.find(p -> p.block == Blocks.additiveReconstructor);
-            third = l.find(p -> p.block == Blocks.multiplicativeReconstructor);
-            Auto.board.discharge=exit(third);
-        }
         return true;
     }
 

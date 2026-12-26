@@ -60,11 +60,13 @@ public class OilSupplyCheck{
         load(args[0]);
         var base=us.core();
         var solo=new Solo();
-        expect(solo.hangar(base)!=null,"a first hangar can bootstrap on oil");
+        expect(new OilSteam().station(base)!=null,"first station independent of aircraft");
+        base.items.set(Items.graphite,250);
+        base.items.set(Items.lead,250);
         state.wave=5;
         base.items.set(Items.titanium,250);
         base.items.set(Items.silicon,250);
-        expect(!solo.starter(base,null) && new OilSteam().hangar(base)!=null,"fuel still affordable after opening");
+        expect(!solo.starter(base,null) && new OilSteam().station(base)!=null,"fuel still affordable after opening");
         expect(solo.hangar(base)==null,"no loose factory on a fuel blueprint after opening");
         base.items.set(Items.titanium,0);
         expect(solo.hangar(base)==null,"losing stock cannot reopen loose construction");
@@ -76,7 +78,7 @@ public class OilSupplyCheck{
             if(mode.equals("queued")){
                 var order=new BuildPlan(source.x+1,source.y,0,Blocks.liquidRouter);
                 Seat.player.unit().plans.add(order);
-                var alternate=new OilSteam().hangar(core);
+                var alternate=new OilSteam().station(core);
                 expect(alternate!=null && !alternate.contains(p->p.block.hasLiquids && OilSteam.touches(p,order)),
                     "neighbouring liquid order");
                 continue;
@@ -84,12 +86,15 @@ public class OilSupplyCheck{
             if(!shore) for(Tile t:world.tiles)
                 if(t.floor().liquidDrop==Liquids.water && t.build==null && t.within(core,52*tilesize))
                     t.setFloor(Blocks.stone.asFloor());
-            var plans=new OilSteam().hangar(core);
+            var plans=new OilSteam().station(core);
             expect(plans!=null,"no fuel blueprint");
             expect(plans.contains(p->p.block==Blocks.waterExtractor)!=shore,"source");
             int pipes=plans.count(p->p.block==Blocks.conduit);
             if(shore) source=plans.find(p->p.block==Blocks.mechanicalPump && p.tile().floor().liquidDrop==Liquids.water);
             if(shore) expect(pipes>0 && pipes<=10 && plans.count(p->p.block==Blocks.mechanicalPump)==2,"short intake");
+            expect(!plans.contains(p->p.block==Blocks.airFactory),"standalone supply");
+            var turbine=plans.find(p->p.block==Blocks.steamGenerator);
+            expect(LocalIndustry.factory(turbine.x,turbine.y,plans,core),"a later grid consumer fits");
             for(BuildPlan p:plans) world.tile(p.x,p.y).setBlock(p.block,us,p.rotation);
             for(BuildPlan p:plans) if(p.config!=null) world.build(p.x,p.y).configured(Seat.player.unit(),p.config);
             Building gen=plans.find(p->p.block==Blocks.steamGenerator).tile().build;

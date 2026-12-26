@@ -19,7 +19,7 @@ import static mindustry.Vars.*;
 final class WallContinuity{
     private final Block wall;
     private final Seq<BuildPlan> plans=new Seq<>();
-    private record Piece(BuildPlan plan,Building gun,int dir,boolean urgent){}
+    private record Piece(BuildPlan plan,Building gun,int dir,boolean urgent,GunRow feeder){}
     private Piece best;
     private int score;
 
@@ -63,10 +63,16 @@ final class WallContinuity{
                 Plan.available(wall)!=null || !Plan.pays(wall,selected.size)) return new Seq<>();
             var pass=new WallContinuity(wall);
             for(Piece p:selected){
-                if(!p.gun.isValid() || p.gun.team!=core.team || (directions(p.gun)&(1<<p.dir))==0) return new Seq<>();
+                if(!p.gun.isValid() || p.gun.team!=core.team) return new Seq<>();
                 pass.best=null;
                 pass.score=0;
-                pass.face(p.gun,p.dir);
+                if(p.feeder!=null){
+                    if(GunRow.of(p.gun)!=p.feeder) return new Seq<>();
+                    pass.flank(p.gun,p.feeder);
+                }else{
+                    if((directions(p.gun)&(1<<p.dir))==0) return new Seq<>();
+                    pass.face(p.gun,p.dir);
+                }
                 Piece fresh=pass.best;
                 if(fresh==null || fresh.plan.x!=p.plan.x || fresh.plan.y!=p.plan.y ||
                     fresh.urgent!=p.urgent) return new Seq<>();
@@ -80,7 +86,7 @@ final class WallContinuity{
             if(GunRow.mine(()->Auto.board.clearance.defer(pass.plans))) return new Seq<>();
             Seq<BuildPlan> approved=new Seq<>();
             for(BuildPlan p:pass.plans){
-                if(!pass.clear(p.x,p.y) || !GunRow.cap(wall,p.x,p.y,approved,true)) break;
+                if(!clear(wall,p.x,p.y) || !GunRow.cap(wall,p.x,p.y,approved,true)) break;
                 approved.add(p);
             }
             return approved;
@@ -104,6 +110,10 @@ final class WallContinuity{
             pass.best=null;
             pass.score=0;
             for(Building b:core.team.data().buildings){
+                if(b instanceof ItemTurret.ItemTurretBuild && Deed.holds(b)){
+                    GunRow row=GunRow.of(b);
+                    if(row!=null) pass.flank(b,row);
+                }
                 int mask=directions(b);
                 if(mask==0) continue;
                 for(int d=0;d<4;d++) if((mask&(1<<d))!=0) pass.face(b,d);
@@ -117,6 +127,16 @@ final class WallContinuity{
             if(offer.wrecks.any()) break;
         }
         return offer.selected.isEmpty() ? null : offer;
+    }
+
+    /** A shared belt in the open needs cover even when no wall at all
+     * exists on that face. Direct breaches in front of a gun still win. */
+    private void flank(Building gun,GunRow row){
+        if(score>=170 || row.item==null || !gun.enabled || !Deed.holds(gun)) return;
+        BuildPlan p=row.feedWall(wall,plans);
+        if(p==null) return;
+        best=new Piece(p,gun,-1,true,row);
+        score=170;
     }
 
     private static int directions(Building b){
@@ -194,8 +214,8 @@ final class WallContinuity{
             }
             if(value==0) continue;
             value+=8*Integer.bitCount(links)-Math.max(0,r);
-            if(value<=score || !clear(x,y) || !GunRow.cap(wall,x,y,plans,false)) continue;
-            best=new Piece(new BuildPlan(x,y,0,wall),gun,dir,breach);
+            if(value<=score || !clear(wall,x,y) || !GunRow.cap(wall,x,y,plans,false)) continue;
+            best=new Piece(new BuildPlan(x,y,0,wall),gun,dir,breach,null);
             score=value;
         }
     }
@@ -233,7 +253,7 @@ final class WallContinuity{
             small==Blocks.titaniumWall ? Blocks.titaniumWallLarge : Blocks.copperWallLarge;
     }
 
-    private boolean clear(int x,int y){
+    static boolean clear(Block wall,int x,int y){
         for(int i=x;i<=x+1;i++) for(int j=y;j<=y+1;j++){
             Tile t=world.tile(i,j);
             if(!SiteClearance.space(t) || t.floor().isDeep() || AuraSite.rich(t)

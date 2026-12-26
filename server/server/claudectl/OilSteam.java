@@ -15,7 +15,7 @@ import mindustry.world.meta.*;
 
 import static mindustry.Vars.*;
 
-/** Small, local cold-start modules. Only the anchor, orientation and factory outlet
+/** Small, local cold-start modules. Only the anchor, orientation and intake
  * depend on the site. Never copy a processor or infer a fuel from the file name. */
 final class OilSteam{
     private final Seq<Schematic> patterns=new Seq<>();
@@ -49,62 +49,22 @@ final class OilSteam{
         Auto.log("solo","fuel","local cold-start placements including rotations: "+patterns.size);
     }
 
-    private static boolean fits(BuildPlan p, Seq<BuildPlan> plans){
+    static boolean fits(BuildPlan p, Seq<BuildPlan> plans){
         for(int x=Plan.lo(p.block,p.x);x<=Plan.hi(p.block,p.x);x++)
             for(int y=Plan.lo(p.block,p.y);y<=Plan.hi(p.block,p.y);y++){
                 Tile t=world.tile(x,y);
-                if(t==null || t.build!=null || t.drop()!=null && !t.drop().lowPriority ||
-                    t.floor().attributes.get(Attribute.heat)>0 || Neck.exposed(x,y,0)) return false;
+                if(t==null || !SiteClearance.space(t) || t.drop()!=null && !t.drop().lowPriority ||
+                    t.floor().attributes.get(Attribute.heat)>0 || Neck.exposed(x,y,0) ||
+                    DefenseSafety.blocked(DefenseSafety.use(p.block),x,y)) return false;
                 if(p.block!=Blocks.mechanicalPump && t.floor().liquidDrop==Liquids.oil) return false;
             }
-        return Plan.whyNot(p.block,p.x,p.y,p.rotation,plans)==null;
+        return Plan.survey(p.block,p.x,p.y,p.rotation,plans)==null;
     }
 
     static boolean touches(BuildPlan a,BuildPlan b){
         int dx=Math.max(Plan.lo(a.block,a.x)-Plan.hi(b.block,b.x),Plan.lo(b.block,b.x)-Plan.hi(a.block,a.x));
         int dy=Math.max(Plan.lo(a.block,a.y)-Plan.hi(b.block,b.y),Plan.lo(b.block,b.y)-Plan.hi(a.block,a.y));
         return dx==1 && dy<=0 || dy==1 && dx<=0;
-    }
-
-    static boolean factory(int gx,int gy,Seq<BuildPlan> l,CoreBuild c){
-        // Try both flush alignments on all free sides of the turbine.
-        for(int d=0;d<4;d++) for(int k=0;k<2;k++){
-            int dx=Geometry.d4x(d),dy=Geometry.d4y(d);
-            int x=gx+(dx==0?k:dx<0?-2:3),y=gy+(dy==0?k:dy<0?-2:3);
-            var f=new BuildPlan(x,y,d,Blocks.airFactory,UnitTypes.mono);
-            if(c.within(x*tilesize,y*tilesize,7*tilesize) || !fits(f,l) ||
-                Plan.whyNot(Blocks.copperWall,x+dx*2,y+dy*2,0,l)!=null) continue;
-            l.add(f);
-            if(Gives.meets(l,true)==null) return true;
-            l.pop();
-        }
-        // If the reservoir is cramped, span a short gap with a single node.
-        if(Plan.available(Blocks.powerNode)!=null) return false;
-        for(int d=0;d<4;d++) for(int k=0;k<2;k++){
-            int dx=Geometry.d4x(d),dy=Geometry.d4y(d);
-            int a=gx+(dx==0?k:dx<0?-1:2), b=gy+(dy==0?k:dy<0?-1:2);
-            var pole=new BuildPlan(a,b,0,Blocks.powerNode);
-            if(!fits(pole,l)) continue;
-            for(int r=3;r<=5;r++) for(int u=-r;u<=r;u++) for(int v=-r;v<=r;v++){
-                if(Math.max(Math.abs(u),Math.abs(v))!=r || u*u+v*v>25) continue;
-                int x=a+u,y=b+v;
-                if(c.within(x*tilesize,y*tilesize,7*tilesize)) continue;
-                var f=new BuildPlan(x,y,0,Blocks.airFactory,UnitTypes.mono);
-                if(!fits(f,l)) continue;
-                for(int dir=0;dir<4;dir++){
-                    int ox=x+2*Geometry.d4x(dir), oy=y+2*Geometry.d4y(dir);
-                    if(ox==a && oy==b || Plan.whyNot(Blocks.copperWall,ox,oy,0,l)!=null) continue;
-                    pole.config=new Point2[]{new Point2(u,v)};
-                    f.rotation=dir;
-                    l.add(f,pole);
-                    if(Gives.meets(l,true)==null) return true;
-                    l.pop();
-                    l.pop();
-                    break;
-                }
-            }
-        }
-        return false;
     }
 
     /** One dedicated feed, searched backwards so every conduit faces the turbine.
@@ -138,7 +98,7 @@ final class OilSteam{
             int dy=range-Math.max(0,Math.max(x0-x,x-x1));
             for(int y=y0-dy;y<=y1+dy;y++){
                 Tile t=world.tile(x,y);
-                if(t!=null && t.build==null && enough(t,Liquids.water,gen.block)) return true;
+                if(t!=null && SiteClearance.space(t) && enough(t,Liquids.water,gen.block)) return true;
             }
         }
         return false;
@@ -156,7 +116,7 @@ final class OilSteam{
             for(Point2 e:Edges.getEdges(b.size)){
                 int x=f.p.x+e.x,y=f.p.y+e.y;
                 Tile t=world.tile(x,y);
-                if(t==null || t.build!=null || !seen.add(t.pos())) continue;
+                if(t==null || !SiteClearance.space(t) || !seen.add(t.pos())) continue;
                 int dir=e.x<Plan.lo(b,0)?0:e.x>Plan.hi(b,0)?2:e.y<Plan.lo(b,0)?1:3;
                 boolean pump=enough(t,Liquids.water,gen.block);
                 BuildPlan p=new BuildPlan(x,y,dir,pump?Blocks.mechanicalPump:Blocks.conduit);
@@ -191,14 +151,8 @@ final class OilSteam{
         return false;
     }
 
-    Seq<BuildPlan> hangar(CoreBuild c){
-        // A running team-owned grid with a usable outlet comes before a second station.
-        for(Building b:c.team.data().buildings){
-            if(b.block!=Blocks.steamGenerator || !Deed.holds(b) || !b.within(c,36*tilesize) ||
-                b.power.graph.getLastPowerProduced()-b.power.graph.getLastPowerNeeded()<Blocks.airFactory.consPower.usage*1.5f) continue;
-            Seq<BuildPlan> reuse=new Seq<>();
-            if(factory(b.tile.x,b.tile.y,reuse,c)) return reuse;
-        }
+    // Evaluate the power blueprint without any demand for a unit factory.
+    Seq<BuildPlan> station(CoreBuild c){
         if(!state.rules.schematicsAllowed || state.rules.solarMultiplier*(1+Attribute.light.env()-
             (state.rules.lighting?state.rules.ambientLight.a:0))<0.35f || !Plan.pays(Blocks.coalCentrifuge,1)) return null;
         if(state.tick<retry) return null;
@@ -207,7 +161,7 @@ final class OilSteam{
         Seq<Tile> oil=new Seq<>();
         for(int dx=-36;dx<=36;dx++) for(int dy=-36;dy<=36;dy++){
             Tile t=world.tile(c.tile.x+dx,c.tile.y+dy);
-            if(t!=null && t.floor().liquidDrop==Liquids.oil && t.build==null && dx*dx+dy*dy<=1296) oil.add(t);
+            if(t!=null && t.floor().liquidDrop==Liquids.oil && SiteClearance.space(t) && dx*dx+dy*dy<=1296) oil.add(t);
         }
         oil.sort(t -> t.dst2(c));
         oil.truncate(48);
@@ -249,7 +203,7 @@ final class OilSteam{
                     if(feed!=null){
                         Seq<BuildPlan> fresh=l.copy();
                         for(Feed f=feed;f.next!=null;f=f.next) fresh.add(f.p);
-                        if(starter(fresh,solar,centrifuge,gen) && factory(gen.x,gen.y,fresh,c) && affordable(fresh,c)){
+                        if(starter(fresh,solar,centrifuge,gen) && connect(fresh,gen,c) && affordable(fresh,c)){
                             best=fresh;
                             if(feed.pipes==0) return best;
                             limit=feed.pipes-1;
@@ -261,12 +215,44 @@ final class OilSteam{
                 float efficiency=well.baseEfficiency+well.sumAttribute(well.attribute,water.x,water.y)/(well.size*well.size)+well.attribute.env();
                 if(efficiency*well.pumpAmount*60<Print.drinks(gen.block,Liquids.water)) continue;
                 l.add(water);
-                if(starter(l,solar,centrifuge,gen) && factory(gen.x,gen.y,l,c) && affordable(l,c)) best=l;
+                if(starter(l,solar,centrifuge,gen) && connect(l,gen,c) && affordable(l,c)) best=l;
             }
         }
         if(best!=null) return best;
         retry=state.tick+600;
-        if(oil.any()) Auto.log("solo","fuel","oil sites "+oil.size+", fitting modules before factory "+matches);
+        if(oil.any()) Auto.log("solo","fuel","oil sites "+oil.size+", candidate modules "+matches);
         return null;
+    }
+
+    /** An actual grid connection, even with no power consumers yet. */
+    private static boolean connect(Seq<BuildPlan> plans,BuildPlan gen,CoreBuild core){
+        var cent=plans.find(p->p.block==Blocks.coalCentrifuge);
+        var start=plans.find(p->p.block==Blocks.solarPanel);
+        for(int r=1;r<=4;r++) for(int dx=-r;dx<=r;dx++) for(int dy=-r;dy<=r;dy++){
+            if(Math.max(Math.abs(dx),Math.abs(dy))!=r) continue;
+            int x=gen.x+dx,y=gen.y+dy;
+            var pole=new BuildPlan(x,y,0,Blocks.powerNode);
+            if(!fits(pole,plans) || Neck.exposedRelay(pole.block,x,y)) continue;
+            var links=new Seq<Point2>();
+            var node=(mindustry.world.blocks.power.PowerNode)pole.block;
+            for(BuildPlan p:plans){
+                if(p!=cent && p!=gen && p!=start && p.block.consPower==null) continue;
+                if(Math.hypot(p.drawx()-pole.drawx(),p.drawy()-pole.drawy())>node.laserRange*tilesize ||
+                    mindustry.world.blocks.power.PowerNode.insulated(x,y,p.x,p.y)){ links.clear(); break; }
+                links.add(new Point2(p.x-x,p.y-y));
+            }
+            if(links.isEmpty()) continue;
+            for(var b:core.team.data().buildings){
+                if(!(b.block instanceof mindustry.world.blocks.power.PowerNode n) || b.power==null ||
+                    b.power.links.size>=n.maxNodes || !b.enabled || !b.within(pole.drawx(),pole.drawy(),node.laserRange*tilesize) ||
+                    mindustry.world.blocks.power.PowerNode.insulated(x,y,b.tileX(),b.tileY())) continue;
+                links.add(new Point2(b.tileX()-x,b.tileY()-y));
+                break;
+            }
+            pole.config=links.toArray(Point2.class);
+            plans.add(pole);
+            return true;
+        }
+        return false;
     }
 }

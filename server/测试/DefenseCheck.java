@@ -695,10 +695,14 @@ public class DefenseCheck{
         expect(!EconUpgrade.pays(108,145,200,180,800),"too late to pay back");
         LocalIndustry local=new LocalIndustry();
         var core=us.core();
-        expect(local.starter(core,Items.graphite),"opening workshop");
+        state.wave=1;
+        expect(!new LocalIndustry().starter(core,null),"rich opening goes directly to blueprints");
+        core.items.set(Items.titanium,50);
+        state.wave=10;
+        expect(local.starter(core,Items.graphite),"time alone is not industrial development");
         Building old=put(Blocks.graphitePress,20,20);
         expect(!local.starter(core,Items.graphite),"no repeated hand-built press");
-        state.wave=5;
+        core.items.set(Items.titanium,300);
         expect(!local.starter(core,Items.silicon),"developed industry uses designs");
         core.items.set(Items.silicon,0);
         expect(!local.starter(core,Items.metaglass),"spending resources cannot reset development");

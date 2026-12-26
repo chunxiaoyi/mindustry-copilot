@@ -30,6 +30,7 @@ def main():
     parser.add_argument("--snapshots", type=Path, help="Optional local 05 saves, 01.msav to 09.msav")
     parser.add_argument("--fuel", type=Path, help="Local startup designs for the intake replay")
     parser.add_argument("--coast", type=Path, help="Optional private 05 coast incident save")
+    parser.add_argument("--pier81", type=Path, help="Private 8.1 pier observations 01 and 02")
     parser.add_argument("--pier", type=Path, help="Optional private 06 saves, 01.msav to 05.msav")
     parser.add_argument("--industry", type=Path, help="Local production designs for the steam station replay")
     args = parser.parse_args()
@@ -60,6 +61,13 @@ def main():
             checks.update(pier)
         else:
             checks.update(AuraScreenCheck=[], SeaLaneCheck=[], BoothTraceCheck=[], WallContinuityCheck=[])
+        current = dict(CoastalFeedCheck=[1], OilCommissionCheck=[2])
+        if args.pier81:
+            if not args.fuel:
+                parser.error("--pier81 requires --fuel")
+            checks.update(current)
+        else:
+            checks["CoastalFeedCheck"] = []
         sources = [str(Path(__file__).resolve().with_name(name + ".java")) for name in checks]
         subprocess.run(["javac", "--release", "17", "-encoding", "UTF-8", "-cp", cp,
                         "-d", folder, *sources], check=True, cwd=folder)
@@ -72,16 +80,16 @@ def main():
         if args.industry:
             args_java.append("-Dclaudectl.localIndustry=" + str(args.industry.resolve(strict=True)))
         for name, saves in checks.items():
-            base = args.pier if name in pier else args.snapshots
+            base = args.pier81 if name in current else args.pier if name in pier else args.snapshots
             files = [str((base / f"{n:02d}.msav").resolve(strict=True)) for n in saves]
             if name == "RearGuardCheck":
                 files.append(str(args.coast.resolve(strict=True)))
             print(name, flush=True)
-            for mode in (["false", "true"] if name in ("BoothTraceCheck", "FlightCheck", "BuilderCommissionCheck") else ["false"]):
+            for mode in (["false", "true"] if name in ("BoothTraceCheck", "FlightCheck", "BuilderCommissionCheck", "OilCommissionCheck") else ["false"]):
                 work = Path(folder) / (name+"-"+mode)
                 work.mkdir()
                 subprocess.run([*args_java, "-Djava.io.tmpdir=" + str(work), "-Duser.home=" + str(work),
-                                "-Dclaudectl." + {"FlightCheck": "haltFlight", "BuilderCommissionCheck": "builderHighStock"}.get(name, "booth") + "=" + mode,
+                                "-Dclaudectl." + {"OilCommissionCheck": "richOpening", "FlightCheck": "haltFlight", "BuilderCommissionCheck": "builderHighStock"}.get(name, "booth") + "=" + mode,
                                 "-cp", cp, "claudectl." + name, *files],
                                cwd=work, timeout=120, check=True)
 
