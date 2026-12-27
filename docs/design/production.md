@@ -140,6 +140,8 @@
 
 开启 `-Dclaudectl.strategyTrace=true` 可查看期限、费用拒因、补产评分和复核失败。`StrategyWindowCheck` 检查有弹与缺弹、同帧复用、换波、整单与分段、供电、补产与换目标。`DeliveryRetryCheck` 另验真实领料和连续入库。区分实际交付、预估缓解和预期回满。
 
+**第二阶段旁路**　[公共 G](world-forecast.md) 复用 B 的承诺、可中断工时、受影响物资的流量和工单收货点。直接爆钻和常规经济工单分开记录，尚未用推演分数决定下单。
+
 ## 首台工程兵
 
 专用蓝图在下单前通过 BuilderLine 读取当前规则下独影、幻型、巨像各级配方。建造材料、增量维修储备和首批用料一并核算。Book.commissioning 只锁定尚缺的部分。已有载荷会抵扣前级需求，机甲按实际缺口补料。若尚未开工且不足，交回 LocalIndustry.outlook 申请生产，不能把用于扩产的材料也锁死。FrontSupport 不接管专线，Board.discharge 为末级保留出兵口。
