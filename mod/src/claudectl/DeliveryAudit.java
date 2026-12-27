@@ -4,6 +4,7 @@ import arc.math.geom.*;
 import arc.struct.*;
 import arc.util.Time;
 import mindustry.gen.*;
+import mindustry.entities.units.BuildPlan;
 import mindustry.type.*;
 import mindustry.world.blocks.distribution.*;
 import mindustry.world.blocks.distribution.Conveyor.ConveyorBuild;
@@ -52,10 +53,14 @@ final class DeliveryAudit{
             if(line.into.isEmpty() && line.eaters.size==1) return new End(line.eaters.first().b,-1,-1,true);
             return null;
         }
+        return direct(s.plans,s.mouths,core);
+    }
+
+    static End direct(Seq<BuildPlan> plans,Seq<Point2> mouths,CoreBuild core){
         End end=null;
-        for(var p:s.plans){
+        for(var p:plans){
             if(p.breaking || !(p.block instanceof Conveyor) ||
-                s.mouths.any() && !s.mouths.contains(q->q.x==p.x && q.y==p.y)) continue;
+                mouths!=null && mouths.any() && !mouths.contains(q->q.x==p.x && q.y==p.y)) continue;
             var target=CoreHub.receiver(core,p.x,p.y,p.rotation);
             if(target==null) continue;
             if(end!=null) return null;

@@ -864,7 +864,8 @@ public class Cmd{
                     if(l.isEmpty()) throw new CmdError("every other way in is shut");
                     ItemStack price = l.first().block.requirements[0];
                     int n = l.size;
-                    l.truncate(Math.max(3, (c.items.get(price.item) - 120) / Math.max(1, price.amount)));
+                    if(WorldTimeline.trace) WorldForecast.seal(c,l,price);
+                    l.truncate(Seal.batchSize(n,c.items.get(price.item),price.amount));
                     want.addAll(l);
                     head = "wall where nobody shall come in, " + l.size + " of " + n + " tiles";
                 }else if(w.equals("thick")){

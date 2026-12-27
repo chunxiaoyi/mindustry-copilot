@@ -241,6 +241,7 @@ final class SupplyPlan{
         next=report=0;
     }
     Stock get(Item i){return stock.get(i,()->new Stock(i));}
+    Stock observed(Item i){return stock.get(i);}
 
     /** Soft reservation for the first finished goods lines. Only asked by a
      * mine that already delivers. A first mine or urgent drain can still enter.

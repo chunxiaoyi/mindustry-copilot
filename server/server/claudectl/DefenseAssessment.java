@@ -46,7 +46,7 @@ final class DefenseAssessment{
         Wave(CoreBuild core,Seq<Neck> routes,int wave){
             this.core=core;
             this.routes=routes.copy();
-            for(SpawnGroup g:Broods.all()) if(g.getSpawned(wave)>0) kinds.addUnique(g.type);
+            for(SpawnGroup g:Broods.all()) if(WorldTimeline.count(g,wave)>0) kinds.addUnique(g.type);
         }
 
         static boolean reaches(Turret.TurretBuild t,Neck n,CoreBuild core,UnitType u){
@@ -154,7 +154,7 @@ final class DefenseAssessment{
     }
 
     static float hardness(SpawnGroup g, int wave){
-        return (g.type.health * (g.effect == null ? 1f : Math.max(1f, g.effect.healthMultiplier)) + g.getShield(wave)) * g.getSpawned(wave);
+        return (g.type.health * (g.effect == null ? 1f : Math.max(1f, g.effect.healthMultiplier)) + WorldTimeline.shield(g,wave)) * WorldTimeline.count(g,wave);
     }
 
     /** What a wave has at one way in, over what the guns there take off it on its way. */
@@ -262,7 +262,7 @@ final class DefenseAssessment{
     private float held(float health, int wave, Neck n){
         float dps = 0, many = 0;
         for(SpawnGroup g : Broods.all()) if(Neck.kind(g.type)==1 && n.takes(g.type)){
-            float k = g.getSpawned(wave) * (g.spawn == -1 ? n.crowd : 1);
+            float k = WorldTimeline.count(g,wave) * (g.spawn == -1 ? n.crowd : 1);
             dps += k * g.type.dpsEstimate;
             many += k;
         }

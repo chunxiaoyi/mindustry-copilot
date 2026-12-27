@@ -24,6 +24,11 @@ final class Broods{
     private Broods(){
     }
 
+    // Identity only. Do not refresh the factory survey while iterating all().
+    static boolean synthetic(SpawnGroup group){
+        return on && map==world.tiles && extra.contains(group,true);
+    }
+
     /** The waves of this map and what their factories add to them. */
     static Seq<SpawnGroup> all(){
         if(!on) return state.rules.spawns;

@@ -209,10 +209,12 @@ final class WorkOrders{
         for(Job o:active.values()) if(o!=previous) available-=Math.max(0,o.watts);
         if(watts>Math.max(0,available)+.01f) return "power budget";
         if(!state.rules.infiniteResources) for(var k:j.cost){
-            int rest=c.items.get(k.item)-Book.floor(k.item)-Book.kept.get(k.item)-Book.commissioning.get(k.item)
-                -Book.promised.get(k.item)-held(k.item,key);
+            int reserve=Book.floor(k.item);
+            int rest=Book.balance(c,k.item,held(k.item,key),reserve).available();
             if(rest<k.amount) return "material budget "+k.item.name;
         }
+        if(WorldTimeline.trace && entry!=null && item!=null)
+            WorldForecast.order(c,j,board,held(item,key),gain,due,end);
         if(previous!=null) release(previous);
         active.put(key,j);
         for(var it=j.cells.iterator();it.hasNext;) land.put(it.next(),j);

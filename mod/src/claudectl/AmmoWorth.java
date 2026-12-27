@@ -57,7 +57,7 @@ public class AmmoWorth{
     public static ObjectIntMap<UnitType> foes(Team team, int waves){
         ObjectIntMap<UnitType> l = new ObjectIntMap<>();
         if(Vars.state.rules.waves) for(int w = Vars.state.wave; w < Vars.state.wave + waves; w++) for(SpawnGroup g : Broods.all()){
-            int n = g.getSpawned(w);
+            int n = WorldTimeline.count(g,w);
             if(n > 0) l.increment(g.type, 0, n);
         }
         for(Unit u : Groups.unit) if(u.team != team && !u.spawnedByCore && u.type.canAttack) l.increment(u.type, 0, 1);

@@ -142,7 +142,10 @@ final class GlobalStrategy{
                     deadline=state.tick+60*100;
                     Auto.log("strategy","funded",goal.name+" via cold start");
                 }else{
-                    if(!preferred.ready(core) || !production.extract(core,preferred.line())) return board.clearance.pending();
+                    if(!preferred.ready(core)) return board.clearance.pending();
+                    if(WorldTimeline.trace) WorldForecast.direct(core,preferred.ore(),preferred.line(),
+                        preferred.rate(),preferred.seconds(),preferred.drill().tile().pos());
+                    if(!production.extract(core,preferred.line())) return board.clearance.pending();
                     goal=preferred.ore();
                     commissioned=preferred.drill();
                     deadline=state.tick+60*(90+preferred.seconds());

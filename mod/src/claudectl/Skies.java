@@ -56,7 +56,7 @@ final class Skies{
         for(SpawnGroup g : Broods.all()){
             if(!g.type.flying) continue;
             float hp = 0;
-            for(int w = state.wave; w <= state.wave + ahead; w++) hp += (g.type.health + g.getShield(w)) * g.getSpawned(w);
+            for(int w = state.wave; w <= state.wave + ahead; w++) hp += (g.type.health + WorldTimeline.shield(g,w)) * WorldTimeline.count(g,w);
             if(hp <= 0) continue;
             for(Tile s : spawner.getSpawns()){
                 if(g.spawn != -1 && g.spawn != s.pos()) continue;

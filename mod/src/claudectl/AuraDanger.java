@@ -133,12 +133,12 @@ class AuraDanger{
         Team us = player.team();
         Seq<Tile> spawns = spawner.getSpawns();
         if(state.rules.waves) for(SpawnGroup g : state.rules.spawns) if(g.type != null) for(int n = 0; n < 15; n++){
-            int c = g.getSpawned(state.wave + n);
+            int c = WorldTimeline.count(g,state.wave + n);
             if(c <= 0) continue;
             fronts[n+1]|=Mobility.of(g.type).bit;
             kinds.add(g.type);
             all += c * Math.max(0f, g.type.estimateDps()) / 15f * (g.spawn == -1 && !g.type.flying ? Math.max(1, spawns.size) : 1);
-            health.increment(g.type, 0f, c * (g.type.health + g.getShield(state.wave + n)) / 15f);
+            health.increment(g.type, 0f, c * (g.type.health + WorldTimeline.shield(g,state.wave + n)) / 15f);
         }
         for(Unit u : Groups.unit) if(u.team != us && u.team != Team.derelict && u.type.weapons.size > 0 && !u.spawnedByCore){
             fronts[0]|=Mobility.of(u.type).bit;

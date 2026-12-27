@@ -213,6 +213,18 @@ public class Book{
         for(int i = 0; i < n; i++) floor[i] = Math.min(Mathf.ceil(f[i]), c.storageCapacity / 4);
     }
 
+    // Same inputs as the work-order check. A passive observer never refreshes
+    // the floor cache (its refresh time affects subsequent investment bids).
+    static WorldProjection.Balance balance(CoreBuild c,Item i,int held,int reserve){
+        return new WorldProjection.Balance(c.items.get(i),reserve,kept.get(i),
+            commissioning.get(i),promised.get(i),held);
+    }
+
+    static int observedFloor(Item i){
+        return floorAt>=0 && state.tick>=floorAt && state.tick-floorAt<=600 &&
+            floor.length==content.items().size ? floor[i.id] : -1;
+    }
+
     /** What is there for new things: above the floor, not promised to somebody else and not set aside. */
     public static int free(Item i){
         return Math.max(0,forProduction(i)-commissioning.get(i));

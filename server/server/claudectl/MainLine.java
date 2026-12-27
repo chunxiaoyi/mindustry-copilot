@@ -144,11 +144,6 @@ final class MainLine{
         return Seat.player;
     }
 
-    /** minutes until that wave comes */
-    private static float until(int wave){
-        float gap = state.rules.waveTimer ? Math.max(0.2f, state.rules.waveSpacing / 3600f) : 3f, first = state.rules.waveTimer ? state.wavetime / 3600f : 1f;
-        return first + (wave - state.wave) * gap;
-    }
 
     /** the wave that the guns are being put up for, 0 when none is called early */
     int leap;
@@ -205,8 +200,9 @@ final class MainLine{
             sharedMargin==enough) return shared;
         boolean known=false,air=false;
         int wave=0;
-        int first=state.enemies>0 && state.wave>1?state.wave-1:state.wave;
-        for(int w=first;w<=state.wave+12;w++){
+        var clock=WorldTimeline.capture();
+        int last=clock.through(12);
+        for(int w=clock.start();w<=last;w++){
             float sky=s.at(true,w),ground=s.at(false,w);
             known|=Float.isFinite(sky) || Float.isFinite(ground);
             if(!(Math.min(sky,ground)>=(w<state.wave?.8f:enough))){
@@ -220,7 +216,8 @@ final class MainLine{
             (wave == 0 || (air ? t.targetAir : t.targetGround)) ? t : (ItemTurret)(established?Blocks.salvo:Blocks.duo);
         int need = wave == 0 ? 0 : s.count(kind, wave, enough, core, !air, air);
         // A clear lookahead is a lower bound. Never lend time beyond it.
-        float left=wave==0?until(state.wave+13):wave<state.wave?0:Math.max(0,until(wave));
+        int boundary=last==clock.last()?last:last+1;
+        float left=(float)(clock.until(wave==0?boundary:wave)/60);
         ItemTurret original=kind;
         int base=need;
         Offer line = new Offer("guns", () -> s.gun(core)).block(kind, need);

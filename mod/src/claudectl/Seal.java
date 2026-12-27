@@ -221,7 +221,7 @@ class Seal{
         for(SpawnGroup g : Broods.all()){
             if(g.type.flying || Neck.kind(g.type) != kind) continue;
             boolean comes = false;
-            for(int k = state.wave; k < state.wave + 25 && !comes; k++) comes = g.getSpawned(k) > 0;
+            for(int k = state.wave; k < state.wave + 25 && !comes; k++) comes = WorldTimeline.count(g,k) > 0;
             if(comes) for(Tile t : spawner.getSpawns()) if((g.spawn == -1 || g.spawn == t.pos()) && (kind != 4 || t.floor().isLiquid)) starts.addUnique(t);
         }
         if(starts.isEmpty() || steps == null || net.client()) return;
@@ -701,7 +701,7 @@ class Seal{
             sparksAt = state.tick;
             float all = 0, some = 0;
             for(SpawnGroup g : Broods.all()) if(!g.type.flying) for(int k = state.wave; k < state.wave + 10; k++){
-                float hp = g.getSpawned(k) * (g.type.health + g.getShield(k));
+                float hp = WorldTimeline.count(g,k) * (g.type.health + WorldTimeline.shield(g,k));
                 all += hp;
                 if(g.type.weapons.contains(o -> o.bullet instanceof mindustry.entities.bullet.LightningBulletType || o.bullet instanceof mindustry.entities.bullet.LaserBulletType || o.bullet instanceof mindustry.entities.bullet.ContinuousLaserBulletType || o.bullet.lightning > 0)) some += hp;
             }
@@ -718,6 +718,11 @@ class Seal{
 
     /** guns are missing too: walls have to stand soon */
     static boolean hurry;
+
+    /** Existing dispatch rule. Reused verbatim to price the next competing order. */
+    static int batchSize(int size,int stock,int firstUnit){
+        return Math.min(size,Math.max(3,(stock-120)/Math.max(1,firstUnit)));
+    }
 
     /** What a layer is made of now: plastanium outermost where they come with lightning, behind it the hardest there is plenty of. */
     static Block wallAt(CoreBuild core, int layer){

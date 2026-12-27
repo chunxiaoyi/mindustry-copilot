@@ -41,12 +41,11 @@ final class IndustryWindow{
 
     boolean open(){return until>state.tick && wave==state.wave;}
     String status(){return reason;}
+    double returnSeconds(){return open()?(until-state.tick)/WorldTimeline.ticks:Double.NaN;}
 
-    boolean fits(CoreBuild core,Seq<BuildPlan> plans,boolean pausable){
-        if(!enabled || !state.rules.waves || !state.rules.waveTimer || !Auto.board.managed) return true;
-        if(!open() || Leaks.now>0 || core.healthf()<.9f || plans.isEmpty()) return false;
+    static float releaseSeconds(CoreBuild core,Seq<BuildPlan> plans,boolean pausable){
         var pilot=player.unit();
-        if(pilot==null || player.dead()) return false;
+        if(pilot==null || player.dead()) return Float.NaN;
         float speed=Math.max(.1f,pilot.type.buildSpeed*state.rules.buildSpeed(core.team));
         float leg=0,back=0,biggest=0;
         for(var p:plans){
@@ -56,8 +55,15 @@ final class IndustryWindow{
         }
         // Only the economic queue yields between pieces. Count one real
         // builder, not the nominal number of seats or future aircraft.
-        float seconds=(leg+back)/Math.max(.1f,pilot.type.speed)/60+
+        return (leg+back)/Math.max(.1f,pilot.type.speed)/60+
             (pausable?biggest:EconRate.effort(plans))/speed/60;
+    }
+
+    boolean fits(CoreBuild core,Seq<BuildPlan> plans,boolean pausable){
+        if(!enabled || !state.rules.waves || !state.rules.waveTimer || !Auto.board.managed) return true;
+        if(!open() || Leaks.now>0 || core.healthf()<.9f || plans.isEmpty()) return false;
+        float seconds=releaseSeconds(core,plans,pausable);
+        if(!Float.isFinite(seconds)) return false;
         String reject=state.tick+seconds*60>until?"time":null;
         if(reject==null && !state.rules.infiniteResources && defense.total>0){
             var cost=Plan.cost(plans);

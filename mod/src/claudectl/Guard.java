@@ -575,12 +575,12 @@ final class Guard extends Algo{
                 float sum=0, most=0;
                 UnitType foe=null;
                 for(SpawnGroup g:Broods.all()){
-                    int n=g.getSpawned(w);
+                    int n=WorldTimeline.count(g,w);
                     if(n<=0) continue;
                     Tile at=contact(core,g.type);
                     if(at==null) continue;
                     if(g.type.flying!=air){ other.addUnique(at); continue; }
-                    float h=g.type.health+g.getShield(w);
+                    float h=g.type.health+WorldTimeline.shield(g,w);
                     sum+=h*n;
                     if(h>most){ most=h; foe=g.type; }
                 }

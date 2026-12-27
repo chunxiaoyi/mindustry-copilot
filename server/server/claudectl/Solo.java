@@ -315,6 +315,7 @@ public class Solo extends Algo{
         if(may("storage") && misses.get("storage",0)<4 && core.healthf()>=0.9f && turrets().size>=2 &&
             !Groups.unit.contains(u -> u.team==state.rules.waveTeam && u.within(core,33*tilesize))){
             String depot=Depot.expand(core);
+            if(depot!=null && WorldTimeline.trace) WorldForecast.storage(core);
             if(depot!=null && order("storage",depot)) return;
             // Open space can disappear early. Shortening a working belt
             // can wait until the standing battery is loaded and adequate.
