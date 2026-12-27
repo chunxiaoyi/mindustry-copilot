@@ -160,7 +160,11 @@ final class Booth{
 
     private static void name(){
         title = state.map == null ? "" : state.map.plainName();
-        for(String[] m : maps) if(m.length > 3 && state.map != null && (state.map.plainName().replace('_', ' ').equalsIgnoreCase(m[2].replace('_', ' ')) || state.map.file != null && state.map.file.nameWithoutExtension().equals(m[3]))) title = m[0] + " 号 " + m[1];
+        for(String[] m : maps){
+            if(m.length>5){
+                if(m[5].equals(System.getProperty("watch.task"))) title=m[0]+" 号";
+            }else if(m.length > 3 && state.map != null && (state.map.plainName().replace('_', ' ').equalsIgnoreCase(m[2].replace('_', ' ')) || state.map.file != null && state.map.file.nameWithoutExtension().equals(m[3]))) title = m[0] + " 号 " + m[1];
+        }
     }
 
     private static String sign(String name){

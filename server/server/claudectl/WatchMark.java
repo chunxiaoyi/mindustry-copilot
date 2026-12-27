@@ -52,6 +52,13 @@ final class WatchMark{
         data.addChild("seats", new JsonValue(Swarm.count()));
         data.addChild("automatic", new JsonValue(Swarm.automatic));
         data.addChild("mode", new JsonValue(Bench.now == null ? "" : Bench.now.text));
+        if(Bench.now != null && Bench.now.audit.requested()){
+            Bench.now.audit.sample("mark-"+token);
+            data.addChild("audit",Bench.now.audit.facts());
+            data.addChild("game_mode",new JsonValue(Bench.now.mode.name()));
+            data.addChild("winWave",new JsonValue(state.rules.winWave));
+            data.addChild("instance",new JsonValue(System.getProperty("watch.instance","")));
+        }
     }
 
     void request(Fi dir){

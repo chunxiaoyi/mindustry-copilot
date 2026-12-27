@@ -37,6 +37,7 @@ public class Bench{
         String name, with, text;
         Gamemode mode = Gamemode.survival;
         int minutes = 40, win, swarm;
+        final MatchAudit audit = new MatchAudit();
 
         static Entry parse(String line){
             String[] w = line.trim().split("\\s+");
@@ -51,6 +52,12 @@ public class Bench{
             e.with = w[++i];
             for(i++; i < w.length; i++){
                 if(w[i].startsWith("win=")) e.win = Integer.parseInt(w[i].substring(4));
+                else if(w[i].startsWith("seed=")) e.audit.seed = Integer.parseInt(w[i].substring(5));
+                else if(w[i].startsWith("sha=")) e.audit.expected = w[i].substring(4);
+                else if(w[i].startsWith("task=")) e.audit.task = w[i].substring(5);
+                else if(w[i].startsWith("mapid=")) e.audit.mapId = w[i].substring(6);
+                else if(w[i].startsWith("source=")) e.audit.source = w[i].substring(7);
+                else if(w[i].startsWith("test=")) e.audit.test = Boolean.parseBoolean(w[i].substring(5));
                 else if(w[i].startsWith("swarm=")){
                     e.swarm = Swarm.parse(w[i].substring(6));
                     if(e.swarm == -1) throw new IllegalArgumentException("swarm must be it or a positive integer");
@@ -113,8 +120,15 @@ public class Bench{
         var before = ServerControl.instance.gameOverListener;
         ServerControl.instance.gameOverListener = e -> {
             if(now == null) before.get(e);
-            else end(e.winner == player.team() ? "win" : "loss", "");
+            else{
+                now.audit.winner = e.winner.id;
+                end(e.winner == player.team() ? "win" : "loss", "");
+            }
         };
+        Events.on(WaveEvent.class, e -> { if(now != null) now.audit.wave(); });
+        Events.on(UnitSpawnEvent.class, e -> {
+            if(now != null && now.audit.requested() && e.unit.team == state.rules.waveTeam) now.audit.spawned++;
+        });
         Events.on(BlockBuildEndEvent.class, e -> {
             if(now != null && e.team == player.team() && !e.breaking){
                 built++;
@@ -287,7 +301,7 @@ public class Bench{
             if(Integer.parseInt(book.getProperty("crash:" + e.text, "0")) >= 2) continue;
             book.setProperty("next", (at + 1) + "");
             book.setProperty("round", round + "");
-            begin(e, 1000 + round);
+            begin(e, e.audit.seed > 0 ? e.audit.seed : 1000 + round);
             return;
         }
         halt("nothing in the list can be played");
@@ -306,6 +320,7 @@ public class Bench{
     // ---- one match ----
 
     private static void begin(Entry e, int s){
+        if(Booth.on) System.clearProperty("watch.task");
         seed = s;
         id = Integer.parseInt(book.getProperty("id", "0")) + 1;
         book.setProperty("id", id + "");
@@ -339,16 +354,20 @@ public class Bench{
                 state.rules.sector = null;
                 state.set(State.playing);
             }else{
-                Map m = maps.all().find(x -> x.plainName().replace('_', ' ').equalsIgnoreCase(e.name));
+                Map m = e.audit.requested() ? maps.all().find(x -> x.file.nameWithoutExtension().equals(e.name)) : null;
+                if(m == null) m = maps.all().find(x -> x.plainName().replace('_', ' ').equalsIgnoreCase(e.name));
                 //a map somebody made may have any name, its file is called what the list says
                 if(m == null) m = maps.all().find(x -> x.file.nameWithoutExtension().replace('_', ' ').equalsIgnoreCase(e.name));
                 if(m == null) throw new IllegalArgumentException("no map called " + e.name);
+                e.audit.verify(m);
                 ServerControl.instance.lastMode = e.mode;
                 world.loadMap(m, m.applyRules(e.mode));
                 state.rules = m.applyRules(e.mode);
                 if(e.win > 0) state.rules.winWave = e.win;
                 Events.fire(new RulesLoadEvent(state.rules));
                 logic.play();
+                if(e.audit.requested() && (state.rules.attackMode != (e.mode == Gamemode.attack)
+                    || state.rules.winWave != e.win)) throw new IllegalStateException("effective rules mismatch");
             }
             r.end();
             if(!open) netServer.openServer();
@@ -361,6 +380,7 @@ public class Bench{
             tick0 = state.tick;
             play(e.with);
             Swarm.sync();
+            e.audit.start(dir);
             Log.info("[bench] match @: @, seed @", id, e.text, seed);
             note("start " + e.text + " seed " + seed + " version " + version);
             now();
@@ -398,6 +418,7 @@ public class Bench{
 
     static void tick(){
         if(now == null || over) return;
+        now.audit.tick();
         int missing = SeatAudit.invalid(true);
         if(missing != 0){
             lostSeat(missing);
@@ -411,6 +432,9 @@ public class Bench{
         spent += ServerSide.cost;
         frameCount++;
         frames[Math.min(1000, (int)(ServerSide.cost / 50_000))]++;
+        // A real-second sampler can overshoot a short game-time limit by many ticks at full speed.
+        if(now.audit.requested() && minutes() >= now.minutes)
+            end("time", state.enemies == 0 ? "" : "still there: " + left());
     }
 
     static void lostSeat(int number){
@@ -518,7 +542,7 @@ public class Bench{
             now();
         }
         if(errors > 300) end("error", "too many errors");
-        else if(minutes() >= now.minutes) end("time", state.enemies == 0 ? "" : "still there: " + left());
+        else if(!now.audit.requested() && minutes() >= now.minutes) end("time", state.enemies == 0 ? "" : "still there: " + left());
         else if(t - began > now.minutes * 60_000L * 3) end("time", "the machine is too slow for it");
         else if(core == null && !over && t - began > 20_000) end("loss", "no core");
     }
@@ -585,6 +609,7 @@ public class Bench{
         memory = Math.max(memory, rss());
         Entry e = now;
         try{
+            e.audit.sample("end");
             row(id, e, seed, how, minutes(), state.wave, why);
             if(!how.equals("stop")) book.remove("crash:" + e.text);
             diary(how, why);
@@ -623,6 +648,7 @@ public class Bench{
         put(o, "result", how);
         put(o, "minutes", Math.round(minutes * 10) / 10f);
         put(o, "wave", wave);
+        if(e.audit.requested()) put(o,"audit",new StringBuilder(e.audit.facts().toJson(arc.util.serialization.JsonWriter.OutputType.json)));
         if(lived){
             put(o,"visited",visited);
             put(o,"seatHistory",new StringBuilder(SeatAudit.end()));
