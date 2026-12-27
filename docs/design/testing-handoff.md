@@ -1,5 +1,28 @@
 # Mindustry Copilot 观战、测试与人类反馈系统交接
 
+**恢复版本先查[开发存档](../../GPT-HANDOFF.md#当前开发主线)。** 下节构建号对应适配器最初验证时的游戏树。当前分支另含 G1，重新组装得到 `3043731f`。观战清单同步检查要求构建和文件精确匹配。不可拿旧包直接替换新构建。通用观战服务的绑定范围由网络实现决定，连接本机地址本身不能限制访问范围。含非公开材料的观战只在隔离环境或核实仅绑定回环的专用实例进行。
+
+## 跨地图开发观战 12.1
+
+观测适配构建 `4f1fef7f`，游戏策略沿用协作 12 的 `c0a8935a`。此次改动集中在测试工具、Bench 和观战取证接口。原观战目录、已运行实例及发行版独立保留。旧成绩仍按原判分版本复查。
+
+- [scenario.py](../../tools/lab/scenario.py) 共用本地 ZIP 或解压目录、文件摘要、计划、开关和蓝图库摘要。只解析数据。社区原图由 `--maps` 或 `COPILOT_MAPS` 指向本地目录，工具不下载。留出任务默认拒绝，观战始终排除。仅冻结后的离线验证显式使用 `--allow-holdout`。短测另存 JSON，保留原映射，标明 `test=true`。
+- 单任务用 `--only` 加任务 ID。完整计划保留各任务的种子、席位、时限和目标。观战仍能变速及人为干预，统计单列。无计划时沿用原观战清单。盲观战保留已有图号，在本包内为新图及重复目标分配独立编号，换包核对映射。不要把观战号当作跨包地图身份。
+- 本机 `--settings` 指向 UTF-8 属性文件，支持 `localIndustry`、`localFuel`、`catalog`、`trace` 与 [scenario.FLAGS](../../tools/lab/scenario.py) 中的布尔开关。库路径相对属性文件，Windows 使用正斜杠。JSON 任务的 `flags` 可以覆盖布尔开关。单个观战进程须使用同一套启动属性。打包后若要改条件，另建版本。含本机路径的计划和文件均留在仓库外。
+- [MatchAudit](../../server/server/claudectl/MatchAudit.java) 的逐局原始记录位于实例 `config/claude-control/bench/receipts/<run_id>.jsonl`。标记、换图、开局、波次、每游戏分钟及终局可关联，库存池编号仅在一次采样内有效。区分波次事件、敌方生成事件、静态编组和引擎终局。规则原文含动态天气计时等字段，比较开局摘要，局中变化应按字段查。终局席位沿用 `seatHistory`。
+- 判分版本 3 区分请求与实际配置，校验载入地图原始文件、启动与结束回执。地图清单记录原图规则、战役目标及任务波表。按计划、模式、阈值、人数、诊断和多核条件分层。不同层不计算混合胜率。异常、落败或到时可生成 `runs/<run_id>/incident.json`，问题和检查可用 `incident_refs` 及空 `marks` 引用，对应复验用 `covered_incidents`。收件索引的 `identity` 独立于反馈复盘状态，`terminal_linked` 仅表示已关联结束记录，手动切图也可能有结束记录。
+
+从源码仓库根目录使用。下例中的路径变量均指本机文件，使用新批次名和未占用的观战版本。首行可独立执行，不启动对局。
+
+```powershell
+python -B -X utf8 tools/lab/check_sync.py --server $game --kit $watch
+python -B -X utf8 tools/lab/runner.py --server $game --mod $mod --catalog $pack --plan 01 --settings $settings --only sunkenPier --batch $batch
+python -B -X utf8 tools/lab/kit.py --server $game --mod $mod --catalog $pack --plan 01 --settings $settings --edition $edition --first 23
+python -B -X utf8 tools/lab/verify_watch.py --server $game --mod $mod --catalog $pack --settings $settings
+```
+
+最后一项使用隔离传输层，验证同一地图两个阈值、切换、重开、模拟留言及终局关联。前台真实按 P 的截图时机仍需独立核实。下文为协作 12 及此前的交接记录。
+
 **合流更新**　测试工具见 `deaa10fb`，共享席位接入见 `ce677e05`。协作 12 使用开发模组 `c0a8935a`，首图 23，种子 27001，正常波次，自动协作。已核启动握手、隔离观战验收与自动收件，本版真人按键及截图时机仍待实看。下文的首次交付状态及 Git 边界是历史记录。
 
 **核查实际条件**　开局清单、最终 `enabled`、`moduleRounds` 和关键触发日志分别留存。`Solo` 发现可用采矿单位时可在局中启用 `mine`。`swarmPeak` 是峰值，实际并行时段以 `seatHistory` 为准。`benchBooth=true` 的场次即使 `visited=false` 仍归观战。核对 `watchRun`、构建和换局时钟后再切分追加日志。不要将不同局的同一 tick 拼起来。
