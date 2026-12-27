@@ -1,0 +1,72 @@
+diff --git a/server/server/claudectl/OpeningStudy.java b/server/server/claudectl/OpeningStudy.java
+--- a/server/server/claudectl/OpeningStudy.java
++++ b/server/server/claudectl/OpeningStudy.java
+@@ -103,7 +103,9 @@
+         return tiles*GunRow.wallOf(c).buildTime*state.rules.buildCostMultiplier/speed/60;
+     }
+     boolean review(CoreBuild c,String storage){
+-        if(reviewed || !storage.startsWith("build "+Blocks.vault.name+" ")) return false;
++        if(reviewed || !calm(c) || !Seat.player.unit().canBuild()) return false;
++        boolean vault=storage!=null && storage.startsWith("build "+Blocks.vault.name+" ");
++        if(!vault && !coordinate) return false;
+         reviewed=true;
+         var cpu=ManagementFactory.getThreadMXBean();
+         long start=System.nanoTime(), elapsed=cpu.isCurrentThreadCpuTimeSupported()?cpu.getCurrentThreadCpuTime():-1;
+@@ -114,7 +116,7 @@
+                 return false;
+             }
+             Item i=GunRow.wallOf(c).requirements[0].item;
+-            if(WorldForecast.price(Blocks.vault,i)==0 || WorldForecast.price(Blocks.blastDrill,i)==0) return false;
++            if(WorldForecast.price(Blocks.blastDrill,i)==0 || !indexer.hasOre(i)) return false;
+             bid=survey(c,i);
+             if(bid==null || !calm(c) || !Pilot.queueEmpty() || !MineInvestment.funded(bid.line())){
+                 report("skip","bid="+(bid!=null)+" stock="+c.items.get(i)+" free="+Book.free(i));
+@@ -130,7 +132,7 @@
+             originalFloor=Book.floor(i);
+             report("quote","item="+i.name+" stock="+c.items.get(i)+" free="+Book.free(i)+" loaded="+loadedBefore+
+                 " bill="+bill+" rate="+bid.rate()+" lead="+bid.seconds()+" return="+release+" close="+closeSeconds(c)+" deadline="+(int)until);
+-            boolean defer=response && OpeningResponse.defer(c,i,bill,wait);
++            boolean defer=vault && response && OpeningResponse.defer(c,i,bill,wait);
+             if(coordinate){
+                 float draw=bid.line().sumf(p->p.block.consPower==null?0:p.block.consPower.usage*60f);
+                 if(!calm(c) || !Pilot.queueEmpty() || works.get(key)!=null) return false;
+@@ -141,6 +143,7 @@
+                 lease.until=until;
+                 report("reserved","cost="+lease.cost.get(i)+" until="+(int)until);
+                 // C can fit the originally requested vault into the wait if it still pays.
++                if(!vault) return true;
+                 if(!defer) for(var cost:Blocks.vault.requirements)
+                     if(Book.free(cost.item)<WorldForecast.price(Blocks.vault,cost.item)) return true;
+             }
+diff --git a/server/server/claudectl/Solo.java b/server/server/claudectl/Solo.java
+--- a/server/server/claudectl/Solo.java
++++ b/server/server/claudectl/Solo.java
+@@ -315,20 +315,19 @@
+ 
+         if(hand && board.clearance.pending() && main.prepare(core,false)) return;
+         if(OpeningStudy.enabled && opening.resume(this,core)) return;
+-        if(may("storage") && misses.get("storage",0)<4 && core.healthf()>=0.9f && turrets().size>=2 &&
+-            !Groups.unit.contains(u -> u.team==state.rules.waveTeam && u.within(core,33*tilesize))){
+-            String depot=Depot.expand(core);
+-            if(depot!=null && WorldTimeline.trace) WorldForecast.storage(core);
+-            if(OpeningStudy.enabled && depot!=null && opening.review(core,depot)){
+-                notBefore.put("storage",opening.until);
+-                if(opening.resume(this,core)) return;
+-            }else{
++        boolean storageTurn=may("storage") && misses.get("storage",0)<4 && core.healthf()>=0.9f && turrets().size>=2 &&
++            !Groups.unit.contains(u -> u.team==state.rules.waveTeam && u.within(core,33*tilesize));
++        String depot=storageTurn ? Depot.expand(core) : null;
++        if(depot!=null && WorldTimeline.trace) WorldForecast.storage(core);
++        if(OpeningStudy.enabled && opening.review(core,depot)){
++            if(depot!=null) notBefore.put("storage",opening.until);
++            if(opening.resume(this,core)) return;
++        }else if(storageTurn){
+             if(depot!=null && order("storage",depot)) return;
+             // Open space can disappear early. Shortening a working belt
+             // can wait until the standing battery is loaded and adequate.
+             if(spare(1f) && storage.begin(core)) return;
+             notBefore.put("storage",state.tick+300);
+-            }
+         }
+         if(player.team().data().plans.size > 0 && state.tick - lastRebuild > 1800){
+             lastRebuild = state.tick;

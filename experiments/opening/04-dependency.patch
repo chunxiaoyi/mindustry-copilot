@@ -1,0 +1,89 @@
+diff --git a/mod/src/claudectl/IndustryWindow.java b/mod/src/claudectl/IndustryWindow.java
+--- a/mod/src/claudectl/IndustryWindow.java
++++ b/mod/src/claudectl/IndustryWindow.java
+@@ -17,12 +17,24 @@
+     private int wave;
+     private String reason="unrated";
+ 
++    // Expose what is missing, separately from the human-readable report.
++    // A gun that has yet to be built cannot start loading by waiting.
++    enum Hold { OTHER, NO_BATTERY, LOADING, UNSAFE }
++    private Hold hold=Hold.OTHER;
++    boolean notReady(Hold cause){
++        close("unready");
++        hold=cause;
++        return false;
++    }
++    Hold hold(){return hold;}
++
+     void reset(){
+         nextLog=0;
+         close("unrated");
+     }
+ 
+     boolean close(String why){
++        hold=Hold.OTHER;
+         until=-1;
+         reason=why;
+         defense.clear();
+@@ -32,6 +44,7 @@
+     // A unit conversion and a snapshot, never another threat estimate.
+     boolean update(int gap,float horizon,float slack,String why,arc.struct.ObjectFloatMap<mindustry.type.Item> bill){
+         defense.clear();
++        hold=Hold.OTHER;
+         if(gap>0) for(var e:bill) defense.add(e.key,(int)Math.ceil(e.value));
+         wave=state.wave;
+         until=slack>0?state.tick+60*slack:-1;
+diff --git a/server/server/claudectl/OpeningLease.java b/server/server/claudectl/OpeningLease.java
+--- a/server/server/claudectl/OpeningLease.java
++++ b/server/server/claudectl/OpeningLease.java
+@@ -21,6 +21,10 @@
+         originalFloor=Book.floor(bid.ore());
+         until=deadline;
+         unit=Seat.player.unit().id;
++    }
++    static final boolean checkDependency=Boolean.getBoolean("claudectl.openingDependency");
++    static boolean mayWait(IndustryWindow.Hold cause){
++        return checkDependency ? cause==IndustryWindow.Hold.LOADING : cause!=IndustryWindow.Hold.OTHER;
+     }
+     boolean active(){return lease!=null;}
+ 
+@@ -59,7 +63,7 @@
+         if(lease==null) return false;
+         var board=Auto.board;
+         if(!board.canExpand()){
+-            if(!"unready".equals(board.window.status())){
++            if(!mayWait(board.window.hold())){
+                 cancel("other veto "+board.window.status());
+                 return false;
+             }
+diff --git a/server/server/claudectl/OpeningStudy.java b/server/server/claudectl/OpeningStudy.java
+--- a/server/server/claudectl/OpeningStudy.java
++++ b/server/server/claudectl/OpeningStudy.java
+@@ -77,6 +77,10 @@
+     boolean review(Solo solo,CoreBuild c,Depot.Slot slot){
+         if(reviewed || !eligible(c)) return false;
+         reviewed=true;
++        if(OpeningLease.checkDependency && !Auto.board.canExpand() && !OpeningLease.mayWait(Auto.board.window.hold())){
++            report("yield","needs="+Auto.board.window.hold()+" owner=normal");
++            return false;
++        }
+         long start=System.nanoTime();
+         Item ore=GunRow.wallOf(c).requirements[0].item;
+         var search=new OpeningMine();
+diff --git a/server/server/claudectl/Solo.java b/server/server/claudectl/Solo.java
+--- a/server/server/claudectl/Solo.java
++++ b/server/server/claudectl/Solo.java
+@@ -74,8 +74,10 @@
+     boolean industrySafe(IndustryWindow window){
+         if(!IndustryWindow.enabled || !state.rules.waveTimer) return spare(1f);
+         var guns=turrets();
+-        if(Leaks.now>0 || judged>=2 && calm<1 || guns.isEmpty() ||
+-            guns.count(t->!t.enabled || !t.hasAmmo())>guns.size/8) return window.close("unready");
++        if(Leaks.now>0 || judged>=2 && calm<1) return window.notReady(IndustryWindow.Hold.UNSAFE);
++        if(guns.isEmpty()) return window.notReady(IndustryWindow.Hold.NO_BATTERY);
++        if(guns.count(t->!t.enabled || !t.hasAmmo())>guns.size/8)
++            return window.notReady(IndustryWindow.Hold.LOADING);
+         var saved=GunRow.aim;
+         try{
+             var core=player.team().core();

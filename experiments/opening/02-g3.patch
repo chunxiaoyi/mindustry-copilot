@@ -1,0 +1,677 @@
+diff --git a/mod/src/claudectl/Depot.java b/mod/src/claudectl/Depot.java
+--- a/mod/src/claudectl/Depot.java
++++ b/mod/src/claudectl/Depot.java
+@@ -250,6 +250,11 @@
+ 
+     /** One affordable piece per visit, always within the same ten footprints. */
+     static @Nullable String expand(CoreBuild c){
++        Slot slot=offer(c);
++        return slot==null ? null : slot.order();
++    }
++
++    static @Nullable Slot offer(CoreBuild c){
+         if(!on || c==null || c.block.size!=5) return null;
+         look();
+         boolean vault=funded(Blocks.vault), small=funded(Blocks.container);
+@@ -267,6 +272,6 @@
+                 next=s;
+             }
+         }
+-        return next==null ? null : next.order();
++        return next;
+     }
+ }
+diff --git a/mod/src/claudectl/GunRow.java b/mod/src/claudectl/GunRow.java
+--- a/mod/src/claudectl/GunRow.java
++++ b/mod/src/claudectl/GunRow.java
+@@ -1123,13 +1123,7 @@
+     }
+ 
+     static Block wallOf(CoreBuild core){
+-        return wallOf(core,null,0);
+-    }
+-    static Block wallOf(CoreBuild core,Item changed,int stock){
+-        for(Block o : new Block[]{Blocks.thoriumWall, Blocks.titaniumWall}){
+-            Item i=o.requirements[0].item;
+-            if(Plan.available(o)==null && (changed==i?stock:core.items.get(i))>1200) return o;
+-        }
++        for(Block o : new Block[]{Blocks.thoriumWall, Blocks.titaniumWall}) if(Plan.available(o) == null && core.items.get(o.requirements[0].item) > 1200) return o;
+         return Blocks.copperWall;
+     }
+ 
+diff --git a/server/server/claudectl/OpeningChoice.java b/server/server/claudectl/OpeningChoice.java
+new file mode 100644
+--- /dev/null
++++ b/server/server/claudectl/OpeningChoice.java
+@@ -0,0 +1,49 @@
++package claudectl;
++
++/** A single opening opportunity. Values are immutable, seconds are game seconds.
++ * No site, engine, book or queue references cross this boundary. */
++final class OpeningChoice{
++    enum Action { NORMAL, VAULT, SEAL, WAIT, MINE, BOTH }
++    enum Policy { COORDINATE, SUPPLY, STORAGE, CLOSURE, PAUSE }
++
++    // Keep the defense margin, the project return trip and the first wall layer.
++    static double window(double incoming,double release,double walls){
++        if(!Double.isFinite(incoming+release+walls) || release<=0 || walls<0) return 0;
++        return Math.max(0,Math.min(Math.min(30,2*release+8),incoming-release-walls-30));
++    }
++    record Offers(boolean mine,boolean vault,boolean closure,boolean conflict,boolean funded,
++                  double available,double vaultSeconds){
++        boolean canReserve(){return mine && Double.isFinite(available) && available>0;}
++        String pairBlocker(){
++            if(!canReserve()) return "mine";
++            if(!vault) return "storage";
++            if(conflict) return "site";
++            if(!funded) return "materials";
++            if(!(vaultSeconds>0 && vaultSeconds<available)) return "time";
++            return "none";
++        }
++        boolean permits(Action action){
++            return switch(action){
++                case NORMAL, WAIT -> true;
++                case SEAL -> closure;
++                case VAULT -> vault;
++                case MINE -> canReserve();
++                case BOTH -> pairBlocker().equals("none");
++            };
++        }
++    }
++
++    // Policy changes the order of preference only. It cannot waive a restriction.
++    static Action choose(Policy policy,Offers offers){
++        Action preferred=switch(policy){
++            case COORDINATE -> Action.BOTH;
++            case SUPPLY -> Action.MINE;
++            case STORAGE -> Action.VAULT;
++            case CLOSURE -> Action.SEAL;
++            case PAUSE -> Action.WAIT;
++        };
++        if(offers.permits(preferred)) return preferred;
++        if(policy==Policy.COORDINATE && offers.canReserve()) return Action.MINE;
++        return Action.NORMAL;
++    }
++}
+diff --git a/server/server/claudectl/OpeningLease.java b/server/server/claudectl/OpeningLease.java
+new file mode 100644
+--- /dev/null
++++ b/server/server/claudectl/OpeningLease.java
+@@ -0,0 +1,104 @@
++package claudectl;
++
++import mindustry.world.blocks.storage.CoreBlock.CoreBuild;
++import static mindustry.Vars.*;
++import static claudectl.OpeningStudy.*;
++
++/** Owns exactly one real Works reservation. Recheck before transferring it
++ * to the existing production queue. Never synthesize stock or a receiver. */
++final class OpeningLease{
++    static final String key="opening-mine";
++    private final MineInvestment bid;
++    private final DeliveryAudit.End mouth;
++    private final int loadedBefore,originalFloor,unit;
++    private final double until;
++    private WorkOrders.Job lease;
++
++    OpeningLease(OpeningMine.Quote quote,double deadline){
++        bid=quote.bid();
++        mouth=quote.mouth();
++        loadedBefore=loaded(bid.ore());
++        originalFloor=Book.floor(bid.ore());
++        until=deadline;
++        unit=Seat.player.unit().id;
++    }
++    boolean active(){return lease!=null;}
++
++    boolean reserve(CoreBuild c){
++        var works=Auto.board.works;
++        if(!works.enabled() || !calm(c) || !Pilot.queueEmpty() || works.get(key)!=null || state.tick>=until){
++            report("denied","stale");
++            return false;
++        }
++        float draw=bid.line().sumf(p->p.block.consPower==null?0:p.block.consPower.usage*60f);
++        String why=works.reserve("opening",key,null,bid.line(),c,draw,Power.spare(bid.grid())*60f,bid.seconds(),0,0);
++        if(why!=null){report("denied",why);return false;}
++        lease=works.get(key);
++        lease.until=until;
++        report("reserved","cost="+lease.cost.get(bid.ore())+" until="+(int)until);
++        return true;
++    }
++
++    static int protect(int original,int current,int before,int loaded){
++        return Math.max(original,current-Math.max(0,loaded-before));
++    }
++    void cancel(String why){
++        if(Auto.board.works.get(key)==lease) Auto.board.works.cancel(key,why,false);
++        report("released",why);
++        lease=null;
++    }
++    void check(CoreBuild c){
++        if(lease==null) return;
++        if(Auto.board.works.get(key)!=lease || !calm(c) || !lease.valid(c) || !bid.ready(c) ||
++            state.tick>=until || Seat.player.unit().id!=unit ||
++            !(state.wavetime/60f>IndustryWindow.releaseSeconds(c,bid.line(),false)+30+closeSeconds(c)))
++            cancel("expired, interrupted or unsafe");
++    }
++    boolean resume(Solo solo,CoreBuild c){
++        check(c);
++        if(lease==null) return false;
++        var board=Auto.board;
++        if(!board.canExpand()){
++            if(!"unready".equals(board.window.status())){
++                cancel("other veto "+board.window.status());
++                return false;
++            }
++            return true;
++        }
++        var jobs=board.works;
++        jobs.enter(key);
++        try{
++            if(!Pilot.queueEmpty() || !board.window.fits(c,bid.line(),false) || !OpeningMine.clear(c,bid) ||
++                !mouth.equals(DeliveryAudit.direct(bid.line(),null,c))){
++                cancel("recheck "+board.window.status());
++                return false;
++            }
++            for(var k:lease.cost){
++                int floor=Book.floor(k.item);
++                // Only this pre-approved job: the new physical first load is
++                // already serving these guns. No credit for transport buffers.
++                if(k.item==bid.ore()){
++                    int credited=Math.max(0,loaded(k.item)-loadedBefore);
++                    floor=protect(originalFloor,floor,loadedBefore,loadedBefore+credited);
++                    report("payment","stock="+c.items.get(k.item)+" free="+Book.free(k.item)+" floor="+Book.floor(k.item)+
++                        " initial="+originalFloor+" protected="+floor+" credit="+credited+" bill="+k.amount);
++                }
++                if(Book.balance(c,k.item,jobs.held(k.item,key),floor).available()<k.amount){
++                    cancel("budget "+k.item.name);
++                    return false;
++                }
++            }
++            if(!calm(c) || !board.canExpand() || jobs.get(key)!=lease || state.tick>=until){
++                cancel("stale");return false;
++            }
++            boolean sent=solo.industry.submitMineOrPlant(bid.line(),"opening mine",key);
++            lease=null;
++            if(sent){
++                solo.opening.sent(mouth,bid);
++                solo.strategy.commissioned(bid);
++            }
++            report("dispatch","ok="+sent+" port="+mouth.port()+" drill="+bid.drill().tile().pos());
++            return sent;
++        }finally{jobs.leave();}
++    }
++}
+diff --git a/server/server/claudectl/OpeningMine.java b/server/server/claudectl/OpeningMine.java
+new file mode 100644
+--- /dev/null
++++ b/server/server/claudectl/OpeningMine.java
+@@ -0,0 +1,70 @@
++package claudectl;
++
++import arc.struct.Seq;
++import mindustry.content.Blocks;
++import mindustry.gen.Building;
++import mindustry.type.Item;
++import mindustry.world.Tile;
++import mindustry.world.blocks.production.Drill;
++import mindustry.world.blocks.storage.CoreBlock.CoreBuild;
++import static mindustry.Vars.*;
++
++/** Per-call site search. A quotation has no authority to reserve or build. */
++final class OpeningMine{
++    record Quote(MineInvestment bid,DeliveryAudit.End mouth){}
++    int pads,tried;
++    String reason="no-pads";
++    static boolean clear(CoreBuild c,MineInvestment q){
++        if(!q.ready(c) || DefenseSafety.blocked(DefenseSafety.Use.industry,q.drill().x,q.drill().y) ||
++            Gives.meets(q.line(),true)!=null) return false;
++        Seq<Building> ruins=new Seq<>();
++        return Auto.board.clearance.inspect(q.line(),ruins,"cmd")==null && ruins.isEmpty();
++    }
++    static float elbow(CoreBuild c,Tile t,boolean horizontal){
++        int x=t.x,y=t.y;
++        float cost=0;
++        while(Math.abs(x-c.tileX())>c.block.size/2 || Math.abs(y-c.tileY())>c.block.size/2){
++            if(x!=c.tileX() && (horizontal || y==c.tileY())) x+=Integer.signum(c.tileX()-x);
++            else y+=Integer.signum(c.tileY()-y);
++            Tile a=world.tile(x,y);
++            cost+=1;
++            if(!SiteClearance.space(a) || a.floor().isDeep() || !a.floor().placeableOn) cost+=8;
++            else if(a.drop()!=null) cost+=1;
++        }
++        return cost;
++    }
++    Quote survey(CoreBuild c,Item i){
++        Drill d=(Drill)Blocks.blastDrill;
++        Seq<Tile> points=new Seq<>();
++        for(int x=-60;x<=60;x++){
++            if((x&7)==0) Slice.breathe();
++            for(int y=-60;y<=60;y++){
++                Tile t=world.tile(c.tileX()+x,c.tileY()+y);
++                if(t!=null && t.drop()==i && SiteClearance.space(t) && Plan.oreCount(d,t.x,t.y,i)==d.size*d.size &&
++                    !DefenseSafety.blocked(DefenseSafety.Use.industry,t.x,t.y) && Plan.survey(d,t.x,t.y,0,null)==null) {
++                    if(!points.contains(o->Math.abs(o.x-t.x)<d.size && Math.abs(o.y-t.y)<d.size)) points.add(t);
++                }
++            }
++        }
++        pads=points.size;
++        // The route solver aims at c. Prefer short open elbows to that
++        // receiver over proximity to an unrelated core in the shared pool.
++        points.sort(t->Math.min(elbow(c,t,true),elbow(c,t,false)));
++        if(pads>0) reason="no-route";
++        double stop=state.tick+480;
++        for(var t:points){
++            if(tried>=12 || state.tick>stop){reason="incomplete";break;}
++            tried++;
++            var q=MineInvestment.quote(c,i,t,d,null);
++            if(q==null) continue;
++            if(Plan.oreCount(d,q.drill().x,q.drill().y,i)!=d.size*d.size){reason="coverage";continue;}
++            if(!Float.isFinite(q.seconds()) || !(q.value()>0)){reason="value";continue;}
++            if(!clear(c,q)){reason="line";continue;}
++            var end=DeliveryAudit.direct(q.line(),null,c);
++            if(end==null){reason="receiver";continue;}
++            reason="quoted";
++            return new Quote(q,end);
++        }
++        return null;
++    }
++}
+diff --git a/server/server/claudectl/OpeningResponse.java b/server/server/claudectl/OpeningResponse.java
+deleted file mode 100644
+--- a/server/server/claudectl/OpeningResponse.java
++++ /dev/null
+@@ -1,62 +0,0 @@
+-package claudectl;
+-
+-import mindustry.content.Blocks;
+-import mindustry.gen.*;
+-import mindustry.type.Item;
+-import mindustry.world.blocks.defense.turrets.ItemTurret;
+-import mindustry.world.blocks.distribution.Junction.JunctionBuild;
+-import mindustry.world.blocks.storage.CoreBlock.CoreBuild;
+-import static mindustry.Vars.*;
+-
+-/** One competing wall request. Stress scenario uses open junction capacity
+- * on lanes carrying this material. No hypothetical stock is ever spent. */
+-final class OpeningResponse{
+-    static boolean defer(CoreBuild c,Item i,int bill,float horizon){
+-        long start=System.nanoTime();
+-        int need=0,buffer=0,space=0,tiles=0;
+-        for(var b:c.team.data().buildings){
+-            if(b instanceof ItemTurret.ItemTurretBuild g && b.enabled){
+-                var k=(ItemTurret)b.block;
+-                var bullet=k.ammoTypes.get(i);
+-                if(bullet!=null && (g.totalAmmo==0 || g.ammo.contains(a->a instanceof ItemTurret.ItemEntry e && e.item==i)))
+-                    need+=Math.ceil(Math.max(0,k.maxAmmo-g.totalAmmo)/Math.max(1,bullet.ammoMultiplier));
+-            }
+-            if(b instanceof JunctionBuild j) for(int d=0;d<4;d++){
+-                int count=0,n=j.buffer.indexes[d];
+-                for(int k=0;k<n;k++) if(BufferItem.item(j.buffer.buffers[d][k])==i.id) count++;
+-                buffer+=count;
+-                if(count>0) space+=Math.max(0,j.buffer.buffers[d].length-n);
+-            }
+-        }
+-        for(var g:Seal.gaps) if(!g.gate) tiles+=g.tiles.size;
+-        float speed=Math.max(.01f,Seat.player.unit().type.buildSpeed*state.rules.buildSpeed(c.team));
+-        float vaultTime=Blocks.vault.buildTime*state.rules.buildCostMultiplier/speed/60;
+-        int vault=WorldForecast.price(Blocks.vault,i);
+-        int initial=c.items.get(i);
+-        // Re-estimate the existing ammunition floor when charging is complete.
+-        // Even crediting a full first magazine leaves one reload to protect.
+-        int reload=need+OpeningStudy.loaded(i);
+-        int free=Book.free(i)-Math.max(0,reload-Book.floor(i));
+-        int waitLoss=Math.min(need+space,(int)Math.ceil((OpeningStudy.loaded(i)+buffer)*vaultTime/Math.max(1,state.tick/60)));
+-        int after=initial-vault-waitLoss;
+-        int first=wall(c,i,initial,tiles,horizon,speed);
+-        int later=wall(c,i,after,tiles,Math.max(0,horizon-vaultTime),speed);
+-        int with=free-vault-later-need-space-bill, without=free-first-need-space-bill;
+-        boolean defer=with<0 && without>with;
+-        OpeningStudy.report("response","need="+need+" buffer="+buffer+" space="+space+" tiles="+tiles+
+-            " reload="+reload+" delay="+vaultTime+" drawn="+waitLoss+" wallNow="+first+" wallLater="+later+" with="+with+
+-            " without="+without+" defer="+defer+" branches=2 depth=1 us="+(System.nanoTime()-start)/1000);
+-        return defer;
+-    }
+-    static int wall(CoreBuild c,Item i,int stock,int tiles,float seconds,float speed){
+-        var k=GunRow.wallOf(c,i,stock);
+-        int price=WorldForecast.price(k,i);
+-        if(price==0 || seconds<=0) return 0;
+-        var big=Seal.large(k);
+-        if(big==null) big=k;
+-        int count=Seal.batchSize(tiles,stock,big.requirements[0].amount);
+-        if(big.buildTime<=0 || state.rules.buildCostMultiplier<=0) return 0;
+-        int byTime=(int)Math.ceil(seconds*speed*60/(big.buildTime*state.rules.buildCostMultiplier));
+-        return Math.min(tiles*price,Math.min(byTime,count)*WorldForecast.price(big,i));
+-    }
+-}
+diff --git a/server/server/claudectl/OpeningStudy.java b/server/server/claudectl/OpeningStudy.java
+--- a/server/server/claudectl/OpeningStudy.java
++++ b/server/server/claudectl/OpeningStudy.java
+@@ -1,33 +1,32 @@
+ package claudectl;
+ 
+-import arc.struct.Seq;
+ import mindustry.content.Blocks;
+-import mindustry.entities.units.BuildPlan;
+-import mindustry.gen.*;
+-import mindustry.type.*;
+-import mindustry.world.*;
+-import mindustry.world.blocks.defense.turrets.ItemTurret;
++import mindustry.type.Item;
+ import mindustry.world.blocks.defense.turrets.ItemTurret.ItemEntry;
+-import java.lang.management.ManagementFactory;
+-import mindustry.world.blocks.production.Drill;
+ import mindustry.world.blocks.storage.CoreBlock.CoreBuild;
+ import static mindustry.Vars.*;
++import static claudectl.OpeningChoice.*;
+ 
+-/** Optional experiment at the first storage bid. One crew, one confirmed live-grid
+- * connection, no demolition. Never promise production as construction capital. */
++/** One early investment turn. Survey and compare before claiming anything.
++ * The observer follows a submitted endpoint, never just a winning quote. */
+ final class OpeningStudy{
+-    static final boolean enabled=Boolean.getBoolean("claudectl.openingStudy"),
+-        response=Boolean.getBoolean("claudectl.openingResponse"),
+-        coordinate=Boolean.getBoolean("claudectl.openingCoordination");
+-    static final String key="opening-mine";
+-    boolean reviewed;
+-    int tried,pads,loadedBefore,originalFloor,unit;
+-    double until;
+-    MineInvestment bid;
+-    WorkOrders.Job lease;
+-    DeliveryAudit.End mouth;
++    static final boolean enabled=Boolean.getBoolean("claudectl.openingStudy");
++    static final Policy policy=Policy.valueOf(System.getProperty("claudectl.openingPolicy","COORDINATE"));
++    private boolean reviewed;
++    private OpeningLease project;
+     int port=-1,target=-1,drill=-1;
+-
++    void sent(DeliveryAudit.End end,MineInvestment q){
++        port=end.port();target=end.target().id;drill=q.drill().tile().pos();
++    }
++    void check(CoreBuild c){
++        if(project!=null){
++            project.check(c);
++            if(!project.active()) project=null;
++        }
++    }
++    boolean resume(Solo solo,CoreBuild c){
++        return project!=null && project.resume(solo,c);
++    }
+     static void report(String what,String why){
+         Auto.log("opening",what,"t="+(int)state.tick+" "+why);
+     }
+@@ -44,56 +43,6 @@
+             n+=e.amount/Math.max(1,(int)e.type().ammoMultiplier);
+         return n;
+     }
+-    static boolean clear(CoreBuild c,MineInvestment q){
+-        if(!q.ready(c) || DefenseSafety.blocked(DefenseSafety.Use.industry,q.drill().x,q.drill().y) ||
+-            Gives.meets(q.line(),true)!=null) return false;
+-        Seq<Building> ruins=new Seq<>();
+-        return Auto.board.clearance.inspect(q.line(),ruins,"cmd")==null && ruins.isEmpty();
+-    }
+-    static float elbow(CoreBuild c,Tile t,boolean horizontal){
+-        int x=t.x,y=t.y;
+-        float cost=0;
+-        while(Math.abs(x-c.tileX())>c.block.size/2 || Math.abs(y-c.tileY())>c.block.size/2){
+-            if(x!=c.tileX() && (horizontal || y==c.tileY())) x+=Integer.signum(c.tileX()-x);
+-            else y+=Integer.signum(c.tileY()-y);
+-            Tile a=world.tile(x,y);
+-            cost+=1;
+-            if(!SiteClearance.space(a) || a.floor().isDeep() || !a.floor().placeableOn) cost+=8;
+-            else if(a.drop()!=null) cost+=1;
+-        }
+-        return cost;
+-    }
+-    MineInvestment survey(CoreBuild c,Item i){
+-        Drill d=(Drill)Blocks.blastDrill;
+-        Seq<Tile> points=new Seq<>();
+-        for(int x=-60;x<=60;x++){
+-            if((x&7)==0) Slice.breathe();
+-            for(int y=-60;y<=60;y++){
+-                Tile t=world.tile(c.tileX()+x,c.tileY()+y);
+-                if(t!=null && t.drop()==i && SiteClearance.space(t) && Plan.oreCount(d,t.x,t.y,i)==d.size*d.size &&
+-                    !DefenseSafety.blocked(DefenseSafety.Use.industry,t.x,t.y) && Plan.survey(d,t.x,t.y,0,null)==null) {
+-                    if(!points.contains(o->Math.abs(o.x-t.x)<d.size && Math.abs(o.y-t.y)<d.size)) points.add(t);
+-                }
+-            }
+-        }
+-        pads=points.size;
+-        // The route solver aims at c. Prefer short open elbows to that
+-        // receiver over proximity to an unrelated core in the shared pool.
+-        points.sort(t->Math.min(elbow(c,t,true),elbow(c,t,false)));
+-        double stop=state.tick+480;
+-        for(var t:points){
+-            if(tried>=12 || state.tick>stop){report("incomplete","budget");break;}
+-            tried++;
+-            var q=MineInvestment.quote(c,i,t,d,null);
+-            report("trial","k="+tried+" q="+(q==null?"null":q.value()+" port="+(DeliveryAudit.direct(q.line(),null,c)!=null)));
+-            if(q==null || Plan.oreCount(d,q.drill().x,q.drill().y,i)!=d.size*d.size || !Float.isFinite(q.seconds()) || !(q.value()>0) || !clear(c,q)) continue;
+-            var end=DeliveryAudit.direct(q.line(),null,c);
+-            if(end==null) continue;
+-            mouth=end;
+-            return q;
+-        }
+-        return null;
+-    }
+     // Do not borrow the time for the initial closure. Use one small wall per
+     // blocking tile and keep an extra response margin for flight and repair.
+     static float closeSeconds(CoreBuild c){
+@@ -102,110 +51,64 @@
+         float speed=Math.max(.01f,Seat.player.unit().type.buildSpeed*state.rules.buildSpeed(c.team));
+         return tiles*GunRow.wallOf(c).buildTime*state.rules.buildCostMultiplier/speed/60;
+     }
+-    boolean review(CoreBuild c,String storage){
+-        if(reviewed || !storage.startsWith("build "+Blocks.vault.name+" ")) return false;
++
++    static boolean eligible(CoreBuild c){
++        return calm(c) && Seat.player.unit().canBuild() && Auto.board.works.enabled() &&
++            Pilot.queueEmpty() && state.wavetime>=3600;
++    }
++
++    private static Offers offers(CoreBuild c,Depot.Slot slot,MineInvestment q,boolean seal){
++        boolean vault=slot!=null && slot.clear() && Depot.funded(slot.block());
++        double window=q==null?0:window(state.wavetime/60d,IndustryWindow.releaseSeconds(c,q.line(),false),closeSeconds(c));
++        float speed=Seat.player.unit().type.buildSpeed*state.rules.buildSpeed(c.team);
++        double seconds=vault?slot.block().buildTime*state.rules.buildCostMultiplier/(60*speed):0;
++        boolean clash=false,paid=false;
++        if(vault && q!=null){
++            clash=q.line().contains(slot::clashes);
++            var bill=Plan.cost(q.line());
++            paid=true;
++            for(var k:slot.block().requirements){
++                if(Book.free(k.item)<bill.get(k.item)+WorldForecast.price(slot.block(),k.item)) paid=false;
++            }
++        }
++        return new Offers(q!=null,vault,seal,clash,paid,window,seconds);
++    }
++
++    boolean review(Solo solo,CoreBuild c,Depot.Slot slot){
++        if(reviewed || !eligible(c)) return false;
+         reviewed=true;
+-        var cpu=ManagementFactory.getThreadMXBean();
+-        long start=System.nanoTime(), elapsed=cpu.isCurrentThreadCpuTimeSupported()?cpu.getCurrentThreadCpuTime():-1;
+-        try{
+-            var works=Auto.board.works;
+-            if(!calm(c) || !works.enabled() || !Pilot.queueEmpty() || state.wavetime<3600){
+-                report("skip","calm="+calm(c)+" works="+works.enabled()+" wave="+state.wave);
+-                return false;
++        long start=System.nanoTime();
++        Item ore=GunRow.wallOf(c).requirements[0].item;
++        var search=new OpeningMine();
++        OpeningMine.Quote quote=null;
++        if(WorldForecast.price(Blocks.blastDrill,ore)>0 && indexer.hasOre(ore))
++            quote=search.survey(c,ore);
++        else search.reason="no-common-ore";
++        var bid=quote==null?null:quote.bid();
++        if(bid!=null && !MineInvestment.funded(bid.line())){bid=null;search.reason="budget-changed";}
++        if(!eligible(c)){report("skip","stale after survey");return false;}
++        var offers=offers(c,slot,bid,solo.canSeal(c) && Seal.gaps.contains(g->!g.gate && g.tiles.size>0));
++        var chosen=choose(policy,offers);
++        report("survey","pads="+search.pads+" tried="+search.tried+" us="+(System.nanoTime()-start)/1000+
++            " cause="+search.reason+" stock="+c.items.get(ore)+" free="+Book.free(ore)+" loaded="+loaded(ore)+
++            " waveTicks="+(int)state.wavetime+" unit="+Seat.player.unit().id);
++        report("choice","policy="+policy+" action="+chosen+" mine="+offers.canReserve()+
++            " vault="+offers.vault()+" sealIntent="+offers.closure()+" pairBlock="+offers.pairBlocker()+
++            " window="+offers.available()+" item="+ore.name+" bill="+(bid==null?0:Plan.cost(bid.line()).get(ore))+
++            " lead="+(bid==null?0:bid.seconds())+" rate="+(bid==null?0:bid.rate()));
++        return switch(chosen){
++            case NORMAL -> false;
++            case WAIT -> true; // Yield this turn only. No resource is held.
++            case VAULT -> solo.order("storage",slot.order());
++            case SEAL -> solo.seal(c);
++            case MINE, BOTH -> {
++                var offered=new OpeningLease(quote,state.tick+60*offers.available());
++                if(!offered.reserve(c)) yield false;
++                project=offered;
++                if(chosen==Action.BOTH && slot.clear() && Depot.funded(slot.block()) &&
++                    solo.order("storage",slot.order())) yield true;
++                yield resume(solo,c);
+             }
+-            Item i=GunRow.wallOf(c).requirements[0].item;
+-            if(WorldForecast.price(Blocks.vault,i)==0 || WorldForecast.price(Blocks.blastDrill,i)==0) return false;
+-            bid=survey(c,i);
+-            if(bid==null || !calm(c) || !Pilot.queueEmpty() || !MineInvestment.funded(bid.line())){
+-                report("skip","bid="+(bid!=null)+" stock="+c.items.get(i)+" free="+Book.free(i));
+-                return false;
+-            }
+-            float release=IndustryWindow.releaseSeconds(c,bid.line(),false);
+-            // Leave room for the full return trip and the defense response margin.
+-            float wait=Math.min(Math.min(30,2*release+8),state.wavetime/60f-release-30-closeSeconds(c));
+-            if(!(wait>0)){report("skip","closure="+closeSeconds(c));return false;}
+-            until=state.tick+60*wait;
+-            int bill=Plan.cost(bid.line()).get(i);
+-            loadedBefore=loaded(i);
+-            originalFloor=Book.floor(i);
+-            report("quote","item="+i.name+" stock="+c.items.get(i)+" free="+Book.free(i)+" loaded="+loadedBefore+
+-                " bill="+bill+" rate="+bid.rate()+" lead="+bid.seconds()+" return="+release+" close="+closeSeconds(c)+" deadline="+(int)until);
+-            boolean defer=response && OpeningResponse.defer(c,i,bill,wait);
+-            if(coordinate){
+-                float draw=bid.line().sumf(p->p.block.consPower==null?0:p.block.consPower.usage*60f);
+-                if(!calm(c) || !Pilot.queueEmpty() || works.get(key)!=null) return false;
+-                String why=works.reserve("opening",key,null,bid.line(),c,draw,Power.spare(bid.grid())*60f,bid.seconds(),0,0);
+-                if(why!=null){report("denied",why); return defer;}
+-                unit=Seat.player.unit().id;
+-                lease=works.get(key);
+-                lease.until=until;
+-                report("reserved","cost="+lease.cost.get(i)+" until="+(int)until);
+-                // C can fit the originally requested vault into the wait if it still pays.
+-                if(!defer) for(var cost:Blocks.vault.requirements)
+-                    if(Book.free(cost.item)<WorldForecast.price(Blocks.vault,cost.item)) return true;
+-            }
+-            return defer;
+-        }finally{
+-            report("survey","pads="+pads+" tried="+tried+" cpuUs="+(elapsed<0?-1:(cpu.getCurrentThreadCpuTime()-elapsed)/1000)+" us="+(System.nanoTime()-start)/1000);
+-        }
+-    }
+-    void cancel(String why){
+-        if(Auto.board.works.get(key)==lease) Auto.board.works.cancel(key,why,false);
+-        report("released",why);
+-        lease=null;
+-    }
+-    void check(CoreBuild c){
+-        if(lease==null) return;
+-        if(Auto.board.works.get(key)!=lease || !calm(c) || !lease.valid(c) || !bid.ready(c) ||
+-            state.tick>=until || Seat.player.unit().id!=unit ||
+-            !(state.wavetime/60f>IndustryWindow.releaseSeconds(c,bid.line(),false)+30+closeSeconds(c)))
+-            cancel("expired, interrupted or unsafe");
+-    }
+-    boolean resume(Solo solo,CoreBuild c){
+-        check(c);
+-        if(lease==null) return false;
+-        var board=Auto.board;
+-        if(!board.canExpand()){
+-            if(!"unready".equals(board.window.status())){
+-                cancel("other veto "+board.window.status());
+-                return false;
+-            }
+-            return true;
+-        }
+-        var jobs=board.works;
+-        jobs.enter(key);
+-        try{
+-            if(!Pilot.queueEmpty() || !board.window.fits(c,bid.line(),false) || !clear(c,bid) ||
+-                !mouth.equals(DeliveryAudit.direct(bid.line(),null,c))){
+-                cancel("recheck "+board.window.status());
+-                return false;
+-            }
+-            for(var k:lease.cost){
+-                int floor=Book.floor(k.item);
+-                // Only this pre-approved job: the new physical first load is
+-                // already serving these guns. No credit for transport buffers.
+-                if(k.item==bid.ore()){
+-                    int credited=Math.max(0,loaded(k.item)-loadedBefore);
+-                    floor=Math.max(originalFloor,floor-credited);
+-                    report("payment","stock="+c.items.get(k.item)+" free="+Book.free(k.item)+" floor="+Book.floor(k.item)+
+-                        " initial="+originalFloor+" protected="+floor+" credit="+credited+" bill="+k.amount);
+-                }
+-                if(Book.balance(c,k.item,jobs.held(k.item,key),floor).available()<k.amount){
+-                    cancel("budget "+k.item.name);
+-                    return false;
+-                }
+-            }
+-            if(!calm(c) || !board.canExpand() || jobs.get(key)!=lease || state.tick>=until){
+-                cancel("stale");return false;
+-            }
+-            boolean sent=solo.industry.submitMineOrPlant(bid.line(),"opening mine",key);
+-            lease=null;
+-            if(sent){
+-                port=mouth.port();target=mouth.target().id;drill=bid.drill().tile().pos();
+-                solo.strategy.commissioned(bid);
+-            }
+-            report("dispatch","ok="+sent+" port="+port+" drill="+drill);
+-            return sent;
+-        }finally{jobs.leave();}
++        };
+     }
+ }
+diff --git a/server/server/claudectl/Solo.java b/server/server/claudectl/Solo.java
+--- a/server/server/claudectl/Solo.java
++++ b/server/server/claudectl/Solo.java
+@@ -317,18 +317,14 @@
+         if(OpeningStudy.enabled && opening.resume(this,core)) return;
+         if(may("storage") && misses.get("storage",0)<4 && core.healthf()>=0.9f && turrets().size>=2 &&
+             !Groups.unit.contains(u -> u.team==state.rules.waveTeam && u.within(core,33*tilesize))){
+-            String depot=Depot.expand(core);
+-            if(depot!=null && WorldTimeline.trace) WorldForecast.storage(core);
+-            if(OpeningStudy.enabled && depot!=null && opening.review(core,depot)){
+-                notBefore.put("storage",opening.until);
+-                if(opening.resume(this,core)) return;
+-            }else{
+-            if(depot!=null && order("storage",depot)) return;
++            Depot.Slot slot=Depot.offer(core);
++            if(slot!=null && WorldTimeline.trace) WorldForecast.storage(core);
++            if(OpeningStudy.enabled && slot!=null && slot.block()==Blocks.vault && opening.review(this,core,slot)) return;
++            if(slot!=null && order("storage",slot.order())) return;
+             // Open space can disappear early. Shortening a working belt
+             // can wait until the standing battery is loaded and adequate.
+             if(spare(1f) && storage.begin(core)) return;
+             notBefore.put("storage",state.tick+300);
+-            }
+         }
+         if(player.team().data().plans.size > 0 && state.tick - lastRebuild > 1800){
+             lastRebuild = state.tick;
+@@ -1589,6 +1585,13 @@
+         return true;
+     }
+ 
++    boolean canSeal(CoreBuild core){
++        return core.items.get(content.item("copper")) > 260 && !turn && turrets().size >= 3 && misses.get("seal", 0) < 5 && state.tick >= notBefore.get("seal", -1e9);
++    }
++    boolean seal(CoreBuild core){
++        return canSeal(core) && Seal.missing(core,false).any() && masons("seal","battery seal");
++    }
++
+     boolean feed(CoreBuild core){
+         if(state.tick < notBefore.get("feed", -1e9)) return false;
+         if(turrets().size >= 4 && may("depot") && misses.get("depot", 0) < 4){
+@@ -1598,7 +1601,7 @@
+         if(GunRow.hungry() != null) return order("feed", "battery feed");
+         if(core.items.get(content.item("copper")) > 160 && !turn && misses.get("wall", 0) < 5 && state.tick >= notBefore.get("wall", -1e9) && GunRow.bare() != null) return masons("wall", "battery wall");
+         //the ways that nobody watches are shut before the one with the guns, or they would go there
+-        if(core.items.get(content.item("copper")) > 260 && !turn && turrets().size >= 3 && misses.get("seal", 0) < 5 && state.tick >= notBefore.get("seal", -1e9) && Seal.missing(core, false).any()) return masons("seal", "battery seal");
++        if(seal(core)) return true;
+         //walls are there to be shot at while the guns shoot: whichever gives more for its price goes first
+         if(Seal.thickOn && !turn && state.tick >= rest && turrets().size >= 4 && state.tick >= notBefore.get("thick", -1e9) && misses.get("thick", 0) < 5 && core.items.get(Items.copper) > 260){
+             int rows = moreWall(core);

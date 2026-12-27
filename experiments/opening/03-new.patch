@@ -1,0 +1,21 @@
+diff --git a/server/server/claudectl/Solo.java b/server/server/claudectl/Solo.java
+--- a/server/server/claudectl/Solo.java
++++ b/server/server/claudectl/Solo.java
+@@ -315,11 +315,12 @@
+ 
+         if(hand && board.clearance.pending() && main.prepare(core,false)) return;
+         if(OpeningStudy.enabled && opening.resume(this,core)) return;
+-        if(may("storage") && misses.get("storage",0)<4 && core.healthf()>=0.9f && turrets().size>=2 &&
+-            !Groups.unit.contains(u -> u.team==state.rules.waveTeam && u.within(core,33*tilesize))){
+-            Depot.Slot slot=Depot.offer(core);
+-            if(slot!=null && WorldTimeline.trace) WorldForecast.storage(core);
+-            if(OpeningStudy.enabled && slot!=null && slot.block()==Blocks.vault && opening.review(this,core,slot)) return;
++        boolean storageTurn=may("storage") && misses.get("storage",0)<4 && core.healthf()>=0.9f && turrets().size>=2 &&
++            !Groups.unit.contains(u -> u.team==state.rules.waveTeam && u.within(core,33*tilesize));
++        Depot.Slot slot=storageTurn ? Depot.offer(core) : null;
++        if(slot!=null && WorldTimeline.trace) WorldForecast.storage(core);
++        if(OpeningStudy.enabled && opening.review(this,core,slot!=null && slot.block()==Blocks.vault ? slot : null)) return;
++        if(storageTurn){
+             if(slot!=null && order("storage",slot.order())) return;
+             // Open space can disappear early. Shortening a working belt
+             // can wait until the standing battery is loaded and adequate.
