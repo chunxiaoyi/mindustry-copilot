@@ -44,7 +44,7 @@ def main():
                   "DefenseSupplyCheck": [], "DefenseSafetyCheck": [], "DefenseAssessmentCheck": [],
                   "FireBudgetCheck": [], "LegacySurveyCheck": [], "NavalExposureCheck": [],
                   "FuelSeatCheck": [], "AuraDutyCheck": [], "StrategyWindowCheck": [], "IndustryTimingCheck": [], "GunInvestmentCheck": [], "AmmoEnduranceCheck": [], "DeliveryRetryCheck": [],
-                  "ProductionBudgetCheck": [], "ProductionLedgerCheck": [], "ProductionLoadCheck": [],
+                  "ProductionBudgetCheck": [], "ProductionLedgerCheck": [], "ProductionLoadCheck": [], "WorldForecastCheck": [],
                   "ElectricPostCheck": [], "TerritoryCheck": [], "SpawnContainmentCheck": [],
                   "HaulDemandCheck": [], "FlightCheck": [], "UnitDirectorCheck": [],
                   "SupplyNetworkCheck": [], "SupplyRecoveryCheck": [], "LineUpgradeCheck": [], "SupplyMeterCheck": [],
