@@ -9,7 +9,8 @@ import time
 import uuid
 import zipfile
 
-from feedback import load, listing
+from feedback import load, listing, scan
+import scenario
 from runner import DEFAULT, HERE, REPO, runtime, java
 from kit import make, WATCH
 
@@ -27,7 +28,7 @@ def wait_for(root, predicate, process):
     raise RuntimeError("inbox timed out")
 
 
-def verify(server,mod,base):
+def verify(server,mod,base,catalog=None,settings=None):
     base=base.resolve()/"checks"/uuid.uuid4().hex
     print("watch evidence",base,flush=True)
     kit=make(server,mod,base,"协作00.1",1,1033,"solo")
@@ -87,6 +88,48 @@ def verify(server,mod,base):
     subprocess.run([sys.executable,"-B","-X","utf8","feedback.py","scan"],check=True,cwd=kit)
     assert listing(root)==amended
     print("Four marks, automatic intake, late screenshot association and collector restart passed")
+    if catalog:
+        planned(base/"planned",home,server,mod,catalog,settings)
+
+
+def planned(base,home,server,mod,catalog,settings):
+    kit=make(server,mod,base,"协作00.2",None,1033,"solo",plan="03",catalog=catalog,settings=settings)
+    instance=str(uuid.uuid4())
+    match=kit/"运行"/("6567-"+instance)
+    match.mkdir(parents=True)
+    (kit/"问题").mkdir()
+    subprocess.run([sys.executable,"-B","-X","utf8","scenario.py",str(match)],cwd=kit,check=True)
+    spec=load(kit/"watch-plan.json")
+    assert [j["slot"] for j in spec["jobs"]]==[23,31]
+    assert all("旧版" not in row and "新版" not in row for row in (kit/"地图.txt").read_text(encoding="utf8").splitlines())
+    shutil.copyfile(kit/"地图.txt",match/"maps.txt")
+    (match/"config/mods").mkdir()
+    shutil.copyfile(home/"mod.jar",match/"config/mods/claude-control.jar")
+    bench=match/"config/claude-control/bench"
+    with (bench/"state").open("a",encoding="utf8") as f: f.write("on=true\n")
+    opts=["-Dlab.planned=true","-Dclaudectl.booth=true","-Dwatch.edition=协作00.2",
+          "-Dwatch.instance="+instance,"-Djava.io.tmpdir="+str(match),"-Dlab.token=test",
+          *(match/"jvm.txt").read_text(encoding="utf8").splitlines()]
+    with (match/"console.log").open("wb") as log:
+        subprocess.run(java(home,"normal",opts,"WatchAcceptance"),cwd=match,stdout=log,
+                       stderr=subprocess.STDOUT,check=True,timeout=90)
+    log=(match/"console.log").read_text(encoding="utf8")
+    assert "Planned watch passed" in log and "LAB_OFFLINE test" in log
+    report=scan(base)
+    assert not report["errors"], report["errors"]
+    rows=report["entries"]
+    assert len(rows)==3 and all(e["identity"]=="terminal_linked" for e in rows),rows
+    assert len({r["run_id"] for r in rows})==3
+    for row,task in zip(rows,[*spec["jobs"],spec["jobs"][1]]):
+        with (bench/"receipts"/(row["run_id"]+".jsonl")).open(encoding="utf8") as f:
+            import json
+            records=[json.loads(s) for s in f]
+        a=records[0]["audit"]
+        assert a["task"]==task["id"] and a["sha256"]==task["digest"]
+        assert records[0]["seed"]==task["seed"] and a["winWave"]==task["win"]
+        assert any(r["event"]=="mark-"+row["mark_id"] for r in records)
+        assert "power" in records[0]["enabled"].split("+")
+    print("Same-map variants, /next, /again, three real mark ZIPs and terminal linkage passed")
 
 
 if __name__=="__main__":
@@ -94,5 +137,7 @@ if __name__=="__main__":
     parser.add_argument("--server",type=Path,required=True)
     parser.add_argument("--mod",type=Path,required=True)
     parser.add_argument("--out",type=Path,default=DEFAULT)
+    parser.add_argument("--catalog",type=Path)
+    parser.add_argument("--settings",type=Path)
     a=parser.parse_args()
-    verify(a.server.resolve(strict=True),a.mod.resolve(strict=True),a.out)
+    verify(a.server.resolve(strict=True),a.mod.resolve(strict=True),a.out,a.catalog,a.settings)

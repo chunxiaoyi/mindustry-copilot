@@ -7,7 +7,8 @@ import unittest
 import uuid
 import zipfile
 from feedback import append, encoded, evaluate, freeze, load, record, scan, listing
-from runner import task_spec, summarize, verdict
+from runner import task_spec, summarize, verdict, incident
+import scenario
 from report import pair
 
 # Small synthetic fixtures exercise the archive boundary, not real screenshot acquisition.
@@ -120,6 +121,30 @@ class InboxTest(unittest.TestCase):
             req=dict(run_id=k,case_id="test",role="candidate",check_id=check["record_id"],covered_marks=marks)
             self.assertEqual(evaluate(self.root,req)["data"]["status"],expected)
 
+    def test_automated_issue_can_be_retested_without_faking_player_marks(self):
+        v=dict(run_id="auto",task_id="test",outcome="LOSS",map_digest="sample",
+               reasons=[],eligibility="benchmark",task={"map":"Fork"},raw={"built":5})
+        home=self.root/"runs/auto"
+        incident(home,v)
+        (home/"verdict.json").write_bytes(encoded(record("verdict",v)))
+        refs=dict(case_id="machine",marks=[],incident_refs=["incident-auto"])
+        append(self.root,"case",dict(**refs,game_history=[],review_history=[],alternatives=[],refs=[]))
+        check=append(self.root,"check",dict(**refs,window="terminal",conditions={"map":"Fork"},
+                                          expected={"built":[">=",4]},side_effects="unknown"))
+        req=dict(run_id="auto",case_id="machine",role="baseline",check_id=check["record_id"],
+                 covered_marks=[],covered_incidents=["incident-auto"])
+        self.assertEqual(evaluate(self.root,req)["data"]["status"],"pass")
+        self.assertEqual(listing(self.root),[])
+        with self.assertRaises(ValueError):
+            evaluate(self.root,{**req,"covered_incidents":["incident-other"]})
+
+    def test_wrong_map_bytes_rejected_before_start(self):
+        name="cm"+"1"*16
+        (self.out/(name+".msav")).write_bytes(b"same name, different bytes")
+        task=dict(map=name,identity=dict(source="community",sha256="1"*64,map_id="demo"))
+        with self.assertRaisesRegex(ValueError,"checksum"):
+            scenario.material(task,None,dict(maps=str(self.out)))
+
 
 class ScoresTest(unittest.TestCase):
     def setUp(self):
@@ -161,6 +186,25 @@ class ScoresTest(unittest.TestCase):
         for extra in ({"swarm":0},{"id":"../x"},{"map":"Fork\nmap Other"},{"seed":-1},{"unknown":True}):
             with self.assertRaises(ValueError):
                 task_spec({**self.task,**extra})
+
+    def test_profile_and_mode(self):
+        t=task_spec(dict(id="trial",map="Fork",seed=1001,plays="solo+power+econ",flags={"supplyD":False}))
+        cfg=scenario.switches(t,{"trace":True})
+        self.assertTrue(cfg["processorPower"] and cfg["localPlanning"] and cfg["industryTrace"])
+        self.assertFalse(cfg["supplyD"])
+        self.assertFalse(scenario.switches(self.task,{})["processorPower"])
+        for extra in (dict(mode="attack",test=True,win=0),dict(mode="survival",win=0),
+                      dict(flags={"supplyD":"false"}),dict(flags={"processorPower":True})):
+            with self.assertRaises(ValueError):
+                task_spec({**t,**extra})
+
+    def test_no_pooled_win_rate_for_mixed_seats_or_modes(self):
+        win=dict(eligibility="benchmark",outcome="WIN",reasons=[],task=self.task)
+        timeout=dict(eligibility="diagnostic",outcome="TIMEOUT",reasons=[],task=dict(self.task,swarm=28))
+        report=summarize([[win],[timeout]])
+        self.assertEqual(len(report["strata"]),2)
+        self.assertIsNone(report["counts"]["win_rate"])
+        self.assertEqual(report["counts"]["outcomes"],{"WIN":1,"TIMEOUT":1})
 
     def test_pairing_requires_common_scenario_and_valid_results(self):
         row=dict(task_id="a",task=self.task,eligibility="benchmark",raw=self.good,workers=1,

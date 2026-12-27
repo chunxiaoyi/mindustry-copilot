@@ -40,7 +40,9 @@ def pair(a,b):
         elif x["eligibility"]!="benchmark" or y["eligibility"]!="benchmark":
             yield name,"outside benchmark"
         elif (not all(k in x and k in y and x[k]==y[k] for k in ("rule_version","task","map_digest","workers"))
-              or x["raw"].get("enabled")!=y["raw"].get("enabled")):
+              or x["raw"].get("enabled")!=y["raw"].get("enabled")
+              or any(x["raw"].get("audit",{}).get(k)!=y["raw"].get("audit",{}).get(k)
+                     for k in ("flags","libraries","engine","rulesSha","attackMode","test"))):
             yield name,"different conditions"
         else:
             fields=("result","wave","lost","built","ms99")

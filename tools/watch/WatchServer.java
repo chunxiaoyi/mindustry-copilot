@@ -82,11 +82,13 @@ public class WatchServer extends ServerLauncher{
         Vars.netServer.clientCommands.<Player>register("to", "<wave>", "最快速度跑到第几波，到了回到 1 倍", (w, p) -> to(w[0], p));
         Vars.netServer.clientCommands.<Player>register("maps", "", "能换哪些图", (w, p) -> list(p));
         Vars.netServer.clientCommands.<Player>register("map", "<number...>", "换图，编号或者名字", (w, p) -> go(w[0], p));
-        Vars.netServer.clientCommands.<Player>register("next", "", "换下一张图", (w, p) -> go((here + 1) % Math.max(1, maps.size()) + 1 + "", p));
-        Vars.netServer.clientCommands.<Player>register("again", "", "这张图从头再来", (w, p) -> go(here + 1 + "", p));
+        Vars.netServer.clientCommands.<Player>register("next", "", "换下一张图", (w, p) -> byIndex(here+1,p));
+        Vars.netServer.clientCommands.<Player>register("again", "", "这张图从头再来", (w, p) -> byIndex(here,p));
         Events.on(EventType.WorldLoadEvent.class, e -> Core.app.post(() -> {
             here = -1;
             for(int i = 0; i < maps.size(); i++) if(is(maps.get(i))) here = i;
+            if(here>=0 && maps.get(here).length>5)
+                System.out.println("WATCH_TASK "+System.getProperty("watch.instance","-")+" "+maps.get(here)[5]);
             goal = again;
             again = 0;
             if(goal > 0) gear(most);
@@ -130,11 +132,13 @@ public class WatchServer extends ServerLauncher{
 
     static String title(int i){
         String[] m = maps.get(i);
+        if(m.length>5) return " "+m[0]+" 号";
         String e = m[2].replace('_', ' ');
         return " " + m[0] + " 号 " + m[1] + (m[1].equalsIgnoreCase(e) ? "" : " " + e);
     }
 
     static boolean is(String[] m){
+        if(m.length>5) return m[5].equals(System.getProperty("watch.task"));
         var now = Vars.state.map;
         return now != null && (now.plainName().replace('_', ' ').equalsIgnoreCase(m[2].replace('_', ' ')) || now.file != null && now.file.nameWithoutExtension().equals(m[3]));
     }
@@ -145,11 +149,16 @@ public class WatchServer extends ServerLauncher{
         p.sendMessage(s + "\n[accent]换图打 /map 编号");
     }
 
+    static void byIndex(int i, Player p){
+        if(!maps.isEmpty() && i>=0) go(maps.get(i%maps.size())[0],p);
+    }
+
     static void go(String w, Player p){
         String n = w.trim().toLowerCase(Locale.ROOT).replace('_', ' ');
         int to = -1;
         for(int i = 0; i < maps.size() && to < 0; i++) if(maps.get(i)[0].equals(n)) to = i;
-        for(int i = 0; i < maps.size() && to < 0; i++) if(maps.get(i)[1].toLowerCase(Locale.ROOT).contains(n) || maps.get(i)[2].toLowerCase(Locale.ROOT).replace('_', ' ').contains(n)) to = i;
+        for(int i = 0; i < maps.size() && to < 0; i++) if(maps.get(i).length<=5 &&
+            (maps.get(i)[1].toLowerCase(Locale.ROOT).contains(n) || maps.get(i)[2].toLowerCase(Locale.ROOT).replace('_', ' ').contains(n))) to = i;
         if(to < 0){
             p.sendMessage("没有这张图，打 /maps 看编号");
             return;
@@ -211,7 +220,7 @@ public class WatchServer extends ServerLauncher{
             p.sendMessage("打 /back 10 这样，倒回第 10 波");
             return;
         }
-        go(here + 1 + "", p);
+        byIndex(here,p);
         again = n;
     }
 

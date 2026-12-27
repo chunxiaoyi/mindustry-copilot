@@ -26,7 +26,12 @@ public class Watch{
             try(var in = Files.newBufferedReader(settings)){ local.load(in); }
         }
         boolean trace = Boolean.parseBoolean(local.getProperty("trace", "false"));
-        try(var l = Files.list(home)){ mod = l.filter(p -> p.getFileName().toString().matches("claude-control.*\\.jar")).findFirst().orElseThrow(); }
+        boolean planned = Files.isRegularFile(home.resolve("watch-plan.json"));
+        try(var l = Files.list(home)){
+            var mods=l.filter(p -> p.getFileName().toString().matches("claude-control.*\\.jar")).toList();
+            if(mods.size()!=1) throw new IOException("Expected one control mod");
+            mod=mods.get(0);
+        }
         List<Process> all = Collections.synchronizedList(new ArrayList<>());
         List<Process> servers = new ArrayList<>();
         Path notes = home.resolve("问题");
@@ -56,7 +61,14 @@ public class Watch{
             }
             if(port!=firstPort) System.out.println("端口 " + firstPort + " 已占用，本场改用 " + port + "。");
             w[0]=Integer.toString(port);
-            Path d = home.resolve("运行").resolve(w[0]), bench = d.resolve("config/claude-control/bench");
+            String instance = UUID.randomUUID().toString();
+            Path d = home.resolve("运行").resolve(planned ? w[0]+"-"+instance : w[0]), bench = d.resolve("config/claude-control/bench");
+            if(planned){
+                Files.createDirectories(d);
+                int exit=new ProcessBuilder("python","-B","-X","utf8","scenario.py",d.toString())
+                    .directory(home.toFile()).inheritIO().start().waitFor();
+                if(exit!=0) throw new IOException("Watch plan verification failed");
+            }
             Files.createDirectories(d.resolve("config/mods")); Files.createDirectories(d.resolve("config/maps")); Files.createDirectories(bench);
             Files.copy(mod, d.resolve("config/mods/claude-control.jar"), StandardCopyOption.REPLACE_EXISTING);
             List<String[]> maps = new ArrayList<>();
@@ -67,13 +79,16 @@ public class Watch{
             for(int i = 0; i < maps.size(); i++){
                 String[] m = maps.get(i);
                 if(m[0].equals(w[1])) first = i;
+                if(planned) continue;
                 list.append("map ").append(m[2]).append(" survival 70 ").append(w[3]).append(" win=30")
                     .append(autoSwarm ? " swarm=it\n" : "\n");
                 if(!m[3].equals("-")) try(ZipFile z = new ZipFile(jar.toFile()); InputStream in = z.getInputStream(z.getEntry("maps/serpulo/" + m[3] + ".msav"))){ Files.copy(in, d.resolve("config/maps/" + m[3] + ".msav"), StandardCopyOption.REPLACE_EXISTING); }
             }
-            String name = maps.get(first)[1];
-            Files.writeString(bench.resolve("list.txt"), list.toString());
-            Files.writeString(bench.resolve("state"), "round=" + w[2] + "\nnext=" + first + "\n");
+            String name = planned ? maps.get(first)[0]+" 号" : maps.get(first)[1];
+            if(!planned){
+                Files.writeString(bench.resolve("list.txt"), list.toString());
+                Files.writeString(bench.resolve("state"), "round=" + w[2] + "\nnext=" + first + "\n");
+            }
             Path out = d.resolve("out.log");
             String library = System.getProperty("claudectl.localIndustry", local.getProperty("localIndustry", ""));
             if(!library.isBlank()) library = home.resolve(library).normalize().toString();
@@ -83,15 +98,17 @@ public class Watch{
             String catalog=System.getProperty("claudectl.catalog",local.getProperty("catalog", ""));
             if(!catalog.isBlank()) catalog=home.resolve(catalog).normalize().toString();
             var jobs=Arrays.asList(w[3].split("\\+"));
-            String instance = UUID.randomUUID().toString();
-            Process p = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
+            List<String> command=new ArrayList<>(List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                 "-Dwatch.instance=" + instance,
-                "-Xmx1200m", "-Dclaudectl.fast=true", "-Dclaudectl.booth=true", "-Dwatch.edition=" + edition,
+                "-Xmx1100m", "-Dclaudectl.fast=true", "-Dclaudectl.booth=true", "-Dwatch.edition=" + edition));
+            if(planned) command.addAll(Files.readAllLines(d.resolve("jvm.txt")));
+            else command.addAll(List.of(
                 "-Dclaudectl.batteryTrace=" + trace, "-Dclaudectl.industryTrace=" + trace, "-Dclaudectl.strategyTrace=" + trace,
                 "-Dclaudectl.localIndustry=" + library, "-Dclaudectl.localFuel=" + fuel, "-Dclaudectl.catalog=" + catalog,
                 "-Dclaudectl.localPlanning=" + (jobs.contains("econ") || jobs.contains("aura")),
-                "-Dclaudectl.processorPower=" + jobs.contains("power"),
-                "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", home + File.pathSeparator + jar, "WatchServer")
+                "-Dclaudectl.processorPower=" + jobs.contains("power")));
+            command.addAll(List.of("-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", home + File.pathSeparator + jar, "WatchServer"));
+            Process p = new ProcessBuilder(command)
                 .directory(d.toFile()).redirectErrorStream(true).redirectOutput(out.toFile()).start();
             all.add(p);
             servers.add(p);
@@ -104,7 +121,8 @@ public class Watch{
             in.write("config port " + w[0] + "\nconfig name " + home.getFileName() + " " + name + (w[3].contains("skip") ? " 跳波" : "") + "\n"); in.flush();
             Thread.sleep(500);
             in.write("claude bench on\n"); in.flush();
-            if(!await(p,out,"WATCH_READY " + instance + " " + port + "\n")){
+            if(!await(p,out,"WATCH_READY " + instance + " " + port + "\n") ||
+                planned && !await(p,out,"WATCH_TASK "+instance+" "+maps.get(first)[5]+"\n")){
                 System.out.println("未能确认观战端口，详见 " + out);
                 if(p.isAlive()) p.destroyForcibly();
                 continue;

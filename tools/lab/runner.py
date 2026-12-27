@@ -13,6 +13,7 @@ import time
 import uuid
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
+import scenario
 from feedback import digest, encoded, key, load, local, publish, record
 
 HERE = Path(__file__).resolve().parent
@@ -38,7 +39,7 @@ def verdict(row, task, issues=()):
     if not row:
         # No terminal row means no evidence about clocks, team, movement or the scenario.
         return dict(outcome="NOT_STARTED" if "no_handshake" in reasons else "INCOMPLETE",
-                    eligibility="invalid", reasons=reasons or ["missing_terminal"], rule_version=2)
+                    eligibility="invalid", reasons=reasons or ["missing_terminal"], rule_version=3)
     outcome = RESULTS.get(row.get("result"), "INCOMPLETE")
     if row.get("note", "").startswith("did not start"):
         outcome = "NOT_STARTED"
@@ -73,10 +74,13 @@ def verdict(row, task, issues=()):
     if (row.get("seed") != task["seed"] or row.get("map") != task["map"].replace("_"," ")
             or row.get("winWave") != task["win"] or row.get("infiniteResources") is not False
             or row.get("localPlanning") is not True or not {"errors","touched","swarmChanged","benchBooth"} <= row.keys()
-            or row.get("plays") != task["plays"] or row.get("mode") != "survival"
+            or row.get("plays") != task["plays"] or row.get("mode") != task["mode"]
             or bool(row.get("swarmAuto")) != (task["swarm"] == "it")
             or (task["swarm"] != "it" and row.get("copilots") != task["swarm"])):
         reasons.append("scenario_mismatch")
+    if (task["swarm"] != "it" and not row.get("capacityLimited")
+            and row.get("swarmPeak",0)!=task["swarm"]):
+        reasons.append("unmet_seat_request")
     if reasons:
         group = "invalid"
     elif row.get("capacityLimited") or any(s["exit"] == "capacity" for s in history):
@@ -89,22 +93,31 @@ def verdict(row, task, issues=()):
         group = "timeout"
     else:
         group = "benchmark"
-    return dict(outcome=outcome, eligibility=group, reasons=reasons, rule_version=2)
+    return dict(outcome=outcome, eligibility=group, reasons=reasons, rule_version=3)
 
 
 def task_spec(raw):
-    task = dict(minutes=70, win=30, plays="solo", swarm=1, clock="fast", inject="", test=False)
-    if set(raw) - task.keys() - {"map","seed","id","file"}:
+    task = dict(minutes=70, win=30, plays="solo", swarm=1, clock="fast", inject="", test=False, mode="survival", flags={})
+    if set(raw) - task.keys() - {"map","seed","id","file","identity"}:
         raise ValueError("unknown task parameters")
     task.update(raw)
     key(task["id"])
+    if not isinstance(task["flags"],dict) or any(k not in scenario.FLAGS or type(v)!=bool for k,v in task["flags"].items()):
+        raise ValueError("unknown or invalid gameplay switch")
+    if task["mode"]=="attack":
+        if (task.get("identity",{}).get("mode")!="attack" or task["win"]!=0 or not task["test"]):
+            raise ValueError("attack requires a catalog match, test=true and win=0")
+    elif task["mode"]!="survival" or task["win"]==0:
+        raise ValueError("unsupported mode or threshold")
+    if re.fullmatch(r"cm[0-9a-f]{16}",task["map"]) and "identity" not in task:
+        raise ValueError("external alias requires catalog")
     if task.get("file"):
         key(task["file"])
     if (not re.fullmatch(r"[\w.-]+",task["map"]) or not re.fullmatch(r"[\w+-]+",task["plays"])
             or task["clock"] not in ("fast","normal") or task["inject"] not in FAULTS
             or (task["swarm"] != "it" and not (type(task["swarm"]) is int and 0 < task["swarm"] < 2**31))
             or type(task["test"]) is not bool
-            or any(type(task[k]) != int or not 0 < task[k] < 2**31 for k in ("seed","win","minutes"))):
+            or any(type(task[k]) != int or not (0 if k=="win" else 1) <= task[k] < 2**31 for k in ("seed","win","minutes"))):
         raise ValueError("invalid benchmark definition")
     return task
 
@@ -116,8 +129,8 @@ def runtime(server, mod, root):
             raise ValueError("requires v160.9")
     with zipfile.ZipFile(mod) as z:
         version = z.read("build.txt").decode().strip()
-        if "claudectl/SeatAudit.class" not in z.namelist():
-            raise ValueError("old mod has no seat history. Keep it for historical analysis only")
+        if not {"claudectl/SeatAudit.class","claudectl/MatchAudit.class"} <= set(z.namelist()):
+            raise ValueError("matching mod with seat and map receipts required")
     home = local(root,"sessions", uuid.uuid4().hex)
     home.mkdir(parents=True)
     # Freeze the exact binaries once per batch, even during a parallel rebuild.
@@ -177,23 +190,16 @@ def probe(rt, clock):
     return receipt
 
 
-def launch(rt, task, folder, token, watchdog):
+def launch(rt, task, folder, token, watchdog, sources, props, libs):
     home = Path(rt["home"])
     bench = folder/"config/claude-control/bench"
     bench.mkdir(parents=True)
     (folder/"config/mods").mkdir()
     shutil.copyfile(home/"mod.jar",folder/"config/mods/claude-control.jar")
-    if task.get("file"):
-        with zipfile.ZipFile(home/"server.jar") as z:
-            (folder/"config/maps").mkdir()
-            name = task["file"] + ".msav"
-            (folder/"config/maps"/name).write_bytes(z.read("maps/serpulo/"+name))
-    line = "map {map} survival {minutes} {plays} win={win} swarm={swarm}\n".format(**task)
-    (bench/"list.txt").write_text(line,encoding="utf8")
-    (bench/"state").write_text(f"round={task['seed']-1000}\nnext=0\non=true\n",encoding="utf8")
+    scenario.stage(folder,home/"server.jar",[task],sources)
     switches = ["-Dlab.token="+token, "-Djava.io.tmpdir="+str(folder), "-Dlab.inject="+task["inject"],
                 "-Dlab.parent="+str(os.getpid()),
-                "-Dclaudectl.localPlanning=true"]
+                *scenario.options(task,props,libs,rt["mod_sha"],rt["server_sha"])]
     args = java(home,task["clock"],switches,"OfflineServer")
     results=folder/"web/results.jsonl"
     log=folder/"console.log"
@@ -232,12 +238,18 @@ def launch(rt, task, folder, token, watchdog):
     ready = "LAB_READY "+token+" " in text and "LAB_OFFLINE "+token in text
     if not ready:
         status.append("no_handshake")
+    if row and "identity" in task and not any(
+            s.rstrip().endswith("LAB_READY "+token+" "+task["identity"]["title"].rstrip())
+            for s in text.splitlines()):
+        status.append("unverified_map_title")
     if "LAB_PID "+str(child.pid)+"\n" not in text:
         status.append("unverified_process")
     if task["inject"] and "LAB_INJECT "+task["inject"] not in text:
         status.append("fault_not_exercised")
     if row and row.get("version")!=rt["version"]:
         status.append("build_mismatch")
+    if row:
+        status.extend(scenario.check_receipt(folder,task,token,row,props,libs,rt))
     clocks=[s.split()[1:] for s in text.splitlines() if s.startswith("LAB_CLOCK ")]
     return row, status, clocks, round(time.monotonic()-start,3)
 
@@ -245,14 +257,24 @@ def launch(rt, task, folder, token, watchdog):
 
 def run_batch(args):
     root=args.out.resolve()
-    jobs=[task_spec(t) for t in load(args.plan)]
+    raw,sources=scenario.read_plan(args.plan,args.catalog,args.only,args.allow_holdout)
+    if args.maps:
+        sources["maps"]=str(args.maps.resolve(strict=True))
+    jobs=[task_spec(t) for t in raw]
+    props=scenario.settings(args.settings)
+    libs=scenario.library_hashes(props)
+    for job in jobs:
+        data=scenario.material(job,args.server,sources)
+        job["digest"]=digest(data)
+
     if not jobs or len({j["id"].casefold() for j in jobs}) != len(jobs):
         raise ValueError("nonempty plan with unique task IDs required")
     if args.workers<1 or args.retries not in (0,1,2) or args.watchdog < 5:
         raise ValueError("check concurrency, retry cap and real-time limit")
     batch = local(root,"batches",key(args.batch))
     batch.mkdir(parents=True,exist_ok=True)
-    plan = dict(jobs=jobs,engine_sha=sha(args.server),mod_sha=sha(args.mod),workers=args.workers,
+    plan = dict(jobs=jobs,libraries=libs,settings={k:v for k,v in props.items() if k not in scenario.LIBS},
+                catalog_sha=sources.get("catalog_sha"),scenario=sha(HERE/"scenario.py"),engine_sha=sha(args.server),mod_sha=sha(args.mod),workers=args.workers,
                 watchdog=args.watchdog,retries=args.retries,launcher=sha(HERE/"OfflineServer.java"),
                 probe=sha(REPO/"server/测试/LabProbe.java"),seat_check=sha(REPO/"server/测试/BenchSeatCheck.java"),
                 runner=sha(Path(__file__)), jvm=sha(Path(engine_binary())))
@@ -278,11 +300,7 @@ def run_batch(args):
 
         def one(task):
             name=task["id"]
-            with zipfile.ZipFile(Path(rt["home"])/"server.jar") as game:
-                choices = ["maps/serpulo/"+task["file"]+".msav"] if task.get("file") else [
-                    s for s in game.namelist() if s.startswith("maps/default/") and
-                    re.sub(r"\W|_", "", Path(s).stem.lower()) == re.sub(r"\W|_", "", task["map"].lower())]
-                map_digest=digest(game.read(choices[0])) if len(choices)==1 and choices[0] in game.namelist() else None
+            map_digest=task["digest"]
             previous=[]
             for i in range(1,args.retries+2):
                 token=digest(encoded([args.batch, name, i]))[:28]
@@ -295,13 +313,14 @@ def run_batch(args):
                         row,issues,clocks,seconds={},["interrupted"],[],None
                     else:
                         data=dict(run_id=token,task_id=name,batch_id=args.batch,attempt=i,build=rt["version"],
-                                  map_digest=map_digest,engine=rt["engine"],seed=task["seed"],mode="survival",
+                                  map_digest=map_digest,engine=rt["engine"],seed=task["seed"],mode=task["mode"],
+                                  flags=scenario.switches(task,props),libraries=libs,
                                   rules=dict(win=task["win"],minutes=task["minutes"]),switches=task["plays"],
                                   requested_seats=task["swarm"],
                                   task=task,environment=rt,probe=gates[task["clock"]],workers=args.workers)
                         publish(manifest,encoded(record("run",data)))
                         try:
-                            row,issues,clocks,seconds=launch(rt,task,home,token,args.watchdog)
+                            row,issues,clocks,seconds=launch(rt,task,home,token,args.watchdog,sources,props,libs)
                         except (OSError,KeyError,ValueError,subprocess.SubprocessError) as exc:
                             row,issues,clocks,seconds={},["launcher_error"],[],None
                             publish(home/"failure.txt",str(exc).encode())
@@ -313,6 +332,7 @@ def run_batch(args):
                     v.update(run_id=token,task_id=name,attempt=i,raw=row,clocks=clocks,elapsed=seconds,
                              task=task,map_digest=map_digest,workers=args.workers,mod_sha=rt["mod_sha"])
                     publish(result,encoded(record("verdict",v)))
+                    incident(home,v)
                 v=load(result)["data"]
                 previous.append(v)
                 print(name,i,v["outcome"],v["eligibility"],v["reasons"],flush=True)
@@ -326,6 +346,15 @@ def run_batch(args):
         print(report["counts"],flush=True)
 
 
+def incident(home,v):
+    # Machine observations have their own origin and never stand in for a player mark.
+    if not v["reasons"] and v["outcome"] not in ("TIMEOUT","LOSS"):
+        return
+    data=dict(run_id=v["run_id"],task_id=v["task_id"],outcome=v["outcome"],
+              reasons=v["reasons"],map_digest=v["map_digest"],eligibility=v["eligibility"])
+    publish(home/"incident.json",encoded(record("incident",data,writer="runner",key="incident-"+v["run_id"])))
+
+
 def summarize(groups):
     allrows=[v for group in groups for v in group]
     results=[group[-1] for group in groups]
@@ -337,7 +366,25 @@ def summarize(groups):
                 plan_win_rate=wins/len(groups) if groups else None,
                 by_group=dict(Counter(r["eligibility"] for r in results)),
                 exceptions=dict(Counter(r for v in allrows for r in v["reasons"])))
-    return dict(counts=counts,attempts=allrows)
+    strata={}
+    for r in results:
+        t=r.get("task",{})
+        ident=t.get("identity",{})
+        name="/".join(map(str,[ident.get("group","legacy"),t.get("mode","survival"),t.get("win","unknown"),
+                      t.get("swarm",1),"test" if t.get("test") else "ordinary",
+                      "multi" if ident.get("allied",1)>1 else "single"]))
+        rows=strata.setdefault(name,Counter())
+        rows["tasks"]+=1
+        rows[r["eligibility"]]+=1
+        if r["eligibility"]=="benchmark":
+            rows[r["outcome"]]+=1
+        if r["outcome"]=="TIMEOUT":
+            rows["timeouts"]+=1
+    counts["outcomes"]=dict(Counter(r["outcome"] for r in results))
+    counts["attempt_outcomes"]=dict(Counter(r["outcome"] for r in allrows))
+    if len(strata)>1 or not valid:
+        counts["win_rate"]=counts["plan_win_rate"]=None
+    return dict(counts=counts,strata=strata,attempts=allrows)
 
 
 if __name__=="__main__":
@@ -346,6 +393,11 @@ if __name__=="__main__":
     p.add_argument("--mod",type=Path,required=True)
     p.add_argument("--batch",required=True)
     p.add_argument("--plan",type=Path,required=True)
+    p.add_argument("--catalog",type=Path,help="trusted local map kit ZIP or directory")
+    p.add_argument("--maps",type=Path,default=os.environ.get("COPILOT_MAPS"))
+    p.add_argument("--settings",type=Path,help="same local properties as watch")
+    p.add_argument("--only",nargs="+",help="selected task IDs")
+    p.add_argument("--allow-holdout",action="store_true",help="frozen offline evaluation only")
     p.add_argument("--out",type=Path,default=DEFAULT)
     p.add_argument("--workers",type=int,default=1)
     p.add_argument("--retries",type=int,default=0)

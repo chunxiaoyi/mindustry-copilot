@@ -218,6 +218,76 @@ def natural(s):
     return tuple((0, int(p)) if p.isdigit() else (1, p) for p in re.split(r"(\d+)", s))
 
 
+def watch_status(root,d,sources):
+    """A captured mark remains readable even when the original kit or terminal is absent."""
+    if "audit" not in d:
+        return "legacy_unknown"
+    a=d["audit"]
+    try:
+        if (a["run"]!=d["run_id"] or a["expected"]!=a["sha256"] or a["failed"]
+                or not re.fullmatch("[a-f0-9]{64}",a["sha256"])):
+            return "identity_conflict"
+        instance=str(uuid.UUID(d["instance"]))
+        for src in sources:
+            kit=local(root.parent,src["path"]).parent.parent
+            if not (kit/"watch-plan.json").is_file():
+                continue
+            manifest=load(kit/"kit.json")
+            plan=load(kit/"watch-plan.json")
+            job,=[j for j in plan["jobs"] if j["id"]==a["task"]]
+            ident=job.get("identity",{})
+            expected_flags=",".join(sorted(opt[len("-Dclaudectl."):] for opt in plan["options"]
+                                    if opt.startswith("-Dclaudectl.") and opt.split("=",1)[0] not in
+                                    ("-Dclaudectl.catalog","-Dclaudectl.localIndustry","-Dclaudectl.localFuel")))
+            if (digest((kit/"watch-plan.json").read_bytes())!=manifest["files"]["watch-plan.json"]
+                    or manifest["build"]!=d["build"] or manifest["edition"]!=d["release"]
+                    or manifest["files"]["claude-control-"+d["build"]+".jar"]!=a["mod"]
+                    or manifest["files"]["server-release.jar"]!=a["engine"]
+                    or job["digest"]!=a["sha256"] or job["mode"]!=d["game_mode"]
+                    or job["seed"]!=d["seed"] or job["win"]!=d["winWave"]
+                    or (job["mode"]=="attack")!=a["attackMode"]
+                    or expected_flags!=a["flags"] or a["test"]!=job["test"]
+                    or digest(encoded(plan["libraries"]))!=a["libraries"]
+                    or (ident and (ident["map_id"]!=a["mapId"] or ident["title"].rstrip()!=d["map"].rstrip()))):
+                return "identity_conflict"
+            for folder in (kit/"运行").glob("*-"+instance):
+                receipt=local(kit,folder.relative_to(kit),"config/claude-control/bench/receipts",
+                              key(d["run_id"])+".jsonl")
+                if not receipt.is_file():
+                    continue
+                with receipt.open(encoding="utf8") as f:
+                    first=json.loads(f.readline())
+                    event=next((json.loads(s) for s in f if d["mark_id"] in s),None)
+                if (not event or event["event"]!="mark-"+d["mark_id"]
+                        or event["tick"]!=d["tick"] or event["wave"]!=d["wave"]
+                        or event["seats"]!=d["seats"] or event["winWave"]!=d["winWave"]):
+                    return "unverified_mark"
+                fields=("run","task","mapId","sha256","flags","libraries","mod","engine","rulesSha")
+                if (first["event"]!="start" or first["seed"]!=d["seed"] or first["build"]!=d["build"]
+                        or first["automatic"]!=(job["swarm"]=="it")
+                        or (not first["automatic"] and first["requested"]!=job["swarm"])
+                        or first["winWave"]!=job["win"] or first["title"]!=d["map"]
+                        or set(job["plays"].split("+"))-set(first["enabled"].split("+"))
+                           and job["plays"] not in ("all","none")
+                        or any(first["audit"][k]!=a[k] for k in fields)):
+                    return "identity_conflict"
+                result=folder/"web/results.jsonl"
+                if result.is_file():
+                    for line in result.read_text(encoding="utf8").splitlines():
+                        row=json.loads(line)
+                        if row.get("watchRun")!=d["run_id"]:
+                            continue
+                        if (not row.get("benchBooth") or row["version"]!=d["build"] or
+                                row["seed"]!=d["seed"] or row["audit"]["failed"] or
+                                any(row["audit"][k]!=a[k] for k in fields)):
+                            return "identity_conflict"
+                        return "terminal_linked"
+                return "start_linked"
+    except (ValueError,TypeError,AttributeError,KeyError,IndexError,OSError):
+        return "unverified"
+    return "missing_receipt"
+
+
 def listing(root):
     entries = []
     for path in root.glob("marks/*/*/mark.json"):
@@ -237,6 +307,7 @@ def listing(root):
         historical = all(x["historical"] for x in src)
         state = "reviewed" if reviewed else "recheck" if events else "history" if historical else "new"
         entries.append(dict(release=d["release"], number=d["number"], run_id=d["run_id"],
+                            identity=watch_status(root,d,src),
                             mark_id=d["mark_id"], mark_ref=mark["record_id"], evidence_ref=ev["record_id"],
                             folder=path.parent.relative_to(root).as_posix(), state=state,
                             missing=list(ev["data"]["missing"]), sources=[s["path"] for s in src]))
@@ -291,7 +362,10 @@ def evaluate(root, request):
     result = load(local(root,"runs",key(request["run_id"]),"verdict.json"))["data"]
     if request["role"] not in ("baseline","candidate"):
         raise ValueError("unknown role")
-    if not request["covered_marks"] or not set(request["covered_marks"]) <= set(check["marks"]):
+    incidents=request.get("covered_incidents",[])
+    if (not (request["covered_marks"] or incidents)
+            or not set(request["covered_marks"]) <= set(check["marks"])
+            or not set(incidents) <= set(check.get("incident_refs",[]))):
         raise ValueError("coverage outside plan")
     if not isinstance(check["conditions"],dict) or not isinstance(check["expected"],dict):
         raise ValueError("human checks require manual review")
@@ -308,7 +382,7 @@ def evaluate(root, request):
           and passed and len(passed) == len(check["expected"]))
     status = ("pass" if all(passed) else "fail") if ok else "unknown"
     row = record("result",dict(check_id=check["check_id"],run_id=result["run_id"],
-        covered_marks=request["covered_marks"], observations=measured,status=status,
+        covered_marks=request["covered_marks"],covered_incidents=incidents,observations=measured,status=status,
         refs=[check["check_id"],result["run_id"]],role=request["role"]))
     publish(local(folder,row["record_id"]+".json"),encoded(row))
     return row
@@ -335,11 +409,19 @@ def append(root, kind, data):
     elif kind in ("case", "check"):
         folder = local(root, "cases", key(data["case_id"]))
         marks = {m["mark_ref"] for m in listing(root)}
-        if not data["marks"] or not set(data["marks"]) <= marks:
+        incidents=set(data.get("incident_refs",[]))
+        for incident in incidents:
+            run=key(incident.removeprefix("incident-"))
+            original=load(local(root,"runs",run,"incident.json"))
+            if (original["kind"]!="incident" or original["source"]!="program"
+                    or original["record_id"]!=incident or original["data"]["run_id"]!=run):
+                raise ValueError("unrecognized incident")
+        if not (data["marks"] or incidents) or not set(data["marks"]) <= marks:
             raise ValueError("unrecognized mark")
         if kind == "check":
             cases = [load(p)["data"] for p in folder.glob("case-*.json")]
-            if not any(set(data["marks"]) <= set(c["marks"]) for c in cases):
+            if not any(set(data["marks"]) <= set(c["marks"]) and
+                       incidents <= set(c.get("incident_refs",[])) for c in cases):
                 raise ValueError("check not covered by case")
             for field in ("conditions", "window", "expected", "side_effects"):
                 if not data[field]:
