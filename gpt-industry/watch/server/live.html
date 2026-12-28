@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工业观战 · 实况</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1117;--card:#111b24;--line:#253342;--soft:#94a7b8;--on:#57e4b1;--gold:#f1be6a}*{box-sizing:border-box}
+body{margin:0;color:#e6edf6;font:14px/1.55 "Microsoft YaHei UI",sans-serif;background:var(--bg);font-variant-numeric:tabular-nums}
+main{max-width:1450px;padding:20px 28px;margin:auto}header,.row,.control,.title,.group{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row,.title,header{justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:20px;letter-spacing:1px}h2{font-size:15px;font-weight:600}.note,small{color:var(--soft);font-size:12px}
+header{padding-bottom:17px;border-bottom:1px solid var(--line)}.badge{color:var(--on);background:#12352e;border:1px solid #215040;border-radius:5px;padding:3px 9px;font-size:12px}
+b,code,.strong{font-family:Consolas,monospace;font-weight:600}code{font-weight:400;color:#a9bac9}
+button,select,input{padding:8px 12px;border:1px solid #344454;border-radius:6px;background:#192632;color:#dce6f0;font:inherit;line-height:1.2;cursor:pointer;min-height:34px}
+input{width:80px;cursor:text}button:enabled:hover,select:hover{background:#253c4d;border-color:#607688}button.action{color:var(--on);border-color:#276750;background:#163a32}button:disabled,input:disabled,select:disabled{opacity:.48;cursor:default}
+.group{gap:6px}.control{gap:14px;margin:16px 0 9px}select#mapList{max-width:min(320px,65vw)}#message{color:var(--gold);min-height:23px;font-size:13px}
+.cards{display:grid;gap:10px;grid-template-columns:repeat(8,minmax(0,1fr));margin:10px 0 15px}
+.card,article{border:1px solid var(--line);background:var(--card);border-radius:10px;overflow:hidden}.card{padding:10px 13px}.card b{font-size:24px;display:block}.card canvas{display:block;width:100%;height:39px;margin:6px 0}.dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.grid{display:grid;grid-template-columns:1.52fr 1fr;gap:15px}.title{padding:13px 15px;border-bottom:1px solid var(--line)}#field{height:clamp(400px,55vh,720px);position:relative;background:#080d12;overflow:hidden}
+#board{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}.legend{padding:10px 14px;display:flex;flex-wrap:wrap;gap:13px;font-size:12px;color:var(--soft)}aside{display:flex;gap:13px;flex-direction:column;min-width:0}.stats{display:grid;grid-template-columns:repeat(4,1fr);padding:12px 15px}.stats strong{font:22px Consolas,monospace;display:block}
+#factory{padding:4px 15px 10px}#factory .row{padding:7px 0;border-top:1px solid var(--line)}#factory strong{font-size:16px}.minibtn{padding:3px 8px;font-size:12px;min-height:26px}.bright{color:var(--on)}
+#latest{padding:12px 15px;color:var(--on);overflow-wrap:anywhere}#orders{max-height:170px;overflow:auto;padding:0 15px 12px;margin:0;font:12px/1.9 Consolas,monospace;color:#a8bacb;white-space:pre-wrap;overflow-wrap:anywhere}
+footer{padding:15px 0}.error{color:#ff897b;background:#381e22;border-color:#723136}
+@media(max-width:1000px){main{padding:15px}.grid{grid-template-columns:1fr}.cards{grid-template-columns:repeat(4,1fr)}.card b{font-size:20px}.card{padding:8px}.card canvas{height:24px}}
+@media(max-width:560px){.cards{grid-template-columns:repeat(3,1fr)}.control{gap:8px}header .note{display:none}}
+</style></head>
+<body><main>
+<header><div class="group"><h1>工业观战</h1><span id="state" class="badge">连接中</span><span id="round"></span></div>
+<div class="group"><code id="join"></code><span id="build" class="note"></span></div></header>
+<div class="control">
+<div class="group"><select id="mapList" aria-label="地图"></select><button id="change">切图</button><button data-cmd="next">下一张</button><button data-cmd="again">重开</button></div>
+<div class="group"><button id="toggle" class="action">暂停</button><button data-cmd="speed -">−</button><select aria-label="倍率" id="speed"></select><button data-cmd="speed +">＋</button></div>
+<div class="group"><select id="crew" aria-label="蜂群人数"></select><input type="number" id="seek" min="0" max="86400" placeholder="秒数" aria-label="定位秒数"><button id="goto">到此暂停</button></div>
+</div>
+<div id="message" role="status"></div>
+<div class="row"><div class="group"><h2>核心库存</h2><small>最近 180 游戏秒 · 各自纵轴 · 净变动含建设支出</small></div><div class="group"><b id="time">00:00</b><small id="rate"></small></div></div>
+<section class="cards" id="cards"></section>
+<div class="grid">
+<article><div class="title"><h2 id="name">全图</h2><div class="group"><small id="pos">滚轮缩放 · 拖动平移</small><button class="minibtn" id="reset">全图</button></div></div>
+<div id="field"><canvas id="board"></canvas></div>
+<div class="legend" id="legend"></div></article>
+<aside>
+<article><div class="title"><h2>工业现场</h2><small>加工设备显示当前运行数 / 现有数</small></div>
+<div id="stats" class="stats"></div><div id="factory"></div>
+</article>
+<article><div class="title"><h2>最近加工派工</h2><small>派工不代表交付</small></div>
+<p id="latest"></p><pre id="orders"></pre></article>
+<article><div class="title"><h2>游戏内操作</h2><small id="notes"></small></div>
+<div class="legend">WASD 自由移动 · /drill 爆钻 · /factory 加工 · /core 核心 · /again 重开 · /map 选图 · /map 编号 切图 · /look x y 定位 · P 留言 · /bug 文字</div>
+</article>
+</aside></div>
+<footer class="note" id="foot"></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), names=['铜','铅','钛','钍','石墨','硅','玻璃','塑钢'],colors=['#efa877','#b7a4cc','#829cfa','#f294cc','#a7bdcf','#5be3b3','#8bdcf1','#bed979'];
+const legend=[['核心','#fff'],['钻头','#eebf68'],['供电','#d96b50'],['水路','#51a7db'],['加工','#4beba8'],['运输及其他','#8b9ca7'],['机甲','#ffdc76']];
+const add=(parent,tag,text,cls='')=>{let e=document.createElement(tag);e.textContent=text;e.className=cls;parent.appendChild(e);return e};
+function dot(p,c){const d=document.createElement('i');d.className='dot';d.style.background=c;p.prepend(d)}
+for(const [name,c] of legend)dot(add($('legend'),'span',name),c);
+const cards=names.map((n,i)=>{let box=add($('cards'),'div','','card');dot(add(box,'span',n),colors[i]);let b=add(box,'b','—'),a=add(box,'canvas',''),d=add(box,'small','');return {b,a,d}});
+const board=$('board'),ctx=board.getContext('2d');let info,now,round=0,zoom=1,dx=0,dy=0,terrain,layout,lastImg='',drag,transform,lastMsg=0,online=false,posting=false;
+function report(t){lastMsg=Date.now();$('message').textContent=t}
+async function get(path){let r=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(4500)});if(!r.ok)throw Error(r.status);return r.json()}
+async function control(cmd){
+ if(posting||!online||!now)return;
+ posting=true;
+ try{let r=await fetch('/control',{method:'POST',headers:{'X-Watch':'1'},body:now.round+' '+cmd,signal:AbortSignal.timeout(5000)});
+ if(!r.ok)throw Error();report(await r.json())}catch{report('指令未确认，请核对局号与现场')}finally{posting=false}
+}
+document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>control(b.dataset.cmd));
+$('change').onclick=()=>control('map '+$('mapList').value);
+$('toggle').onclick=()=>control('speed '+(now.speed||now.pending>0?'0':'1'));
+$('speed').onchange=e=>control('speed '+e.target.value);
+$('crew').onchange=e=>control('swarm '+e.target.value);
+$('goto').onclick=()=>{let n=$('seek').valueAsNumber;if(!(Number.isInteger(n)&&n>=0&&n<=86400))return report('请输入 0 到 86400 秒之间的整数');
+ if(n*60<=now.tick&&!confirm('从头重跑至第 '+n+' 秒并暂停？原局进度会丢失，结果可能变化。'))return;control((n*60<=now.tick?'back ':'to ')+n)};
+function draw(){
+ if(!now||!terrain)return;
+ let r=board.getBoundingClientRect(),d=devicePixelRatio||1,w=r.width,h=r.height;
+ board.width=w*d;board.height=h*d;ctx.scale(d,d);ctx.imageSmoothingEnabled=false;
+ let mw=terrain.width,mh=terrain.height,s=Math.min(w/mw,h/mh)*zoom,x=(w-mw*s)/2+dx,y=(h-mh*s)/2+dy;
+ transform={x,y,s,mh,mw};ctx.drawImage(terrain,x,y,mw*s,mh*s);
+ if(layout)ctx.drawImage(layout,x,y,mw*s,mh*s);
+ function point(a,b,c,r,style){ctx.beginPath();ctx.arc(x+(a+.5)*s,y+(mh-b-.5)*s,r,0,Math.PI*2);ctx.strokeStyle=c;ctx.fillStyle=c;if(style)ctx.stroke();else ctx.fill()}
+ for(let [a,b] of now.layout[0])point(a,b,'#fff',5,true);
+ for(let [,a,b,on] of now.factory)point(a,b,on?'#4beba8':'#d68778',4,true);
+ for(let [a,b,on] of now.workers)point(a,b,on?'#ffdc76':'#a4b6c6',2.2);
+}
+function reset(){dx=dy=0;zoom=1;draw()}
+$('reset').onclick=reset;new ResizeObserver(draw).observe(board);
+board.onwheel=e=>{e.preventDefault();let z=Math.max(1,Math.min(25,zoom*Math.exp(-e.deltaY*.0014)));
+ let x=e.offsetX-board.clientWidth/2,y=e.offsetY-board.clientHeight/2;dx=x-(x-dx)*z/zoom;dy=y-(y-dy)*z/zoom;zoom=z;if(z===1)reset();else draw()};
+board.onpointerdown=e=>{board.setPointerCapture(e.pointerId);drag=[e.clientX-dx,e.clientY-dy]};
+board.onpointerup=board.onpointercancel=()=>drag=null;
+board.onpointermove=e=>{if(drag){dx=e.clientX-drag[0];dy=e.clientY-drag[1];draw()}if(!transform)return;
+ const {x,y,s,mh,mw}=transform,a=Math.floor((e.offsetX-x)/s),b=mh-1-Math.floor((e.offsetY-y)/s);
+ if(a>=0&&b>=0&&a<mw&&b<mh)$('pos').textContent='/look '+a+' '+b};
+function focus(x,y){if(!terrain)return;zoom=5;let s=Math.min(board.clientWidth/terrain.width,board.clientHeight/terrain.height)*zoom;
+ dx=(terrain.width/2-x-.5)*s;dy=(y+.5-terrain.height/2)*s;draw()}
+function stocks(){
+ for(let i=0;i<names.length;i++){
+  let {b,a,d}=cards[i],values=now.history.map(v=>v[1][i]);b.textContent=now.stock[i].toLocaleString('zh-CN');
+  let head=now.history[Math.max(0,now.history.length-16)],dt=Math.floor(now.tick/60)-head[0],delta=now.stock[i]-head[1][i];
+  d.textContent=dt?(dt+'秒 '+(delta>0?'+':'')+delta):'开局';d.style.color=delta<0?'#ed987e':delta>0?'#66d7ad':'';
+  let w=a.width=Math.max(60,a.clientWidth*2),h=a.height=a.clientHeight*2,g=a.getContext('2d');
+  let min=Math.min(...values,now.stock[i]),max=Math.max(min+1,...values,now.stock[i]);
+  g.strokeStyle=colors[i];g.lineWidth=3;g.beginPath();values.forEach((v,j)=>g.lineTo(1+(w-2)*j/Math.max(1,values.length-1),h-4-(v-min)/(max-min)*(h-9)));g.stroke();
+ }
+}
+function show(s){
+ const t=Math.floor(s.tick/60),map=info.maps.find(m=>m[0]===s.slot);
+ now=s;online=true;
+ if(round!==s.round){
+  round=s.round;$('mapList').value=s.slot;terrain=layout=null;lastImg='';let img=new Image(),key=round;
+  img.onload=()=>{if(round===key){terrain=img;reset()}};img.src='/terrain.png?r='+key;
+ }
+ if(lastImg!==s.layout[1]){
+  let img=new Image(),data=lastImg=s.layout[1];img.onload=()=>{if(lastImg===data){layout=img;draw()}};img.src='data:image/png;base64,'+data;
+ }
+ let ready=s.players>0&&s.ready;
+ document.querySelectorAll('.control button,.control select:not(#mapList),.control input').forEach(b=>b.disabled=!ready||s.annotating);
+ $('state').className='badge';$('state').textContent=!ready?'等待游戏加入':s.annotating?'等待留言':s.pending>0?'开工倒计时 '+Math.ceil(s.pending/60):s.speed?'实况 · '+s.speed+'×':'已暂停';
+ $('round').textContent='第 '+s.round+' 局 · '+s.slot+' 号';$('name').textContent=map[1]+(map[2]?' · 特殊机制':'');
+ if(Date.now()-lastMsg>4200)$('message').textContent=!ready?'在 Mindustry 加入 '+$('join').textContent+'。只打开网页不会开工。':
+  s.annotating?'已标记现场，请在游戏聊天中输入说明。':'这里和游戏是同一局。网页操作会同步给游戏观众。重开、换图和回看会恢复默认人数。';
+ $('time').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+ $('rate').textContent='实际 '+s.actual.toFixed(1)+'× · '+s.players+' 人观战';
+ $('toggle').textContent=s.speed||s.pending>0?'暂停':'继续';
+ if(document.activeElement!==$('speed'))$('speed').value=s.speed;
+ if(document.activeElement!==$('crew'))$('crew').value=s.auto?'it':s.seats;
+ $('stats').replaceChildren();
+ for(let [name,num] of [['蜂群',s.seats],['有工位',s.busy],['爆钻',s.blast],['完工次数',s.completed]]){let el=add($('stats'),'div','');add(el,'small',name);add(el,'strong',num)}
+ const key=JSON.stringify(s.factory);
+ if($('factory').dataset.key!==key){
+  $('factory').dataset.key=key;$('factory').replaceChildren();
+  for(let name of names.slice(4)){
+   let list=s.factory.filter(f=>f[0]===name),on=list.filter(f=>f[3]).length;
+   let line=add($('factory'),'div','','row');add(line,'span',name);
+   let side=add(line,'span','','group');add(side,'strong',on+' / '+list.length,on?'bright':'');
+   if(list.length){let j=0;add(side,'button','定位','minibtn').onclick=()=>{let f=list[j++%list.length];focus(f[1],f[2]);$('pos').textContent='/look '+f[1]+' '+f[2]}}
+  }
+ }
+ $('notes').textContent='本次收件 '+s.feedback+' 条';
+ $('latest').textContent=s.last==='等待开工'?'本局暂未记录加工派工':s.last;
+ $('orders').textContent=s.orders.slice().reverse().join('\n');
+ draw();stocks()
+}
+async function poll(){
+ try{
+  if(!info){
+   info=await get('/meta.json');$('join').textContent='127.0.0.1:'+info.port;$('build').textContent='v160.9 · '+info.game.slice(0,8);
+   $('foot').textContent='仅本机 · '+info.maps.length+' 张无敌军开发图 · 种子 '+info.seed+' / 物理 '+info.physics+' · 当前运行取设备瞬时效率，库存变化不等同入库量。回看会按种子重跑。';
+   for(let [n,s,sp] of info.maps)$('mapList').add(new Option(n+'  '+s+(sp?' *':''),n));
+   for(let n of [0,1,2,3,4,6,8,10,12,16,32,64])$('speed').add(new Option(n+'×',n));
+   for(let n=1;n<=28;n++)$('crew').add(new Option(n+' 台',n));$('crew').add(new Option('自动','it'));
+  }
+  show(await get('/now.json'))
+ }catch(e){online=false;$('state').textContent='连接中断';$('state').className='badge error';$('message').textContent='显示最后一次取样，正在重新连接。';document.querySelectorAll('.control button').forEach(b=>b.disabled=true)}
+ setTimeout(poll,online?500:1600)
+}
+poll()
+</script></body></html>

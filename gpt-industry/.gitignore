@@ -1,0 +1,14 @@
+# Keep local game and spectator inputs out of the source snapshot.
+*
+!*/
+!.gitignore
+!README.md
+!mod.hjson
+!game/industry/*.java
+!mod/industry/*.java
+!watch/server/*.java
+!watch/server/live.html
+build/
+config/
+feedback/
+maps/

@@ -1,0 +1,9 @@
+name: gpt-industry
+displayName: Mindustry Copilot · 工业助手
+author: GPT-mindustry
+description: 纯发展实验，默认关闭。无敌军有限资源下，服主或管理员可用 /swarm it 自动预留一席后补满，/swarm N 固定人数，/swarm stop 停止。单机按斜杠打开命令框。
+version: 0.2-dev
+minGameVersion: 160.9
+main: industry.IndustryMod
+java: true
+hidden: true
