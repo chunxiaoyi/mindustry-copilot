@@ -1,6 +1,8 @@
 /build/
 /vendor/
 /private/
+/outbox/industry/
+/outbox/industry-watch/
 __pycache__/
 *.class
 *.jar

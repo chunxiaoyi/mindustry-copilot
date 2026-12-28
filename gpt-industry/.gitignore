@@ -8,6 +8,10 @@
 !mod/industry/*.java
 !watch/server/*.java
 !watch/server/live.html
+!watch/local.py
+!watch/mainline.py
+!watch/server/prepare.py
+!watch/test_mainline.py
 build/
 config/
 feedback/
