@@ -8,7 +8,7 @@ import mindustry.type.Item;
 /** Per crew. A goal describes the requested output. A prerequisite is the only
  * paid action for now. Completion reopens competition, never a saved order. */
 final class ProductionPlan {
-    enum Source { FIRST_ORE, FACTORY, UPSTREAM, DEMAND, BEFORE_MINE, MINE, IDLE, POWER }
+    enum Source { FIRST_ORE, FACTORY, UPSTREAM, DEMAND, BEFORE_MINE, MINE, IDLE, POWER, TRAINING }
     enum Support { NONE, GATHERING, FUNDED }
 
     record Proposal(IndustryOrder order,Source source,Goal goal,boolean longFeed) {

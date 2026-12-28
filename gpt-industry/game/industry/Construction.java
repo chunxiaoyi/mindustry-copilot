@@ -118,6 +118,11 @@ final class Construction {
 
     private void stop(String why) {
         stateOfWork = State.STOPPED;
+        // Loss of a borrowed unit also revokes our right to change its queue.
+        if(actor.dead() || actor.unit()!=worker || worker.controller()!=actor) {
+            change("stop " + why);
+            return;
+        }
         withdrawPlan();
         restoreNative();
         if (mine != null && worker.mineTile == mine) worker.mineTile = null;
@@ -142,7 +147,9 @@ final class Construction {
         }
         var s = sites.get(cursor);
         var t = s.tile();
-        if (work != null && (t.build != work || !ourSite(s, work))) {
+        // A native AI can debit our own worksite without changing lastBuilder.
+        // Re-read this verified site's unpaid items before either affordability check.
+        if (work != null && (t.build != work || !ourSite(s, work) || !costs.record(s, work))) {
             stop("construction lost " + s);
             return false;
         }

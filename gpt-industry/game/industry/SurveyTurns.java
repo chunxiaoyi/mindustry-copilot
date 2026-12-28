@@ -14,6 +14,7 @@ final class SurveyTurns {
     final FirstOre transition=new FirstOre();
     final Processing processing = new Processing();
     final ExpansionDemand demand = new ExpansionDemand();
+    final Hangars hangars = new Hangars();
     final ProductionPlan plan = new ProductionPlan();
     boolean assistFactory;
     long clock() { return now; }

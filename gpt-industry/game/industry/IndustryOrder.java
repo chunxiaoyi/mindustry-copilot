@@ -8,7 +8,12 @@ import mindustry.type.Item;
  * production forecast or commission the grid ahead of physical completion. */
 record IndustryOrder(Item item, Building receiver, List<Site> sites, double rate,
                      GeoPower.Plan grid, int equipment, FactoryLibrary.Module design, Building second,
-                     FactoryLibrary.Module feeder) {
+                     FactoryLibrary.Module feeder, Airframe training) {
+    IndustryOrder(Item item, Building receiver, List<Site> sites, double rate,
+                  GeoPower.Plan grid, int equipment, FactoryLibrary.Module design, Building second,
+                  FactoryLibrary.Module feeder) {
+        this(item,receiver,sites,rate,grid,equipment,design,second,feeder,null);
+    }
     IndustryOrder(Item item, Building receiver, List<Site> sites, double rate,
                   GeoPower.Plan grid, int equipment, FactoryLibrary.Module design, Building second) {
         this(item,receiver,sites,rate,grid,equipment,design,second,null);
@@ -25,7 +30,8 @@ record IndustryOrder(Item item, Building receiver, List<Site> sites, double rate
         return new IndustryOrder(null,payer,plan.sites(),0,plan,plan.sites().size(),null);
     }
 
-    boolean powerOnly() { return item==null; }
+    boolean infrastructure() { return item==null; }
+    boolean powerOnly() { return infrastructure() && training==null; }
 
     String drillRecord() {
         var drills=new java.util.StringJoiner("/").setEmptyValue("-");
@@ -53,6 +59,17 @@ record IndustryOrder(Item item, Building receiver, List<Site> sites, double rate
                 " assigned="+grid.assigned());
     }
     IndustryOrder {
+        if (training!=null) {
+            if (item!=null || design!=null || grid==null || sites.size()<training.tier())
+                throw new IllegalArgumentException("invalid unit line");
+            var first=sites.get(0).tile();
+            var stage=training.stages().get(0);
+            if (!training.at(first.x-stage.x(),first.y-stage.y()).equals(sites.subList(0,training.tier())))
+                throw new IllegalArgumentException("unit blueprint changed");
+        }
+        if (sites.stream().skip(training==null ? 0 : training.tier()).anyMatch(s ->
+                s.block() instanceof mindustry.world.blocks.units.UnitBlock))
+            throw new IllegalArgumentException("unverified unit factory");
         // The expansion path has no handmade factory fallback, even during shortages.
         if (design==null) {
             if (sites.stream().anyMatch(s -> s.block() instanceof mindustry.world.blocks.production.GenericCrafter)

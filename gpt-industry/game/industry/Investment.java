@@ -76,6 +76,8 @@ final class Investment {
             }
             var first=firstSupply();
             if (first!=null) return first;
+            var training=turns.hangars.quote(unit,area,funds,turns,supply,log);
+            if (training!=null) return new Proposal(training,Source.TRAINING);
             if (support==Support.FUNDED) {
                 turns.assistFactory=true;
                 status.accept("yield for funded factory");
@@ -183,6 +185,7 @@ final class Investment {
             turns.recheck();
             log.accept("factory idleUpgrade="+order.blueprint());
         }
+        if (order.training()!=null) turns.hangars.accept(order,log);
         if (order.blueprint()!=null) {
             turns.processing.accepted(order,supply,turns.clock(),log);
             log.accept("factory order=" + order.blueprint() + " item=" + order.item() +

@@ -25,6 +25,7 @@ public final class Takeover implements Development {
     private Project suspended;
     private String status = "ready";
     private boolean stopped;
+    private CrewDuties solo;
 
     public Takeover(Player actor, Access access, Consumer<String> log) {
         this(actor, access, log, false);
@@ -36,6 +37,7 @@ public final class Takeover implements Development {
 
     private Takeover(Player actor, Access access, Consumer<String> log, boolean expand) {
         this(actor, access, log, expand, new HashMap<>(), new SurveyTurns());
+        if (expand) solo=new CrewDuties(actor.team(),access,turns,log);
     }
 
     Takeover(Player actor, Access access, Consumer<String> log, boolean expand, Map<Item,Double> installed,
@@ -71,7 +73,19 @@ public final class Takeover implements Development {
 
     public void tick(Map<Item,Integer> floors) {
         turns.advance(floors,pool);
+        if (solo!=null && !stopped && available()) {
+            solo.prepare(List.of(this),floors,true);
+            if (solo.busy(actor)) {
+                solo.mine(List.of(this),floors);
+                return;
+            }
+        }
         tick(floors, List.of(), null);
+        if (solo!=null && !stopped) {
+            var due=new HashMap<>(floors);
+            reserve(due);
+            solo.mine(List.of(this),due);
+        }
     }
 
     boolean committed() { return !stopped && (active != null || suspended != null); }
@@ -79,6 +93,18 @@ public final class Takeover implements Development {
     boolean idle() { return !stopped && !committed() && worker.stack.amount == 0
             && worker.mineTile == null && worker.plans.isEmpty(); }
     Player pilot() { return actor; }
+    Tile mountTarget() { return active.build.sites().get(active.build.completed()).tile(); }
+    double mountWork() {
+        if (stopped || active==null || active.batch.broken || suspended!=null ||
+                worker.mineTile!=null || worker.buildPlan()==null) return 0;
+        var sites=active.build.sites();
+        double ticks=0;
+        for(int n=active.build.completed();n<sites.size();n++) {
+            double left=n==active.build.completed() ? 1-worker.buildPlan().progress : 1;
+            ticks+=sites.get(n).block().buildTime*left;
+        }
+        return ticks*state.rules.buildCostMultiplier/state.rules.buildSpeed(worker.team);
+    }
     Construction task() {
         return !stopped && active != null && suspended == null && active.build.shareable()
                 ? active.build : null;
@@ -131,7 +157,7 @@ public final class Takeover implements Development {
     }
 
     Item selfPayment() {
-        if (stopped || active == null || active.batch.broken || active.line.powerOnly()) return null;
+        if (stopped || active == null || active.batch.broken || active.line.infrastructure()) return null;
         Item item = active.line.item();
         return active.build.owes(item) ? item : null;
     }
@@ -140,6 +166,8 @@ public final class Takeover implements Development {
         if (stopped) return;
         if (!available() || (active == null && (worker.plans.size > 0 || worker.mineTile != null
                 || worker.stack.amount != 0)) || floors.values().stream().anyMatch(n -> n < 0)) {
+            log.accept("audit available="+available()+" cargo="+worker.stack+" mining="+worker.mineTile+
+                    " plans="+worker.plans.size+" body="+worker.id);
             stop("authority or rules changed");
             return;
         }
@@ -160,6 +188,7 @@ public final class Takeover implements Development {
             if (!turns.claim(worker, shortage, floors)) return;
         }
         access.refresh(worker);
+        turns.hangars.protect(access);
         if (suspended != null) {
             access.exclude(suspended.batch.footprint);
             access.exclude(suspended.batch.perimeter);
@@ -176,7 +205,7 @@ public final class Takeover implements Development {
                     access.exclude(peer.active.batch.footprint);
                     access.exclude(peer.active.batch.perimeter);
                     if (!peer.active.batch.broken) support=turns.plan.support(support,peer.active.line);
-                    if (!peer.active.batch.broken && !peer.active.line.powerOnly())
+                    if (!peer.active.batch.broken && !peer.active.line.infrastructure())
                         supply.merge(peer.active.line.item(), peer.active.line.rate(), Double::sum);
                 }
                 if (peer.suspended != null) {
@@ -302,12 +331,14 @@ public final class Takeover implements Development {
 
     private void abandon(Batch batch) {
         if (batch.broken) return;
+        if (batch.line.training()!=null) turns.hangars.finished(batch.line,false,log);
         turns.plan.finished(batch.line,false,turns.clock(),log);
         turns.power.drop(batch.line.grid());
         batch.broken = true;
     }
 
     void stop(String why) {
+        if (solo!=null) solo.stop();
         if (active != null) abandon(active.batch);
         if (suspended != null) abandon(suspended.batch);
         if (active != null) active.build.cancel(why);
@@ -346,7 +377,8 @@ public final class Takeover implements Development {
                 }
                 boolean connected=active.line.grid()==null || turns.power.remember(active.line.grid());
                 turns.plan.finished(active.line,connected,turns.clock(),log);
-                if (connected) {
+                if (active.line.training()!=null) turns.hangars.finished(active.line,connected,log);
+                else if (connected) {
                     if (active.line.powerOnly()) log.accept("power connected tick="+turns.clock());
                     else installed.merge(active.line.item(), active.line.rate(), Double::sum);
                 } else log.accept("unlinked power at " + active.line.sites().get(0));

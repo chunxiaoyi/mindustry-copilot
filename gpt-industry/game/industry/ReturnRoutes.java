@@ -19,6 +19,8 @@ import static mindustry.Vars.world;
 final class ReturnRoutes {
     private int width;
     private int[] cost, steps;
+    // Keep the path preference out of the ore/plant investment comparison.
+    private int[] preference;
     private byte[] direction;
     private boolean[] closed;
     // Only plain and titanium belts this session actually finished can be neighbors.
@@ -38,9 +40,30 @@ final class ReturnRoutes {
         var belt = lanes.get(tile);
         return belt != null && belt.team == team && belt.intact();
     }
-    // Edge costs are strictly positive and at most 116. A 128-wide sliding
+
+    // Only a completed, still-owned ordinary or titanium belt can guide the next return.
+    // Project its two sides, never its outlet. The mask carries no permission.
+    private byte[] alongside;
+
+    private void markLanes(Team team) {
+        Arrays.fill(alongside, (byte)0);
+        for (var b : lanes.values()) {
+            if (b.team != team || !b.intact()) continue;
+            int d = b.site.direction();
+            Tile t = b.site.tile();
+            Tile left = t.nearby((d + 1) & 3), right = t.nearby((d + 3) & 3);
+            if (left != null) alongside[id(left)] |= 1 << d;
+            if (right != null) alongside[id(right)] |= 1 << d;
+        }
+    }
+
+    // A parallel step pays for one elbow during routing, never for
+    // materials or transportation. Do not discount ore or thermal ground.
+    private static final int PARALLEL = 4;
+
+    // Edge costs are strictly positive and at most 154. A 256-wide sliding
     // window separates all live priorities, including the starting receivers.
-    private static final int WINDOW = 128;
+    private static final int WINDOW = 256;
     private final IntSeq[] buckets = new IntSeq[WINDOW];
     private int head, pending, cursor;
     { for (int i = 0; i < buckets.length; i++) buckets[i] = new IntSeq(); }
@@ -65,20 +88,35 @@ final class ReturnRoutes {
     }
 
     void rebuild(CoreBuild home, Access access, boolean shared, mindustry.world.Block conveyor, boolean priceHeat) {
+        search(home,access,shared,conveyor,priceHeat,22);
+    }
+
+    // Independent mine returns can choose another patch or go round the field.
+    // Keep the factory survey's local terrain price separate from this choice.
+    void mineReturns(CoreBuild home, Access access, mindustry.world.Block belt, boolean priceHeat) {
+        search(home,access,true,belt,priceHeat,60);
+    }
+
+    private void search(CoreBuild home, Access access, boolean shared, mindustry.world.Block conveyor,
+                        boolean priceHeat, int orePenalty) {
         jumps.clear();
         width = world.width();
         int n = width * world.height();
-        if (cost == null || cost.length != n) {
+        if (preference == null || preference.length != n) {
             cost = new int[n];
             steps = new int[n];
+            preference = new int[n];
+            alongside = new byte[n];
             direction = new byte[n];
             closed = new boolean[n];
         } else {
             Arrays.fill(cost, 0);
+            Arrays.fill(preference, 0);
             Arrays.fill(steps, 0);
             Arrays.fill(closed, false);
         }
         Arrays.fill(direction, (byte)-1);
+        if (shared) markLanes(home.team);
         head = pending = cursor = 0;
         for (IntSeq bucket : buckets) bucket.clear();
         for (Tile t : world.tiles) if (receiver(t, home, shared)) add(t, 0);
@@ -90,13 +128,17 @@ final class ReturnRoutes {
             for (int d = 0; d < 4; d++) {
                 Tile t = v.nearby((d + 2) % 4);
                 if (t == null || receiver(t, home, shared) || closed[id(t)]) continue;
-                int next = cost[current] + 10 + (direction[current] >= 0 && direction[current] != d ? 4 : 0)
-                        + (t.overlay().itemDrop != null ? 22 : 0)
-                        + (priceHeat && t.floor().attributes.get(mindustry.world.meta.Attribute.heat) > 0 ? 60 : 0);
                 int j = id(t);
-                if (shared && v.build != null && losesInlet(t, v.build, d, access)) next += 20;
                 if (shared && v.build == null && steps[j] == 1) continue;
-                if (direction[j] >= 0 && next >= cost[j]) continue;
+                boolean ore = t.overlay().itemDrop != null;
+                boolean parallel = shared && !ore && (alongside[j] & (1 << d)) != 0;
+                boolean hot = (priceHeat || parallel) && t.floor().attributes.get(mindustry.world.meta.Attribute.heat) > 0;
+                int step = 10 + (direction[current] >= 0 && direction[current] != d ? 4 : 0)
+                        + (ore ? orePenalty : 0) + (priceHeat && hot ? 60 : 0);
+                if (shared && v.build != null && losesInlet(t, v.build, d, access)) step += 20;
+                int next = preference[current] + step;
+                if (parallel && !hot) next -= PARALLEL;
+                if (direction[j] >= 0 && next >= preference[j]) continue;
                 // The new belt points to v, which is empty or the actual receiver.
                 // It can never point at a previously completed conveyor.
                 Building target = shared ? v.build : home;
@@ -105,12 +147,24 @@ final class ReturnRoutes {
                     closed[j] = true;
                     continue;
                 }
-                cost[j] = next;
+                cost[j] = cost[current] + step;
+                preference[j] = next;
                 steps[j] = steps[current] + 1;
                 direction[j] = (byte)d;
                 add(t, next);
             }
         }
+    }
+
+    // On tied straight exits, leave space for neighbouring lanes on both
+    // sides of the first run. Offset is measured at the actual receiving face.
+    boolean centered(Tile port) {
+        int n=steps(port), d=direction(port);
+        if (n<=0 || d<0 || cost(port)!=10*n || !jumps.isEmpty()) return false;
+        var face=world.tile(port.x+n*arc.math.geom.Geometry.d4x(d),port.y+n*arc.math.geom.Geometry.d4y(d));
+        if (face==null || face.build==null) return false;
+        var a=face.build.tile;
+        return (d&1)==0 ? face.y==a.y : face.x==a.x;
     }
 
     private void add(Tile tile, int weight) {

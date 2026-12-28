@@ -10,9 +10,9 @@ import static mindustry.Vars.state;
 final class CrewSupport {
     private CrewSupport() {}
 
-    static void dispatch(List<Takeover> workers) {
+    static void dispatch(List<Takeover> workers,CrewDuties duties) {
         Takeover helper = null;
-        for (var w : workers) if (w.idle()) { helper = w; break; }
+        for (var w : workers) if (w.idle() && !duties.busy(w.pilot())) { helper = w; break; }
         if (helper == null) return;
         var spare = helper.pilot().unit();
         Takeover owner = null;

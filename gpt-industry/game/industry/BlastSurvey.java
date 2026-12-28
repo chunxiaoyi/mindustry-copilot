@@ -104,7 +104,7 @@ final class BlastSurvey {
         if (research && ground == null) ground = turns.parcels = new OreParcels();
         boolean powerPossible=research && (turns.advanced() || ground.hasHeat() || turns.power.hasReusableSource());
         if (powerPossible && !ground.candidates.isEmpty()) {
-            routes.rebuild(funds.payer, ground.corridor(access,true), true, available(basic) ? basic : fast);
+            routes.mineReturns(funds.payer, ground.corridor(access,true), available(basic) ? basic : fast, false);
             mapped = true;
             var reachableItems = shortlist(ground, blocked, targets);
             // Heat can surround a whole ore field. If there is no route at
@@ -116,7 +116,7 @@ final class BlastSurvey {
                         !reachableItems.contains(patch.item()) && supply.getOrDefault(patch.item(), 0d) == 0)
                     missing.add(patch.item());
             if (!missing.isEmpty()) {
-                routes.rebuild(funds.payer, ground.corridor(access,false), true, available(basic) ? basic : fast, true);
+                routes.mineReturns(funds.payer, ground.corridor(access,false), available(basic) ? basic : fast, true);
                 mapped = false;
                 log.accept("blast heat-crossing candidates=" + missing);
                 shortlist(ground, blocked, missing);
@@ -204,7 +204,9 @@ final class BlastSurvey {
                 };
                 if (t == null) continue;
                 if (t.build != null) return null;
-                if (routes.direction(t) < 0 || port != null && routes.cost(t) >= routes.cost(port)) continue;
+                if (routes.direction(t) < 0) continue;
+                if (port != null && (routes.cost(t) > routes.cost(port) ||
+                        routes.cost(t) == routes.cost(port) && (!routes.centered(t) || routes.centered(port)))) continue;
                 if (patch.count() == 16 || !crosses(t, a)) port = t;
             }
         }
@@ -272,12 +274,17 @@ final class BlastSurvey {
         var site = new Site(patch.anchor(), drill, 0);
         var occupied = new HashSet<Tile>();
         site.occupy(occupied);
+        boolean coversOre=false;
         Tile from=null, end = offer.port;
         while (end.build == null) {
             if (!occupied.add(end)) return;
+            if (end.overlay().itemDrop!=null) coversOre=true;
             if (crossing && routes.jump(end)!=null) from=end;
             end = routes.next(end);
         }
+        // Do not pave another deposit for a redundant line when this
+        // mineral is already accumulating and there is no spending pressure.
+        if (coversOre && blocked==null && accumulating(patch.item())) return;
         if (crossing) {
             if (from==null || from==offer.port) return;
             Tile to=routes.jump(from);

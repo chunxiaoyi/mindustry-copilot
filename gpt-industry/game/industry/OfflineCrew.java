@@ -3,12 +3,18 @@ package industry;
 import arc.util.Log;
 import java.util.IdentityHashMap;
 import java.util.UUID;
+import mindustry.ai.UnitStance;
+import mindustry.ai.types.CommandAI;
+import mindustry.content.UnitTypes;
+import mindustry.game.Team;
 import mindustry.gen.Call;
 import mindustry.gen.Groups;
+import mindustry.gen.Payloadc;
 import mindustry.gen.Player;
 import mindustry.gen.Unit;
 import mindustry.net.NetConnection;
 import mindustry.net.ValidateException;
+import mindustry.world.blocks.storage.CoreBlock;
 
 import static mindustry.Vars.*;
 
@@ -34,14 +40,22 @@ public final class OfflineCrew {
     }
 
     private static final class Pilot extends Player {
-        void retire() {
-            // Player.remove calls clearUnit, which resets even a stale unit's new controller.
+        int bindings;
+
+        @Override public void unit(Unit next) {
+            // Player.clearUnit would reset even a stale unit's new controller.
             if (unit != null && unit.controller() != this) unit = null;
-            remove();
+            if (next != null && next != unit) bindings++;
+            super.unit(next);
+        }
+
+        @Override public void update() {
+            // Player.update otherwise copies our team to a unit another player took.
+            if (unit == null || unit.controller() == this) super.update();
         }
     }
 
-    private record Seat(int pilotId, LocalConnection connection, Unit body, int id) {}
+    private record Seat(int pilotId, LocalConnection connection, Team team, Unit body, int id, boolean borrowed, int binding) {}
     private static final IdentityHashMap<Player, Seat> seats = new IdentityHashMap<>();
 
     /** An offline owner, the desktop host, or a confirmed server administrator. */
@@ -77,7 +91,7 @@ public final class OfflineCrew {
             Call.playerSpawn(core.tile, pilot);
             Unit u = pilot.unit();
             if (u == null) throw new IllegalStateException("missing core unit");
-            var seat = new Seat(pilot.id, connection, u, u.id);
+            var seat = new Seat(pilot.id, connection, owner.team(), u, u.id, false, 1);
             seats.put(pilot, seat);
             if (!controls(pilot, seat) || pilot.dead() || u.team != owner.team() ||
                     u.core() == null || u.core().items != core.items)
@@ -87,7 +101,7 @@ public final class OfflineCrew {
             return pilot;
         } catch (RuntimeException failure) {
             if (seats.containsKey(pilot)) release(pilot);
-            else if (pilot.isAdded()) pilot.retire();
+            else if (pilot.isAdded()) pilot.remove();
             throw failure;
         }
     }
@@ -99,10 +113,88 @@ public final class OfflineCrew {
     }
 
     private static boolean controls(Player pilot, Seat seat) {
-        return pilot != player && pilot.id == seat.pilotId && pilot.isAdded() &&
+        return pilot instanceof Pilot p && p.bindings == seat.binding && pilot != player &&
+                pilot.id == seat.pilotId && pilot.isAdded() &&
                 pilot.con == seat.connection && seat.connection.player == pilot &&
                 pilot.unit() == seat.body && seat.body.id == seat.id && seat.body.isAdded() &&
-                seat.body.spawnedByCore && seat.body.controller() == pilot && seat.body.team == pilot.team();
+                seat.body.spawnedByCore != seat.borrowed && (!seat.borrowed || seat.body.type == UnitTypes.mega) &&
+                seat.body.controller() == pilot && seat.body.team == seat.team && pilot.team() == seat.team;
+    }
+
+    public static boolean mounted(Player pilot) {
+        return owns(pilot) && seats.get(pilot).borrowed;
+    }
+
+    private static boolean empty(Unit u) {
+        return u.stack.amount == 0 && (!(u instanceof Payloadc carrier) || !carrier.hasPayload());
+    }
+
+    // The caller selects an entrusted unit and releases any mining assignment.
+    // Check again immediately before control. The current pilot's own build queue
+    // may still be active at the preview, but must be parked before the switch.
+    public static boolean canMount(Player pilot, Unit target) {
+        if (!owns(pilot) || seats.get(pilot).borrowed || !empty(pilot.unit()) ||
+                !state.isGame() || !state.rules.possessionAllowed || target == null ||
+                target.type != UnitTypes.mega || target.team != pilot.team() || target.spawnedByCore ||
+                !target.isValid() || !target.isAdded() || Groups.unit.getByID(target.id) != target ||
+                !target.isAI() || !target.playerControllable() ||
+                target.core() == null || pilot.unit().core() == null || target.core().items != pilot.unit().core().items ||
+                target.mineTile != null || target.plans.size != 0 || !empty(target) ||
+                target.flag != 0 || target.lastCommanded != null ||
+                !(target.controller() instanceof CommandAI ai) || ai.getClass() != CommandAI.class ||
+                ai.unit() != target || ai.command != target.type.defaultCommand ||
+                ai.targetPos != null || ai.targetBuild != null || ai.attackTarget != null ||
+                ai.group != null || ai.commandQueue.any()) return false;
+        // Only the default automatic stance may remain after a mining handoff.
+        int stance = ai.stances.nextSetBit(0);
+        if (stance >= 0 && (stance != UnitStance.mineAuto.id || ai.stances.nextSetBit(stance + 1) >= 0))
+            return false;
+        for (Seat s : seats.values()) if (s.body == target) return false;
+        for (Player p : Groups.player) if (p.unit() == target) return false;
+        return true;
+    }
+
+    public static boolean mount(Player pilot, Unit target) {
+        if (!canMount(pilot, target) || pilot.unit().plans.size != 0 || pilot.unit().mineTile != null)
+            return false;
+        var before = seats.get(pilot);
+        int id = target.id;
+        try {
+            Call.unitControl(pilot, target);
+        } catch (ValidateException denied) {
+            return false;
+        }
+        return bind(pilot, before, target, id, true);
+    }
+
+    /** Vanilla releases the borrowed unit, then docks or spawns a new core unit. */
+    public static boolean returnToCore(Player pilot) {
+        if (!mounted(pilot) || !state.isGame()) return false;
+        var before = seats.get(pilot);
+        var u = before.body;
+        var core = pilot.bestCore();
+        if (!empty(u) || u.plans.size != 0 || u.mineTile != null || core == null ||
+                !core.isValid() || core.team != before.team || u.core() == null || u.core().items != core.items ||
+                !(core.block instanceof CoreBlock base) || !base.allowSpawn || !base.unitType.supportsEnv(state.rules.env))
+            return false;
+        try {
+            Call.unitClear(pilot);
+        } catch (ValidateException denied) {
+            return false;
+        }
+        var next = pilot.unit();
+        return next != null && next != u && bind(pilot, before, next, next.id, false);
+    }
+
+    // Both native calls fire synchronous events. Never adopt a substitute or
+    // overwrite a seat retired by an event, and never touch a new controller.
+    private static boolean bind(Player pilot, Seat before, Unit body, int id, boolean borrowed) {
+        var next = new Seat(before.pilotId, before.connection, before.team, body, id, borrowed, before.binding + 1);
+        if (seats.get(pilot) != before || !controls(pilot, next) || !before.connection.available() ||
+                pilot.dead() || body.core() == null) return false;
+        body.lastUpdated(0L);
+        seats.put(pilot, next);
+        return true;
     }
 
     // Regular stops fly home before release. Forced departures may only return carried
@@ -139,8 +231,9 @@ public final class OfflineCrew {
             controlled = controls(p, seat);
         }
         if (p.isAdded()) {
-            p.retire();
-            if (controlled && seat.body.isAdded()) Call.unitDespawn(seat.body);
+            p.remove();
+            if (controlled && !seat.borrowed && seat.body.isAdded() && seat.body.id == seat.id &&
+                    seat.body.spawnedByCore && !seat.body.isPlayer()) Call.unitDespawn(seat.body);
             Call.playerDisconnect(seat.pilotId);
         }
         seat.connection.close();

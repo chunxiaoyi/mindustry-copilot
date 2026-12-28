@@ -23,18 +23,20 @@ public final class Swarm implements Development {
     private boolean stopped;
     private boolean pending;
     private final PaymentRisk risk = new PaymentRisk();
+    private final CrewDuties duties;
 
     public Swarm(List<Player> workers, Access access, Consumer<String> log) {
         if (workers.isEmpty()) throw new IllegalArgumentException("expected commissioned pilots");
         team = workers.get(0).team();
         this.access = access;
         this.log = log;
+        duties=new CrewDuties(team,access,turns,log);
         resize(workers);
     }
 
     public boolean busy(Player actor) {
         var order = assignments.get(actor);
-        return order != null && order.committed();
+        return order != null && (order.committed() || duties.busy(actor));
     }
 
     /** Membership changes happen between world frames. Retain the identity, partial
@@ -52,11 +54,13 @@ public final class Swarm implements Development {
             }
             updated.put(p, order);
         }
+        duties.roster(next);
         // Park in priority order, independent of hash iteration or the caller's list order.
         for (var it = workers.iterator(); it.hasNext();) {
             var order = it.next();
             if (updated.containsKey(order.pilot())) continue;
             it.remove();
+            duties.retire(order.pilot());
             if (order.park()) paused.addLast(order);
             else order.stop("pilot retired");
             turns.recheck();
@@ -86,9 +90,13 @@ public final class Swarm implements Development {
         // Stable order: finish existing commitments before issuing new ones. Each later
         // pilot sees the outstanding balance of earlier orders, never their original bill.
         turns.advance(floors,team.core()==null ? null : team.core().items);
+        var dues=new HashMap<>(floors);
+        for (var w:workers) w.reserve(dues);
+        for (var w:paused) w.reserve(dues);
+        duties.prepare(workers,dues,paused.isEmpty());
         for (int i = 0; !paused.isEmpty() && i < workers.size(); i++) {
             var free = workers.get(i);
-            if (!free.idle()) continue;
+            if (!free.idle() || duties.busy(free.pilot())) continue;
             var order = paused.removeFirst();
             order.resume(free.pilot());
             assignments.put(free.pilot(), order);
@@ -99,6 +107,7 @@ public final class Swarm implements Development {
         var protectedStock = new HashMap<>(floors);
         var budget = Map.copyOf(protectedStock);
         for (var worker : workers) {
+            if (duties.busy(worker.pilot())) continue;
             worker.tick(budget, workers, risk);
             if (worker.committed()) {
                 worker.reserve(protectedStock);
@@ -106,6 +115,8 @@ public final class Swarm implements Development {
             }
         }
         risk.snapshot(workers,paused,protectedStock,floors);
+        for(var w:paused) w.reserve(protectedStock);
+        duties.mine(workers,protectedStock);
         pending = true;
     }
 
@@ -118,14 +129,17 @@ public final class Swarm implements Development {
         }
         for (var worker : workers) worker.settle();
         if (paused.isEmpty() && (turns.spareCapacity() || turns.power.hasFutureSurplus()))
-            CrewSupport.dispatch(workers);
+            CrewSupport.dispatch(workers,duties);
+        duties.mounts(workers);
     }
 
     public void stop() {
         if (stopped) return;
         stopped = true;
+        duties.stop();
         paused.clear();
         for (var w : workers) w.stop("swarm released");
+        for (var w:workers) if (OfflineCrew.mounted(w.pilot())) OfflineCrew.returnToCore(w.pilot());
     }
 
     @Override public String status() {
